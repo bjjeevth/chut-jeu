@@ -121,12 +121,12 @@ h1,h2,h3{margin:0;line-height:1.05}
 <body>
 <div id="app"><div class="screen home"><h1 class="logo">Chut !</h1><p>Chargement…</p></div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script>
 {
 /* ---------- Réglages ---------- */
-const PREFIX = 'chut-jeu-cartes-';           // préfixe des identifiants réseau
+const PREFIX = 'chut-jeu-cartes-';           // préfixe du canal local
 const LIVES = 3;                              // vies de départ
 const LEVELS = {2:12, 3:10, 4:8, 5:7, 6:6, 7:6, 8:5};
 const MAX_PLAYERS = 8;
@@ -148,7 +148,8 @@ const hearts = n => `<div class="lives" aria-label="${n} vies">${[0,1,2].map(i=>
 const card = (n, cls='') => `<div class="card ${cls}" data-n="${n}">${n}</div>`;
 const back = (cls='') => `<div class="card back ${cls}"><span></span></div>`;
 
-/* ---------- Réseau (PeerJS, ou BroadcastChannel en mode local) ---------- */
+/* ---------- Réseau (relais MQTT public, ou BroadcastChannel en mode local) ---------- */
+const BROKER = 'wss://broker.emqx.io:8084/mqtt', TOPIC = 'chutjeu/v1/';
 function makeHost(code, onMsg, onOpen, onClose, onReady, onError){
   if (LOCAL){
     const bc = new BroadcastChannel(PREFIX+code), conns = {};
@@ -162,17 +163,21 @@ function makeHost(code, onMsg, onOpen, onClose, onReady, onError){
     setTimeout(onReady, 0);
     return;
   }
-  const peer = new Peer(PREFIX+code);
-  peer.on('open', onReady);
-  peer.on('error', onError);
-  peer.on('disconnected', () => { try { peer.reconnect() } catch(e){} });
-  peer.on('connection', conn => {
-    const c = {id:conn.peer+uid(), send:d => { if (conn.open) conn.send(d) }};
-    conn.on('open', () => onOpen(c));
-    conn.on('data', d => onMsg(c, d));
-    conn.on('close', () => onClose(c));
-    conn.on('error', () => onClose(c));
+  const cl = mqtt.connect(BROKER, {reconnectPeriod:2000, connectTimeout:10000});
+  const conns = {}, seen = {};
+  cl.on('connect', () => cl.subscribe(TOPIC+code+'/h', e => e ? onError({type:'abonnement'}) : onReady()));
+  cl.on('error', e => onError({type:e && e.message}));
+  cl.on('message', (t, buf) => {
+    let m; try { m = JSON.parse(buf) } catch(e){ return }
+    if (!m || typeof m.f !== 'string') return;
+    let c = conns[m.f];
+    if (m.d === '__bye'){ if (c){ delete conns[m.f]; onClose(c) } return }
+    if (!c){ c = conns[m.f] = {id:m.f, send:d => cl.publish(TOPIC+code+'/p/'+m.f, JSON.stringify(d))}; onOpen(c) }
+    seen[m.f] = Date.now();
+    if (m.d === '__ping'){ c.send('__pong'); return }
+    onMsg(c, m.d);
   });
+  setInterval(() => { for (const k in conns) if (Date.now() - seen[k] > 20000){ const c = conns[k]; delete conns[k]; onClose(c) } }, 3000);
 }
 function makeClient(code, onMsg, onOpen, onClose, onError){
   if (LOCAL){
@@ -181,16 +186,24 @@ function makeClient(code, onMsg, onOpen, onClose, onError){
     const send = d => bc.postMessage({to:'host', from:me, data:d});
     addEventListener('pagehide', () => send('__bye'));
     setTimeout(() => onOpen(send), 0);
-    return;
+    return {end(){}};
   }
-  const peer = new Peer();
-  peer.on('error', onError);
-  peer.on('open', () => {
-    const conn = peer.connect(PREFIX+code, {reliable:true});
-    conn.on('open', () => onOpen(d => { if (conn.open) conn.send(d) }));
-    conn.on('data', onMsg);
-    conn.on('close', onClose);
+  const me = uid(), cl = mqtt.connect(BROKER, {reconnectPeriod:2000, connectTimeout:10000});
+  let last = Date.now(), lost = false;
+  const send = d => cl.publish(TOPIC+code+'/h', JSON.stringify({f:me, d}));
+  cl.on('connect', () => cl.subscribe(TOPIC+code+'/p/'+me, () => onOpen(send)));
+  cl.on('error', e => onError({type:e && e.message}));
+  cl.on('message', (t, buf) => {
+    let m; try { m = JSON.parse(buf) } catch(e){ return }
+    last = Date.now(); lost = false;
+    if (m !== '__pong') onMsg(m);
   });
+  const iv = setInterval(() => {
+    if (cl.connected) send('__ping');
+    if (!lost && Date.now() - last > 20000){ lost = true; onClose() }
+  }, 5000);
+  addEventListener('pagehide', () => send('__bye'));
+  return {end(){ clearInterval(iv); try { cl.end(true) } catch(e){} }};
 }
 
 /* ---------- Sons (écran TV) ---------- */
@@ -300,7 +313,7 @@ function startHost(){
       conns.set(c.id, p.id);
       push(); return;
     }
-    const p = byId(conns.get(c.id)); if (!p) return;
+    const p = byId(conns.get(c.id)); if (!p){ c.send({t:'who'}); return }
     if (m.t === 'ready') setReady(p);
     else if (m.t === 'play') play(p);
     else if (m.t === 'start' && S.phase === 'lobby') startGame();
@@ -387,10 +400,9 @@ function startHost(){
 
   function openNet(){
     makeHost(code, onMsg, () => {}, onClose,
-      () => { netOk = true; render() },
+      () => { netOk = true; netErr = ''; render() },
       err => {
-        if (err && err.type === 'unavailable-id'){ code = code.split('').reverse().join('') + 'Z'; code = code.slice(0,4); openNet(); return }
-        netErr = 'Problème de connexion au serveur de jeu (' + (err && err.type || 'inconnu') + '). Rechargez la page.'; render();
+        netErr = 'Connexion au serveur de jeu perdue, nouvelle tentative…'; netOk = false; render();
       });
   }
   openNet(); render();
@@ -411,19 +423,24 @@ function startPlayer(code){
     const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d);
     toastT = setTimeout(() => d.remove(), 2200);
   }
+  let link = null, waitT;
   function connect(){
-    status = 'connecting'; render();
-    makeClient(code, onMsg,
-      s => { send = s; status = 'in'; send({t:'join', id:myId, name}); render() },
-      () => { status = 'lost'; send = null; render() },
-      e => { status = 'error'; err = e && e.type === 'peer-unavailable' ? 'Aucune partie avec le code ' + code + '. Vérifiez le code sur la télé.' : 'Connexion impossible (' + (e && e.type || 'réseau') + ').'; render() });
+    if (link) link.end();
+    status = 'connecting'; st = null; render();
+    clearTimeout(waitT);
+    waitT = setTimeout(() => { if (!st){ if (link) link.end(); link = null; status = 'error'; err = 'Aucune partie avec le code ' + code + '. Vérifiez le code sur la télé.'; render() } }, 9000);
+    link = makeClient(code, onMsg,
+      s => { send = s; send({t:'join', id:myId, name}) },
+      () => { if (status === 'in'){ status = 'lost'; render() } },
+      () => {});
   }
   function onMsg(m){
     if (!m) return;
-    if (m.t === 'refused'){ status = 'error'; err = m.why; render(); return }
+    if (m.t === 'refused'){ if (link) link.end(); link = null; status = 'error'; err = m.why; render(); return }
+    if (m.t === 'who'){ if (send) send({t:'join', id:myId, name}); return }
     if (m.t === 'state'){
       if (lastLives !== null && m.lives < lastLives){ try { navigator.vibrate && navigator.vibrate([120,60,120]) } catch(e){} document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash') }
-      lastLives = m.lives; st = m; render();
+      lastLives = m.lives; st = m; status = 'in'; render();
     }
   }
   const act = t => () => { if (send) send({t}) };
@@ -478,7 +495,7 @@ function startPlayer(code){
     on('play', () => { if (!send) return; send({t:'play'}); const b = $app.querySelector('#play'); if (b) b.disabled = true });
   }
   if (name) connect(); else render();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && status === 'lost') connect() });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (status === 'lost') connect(); else if (send) send({t:'join', id:myId, name}) });
 }
 
 /* ================================================================
@@ -517,7 +534,7 @@ function home(){
   };
 }
 
-if (!LOCAL && typeof Peer === 'undefined'){
+if (!LOCAL && typeof mqtt === 'undefined'){
   $app.innerHTML = `<div class="screen home">${logo()}<p>La bibliothèque réseau n'a pas pu se charger. Vérifiez la connexion Internet puis rechargez la page.</p></div>`;
 } else if (params.get('p')) startPlayer(params.get('p'));
 else home();

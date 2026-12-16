@@ -34,6 +34,10 @@ button.sm{min-height:40px;padding:6px 14px;font-size:16px}
 button.ic{width:48px;height:48px;min-height:0;padding:0;font-size:24px;flex:none}
 button:disabled{opacity:.4;cursor:default}
 button .ta,.bi .ta{display:block;font-size:.72em;font-weight:600;opacity:.92}
+/* Menus et boutons toujours en français : le tamoul est réservé au contenu du jeu */
+button .bi>.ta,.sets h3 .ta{display:none!important}
+/* Réglage « Français uniquement » : aucun tamoul à l'écran */
+body.mode-fr .ta,body.mode-fr .logo .t,body.mode-fr [data-a=langui]{display:none!important}
 input,select{font:inherit;font-size:20px;padding:10px 16px;border-radius:16px;border:0;background:var(--card);color:var(--ink);width:100%}
 h1,h2,h3,p{margin:0}
 .bi{display:inline-block;vertical-align:middle}
@@ -324,7 +328,7 @@ canvas.board{display:block;background:#fff;border-radius:18px;aspect-ratio:4/3;b
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="words.js"></script>
-<script src="presence.js"></script>
+<script src="presence.js" data-home="../jeux/"></script>
 <script>
 {
 /* =================================================================
@@ -366,13 +370,14 @@ const LEVELS = [{e:'🎲',fr:'Mélange',ta:'கலவை'},{e:'⭐',fr:'Facile',
 const MULT = [1, 1, 1.25, 1.5];
 const DRAWCOLS = ['#111111','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#6d4c41','#ec407a','#9e9e9e'];
 const SIZES = [5, 12, 26];
-const DEFAULTS = {mode:'classic', teams:0, time:60, turns:1, level:0, cats:null, hints:true, endOn:'first',
+const DEFAULTS = {lang:'bi', mode:'classic', teams:0, time:60, turns:1, level:0, cats:null, hints:true, endOn:'first',
   pts:[100,75,50,25], drawer:50, bNoHint:20, bFirst:20, bStreak:10};
 const T_CHOOSE = FAST ? 5000 : 15000, T_REVEAL = FAST ? 3500 : 9000;
 
 const $app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const bi = (fr, ta, cls='') => `<span class="bi ${cls}"><span class="fr">${fr}</span><span class="ta">${ta}</span></span>`;
+let MODEFR = false;                       // réglage de l'organisateur : « Français uniquement » (aucun tamoul affiché ni prononcé)
+const bi = (fr, ta, cls='') => MODEFR ? `<span class="bi ${cls}"><span class="fr">${fr}</span></span>` : `<span class="bi ${cls}"><span class="fr">${fr}</span><span class="ta">${ta}</span></span>`;
 const store = {
   get(k){ try { return (LOCAL ? sessionStorage : localStorage).getItem(k) } catch(e){ return null } },
   set(k,v){ try { (LOCAL ? sessionStorage : localStorage).setItem(k,v) } catch(e){} },
@@ -700,6 +705,8 @@ function startHost(resume){
   buildDB();
   addEventListener('storage', e => { if (e.key === EDITS_KEY){ buildDB(); push() } });
   let S = null;
+  const asking = new Map(), admitted = new Set(), later = new Set();   // arrivées en cours de partie
+  let closed = false;                 // salon fermé par « Terminer la partie »
   if (resume){ try { S = JSON.parse(store.get(HOSTKEY)) } catch(e){} }
   if (!S) S = {code: Array.from({length:4}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join(''),
                phase:'lobby', players:[], settings:{...DEFAULTS}, order:[], turn:0, total:1, end:0, left:0, paused:false, R:null, used:[], admin:null, voice:true, rounds:0};
@@ -713,7 +720,7 @@ function startHost(resume){
   const UI = {cfg:false, pts:false, qr:false};
   let net = null, netOk = LOCAL, netErr = '';
   const code = S.code;
-  const joinUrl = () => location.origin + location.pathname + '?c=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : '');
+  const joinUrl = () => location.origin + location.pathname + '?c=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : '') + (sett().lang === 'fr' ? '&fr' : '');
   const P = id => S.players.find(p => p.id === id);
   const online = () => S.players.filter(p => p.on);
   const left = () => S.paused ? S.left : Math.max(0, S.end - Date.now());
@@ -721,7 +728,7 @@ function startHost(resume){
   const sett = () => S.settings;
   const nTeams = () => sett().teams;
   const col = p => nTeams() ? TEAMS[p.team].c : p.pc;
-  const vsay = (fr, ta) => { if (S.voice) say([[fr,'fr'],[ta,'ta']]) };
+  const vsay = (fr, ta) => { if (S.voice) say(MODEFR ? [[fr,'fr']] : [[fr,'fr'],[ta,'ta']]) };
   const R = () => S.R;
   const isMode = m => sett().mode === m;
   const pictureFor = p => isMode('kids') || p.lang === 'au';
@@ -981,6 +988,7 @@ function startHost(resume){
   /* --- Horloge de la partie --- */
   setInterval(() => {
     if (S.paused) return;
+    if (drawersGone(ABSENT_DRAW)){ skipTurn(); return }
     const l = left(), r = R();
     if (S.phase === 'choose' && l <= 0) chooseWord(Math.floor(Math.random()*3));
     else if (S.phase === 'draw'){
@@ -994,14 +1002,14 @@ function startHost(resume){
 
   /* --- Sauvegarde (pour reprendre si la page de la télé se recharge) --- */
   let saveT = null;
-  function save(){ clearTimeout(saveT); saveT = null; if (!S.paused) S.left = left(); store.set(HOSTKEY, JSON.stringify({...S, savedAt:Date.now()})) }
+  function save(){ clearTimeout(saveT); saveT = null; if (closed) return; if (!S.paused) S.left = left(); store.set(HOSTKEY, JSON.stringify({...S, savedAt:Date.now()})) }
   function saveSoon(){ if (!saveT) saveT = setTimeout(save, 1500) }
 
   /* --- État envoyé aux téléphones --- */
   function pub(){
     const r = R();
     return {
-      ph:S.phase, code, mode:sett().mode, teams:nTeams(), paused:S.paused, tl:left(), tt:S.total, adm:S.admin, endOn:sett().endOn,
+      ph:S.phase, code, lng:sett().lang || 'bi', mode:sett().mode, teams:nTeams(), paused:S.paused, tl:left(), tt:S.total, adm:S.admin, endOn:sett().endOn,
       pl:S.players.map(p => ({id:p.id, name:p.name, av:p.av, team:p.team, score:p.score, on:p.on, col:col(p), f: r && r.found[p.id] ? 1 : 0, dr: r && knows(p.id) ? 1 : 0})),
       rd: r ? {n:r.n, of:roundsTotal(), drawers:r.drawers, act: isRelay() ? r.relay : null, cat:r.word ? catOf(r.word.cat) : null, lv:r.word ? r.word.lv : 0,
                ch:r.ch, hint:r.hint, hfr: r.word && r.hint ? pattern(r.word.fr[0], r.hint) : '', hro: r.word && r.hint ? pattern(r.word.ro[0], r.hint) : '',
@@ -1025,6 +1033,11 @@ function startHost(resume){
     };
   }
   function push(){
+    // Le salon rouvre (ou la partie est finie) : les arrivées en attente entrent directement.
+    if (['lobby','end'].includes(S.phase) && (asking.size || later.size)){
+      const q = [...asking.values()]; asking.clear(); later.clear(); Presence.dismissAll();
+      q.forEach(x => handlers.msg(x.c, x.d));
+    }
     saveSoon();
     renderTV();
     if (!net) return;
@@ -1047,6 +1060,7 @@ function startHost(resume){
     error(){ netErr = 'Connexion au relais…'; renderTV() },
     msg(c, d){
       if (!d || typeof d !== 'object') return;
+      if (closed){ net.send(c.id, {t:'closed'}); return }          // salon fermé par l'organisateur
       let p = P(c.id);
       if (d.t === 'hello'){
         const name = String(d.name || '').replace(/\s+/g, ' ').trim().slice(0, 14);
@@ -1054,8 +1068,18 @@ function startHost(resume){
         const lang = LANGS[d.lang] ? d.lang : 'fr';
         if (!p){
           if (S.players.length >= MAXP){ net.send(c.id, {t:'full'}); return }
+          // Arrivée en cours de partie : l'organisateur accepte (Accepter) ou la reporte à la prochaine partie (Plus tard).
+          if (!['lobby','end'].includes(S.phase) && !admitted.has(c.id)){
+            if (later.has(c.id)){ net.send(c.id, {t:'later'}); return }
+            asking.set(c.id, {c, d}); net.send(c.id, {t:'pending'});
+            Presence.request(c.id, av + ' ' + (name || AVATARS.find(a => a.e === av).fr),
+              () => { const q = asking.get(c.id); asking.delete(c.id); if (!q) return; admitted.add(c.id); handlers.msg(q.c, q.d) },
+              () => { asking.delete(c.id); later.add(c.id); net.send(c.id, {t:'later'}) });
+            return;
+          }
+          admitted.delete(c.id);
           const used = S.players.map(x => x.pc);
-          p = {id:c.id, name: name || AVATARS.find(a => a.e === av)[lang === 'fr' ? 'fr' : 'ta'], av, lang, team:0, score:0, streak:0, on:true,
+          p = {id:c.id, name: name || AVATARS.find(a => a.e === av)[lang === 'fr' || MODEFR ? 'fr' : 'ta'], av, lang, team:0, score:0, streak:0, on:true,
                pc: PCOLS.find(x => !used.includes(x)) || pick(PCOLS)};
           S.players.push(p); autoTeam(p);
           if (!S.admin || !P(S.admin)?.on) S.admin = p.id;
@@ -1103,19 +1127,66 @@ function startHost(resume){
     p.on = false; p.left = true; p.offAt = Date.now();
     if (S.phase === 'lobby') S.players = S.players.filter(x => x !== p);
     if (S.admin === p.id) S.admin = online()[0]?.id || null;
-    news('left', p); push();
+    news('left', p);
+    if (!['lobby','end'].includes(S.phase)){
+      rebalance();
+      if (drawersGone()){ skipTurn(); return }
+    }
+    push();
+  }
+  /* Dessinateur absent : son tour est passé, sans points. */
+  const ABSENT_DRAW = 30000;
+  function drawersGone(minMs = 0){
+    const r = R(); if (!r || !['choose','draw'].includes(S.phase)) return false;
+    const now = Date.now();
+    return r.drawers.every(id => { const p = P(id); return !p || (!p.on && (p.left || now - (p.offAt || now) >= minMs)) });
+  }
+  function skipTurn(){
+    const r = R(); if (!r) return;
+    const names = r.drawers.map(id => P(id)?.name || '?').join(' et ');
+    Presence.announce(`<span>⏭️</span><span>${Presence.esc(names)} n'est plus là : tour passé, sans points.</span>`, 'info');
+    if (net) for (const o of S.players) if (o.on) net.send(o.id, {t:'news', txt:`${names} n'est plus là : tour passé, sans points.`});
+    if (S.phase === 'choose' || !r.word){ r.word = r.choices[0]; S.used.push(r.word.key) }
+    r.skipped = true;
+    S.phase = 'reveal'; S.paused = false; clock(T_REVEAL); SFX.fail(); push();
+  }
+  /* Après un départ : une équipe ne doit pas avoir 2 joueurs de plus qu'une autre. */
+  function rebalance(){
+    if (!nTeams()) return;
+    const act = S.players.filter(p => !p.left);
+    const size = i => act.filter(p => p.team === i).length;
+    for (let k = 0; k < 4; k++){
+      const n = TEAMS.slice(0, nTeams()).map((_, i) => size(i));
+      const big = n.indexOf(Math.max(...n)), small = n.indexOf(Math.min(...n));
+      if (n[big] - n[small] < 2) return;
+      const busy = id => R() && R().drawers.includes(id);
+      const m = act.filter(p => p.team === big && p.on && !busy(p.id)).pop() || act.filter(p => p.team === big && !busy(p.id)).pop();
+      if (!m) return;
+      m.team = small;
+      Presence.announce(`<span>🔀</span><span><b>${Presence.esc(m.name)}</b> passe dans l'équipe ${TEAMS[small].e} ${TEAMS[small].fr} pour équilibrer.</span>`, 'info');
+    }
+  }
+  /* Bouton « Terminer la partie » (ou HOME) : ferme le salon pour tout le monde. */
+  function closeAll(){
+    if (closed) return;
+    S.paused = true;
+    if (net) for (const p of S.players){ clearTimeout(p.lostT); net.send(p.id, {t:'closed'}) }
+    if (net) for (const id of asking.keys()) net.send(id, {t:'closed'});
+    closed = true; clearTimeout(saveT); store.del(HOSTKEY); Presence.dismissAll(); Presence.closePanel();
+    try { speechSynthesis.cancel() } catch(e){}
+    renderTV();
   }
   function openPlayers(){
     const inGame = !['lobby','end'].includes(S.phase);
     Presence.openPanel({
-      note: inGame ? 'Partie en cours : un joueur déconnecté garde son équipe et ses points, et retrouve sa place en revenant.'
+      note: inGame ? 'Partie en cours : un joueur déconnecté garde son équipe et ses points, et retrouve sa place en revenant. Un dessinateur absent plus de 30 s passe son tour (sans points). Un nouveau joueur ne peut entrer qu\'avec votre accord.'
         : 'Le salon reste ouvert : les joueurs arrivent quand ils veulent.',
       players: () => S.players.map(p => ({id:p.id, name:p.name, av:p.av, color:col(p), status: p.left ? 'left' : p.on ? 'on' : 'off', since:p.offAt,
         info: inGame ? p.score + ' pts' : 'dans le salon'})),
       canKick: () => true,
-      onKick: id => { const p = P(id); if (p){ clearTimeout(p.lostT); removePlayer(id); news('kick', p) } },
+      onKick: id => { const p = P(id); if (p){ clearTimeout(p.lostT); removePlayer(id); news('kick', p); if (!['lobby','end'].includes(S.phase)){ rebalance(); push() } } },
       onNudge: id => { if (net) net.send(id, {t:'nudge'}) },
-      actions: inGame ? [{label:'Terminer la partie', confirm:'Vraiment terminer ?', cls:'danger', run:endGame}] : []
+      actions: inGame ? [{label:'🏆 Fin de partie : classement final', confirm:'Vraiment arrêter et afficher le classement ?', cls:'danger', run:endGame}] : []
     });
   }
   function connect(){
@@ -1182,6 +1253,7 @@ function startHost(resume){
     const sel = st.cats || CATS.map(c => c.id);
     const cats = CATS.filter(c => c.id !== 'perso' || WORDS.some(w => w.cat === 'perso'));
     return `<div class="sets">
+      <div><h3>🌐 Langue de la partie</h3>${seg('lang', [['bi','🗣️ Bilingue français-tamoul'],['fr','🇫🇷 Français uniquement']])}</div>
       <div><h3>🎮 Mode de jeu <span class="ta">விளையாட்டு வகை</span></h3>
         <div class="seg modes">${Object.entries(MODES).map(([k, m]) => `<button class="${st.mode === k ? 'on' : ''}" data-a="set" data-k="mode" data-v="${k}"><span class="e">${m.e}</span>${m.fr}</button>`).join('')}</div>
         <p class="mdesc">${MODES[st.mode].d}</p></div>
@@ -1314,7 +1386,7 @@ function startHost(resume){
       <button data-a="cfg" title="Réglages">⚙️</button>
       <button data-a="voice" title="Voix">${S.voice ? '🔊' : '🔇'}</button>
       <button class="pr-open" data-a="players" title="Joueurs : connectés, déconnectés, partis">👥</button>
-      <button data-a="stop" title="Terminer la partie">🏁</button></div>`;
+      <button data-a="stop" title="Fin de partie : classement final">🏆</button></div>`;
     return `<div class="stage">
       <div class="top">${top}</div>
       <div class="boards ${duel && S.phase !== 'choose' ? 'duo' : ''}">${boards}</div>
@@ -1343,6 +1415,9 @@ function startHost(resume){
       </div></div>`;
   }
   function renderTV(){
+    if (closed){ Presence.endedScreen($app, true, () => { location.href = location.pathname + (LOCAL ? '?local' : '') + (FAST ? (LOCAL ? '&' : '?') + 'fast' : '') }); return }
+    Presence.dock({busy: () => S.players.length > 0, onEnd: closeAll, lobby: S.phase === 'lobby'});
+    MODEFR = sett().lang === 'fr'; document.body.classList.toggle('mode-fr', MODEFR);
     setTimer(left(), S.total, S.paused || !['choose','draw','reveal'].includes(S.phase));
     if (!['choose','draw','reveal'].includes(S.phase)) TIMER = {end:0, total:1, frozen:null};
     const html = S.phase === 'lobby' ? tvLobby() : S.phase === 'end' ? tvEnd() : tvStage();
@@ -1367,9 +1442,11 @@ function startClient(code){
   const meKey = PREFIX + 'id-' + code;
   const CL = {code, me: store.get(meKey), step:'', st:null, send:null, tool:{c:'#111111', w:SIZES[1], er:false}, sn:0, locked:false, sel:null,
               ui:{lang:false, hide:false}, lost:false, kicked:false, full:false, n:-1, sayList:[]};
+  // Lien du QR code en « Français uniquement » : pas d'écran de choix de langue.
+  if (params.has('fr')){ MODEFR = true; document.body.classList.add('mode-fr'); if (!prof.lang) prof.lang = 'fr' }
   CL.step = !code ? 'code' : (prof.lang && prof.av && CL.me) ? 'join' : prof.lang ? 'prof' : 'lang';
   const saveProf = () => store.set(PROF, JSON.stringify(prof));
-  const L = () => (CL.st && CL.st.me && CL.st.me.lang) || prof.lang || 'fr';
+  const L = () => MODEFR ? 'fr' : (CL.st && CL.st.me && CL.st.me.lang) || prof.lang || 'fr';
 
   function join(){
     if (!CL.me){ CL.me = uid(); store.set(meKey, CL.me) }
@@ -1388,7 +1465,9 @@ function startClient(code){
   function onMsg(d){
     if (!d || typeof d !== 'object') return;
     if (d.t === 'st'){
+      if (CL.wait){ CL.wait = null; clearTimeout(CL.waitT) }
       const prev = CL.st; CL.st = d; CL.lost = false;
+      MODEFR = d.lng === 'fr'; document.body.classList.toggle('mode-fr', MODEFR);
       const n = d.rd ? d.rd.n : -1;
       if (n !== CL.n){ CL.n = n; BOARDS = [[],[]]; CL.locked = false; CL.sel = null; CL.sn = 0; CL.ui.hide = false; setFb('') }
       setTimer(d.tl, d.tt, d.paused || !['choose','draw','reveal'].includes(d.ph));
@@ -1409,10 +1488,14 @@ function startClient(code){
       else { setFb('❌ Non, essaie encore · மீண்டும் முயற்சி செய்', 'no'); SFX.no(); if (navigator.vibrate) navigator.vibrate(60) }
       return;
     }
+    if (d.t === 'closed'){ CL.closed = true; store.del(leftKey); render(); return }
     if (d.t === 'kicked'){ CL.kicked = true; store.del(meKey); render(); return }
     if (d.t === 'news'){ if (CL.st && !CL.left) Presence.toast(d.txt); return }
     if (d.t === 'nudge'){ Presence.nudged(); return }
     if (d.t === 'full'){ CL.full = true; render(); return }
+    // Arrivée en cours de partie : en attente de l'organisateur, ou entrée à la prochaine partie.
+    if (d.t === 'pending'){ CL.wait = 'pending'; render(); return }
+    if (d.t === 'later'){ CL.wait = 'later'; render(); clearTimeout(CL.waitT); CL.waitT = setTimeout(() => { if (CL.wait === 'later') hello() }, 8000); return }
   }
   let fbT;
   function setFb(txt, cls){ CL.fb = {txt, cls}; const el = document.getElementById('fb'); if (el){ el.textContent = txt; el.className = cls || '' } clearTimeout(fbT); if (txt) fbT = setTimeout(() => setFb(''), 2600) }
@@ -1422,7 +1505,7 @@ function startClient(code){
   function wordCard(w, opts = {}){
     const lang = L();
     const main = lang === 'au' ? '' : esc(wordIn(w, lang));
-    const sub = lang === 'fr' ? `${esc(w.ta[0])}` : lang === 'ta' ? esc(w.ro[0]) : lang === 'ro' ? esc(w.ta[0]) : '';
+    const sub = MODEFR ? '' : lang === 'fr' ? `${esc(w.ta[0])}` : lang === 'ta' ? esc(w.ro[0]) : lang === 'ro' ? esc(w.ta[0]) : '';
     return `<div class="word ${opts.cls || ''}" ${opts.attr || ''}>${opts.lv ? `<span class="lv">${'⭐'.repeat(w.lv)}</span>` : ''}<span class="e">${w.e}</span>
       ${opts.row ? '<div class="tx">' : ''}${main ? `<div class="w1">${main}</div>` : ''}${sub ? `<div class="w2">${sub}</div>` : ''}${lang === 'fr' ? '' : `<div class="w3">${esc(w.fr[0])}</div>`}${opts.row ? '</div>' : ''}
       ${sayBtn(w, lang)}</div>`;
@@ -1433,7 +1516,7 @@ function startClient(code){
     const p = meP(), st = CL.st; if (!p) return '';
     const tm = st.teams ? TEAMS[p.team] : null;
     return `<div class="hd" style="${tm ? `--tc:${tm.c}` : ''}"><div class="av" style="--c:${p.col}">${p.av}</div>
-      <div class="nm">${esc(p.name)}${st.adm === CL.me ? ' 👑' : ''}<small>${tm ? `${tm.e} Équipe ${tm.fr} · ${tm.ta}` : LANGS[L()].fr}</small></div>
+      <div class="nm">${esc(p.name)}${st.adm === CL.me ? ' 👑' : ''}<small>${tm ? `${tm.e} Équipe ${tm.fr}<span class="ta"> · ${tm.ta}</span>` : LANGS[L()].fr}</small></div>
       <div class="sc">${p.score}</div><button data-a="langui" title="Langue">🌐</button></div>`;
   }
   function admBar(){
@@ -1556,10 +1639,13 @@ function startClient(code){
   function quit(){ send({t:'leave'}); store.set(leftKey, '1'); CL.left = true; render() }
   function render(){
     CL.sayList = [];
+    if (CL.closed){ lastHtml = ''; Presence.endedScreen($app, false); return }
     if (CL.left){ lastHtml = ''; Presence.leftScreen($app, () => { CL.left = false; store.del(leftKey); if (CL.send) hello(); else join(); render() }); return }
     let html, key = CL.step;
     if (CL.kicked) html = scrMsg(bi('Tu as été retiré de la partie', 'நீ விளையாட்டிலிருந்து நீக்கப்பட்டாய்'), '<button class="gold" data-a="rejoin">Rejoindre à nouveau</button>');
     else if (CL.full) html = scrMsg(bi('La partie est complète', 'விளையாட்டு நிரம்பியது'), `${MAXP} joueurs maximum`);
+    else if (CL.wait === 'pending') html = scrMsg('⏳ Demande envoyée…', 'L\'organisateur doit accepter ton arrivée dans la partie en cours.');
+    else if (CL.wait === 'later') html = scrMsg('⏳ Partie en cours…', 'L\'organisateur te fera entrer à la prochaine partie. Tu entreras automatiquement.');
     else if (CL.step === 'code') html = scrCode();
     else if (CL.step === 'lang') html = scrLang();
     else if (CL.step === 'prof') html = scrProf();
@@ -1624,6 +1710,7 @@ function startClient(code){
   /* --- Actions du joueur --- */
   $app.onclick = e => {
     if (e.target.closest('[data-pr-quit]')){ Presence.confirmQuit(quit); return }
+    if (e.target.closest('[data-pr-home]')){ Presence.confirmHome(quit); return }
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a, v = b.dataset.v;
     if (a !== 'say') e.preventDefault();

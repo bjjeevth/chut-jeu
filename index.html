@@ -237,7 +237,7 @@ h1,h2,h3{margin:0;line-height:1.05}
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
-<script src="presence.js"></script>
+<script src="presence.js" data-home="jeux/"></script>
 <script>
 {
 /* ================================================================
@@ -568,6 +568,10 @@ function startHost(saved){
   }
   const conns = new Map();   // identifiant de connexion -> identifiant du joueur
   const T = {cd:null, auto:null, tick:null};
+  window.__chutHost = () => S;       // pour les tests automatisés
+  const GRACE = 120000;               // délai avant de pouvoir retirer un joueur absent (2 minutes)
+  const waiters = new Set();          // téléphones arrivés pendant la partie (annoncés une seule fois)
+  let closed = false;                 // salon fermé par « Terminer la partie »
   let netOk = false, netErr = '';
 
   const joinUrl = () => location.origin + location.pathname + '?p=' + code + (LOCAL ? '&local' : '');
@@ -577,7 +581,7 @@ function startHost(saved){
   function deal(){
     const deck = Array.from({length:100}, (_,i) => i+1);
     for (let i = deck.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [deck[i],deck[j]] = [deck[j],deck[i]] }
-    S.players.forEach(p => { p.hand = deck.splice(0, S.level).sort((a,b) => a-b); p.ready = false });
+    S.players.forEach(p => { p.hand = p.left ? [] : deck.splice(0, S.level).sort((a,b) => a-b); p.ready = false });   // un joueur parti ne reçoit pas de cartes
     S.pile = []; S.event = null; S.phase = 'ready'; S.autoEnd = 0;
     Snd.play('deal', S.players.length * S.level);
   }
@@ -645,19 +649,26 @@ function startHost(saved){
 
   function onMsg(c, m){
     if (!m || typeof m !== 'object') return;
+    if (closed){ c.send({t:'closed'}); return }          // salon fermé par l'organisateur
     if (m.t === 'join'){
       const name = String(m.name || '').trim().slice(0,14) || 'Joueur';
       let p = byId(String(m.id || '').slice(0,20));
       let ev = null;
       if (!p){
-        if (S.phase !== 'lobby'){ c.send({t:'refused', why:'Une partie est en cours. Attendez la fin pour rejoindre.'}); return }
+        if (S.phase !== 'lobby'){
+          // Arrivée tardive : le téléphone patiente et entre tout seul dans le salon de la prochaine partie.
+          c.send({t:'refused', wait:true, why:'Une partie est en cours. Tu entreras automatiquement dans le salon de la prochaine partie.'});
+          const wid = String(m.id || '').slice(0,20);
+          if (wid && !waiters.has(wid)){ waiters.add(wid); Presence.event('wait', name) }
+          return;
+        }
         if (S.players.length >= MAX_PLAYERS){ c.send({t:'refused', why:'La table est pleine (' + MAX_PLAYERS + ' joueurs maximum).'}); return }
         const used = S.players.map(x => x.color);
         p = {id:String(m.id || uid()).slice(0,20), name, color:COLORS.find(x => !used.includes(x)) || COLORS[S.players.length % COLORS.length], hand:[], ready:false};
         S.players.push(p); Snd.play('join'); ev = 'join';
       } else if (!p.connected && (p.lostShown || p.left)) ev = 'back';
       if (p.conn && p.conn !== c) conns.delete(p.conn.id);
-      clearTimeout(p.lostT); p.lostShown = false; p.left = false; p.offAt = 0;
+      clearTimeout(p.lostT); clearTimeout(p.graceT); p.lostShown = false; p.left = false; p.offAt = 0; p.absent = false;
       p.name = name; p.connected = true; p.conn = c; p.cid = c.id;
       conns.set(c.id, p.id);
       if (ev) news(ev, p);
@@ -681,34 +692,52 @@ function startHost(saved){
     Presence.refresh();
   }
   function leave(p){
-    clearTimeout(p.lostT);
+    clearTimeout(p.lostT); clearTimeout(p.graceT);
     if (p.conn) conns.delete(p.conn.id);
     p.connected = false; p.conn = null; p.left = true; p.offAt = Date.now();
-    if (S.phase === 'lobby') S.players = S.players.filter(x => x !== p);
-    news('left', p);
+    if (S.phase === 'lobby'){ S.players = S.players.filter(x => x !== p); news('left', p); push(); return }
+    // Départ volontaire en pleine partie : ses cartes sont défaussées, sans perte de vie.
+    p.hand = []; p.ready = true;
+    news('left', p); afterDiscard();
+  }
+  // Après une défausse : niveau terminé s'il ne reste plus de cartes, sinon on revérifie « Prêt ».
+  function afterDiscard(){
+    if (['ready','countdown','playing'].includes(S.phase) && !cardsLeft()){ clearTimeout(T.cd); S.event = null; levelDone(); push(); return }
     if (S.phase === 'ready') checkReady(); else push();
   }
+  // En partie, l'organisateur peut retirer un joueur parti, ou absent depuis plus de 2 minutes.
+  const removable = p => S.phase === 'lobby' || p.left || (!p.connected && p.offAt && Date.now() - p.offAt >= GRACE);
   function kick(id){
-    const p = byId(id); if (!p || S.phase !== 'lobby') return;
-    clearTimeout(p.lostT);
+    const p = byId(id); if (!p || !removable(p)) return;
+    clearTimeout(p.lostT); clearTimeout(p.graceT);
     if (p.conn){ p.conn.send({t:'refused', why:'L\'organisateur t\'a retiré de la partie.'}); conns.delete(p.conn.id) }
-    S.players = S.players.filter(x => x !== p); news('kick', p); push();
+    S.players = S.players.filter(x => x !== p);
+    if (S.phase === 'lobby'){ news('kick', p); push(); return }
+    news('gone', p); afterDiscard();
   }
   function endGame(){
     if (S.phase === 'lobby') return;
     clearTimeout(T.auto); clearTimeout(T.cd);
     S.phase = 'won'; backToLobby();
   }
+  /* Bouton « Terminer la partie » (ou HOME) : ferme le salon pour tout le monde. */
+  function closeAll(){
+    if (closed) return;
+    closed = true; clearTimeout(T.auto); clearTimeout(T.cd);
+    for (const p of S.players){ clearTimeout(p.lostT); clearTimeout(p.graceT); if (p.connected && p.conn) p.conn.send({t:'closed'}) }
+    store.del(SAVE_KEY); Presence.dismissAll(); Presence.closePanel(); Snd.duck(0);
+    render();
+  }
   function openPlayers(){
     Presence.openPanel({
       note: S.phase === 'lobby' ? 'Le salon reste ouvert : les joueurs arrivent quand ils veulent.'
-        : 'Partie en cours : un joueur déconnecté garde ses cartes et retrouve sa place en revenant.',
+        : 'Partie en cours : un joueur déconnecté garde ses cartes et retrouve sa place en revenant. Après 2 minutes d\'absence, vous pouvez le retirer : ses cartes sont défaussées, sans perte de vie.',
       players: () => S.players.map(p => ({id:p.id, name:p.name, color:p.color, status: p.left ? 'left' : p.connected ? 'on' : 'off', since:p.offAt,
         info: S.phase === 'lobby' ? 'dans le salon' : plural(p.hand.length, 'carte')})),
-      canKick: () => S.phase === 'lobby',
+      canKick: r => { const p = byId(r.id); return !!p && removable(p) },
       onKick: kick,
       onNudge: id => { const p = byId(id); if (p && p.conn) p.conn.send({t:'nudge'}) },
-      actions: S.phase === 'lobby' ? [] : [{label:'Terminer la partie', confirm:'Vraiment terminer ?', cls:'danger', run:endGame}]
+      actions: S.phase === 'lobby' ? [] : [{label:'↩ Arrêter et revenir au salon', confirm:'Vraiment revenir au salon ?', cls:'danger', run:endGame}]
     });
   }
   function onOpen(c){
@@ -723,6 +752,10 @@ function startHost(saved){
       p.connected = false; p.conn = null; p.offAt = Date.now();
       clearTimeout(p.lostT);
       p.lostT = setTimeout(() => { if (!p.connected && !p.left && S.players.includes(p)){ p.lostShown = true; news('lost', p) } }, 4000);
+      clearTimeout(p.graceT);
+      if (S.phase !== 'lobby') p.graceT = setTimeout(() => {
+        if (!p.connected && !p.left && S.players.includes(p) && S.phase !== 'lobby'){ p.absent = true; Presence.event('absent', p.name); Presence.refresh() }
+      }, GRACE + 100);
       if (S.phase === 'ready') checkReady(); else push();
     }
   }
@@ -737,11 +770,13 @@ function startHost(saved){
         cd:S.phase === 'countdown' ? Math.max(0, S.cdEnd - now) : 0, auto:S.phase === 'levelWon' && S.autoEnd ? Math.max(0, S.autoEnd - now) : 0,
         hand:p.hand, ready:p.ready, name:p.name, color:p.color, players:pub, event:S.event, total:S.players.filter(o => o.connected).length});
     }
-    if (S.phase !== 'lobby') store.set(SAVE_KEY, JSON.stringify({code, t:now, S:{...S, newCard:false, players:S.players.map(({conn, lostT, ...q}) => q)}}));
+    if (S.phase !== 'lobby') store.set(SAVE_KEY, JSON.stringify({code, t:now, S:{...S, newCard:false, players:S.players.map(({conn, lostT, graceT, ...q}) => q)}}));
     render();
   }
 
   function render(){
+    if (closed){ Presence.endedScreen($app, true, () => { location.href = location.pathname + (LOCAL ? '?local' : '') }); return }
+    Presence.dock({busy: () => S.players.length > 0, onEnd: closeAll, lobby: S.phase === 'lobby'});
     const brk = S.lives < fx.lives; fx.lives = S.lives;
     Snd.duck({playing:.55, countdown:.3, won:.25, lost:.25, levelWon:.7}[S.phase] || 1);
     const ctl = `<div class="ctl">
@@ -877,10 +912,11 @@ function startPlayer(code){
   function connect(){
     if (link) link.end();
     clearTimeout(waitT); clearTimeout(retryT);
-    status = everIn ? 'lost' : 'connecting'; render();
+    if (status !== 'waiting'){ status = everIn ? 'lost' : 'connecting'; render() }
     waitT = setTimeout(() => {
       if (status === 'in') return;
       if (link) link.end(); link = null;
+      if (status === 'waiting'){ retryT = setTimeout(connect, 8000); return }
       if (everIn){ status = 'lost'; render(); retryT = setTimeout(connect, 3000) }
       else { status = 'error'; err = 'Aucune partie avec le code ' + code + '. Vérifie le code affiché sur la télé.'; render() }
     }, 9000);
@@ -890,7 +926,12 @@ function startPlayer(code){
   }
   function onMsg(m){
     if (!m || typeof m !== 'object') return;
-    if (m.t === 'refused'){ if (link) link.end(); link = null; clearTimeout(waitT); status = 'error'; err = m.why; render(); return }
+    if (m.t === 'refused'){
+      if (link) link.end(); link = null; clearTimeout(waitT); clearTimeout(retryT);
+      if (m.wait){ status = 'waiting'; err = m.why; render(); retryT = setTimeout(connect, 8000); return }   // on réessaie jusqu'à l'ouverture du salon
+      status = 'error'; err = m.why; render(); return
+    }
+    if (m.t === 'closed'){ if (link) link.end(); link = null; send = null; clearTimeout(waitT); clearTimeout(retryT); store.del('chut-left'); status = 'closed'; render(); return }
     if (m.t === 'who'){ if (send) send({t:'join', id:myId, name}); return }
     if (m.t === 'news'){ if (status === 'in') Presence.toast(m.txt); return }
     if (m.t === 'nudge'){ Presence.nudged(); return }
@@ -928,6 +969,7 @@ function startPlayer(code){
   }
   function render(){
     clearInterval(cdT);
+    if (status === 'closed'){ Presence.endedScreen($app, false); return }
     if (status === 'left'){
       Presence.leftScreen($app, () => { hasLeft = false; store.del('chut-left'); connect() });
       return;
@@ -944,6 +986,7 @@ function startPlayer(code){
       $app.querySelector('#f').onsubmit = e => { e.preventDefault(); Snd.init(); name = n.value.trim().slice(0,14); if (!name) return; store.set('chut-name', name); connect() };
       return;
     }
+    if (status === 'waiting'){ Presence.waitScreen($app, 'Partie en cours…', err); return }
     if (status === 'connecting' || !st){
       $app.innerHTML = `<div class="screen ph"><div class="zone"><h1 class="logo" style="font-size:56px">${logo().replace('class="logo"','')}</h1><p class="dim shh">Connexion à la table ${esc(code)}…</p></div></div>`;
       return;
@@ -1010,7 +1053,7 @@ function startPlayer(code){
   }
   if (hasLeft){ status = 'left'; render() } else if (name) connect(); else render();
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible' || status === 'form' || status === 'error' || status === 'left') return;
+    if (document.visibilityState !== 'visible' || status === 'form' || status === 'error' || status === 'left' || status === 'closed') return;
     if (status === 'lost') connect(); else if (send) send({t:'join', id:myId, name});
   });
 }

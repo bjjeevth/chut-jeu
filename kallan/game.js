@@ -32,9 +32,11 @@ const AUDIO = window.KALLAN_AUDIO || {};
 const $app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let PHONE = false, LANG = 'both';           // préférence de langue (téléphone)
+let MODEFR = false;                          // réglage de l'organisateur : « Français uniquement »
+/* Menus et boutons restent en français (voir style.css) ; le tamoul sert au contenu du jeu. */
 const bi = (fr, ta, cls='') => {
-  if (PHONE && LANG === 'fr') return `<span class="bi ${cls}"><span class="fr">${fr}</span></span>`;
-  if (PHONE && (LANG === 'ta' || LANG === 'tav')) return `<span class="bi ${cls}"><span class="fr">${ta}</span></span>`;
+  if (MODEFR || (PHONE && LANG === 'fr')) return `<span class="bi ${cls}"><span class="fr">${fr}</span></span>`;
+  if (PHONE && (LANG === 'ta' || LANG === 'tav')) return `<span class="bi ${cls} only-ta"><span class="fr">${ta}</span><span class="navfr">${fr}</span></span>`;
   return `<span class="bi ${cls}"><span class="fr">${fr}</span><span class="ta">${ta}</span></span>`;
 };
 const store = {
@@ -49,7 +51,7 @@ const pick = a => a[Math.floor(Math.random()*a.length)];
 const logo = (small) => `<span class="logo"><span class="k">Kallan !</span>${small ? '' : '<span class="t">கள்ளன்</span>'}</span>`;
 const avatar = (p, extra='', style='') => `<div class="pl ${extra}" style="--c:${p.color};${style}"><div class="av">${p.av}</div><div class="nm">${esc(p.name)}</div></div>`;
 const sky = s => { document.body.dataset.sky = s };
-const wordCard = (w, who='') => w ? `<div class="word enter"><span class="e">${w.e}</span><span class="fr">${esc(w.fr)}</span><span class="ta">${esc(w.ta)}</span><span class="ro">${esc(w.ro)}</span>${who ? `<span class="who">${who}</span>` : ''}</div>` : '';
+const wordCard = (w, who='') => w ? `<div class="word enter"><span class="e">${w.e}</span><span class="fr">${esc(w.fr)}</span><span class="ta">${esc(w.ta)}</span><span class="ro rom">${esc(w.ro)}</span>${who ? `<span class="who">${who}</span>` : ''}</div>` : '';
 
 /* ---------- Règles des rôles ---------- */
 function recommend(n){
@@ -354,7 +356,7 @@ async function startHost(resumeCode){
   const saved = resumeCode ? store.json('kallan-host', null) : null;
   const code = resumeCode || Array.from({length:4}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
   history.replaceState(null, '', '?tv=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : ''));
-  const DEFAULT_SET = {themes:['maison'], surprise:false, diff:'moyen', auto:true, under:1, white:0, clue:30, talk:90, vote:30, win:'parity', wwin:'solo'};
+  const DEFAULT_SET = {lang:'bi', themes:['maison'], surprise:false, diff:'moyen', auto:true, under:1, white:0, clue:30, talk:90, vote:30, win:'parity', wwin:'solo'};
   let S = {
     phase:'lobby', seq:0, round:0, players:[], set:{...DEFAULT_SET, ...store.json('kallan-set', {})},
     pair:null, order:[], turn:0, votes:{}, cands:[], tie:false, luck:false, elim:null, lastVotes:{},
@@ -364,12 +366,14 @@ async function startHost(resumeCode){
     S = saved.S; S.players.forEach(p => { p.connected = false; p.conn = null });
   }
   const conns = new Map();
+  const waiters = new Set();          // téléphones arrivés pendant la partie (annoncés une seule fois)
+  let closed = false;                 // salon fermé par « Terminer la partie »
   const hostKP = await genKP(), hostPub = await pubOf(hostKP);
   let netOk = false, netErr = '', voiceOn = store.get('kallan-voice') !== '0', lastKey = '', modal = null, firstRender = true;
   let custom = store.json('kallan-custom', []), recent = store.json('kallan-recent', []), hist = store.json('kallan-history', []);
   const needTap = !!saved;
 
-  const joinUrl = () => location.origin + location.pathname + '?p=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : '');
+  const joinUrl = () => location.origin + location.pathname + '?p=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : '') + (S.set.lang === 'fr' ? '&fr' : '');
   const byId = id => S.players.find(p => p.id === id);
   const alive = () => S.players.filter(p => p.alive);
   const chef = () => S.players.find(p => p.connected) || null;
@@ -387,10 +391,10 @@ async function startHost(resumeCode){
     else if (ph === 'guessres'){ S.guess.ok ? finish(S.set.wwin === 'team' ? 'bad' : 'white') : afterElim() }
   }
   setInterval(() => { if (S.end && Date.now() >= S.end){ S.end = 0; onTimeout() } }, 150);
-  const say = (fr, ta) => { if (voiceOn) speakParts([[fr,'fr'],[ta,'ta']]) };
+  const say = (fr, ta) => { if (voiceOn) speakParts(MODEFR ? [[fr,'fr']] : [[fr,'fr'],[ta,'ta']]) };
   const persist = () => {
     try {
-      const copy = JSON.parse(JSON.stringify(S, (k,v) => k === 'conn' || k === 'lostT' ? undefined : v));
+      const copy = JSON.parse(JSON.stringify(S, (k,v) => k === 'conn' || k === 'lostT' || k === 'graceT' ? undefined : v));
       store.set('kallan-host', JSON.stringify({code, t:Date.now(), S:copy}));
     } catch(e){}
   };
@@ -416,6 +420,7 @@ async function startHost(resumeCode){
       st[k] = Math.max(0, Math.min(k === 'under' ? 8 : 4, st[k] + (v > 0 ? 1 : -1)));
     }
     else if (k === 'win' && (v === 'parity' || v === 'last')) st.win = v;
+    else if (k === 'lang' && (v === 'fr' || v === 'bi')) st.lang = v;
     else if (k === 'wwin' && (v === 'solo' || v === 'team')) st.wwin = v;
     else if (TIMES[k] && TIMES[k].includes(+v)) st[k] = +v;
     else return;
@@ -452,15 +457,19 @@ async function startHost(resumeCode){
     say(S.round === 1 ? 'Le jour se lève ! Chacun son tour, donnez un indice sur votre mot.' : 'Nouveau tour d\'indices !',
         S.round === 1 ? 'விடிந்துவிட்டது! ஒவ்வொருவராக உங்கள் சொல்லைப் பற்றி ஒரு குறிப்பு சொல்லுங்கள்.' : 'புதிய சுற்று!');
     const s0 = S.seq; setTimeout(() => { if (S.seq === s0) announceTurn() }, 2600);
-    timer(secs(S.set.clue) + 2600);
+    timer(turnTime() + 2600);
     push();
   }
   function announceTurn(){ const p = byId(S.order[S.turn]); if (p && S.phase === 'clues'){ SFX.turn(); say('À ' + p.name, p.name + ', உங்கள் முறை') } }
+  // Un joueur déconnecté n'a que 30 secondes pour son indice : il ne bloque pas la partie.
+  const ABSENT_TURN = 30;
+  const turnTime = () => { const p = byId(S.order[S.turn]); return secs(p && !p.connected ? Math.min(ABSENT_TURN, S.set.clue) : S.set.clue) };
   function nextTurn(seq){
     if (S.phase !== 'clues' || seq !== S.seq) return;    // déjà avancé : on ignore
     S.turn++; bump();
+    while (S.turn < S.order.length && !(byId(S.order[S.turn]) || {}).alive) S.turn++;   // joueur sorti entre-temps
     if (S.turn >= S.order.length){ startTalk(); return }
-    timer(secs(S.set.clue)); announceTurn(); push();
+    timer(turnTime()); announceTurn(); push();
   }
   function startTalk(){
     S.phase = 'talk'; bump(); timer(secs(S.set.talk));
@@ -597,19 +606,49 @@ async function startHost(resumeCode){
     for (const o of S.players) if (o !== p && o.connected && o.conn) sendTo(o.conn, {t:'news', txt});
     Presence.refresh();
   }
+  const inGame = () => S.phase !== 'lobby' && S.phase !== 'end';
   function leave(p){
-    clearTimeout(p.lostT);
+    clearTimeout(p.lostT); clearTimeout(p.graceT);
     if (p.conn) conns.delete(p.conn.id);
     p.connected = false; p.conn = null; p.left = true; p.offAt = Date.now();
-    if (S.phase === 'lobby' || S.phase === 'end') S.players = S.players.filter(x => x !== p);
-    news('left', p);
-    if (S.phase === 'reveal' && S.players.every(x => x.seen || !x.connected)) startClues(); else push();
+    if (!inGame()){ S.players = S.players.filter(x => x !== p); news('left', p); push(); return }
+    if (p.alive) out(p, 'a quitté la partie'); else { news('left', p); push() }
   }
+  /* Un joueur qui quitte (ou est retiré) en pleine partie est éliminé : son rôle est révélé et la victoire recalculée. */
+  function out(p, what){
+    p.alive = false;
+    const r = ROLES[p.role] || ROLES.good;
+    Presence.announce(`<span>🚪</span><span><b>${Presence.esc(p.name)}</b> ${what}. C'était : <b>${r.e} ${r.fr}</b>.</span>`, 'left');
+    const txt = `${p.name} ${what}. C'était : ${r.e} ${r.fr}.`;
+    for (const o of S.players) if (o !== p && o.connected && o.conn) sendTo(o.conn, {t:'news', txt});
+    // Tour d'indices, vote et devinette ne doivent pas l'attendre.
+    if (S.phase === 'vote'){
+      delete S.votes[p.id];
+      for (const v in S.votes) if (S.votes[v] === p.id) delete S.votes[v];   // ces joueurs revotent
+      S.cands = S.cands.filter(c => c !== p.id);
+    }
+    if (S.phase === 'guess' && S.elim && S.elim.id === p.id){ doGuess(-1); return }
+    const w = ['reveal','clues','talk','vote'].includes(S.phase) ? winnerNow() : null;
+    if (w){ finish(w); return }
+    if (S.phase === 'reveal' && S.players.every(x => x.seen || !x.connected)){ startClues(); return }
+    if (S.phase === 'clues' && S.order[S.turn] === p.id){ timer(0); nextTurn(S.seq); return }
+    if (S.phase === 'vote'){
+      if (S.cands.length < 2){ S.tie = false; S.phase = 'talk'; startVote(); return }   // revote entre tous les joueurs en jeu
+      const voters = alive().filter(x => x.connected && S.cands.some(c => c !== x.id));
+      if (voters.length && voters.every(x => S.votes[x.id])){ timer(0); tally(); return }
+    }
+    bump(); push();
+  }
+  // En partie, l'organisateur peut retirer un joueur parti, ou absent depuis plus de 2 minutes.
+  const GRACE = 120000;
+  const removable = p => !inGame() || p.left || (!p.connected && p.offAt && Date.now() - p.offAt >= GRACE);
   function kick(id){
-    const p = byId(id); if (!p || (S.phase !== 'lobby' && S.phase !== 'end')) return;
-    clearTimeout(p.lostT);
+    const p = byId(id); if (!p || !removable(p)) return;
+    clearTimeout(p.lostT); clearTimeout(p.graceT);
     if (p.conn){ sendTo(p.conn, {t:'refused', why:'L\'organisateur t\'a retiré de la partie.', ta:''}); conns.delete(p.conn.id) }
-    S.players = S.players.filter(x => x !== p); news('kick', p); push();
+    if (!inGame()){ S.players = S.players.filter(x => x !== p); news('kick', p); push(); return }
+    p.left = true; p.connected = false; p.conn = null;
+    if (p.alive) out(p, 'a été retiré de la partie'); else { news('kick', p); push() }
   }
   function endGame(){
     if (S.phase === 'lobby' || S.phase === 'end') return;
@@ -618,17 +657,27 @@ async function startHost(resumeCode){
     S.players.forEach(p => { p.alive = true; p.role = null; p.seen = false });
     S.elim = null; S.guess = null; S.votes = {}; S.phase = 'lobby'; bump(); push();
   }
+  /* Bouton « Terminer la partie » (ou HOME) : ferme le salon pour tout le monde. */
+  function closeAll(){
+    if (closed) return;
+    closed = true; timer(0);
+    for (const p of S.players){ clearTimeout(p.lostT); clearTimeout(p.graceT); if (p.connected && p.conn) sendTo(p.conn, {t:'closed'}) }
+    store.del('kallan-host'); Presence.dismissAll(); Presence.closePanel();
+    try { speechSynthesis.cancel() } catch(e){}
+    try { if (musicBus) musicBus.gain.value = 0 } catch(e){}
+    render();
+  }
   function openPlayers(){
     const inGame = S.phase !== 'lobby' && S.phase !== 'end';
     Presence.openPanel({
-      note: inGame ? 'Partie en cours : un joueur déconnecté garde son rôle et son mot, et retrouve sa place en revenant. Il ne bloque ni les indices ni le vote.'
+      note: inGame ? 'Partie en cours : un joueur déconnecté garde son rôle et son mot, et retrouve sa place en revenant. Il ne bloque ni les indices (30 s pour son tour) ni le vote. Après 2 minutes d\'absence, vous pouvez le retirer : il est éliminé et son rôle est révélé.'
         : 'Le salon reste ouvert : les joueurs arrivent quand ils veulent.',
       players: () => S.players.map(p => ({id:p.id, name:p.name, av:p.av, color:p.color, status: p.left ? 'left' : p.connected ? 'on' : 'off', since:p.offAt,
         info: inGame ? (p.alive ? 'en jeu' : 'éliminé') : 'dans le salon'})),
-      canKick: () => !inGame,
+      canKick: r => { const p = byId(r.id); return !!p && removable(p) },
       onKick: kick,
       onNudge: id => { const p = byId(id); if (p && p.conn) sendTo(p.conn, {t:'nudge'}) },
-      actions: inGame ? [{label:'Terminer la partie', confirm:'Vraiment terminer ?', cls:'danger', run:endGame}] : []
+      actions: inGame ? [{label:'↩ Arrêter et revenir au salon', confirm:'Vraiment revenir au salon ?', cls:'danger', run:endGame}] : []
     });
   }
   /* --- Messages des téléphones (chiffrés après la poignée de main) --- */
@@ -660,11 +709,18 @@ async function startHost(resumeCode){
     onMsg(c, m);
   }
   function onMsg(c, m){
+    if (closed){ sendTo(c, {t:'closed'}); return }          // salon fermé par l'organisateur
     if (m.t === 'join'){
       const name = String(m.name||'').trim().slice(0,14);
       let p = byId(String(m.id||'')), ev = null;
       if (!p){
-        if (S.phase !== 'lobby' && S.phase !== 'end'){ sendTo(c, {t:'refused', why:'Une partie est en cours. Attendez la fin pour rejoindre.', ta:'விளையாட்டு நடக்கிறது. முடியும் வரை காத்திருங்கள்.'}); return }
+        if (S.phase !== 'lobby' && S.phase !== 'end'){
+          // Arrivée tardive : le téléphone patiente et entre tout seul dans le salon de la prochaine partie.
+          sendTo(c, {t:'refused', wait:true, why:'Une partie est en cours. Tu entreras automatiquement dans le salon de la prochaine partie.', ta:'விளையாட்டு நடக்கிறது. அடுத்த விளையாட்டில் தானாகச் சேர்வீர்கள்.'});
+          const wid = String(m.id || '');
+          if (wid && !waiters.has(wid)){ waiters.add(wid); Presence.event('wait', name || 'Un joueur') }
+          return;
+        }
         if (S.players.length >= MAX_PLAYERS){ sendTo(c, {t:'refused', why:`La partie est pleine (${MAX_PLAYERS} joueurs maximum).`, ta:`இடம் இல்லை (அதிகபட்சம் ${MAX_PLAYERS} பேர்).`}); return }
         const usedC = S.players.map(x => x.color);
         p = {id:String(m.id||uid()), color:COLORS.find(x => !usedC.includes(x)) || COLORS[S.players.length % COLORS.length], alive:true, score:0, gain:0};
@@ -675,7 +731,7 @@ async function startHost(resumeCode){
       if (!av) av = AVATARS.find(a => a.e === p.av) || AVATARS.find(a => !usedA.includes(a.e)) || AVATARS[0];
       p.av = av.e; p.name = name || av.fr;
       if (p.conn && p.conn !== c) conns.delete(p.conn.id);
-      clearTimeout(p.lostT); p.lostShown = false; p.left = false; p.offAt = 0;
+      clearTimeout(p.lostT); clearTimeout(p.graceT); p.lostShown = false; p.left = false; p.offAt = 0;
       p.connected = true; p.conn = c; conns.set(c.id, p.id);
       if (ev) news(ev, p);
       push(); return;
@@ -690,6 +746,10 @@ async function startHost(resumeCode){
       p.connected = false; p.offAt = Date.now();
       clearTimeout(p.lostT);
       p.lostT = setTimeout(() => { if (!p.connected && !p.left && S.players.includes(p)){ p.lostShown = true; news('lost', p) } }, 4000);
+      clearTimeout(p.graceT);
+      if (inGame()) p.graceT = setTimeout(() => { if (!p.connected && !p.left && S.players.includes(p) && inGame()){ Presence.event('absent', p.name); Presence.refresh() } }, GRACE + 100);
+      // C'était son tour d'indice : il ne lui reste que 30 secondes.
+      if (S.phase === 'clues' && S.order[S.turn] === p.id && S.end){ S.end = Math.min(S.end, Date.now() + secs(ABSENT_TURN)); S.total = Math.min(S.total, secs(ABSENT_TURN)) }
       if (S.phase === 'reveal' && S.players.every(x => x.seen || !x.connected)) startClues(); else push();
     }
   }
@@ -727,6 +787,9 @@ async function startHost(resumeCode){
     return `<div class="phases">${PHASES.map((x,i) => `<span class="${i === idx ? 'on' : i < idx ? 'done' : ''}">${x[1]} ${x[2]}</span>`).join('')}</div>`;
   }
   function render(){
+    if (closed){ document.querySelectorAll('.rain').forEach(r => r.remove()); Presence.endedScreen($app, true, () => { location.href = location.pathname + (LOCAL ? '?local' : '') + (FAST ? (LOCAL ? '&' : '?') + 'fast' : '') }); return }
+    Presence.dock({busy: () => S.players.length > 0, onEnd: closeAll, lobby: S.phase === 'lobby' || S.phase === 'end'});
+    MODEFR = S.set.lang === 'fr'; document.body.classList.toggle('mode-fr', MODEFR);
     const key = S.phase + '|' + S.seq;
     const still = key === lastKey; lastKey = key;
     if (!still && S.phase !== 'elim') document.querySelectorAll('.rain').forEach(r => r.remove());
@@ -887,6 +950,8 @@ function configHTML(st, n, nCustom, tv){
   const tlabel = v => v < 60 || v % 60 ? v + ' s' : v/60 + ' min';
   const step = k => `<div class="step"><span class="lab"><span class="e">${ROLES[k].e}</span>${bi(ROLES[k].fr, ROLES[k].ta)}</span><span class="ctl"><button data-a="set" data-k="${k}" data-v="-1" aria-label="moins">−</button><b>${v[k]}</b><button data-a="set" data-k="${k}" data-v="1" aria-label="plus">+</button></span></div>`;
   const themesBlock = `<div class="panel cfg">
+      <h3>🌐 Langue de la partie</h3>
+      ${seg('lang', [['bi', '🗣️ Bilingue français-tamoul'], ['fr', '🇫🇷 Français uniquement']])}
       <h3>🎨 ${bi('Thèmes (un ou plusieurs)', 'தலைப்புகள்')}</h3>
       <div class="themes">${themes.map(t => { const on = !st.surprise && st.themes.includes(t.id); return `<button class="theme ${on ? 'on' : ''}" data-a="set" data-k="theme" data-v="${t.id}">${on ? '<span class="chk">✔</span>' : ''}<span class="e">${t.e}</span>${esc(t.fr)}<span class="ta">${esc(t.ta)}</span></button>` }).join('')}
         <button class="theme sur ${st.surprise ? 'on' : ''}" data-a="set" data-k="surprise" data-v="1"><span class="e">🎁</span>Surprise<span class="ta">ஆச்சரியம்</span></button></div>
@@ -922,6 +987,7 @@ function configHTML(st, n, nCustom, tv){
 async function startPlayer(code){
   code = code.toUpperCase();
   PHONE = true; document.body.classList.add('phone');
+  if (params.has('fr')){ MODEFR = true; document.body.classList.add('mode-fr') }   // lien du QR code en « Français uniquement »
   const myId = store.get('kallan-id') || uid(); store.set('kallan-id', myId);
   let name = store.get('kallan-name') || '', av = store.get('kallan-av') || '';
   LANG = store.get('kallan-lang') || 'both';
@@ -938,10 +1004,12 @@ async function startPlayer(code){
   const join = () => { if (send) send({t:'join', id:myId, name, av, pub:myPub}) };
   function connect(){
     if (link) link.end();
-    if (status !== 'lost') status = 'connecting';
+    if (status !== 'lost' && status !== 'waiting') status = 'connecting';
     key = null; render();
-    clearTimeout(waitT);
-    waitT = setTimeout(() => { if (!st || status === 'connecting'){ if (link) link.end(); link = null; status = 'error'; err = 'Aucune partie avec le code ' + code + '. Vérifiez le code sur la télé.'; errTa = 'இந்தக் குறியீட்டில் விளையாட்டு இல்லை. டிவியில் பாருங்கள்.'; render() } }, 10000);
+    clearTimeout(waitT); clearTimeout(retryT);
+    waitT = setTimeout(() => {
+      if (status === 'waiting'){ if (link) link.end(); link = null; retryT = setTimeout(connect, 8000); return }
+      if (!st || status === 'connecting'){ if (link) link.end(); link = null; status = 'error'; err = 'Aucune partie avec le code ' + code + '. Vérifiez le code sur la télé.'; errTa = 'இந்தக் குறியீட்டில் விளையாட்டு இல்லை. டிவியில் பாருங்கள்.'; render() } }, 10000);
     link = makeClient(code, onRaw, s => { send = s; join() },
       () => { if (status === 'in'){ status = 'lost'; render(); clearTimeout(retryT); retryT = setTimeout(connect, 2500) } });
     store.set('kallan-code', code);
@@ -954,13 +1022,20 @@ async function startPlayer(code){
     if (!kp) onMsg(m);               // appareil sans chiffrement disponible
   }
   function onMsg(m){
+    if (m.t === 'closed'){ if (link) link.end(); link = null; send = null; clearTimeout(waitT); clearTimeout(retryT); store.del('kallan-left'); store.del('kallan-code'); status = 'closed'; render(); return }
     if (m.t === 'news'){ if (status === 'in') Presence.toast(m.txt); return }
     if (m.t === 'nudge'){ Presence.nudged(); return }
-    if (m.t === 'refused'){ if (link) link.end(); link = null; status = 'error'; err = m.why; errTa = m.ta || ''; render(); return }
+    if (m.t === 'refused'){
+      if (link) link.end(); link = null; clearTimeout(waitT); clearTimeout(retryT);
+      err = m.why; errTa = m.ta || '';
+      if (m.wait){ status = 'waiting'; render(); retryT = setTimeout(connect, 8000); return }   // on réessaie jusqu'à l'ouverture du salon
+      status = 'error'; render(); return
+    }
     if (m.t !== 'state' || status === 'left') return;
     if (m.pn <= lastPn) return;          // doublon (deux relais) ou message en retard
     lastPn = m.pn;
     clearTimeout(retryT);
+    MODEFR = !!(m.set && m.set.lang === 'fr'); document.body.classList.toggle('mode-fr', MODEFR);
     const prev = st; st = m; status = 'in';
     if (!prev || prev.phase !== m.phase){
       if (m.phase === 'reveal'){ open = false; sel = null }
@@ -981,8 +1056,8 @@ async function startPlayer(code){
   /* Consigne vocale : automatique en mode « tamoul à l'oreille », sinon avec le bouton 🔊 */
   function instr(id, auto){
     const ph = PHRASES[id]; if (!ph) return;
-    if (auto){ if (LANG !== 'tav' || lastSpoken === id + (st && st.seq)) return; lastSpoken = id + (st && st.seq) }
-    if (LANG === 'fr') speakParts([[ph[0], 'fr']], true); else sayTa(ph[1]);
+    if (auto){ if (LANG !== 'tav' || MODEFR || lastSpoken === id + (st && st.seq)) return; lastSpoken = id + (st && st.seq) }
+    if (LANG === 'fr' || MODEFR) speakParts([[ph[0], 'fr']], true); else sayTa(ph[1]);
   }
   const listenBtn = id => `<button class="ghost" data-listen="${id}" style="min-height:44px;font-size:17px">🔊 ${bi('Écouter la consigne', 'அறிவுரையைக் கேள்')}</button>`;
 
@@ -991,8 +1066,8 @@ async function startPlayer(code){
     const back = st.white
       ? `<span class="lbl">${bi('Tu es', 'நீ தான்')}</span><span class="e">👻</span><span class="fr">Mister White</span><span class="ta">மிஸ்டர் வைட்</span><span class="ro">${bi('Tu n\'as pas de mot : écoute et devine le mot des autres !', 'உனக்கு சொல் இல்லை: கேட்டு மற்றவர்களின் சொல்லைக் கண்டுபிடி!')}</span>
          <span class="say"><button class="big" data-listen="white">🔊 ${bi('Écouter (tout bas)', 'மெதுவாகக் கேள்')}</button></span>`
-      : `<span class="lbl">${bi('Ton mot', 'உன் சொல்')}</span><span class="e">${w.e}</span><span class="fr">${esc(w.fr)}</span><span class="ta">${esc(w.ta)}</span><span class="ro">« ${esc(w.ro)} »</span>
-         <span class="say"><button class="big" data-say="ta">🔊 ${bi('Écouter', 'கேள்')}</button><button data-say="fr">🔈 FR</button></span>`;
+      : `<span class="lbl">${bi('Ton mot', 'உன் சொல்')}</span><span class="e">${w.e}</span><span class="fr">${esc(w.fr)}</span><span class="ta">${esc(w.ta)}</span><span class="ro rom">« ${esc(w.ro)} »</span>
+         <span class="say">${MODEFR ? `<button class="big" data-say="fr">🔊 Écouter</button>` : `<button class="big" data-say="ta">🔊 ${bi('Écouter', 'கேள்')}</button><button data-say="fr">🔈 FR</button>`}</span>`;
     return `<div class="flipcard ${open ? 'open' : ''} ${st.white ? 'white-card' : ''}" role="button" tabindex="0" id="fc"><div class="in">
       <div class="f"><span class="e">🤫</span><span class="t">${bi('Touche pour voir ton mot', 'உன் சொல்லைப் பார்க்க தொடு')}</span><span class="t" style="font-size:18px">${bi('Cache ton écran !', 'திரையை மறை!')}</span></div>
       <div class="b">${back}</div></div></div>`;
@@ -1006,20 +1081,22 @@ async function startPlayer(code){
     clearTimeout(waitT); clearTimeout(retryT); status = 'left'; st = null; render();
   }
   function render(){
+    if (status === 'closed'){ sky('lobby'); Presence.endedScreen($app, false); return }
     if (status === 'left'){
       sky('lobby');
       Presence.leftScreen($app, () => { store.del('kallan-left'); status = 'connecting'; connect() });
       return;
     }
+    if (status === 'waiting'){ sky('lobby'); Presence.waitScreen($app, 'Partie en cours…', err); return }
     if (status === 'form' || status === 'error'){
       sky('lobby');
       $app.innerHTML = `<div class="screen ph"><div class="top">${logo()}<button class="ghost" data-listen="join" style="min-height:40px;padding:4px 12px">🔊</button></div><main>
         ${status === 'error' ? `<p class="err">${bi(esc(err), esc(errTa))}</p>` : ''}
-        <div class="big" style="font-size:24px">🌐 ${bi('Ma langue', 'என் மொழி')}</div>
+        <div class="big langhd" style="font-size:24px">🌐 ${bi('Ma langue', 'என் மொழி')}</div>
         ${langPicker()}
         <div class="big" style="font-size:24px">${bi('Choisis ton animal', 'உன் விலங்கைத் தேர்ந்தெடு')}</div>
         <div class="avpick">${AVATARS.map(a => `<button type="button" data-av="${a.e}" class="${av === a.e ? 'on' : ''}" aria-label="${a.fr}">${a.e}</button>`).join('')}</div>
-        <input class="name" id="n" maxlength="14" placeholder="Prénom (facultatif) · பெயர்" value="${esc(name)}" autocomplete="off">
+        <input class="name" id="n" maxlength="14" placeholder="${MODEFR ? 'Prénom (facultatif)' : 'Prénom (facultatif) · பெயர்'}" value="${esc(name)}" autocomplete="off">
         <div class="act"><button class="gold" id="go" ${av ? '' : 'disabled'}>▶ ${bi('Jouer', 'விளையாடு')}</button></div>
         <p class="hint">${bi('Partie', 'விளையாட்டு')} <b>${esc(code)}</b></p></main></div>`;
       bindCommon();

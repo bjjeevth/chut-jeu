@@ -71,7 +71,9 @@ h1,h2,h3{margin:0;line-height:1.05}
 .pile .card.new{animation:drop .45s cubic-bezier(.2,1.4,.4,1)}
 @keyframes drop{from{transform:translateY(-60%) scale(1.25) rotate(-12deg);opacity:0}}
 .emptypile{width:100%;height:100%;border-radius:14%;border:4px dashed rgba(255,255,255,.2);display:grid;place-items:center;color:var(--dim);font-size:clamp(16px,1.6vw,24px);text-align:center;padding:12px}
-.banner{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:rgba(59,22,80,.97);animation:fade .3s}
+.banner{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:rgba(59,22,80,.97)}
+.banner.enter{animation:fade .35s}.banner.enter h2{animation:popin .6s cubic-bezier(.2,1.5,.4,1)}.banner.enter .discard .card{animation:popin .5s cubic-bezier(.2,1.5,.4,1) backwards}
+.banner.enter .discard .card:nth-child(2){animation-delay:.1s}.banner.enter .discard .card:nth-child(3){animation-delay:.2s}.banner.enter .discard .card:nth-child(n+4){animation-delay:.3s}
 .banner h2{font-size:clamp(44px,6vw,96px)}
 .banner p{font-size:clamp(20px,2vw,30px);margin:12px 0 0;color:var(--dim)}
 .banner .discard{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
@@ -115,10 +117,64 @@ h1,h2,h3{margin:0;line-height:1.05}
 @keyframes flash{0%,100%{background:var(--bg)}30%{background:#7a1d3d}}
 
 @media(max-width:820px){.lobby{grid-template-columns:minmax(0,1fr)}}
+/* Animations */
+#app{position:relative;z-index:1}
+.bgfx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bgfx span{position:absolute;border-radius:50%;opacity:.13;animation:drift linear infinite alternate}
+.bgfx span.c{border-radius:14%;opacity:.08;border:3px solid var(--card);background:none}
+@keyframes drift{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+@keyframes popin{from{transform:scale(.3);opacity:0}}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.14)}24%{transform:scale(1)}}
+@keyframes breakh{0%{transform:scale(1)}25%{transform:scale(1.5) rotate(-12deg)}50%{transform:scale(.8) rotate(10deg);opacity:1}100%{transform:scale(1);opacity:.22}}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+@keyframes float{50%{transform:translateY(-10px) rotate(-.6deg)}}
+@keyframes breathe{50%{transform:scale(1.04);box-shadow:0 0 0 10px rgba(255,225,77,.18)}}
+@keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-14deg)}90%{transform:rotate(12deg)}95%{transform:rotate(-6deg)}}
+@keyframes deal{from{transform:translateY(80px) rotate(-14deg) scale(.6);opacity:0}}
+@keyframes fly{to{transform:translateY(-70vh) rotate(8deg) scale(.7);opacity:0}}
+@keyframes glow{50%{box-shadow:0 0 22px rgba(255,225,77,.55)}}
+.lives svg:not(.lost){animation:beat 1.6s ease-in-out infinite}
+.lives svg.break{animation:breakh 1s ease-out forwards}
+.logo svg{animation:wiggle 6s ease-in-out infinite;transform-origin:50% 60%}
+.felt.shake{animation:shake .5s}
+.joinbox{animation:float 5s ease-in-out infinite}
+.pop{animation:popin .5s cubic-bezier(.2,1.5,.4,1)}
+.seat.ready{animation:glow 2s ease-in-out infinite}
+.seat.pop{animation:popin .45s cubic-bezier(.2,1.5,.4,1)}
+#ready{animation:breathe 2.2s ease-in-out infinite}
+.hand .card.deal{animation:deal .55s cubic-bezier(.2,1.3,.4,1) backwards}
+.hand .card.fly{animation:fly .35s ease-in forwards}
+.played b{animation:popin .3s backwards}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+.confetti i{position:absolute;top:-24px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+.mus{padding:0;width:52px;height:52px;min-height:0;display:grid;place-items:center;background:var(--bg2);color:var(--txt)}
+.mus svg{width:26px;height:26px}.mus.off{opacity:.5}
+.mus.on svg{animation:beat 2s ease-in-out infinite}
+.tvctl{display:flex;gap:10px}
+.cast{font-size:15px;color:var(--dim);max-width:34em;margin:0 auto}
+.pile{max-width:40vh}.pile .card{--w:min(clamp(160px,18vw,280px),40vh)}
+@media(max-height:520px){
+  .tv{padding:10px 16px;gap:8px}
+  .tv header .logo{font-size:28px}.stat{font-size:18px;gap:14px}.lives svg{width:24px}
+  .mus{width:40px;height:40px}.mus svg{width:20px;height:20px}
+  .felt{min-height:0;border-radius:24px}
+  .table{gap:8px}
+  .seat{padding:6px 12px;font-size:15px;border-radius:16px}.dot{font-size:.8em}
+  .fan .card{--w:20px}
+  .hint{font-size:15px}
+  .banner h2{font-size:34px}.banner p{font-size:16px;margin-top:6px}.banner .discard .card{--w:44px}
+  .played{bottom:6px;font-size:12px}
+  .pile{max-width:30vh}.pile .card{--w:30vh}.felt{padding-bottom:26px}
+  .joinbox{padding:16px;border-radius:24px;gap:16px}.qr{width:min(150px,40vh)}.code{font-size:52px}
+  .who h2{font-size:24px;margin-bottom:8px}.plist{margin-bottom:10px}.pchip{font-size:16px}
+  .lobby{gap:16px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="bgfx" aria-hidden="true"></div>
 <div id="app"><div class="screen home"><h1 class="logo">Chut !</h1><p>Chargement…</p></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -142,9 +198,94 @@ const store = {
 };
 const uid = () => Math.random().toString(36).slice(2,10);
 const LOGO_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ff5c8a"/><rect x="17" y="8" width="6" height="24" rx="3" fill="#fff7ee"/><path d="M9 22q11 7 22 0" stroke="#2b0f3a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
-const logo = () => `<span class="logo">${LOGO_SVG}Chut !</span>`;
-const heart = lost => `<svg viewBox="0 0 24 22" class="${lost?'lost':''}"><path d="M12 21C5 15 1 11.5 1 6.8 1 3.5 3.6 1 6.7 1c2.1 0 4 1.2 5.3 3 1.3-1.8 3.2-3 5.3-3C20.4 1 23 3.5 23 6.8 23 11.5 19 15 12 21z" fill="#ff5c8a"/></svg>`;
-const hearts = n => `<div class="lives" aria-label="${n} vies">${[0,1,2].map(i=>heart(i>=n)).join('')}</div>`;
+const logo = () => `<span class="logo">${LOGO_SVG.replace('<svg ', `<svg style="${phase(6000)}" `)}Chut !</span>`;
+const heart = (lost, brk) => `<svg viewBox="0 0 24 22" class="${lost?'lost':''} ${brk?'break':''}" style="${lost?'':phase(1600)}"><path d="M12 21C5 15 1 11.5 1 6.8 1 3.5 3.6 1 6.7 1c2.1 0 4 1.2 5.3 3 1.3-1.8 3.2-3 5.3-3C20.4 1 23 3.5 23 6.8 23 11.5 19 15 12 21z" fill="#ff5c8a"/></svg>`;
+const hearts = (n, brk) => `<div class="lives" aria-label="${n} vies">${[0,1,2].map(i=>heart(i>=n, brk && i===n)).join('')}</div>`;
+const phase = ms => `animation-delay:-${(performance.now() % ms)/1000}s`; // garde les animations en boucle sans à-coup
+function confetti(n){
+  const box = document.createElement('div'); box.className = 'confetti';
+  const cols = ['#ff5c8a','#ffe14d','#7ee0ff','#b8f27a','#fff7ee','#f7a8ff'];
+  for (let i = 0; i < n; i++){
+    const p = document.createElement('i');
+    p.style.cssText = `left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()-.5)*260}px;--r:${Math.random()*900-450}deg;animation-delay:${Math.random()*.6}s;animation-duration:${2+Math.random()*1.5}s`;
+    box.append(p);
+  }
+  document.body.append(box); setTimeout(() => box.remove(), 4500);
+}
+(() => {
+  const fx = document.querySelector('.bgfx'), cols = ['#ff5c8a','#ffe14d','#7ee0ff','#ff5c8a','#f7a8ff'];
+  let h = '';
+  for (let i = 0; i < 9; i++){
+    const c = i > 5, sz = c ? 70 + Math.random()*50 : 120 + Math.random()*260;
+    h += `<span class="${c ? 'c' : ''}" style="width:${sz}px;height:${c ? sz*1.4 : sz}px;left:${Math.random()*95}%;top:${Math.random()*90}%;background:${c ? 'none' : cols[i%5]};--dx:${(Math.random()-.5)*300}px;--dy:${(Math.random()-.5)*240}px;--r:${(Math.random()-.5)*90}deg;animation-duration:${22+Math.random()*20}s;${c ? '' : 'filter:blur(30px)'}"></span>`;
+  }
+  fx.innerHTML = h;
+})();
+
+/* ---------- Écran toujours allumé + plein écran ---------- */
+let wake = null;
+async function keepAwake(){
+  try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wake){ wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null) } } catch(e){}
+}
+document.addEventListener('visibilitychange', keepAwake);
+function fullscreen(){
+  const d = document.documentElement, fs = document.fullscreenElement || document.webkitFullscreenElement;
+  try {
+    if (fs) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const r = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (r && r.catch) r.catch(() => {}); try { screen.orientation.lock('landscape').catch(() => {}) } catch(e){} }
+  } catch(e){}
+}
+const FS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+
+/* ---------- Musique de fond douce (générée, aucune piste à télécharger) ---------- */
+const Music = (() => {
+  let ctx, master, bus, timer, step = 0, level = .5;
+  let on = store.get('chut-music') !== 'off';
+  const CH = [[48,55,64,71],[45,52,60,67],[41,48,57,64],[43,50,55,62]];   // Do7M, Lam7, Fa7M, Sol
+  const BELL = [72,74,76,79,81,84];
+  const hz = m => 440 * 2 ** ((m-69)/12);
+  function voice(m, t, d, type, vol, det){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = hz(m); o.detune.value = det || 0;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 2.2);
+    g.gain.setValueAtTime(vol, t + d - 2.5); g.gain.linearRampToValueAtTime(0, t + d);
+    o.connect(g).connect(bus); o.start(t); o.stop(t + d + .1);
+  }
+  function bell(m, t){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = hz(m);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.035, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + 3);
+    o.connect(g).connect(bus); o.start(t); o.stop(t + 3.1);
+  }
+  function tick(){
+    const t = ctx.currentTime + .1, ch = CH[step % 4];
+    ch.forEach(m => { voice(m, t, 9.5, 'sine', .035); voice(m, t, 9.5, 'triangle', .012, 7) });
+    voice(ch[0] - 12, t, 9.5, 'sine', .05);
+    for (let k = 0; k < 4; k++) if (Math.random() < .55) bell(BELL[Math.floor(Math.random()*BELL.length)], t + k*2 + Math.random()*.4);
+    step++;
+  }
+  return {
+    get on(){ return on },
+    start(){
+      if (ctx) return;
+      try {
+        ctx = actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+        master = ctx.createGain(); master.gain.value = on ? level : 0;
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600;
+        const dl = ctx.createDelay(); dl.delayTime.value = .48;
+        const fb = ctx.createGain(); fb.gain.value = .32;
+        bus = ctx.createGain();
+        bus.connect(lp); bus.connect(dl); dl.connect(fb).connect(dl); dl.connect(lp);
+        lp.connect(master).connect(ctx.destination);
+        tick(); timer = setInterval(tick, 8000);
+      } catch(e){}
+    },
+    toggle(){ on = !on; store.set('chut-music', on ? 'on' : 'off'); if (master) master.gain.setTargetAtTime(on ? level : 0, ctx.currentTime, .4) },
+    volume(v){ if (v === level) return; level = v; if (master && on) master.gain.setTargetAtTime(v, ctx.currentTime, 1.2) }
+  };
+})();
+const MUS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg>';
+
 const card = (n, cls='') => `<div class="card ${cls}" data-n="${n}">${n}</div>`;
 const back = (cls='') => `<div class="card back ${cls}"><span></span></div>`;
 
@@ -232,6 +373,8 @@ const SFX = {
    ÉCRAN TV (hôte) : garde l'état de la partie
    ================================================================ */
 function startHost(){
+  Music.start(); keepAwake();
+  const fx = {lives:LIVES, seen:new Set(), banner:'', ready:new Set(), cheer:''};
   let code = Array.from({length:4}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
   const S = { phase:'lobby', level:0, maxLevel:0, lives:LIVES, pile:[], players:[], event:null, newCard:false };
   const conns = new Map(); // conn.id -> player id
@@ -341,11 +484,15 @@ function startHost(){
   }
 
   function render(){
+    const brk = S.lives < fx.lives; fx.lives = S.lives;
+    const mus = `<button class="mus ${Music.on ? 'on' : 'off'}" id="mus" aria-label="Musique ${Music.on ? 'activée' : 'coupée'}" title="Musique">${MUS_SVG}</button>`;
+    Music.volume(S.phase === 'playing' ? .28 : .5);
     const head = `<header>${logo()}<div class="stat">${S.phase === 'lobby' ? '' :
-      `<span>Niveau ${S.level} <span class="dim">/ ${S.maxLevel}</span></span>${hearts(S.lives)}`}</div></header>`;
+      `<span>Niveau ${S.level} <span class="dim">/ ${S.maxLevel}</span></span>${hearts(S.lives, brk)}`}<div class="tvctl">${mus}<button class="mus" id="fs" aria-label="Plein écran" title="Plein écran">${FS_SVG}</button></div></div></header>`;
+    const fresh = id => { const n = !fx.seen.has(id); fx.seen.add(id); return n };
     if (S.phase === 'lobby'){
       const qr = qrcode(0,'M'); qr.addData(joinUrl()); qr.make();
-      const list = S.players.map(p => `<span class="pchip"><span class="dot" style="background:${p.color}">${esc(p.name[0]).toUpperCase()}</span>${esc(p.name)}</span>`).join('');
+      const list = S.players.map(p => `<span class="pchip ${fresh('l'+p.id) ? 'pop' : ''}"><span class="dot" style="background:${p.color}">${esc(p.name[0]).toUpperCase()}</span>${esc(p.name)}</span>`).join('');
       $app.innerHTML = `<div class="screen tv">${head}
         <div class="lobby">
           <div class="joinbox">
@@ -356,12 +503,15 @@ function startHost(){
           <div class="who">
             <h2>${S.players.length ? S.players.length + (S.players.length > 1 ? ' joueurs à table' : ' joueur à table') : 'En attente des joueurs…'}</h2>
             <div class="plist">${list}</div>
-            <p class="dim" style="font-size:20px">${netOk ? 'De 2 à 8 joueurs. Chacun se connecte avec son téléphone.' : esc(netErr || 'Connexion au serveur de jeu…')}</p>
+            <p class="dim" style="font-size:20px">${netOk ? 'De 2 à 8 joueurs. Chacun rejoint avec son propre téléphone (pas avec l\'appareil qui diffuse sur la télé).' : esc(netErr || 'Connexion au serveur de jeu…')}</p>
             <div class="tvbtns" style="justify-content:flex-start"><button id="go" ${S.players.length < 2 ? 'disabled' : ''}>Lancer la partie</button>
             <button class="alt" id="rules">Règles</button></div>
           </div>
         </div></div>`;
+      $app.querySelector('.joinbox').style.cssText = phase(5000);
       $app.querySelector('.url').textContent = joinUrl();
+      $app.querySelector('#mus').onclick = toggleMus;
+      $app.querySelector('#fs').onclick = fullscreen;
       $app.querySelector('#go').onclick = startGame;
       $app.querySelector('#rules').onclick = () => showRules(render);
       return;
@@ -370,7 +520,7 @@ function startHost(){
       const rot = ((c.n*37)%17)-8, last = i === a.length-1;
       return `<div class="card ${last && S.newCard ? 'new' : ''}" data-n="${c.n}" style="transform:rotate(${last?0:rot}deg)">${c.n}</div>`;
     }).join('');
-    const hist = S.pile.length > 1 ? `<div class="played">${S.pile.slice(0,-1).slice(-14).map(c => `<b>${c.n}</b>`).join('')}</div>` : '';
+    const hist = S.pile.length > 1 ? `<div class="played">${S.pile.slice(0,-1).slice(-14).map((c,i,a) => `<b style="${i === a.length-1 && S.newCard ? '' : 'animation:none'}">${c.n}</b>`).join('')}</div>` : '';
     let banner = '';
     const ev = S.event;
     const oopsTxt = ev && ev.kind === 'oops' ? `<p>${esc(ev.by)} a posé le ${ev.n}… mais ces cartes étaient plus petites :</p>
@@ -383,21 +533,32 @@ function startHost(){
        <div class="tvbtns" style="margin-top:26px"><button class="yel" id="again">Rejouer</button></div></div></div>`;
     if (S.phase === 'lost') banner = `<div class="banner"><div><h2>Plus de vies…</h2>${oopsTxt}<p>Vous êtes allés jusqu'au niveau ${S.level}.</p>
        <div class="tvbtns" style="margin-top:26px"><button class="yel" id="again">Rejouer</button></div></div></div>`;
-    const seats = S.players.map(p => `<div class="seat ${S.phase==='ready' && p.ready ? 'ready' : ''} ${p.connected ? '' : 'off'}">
+    const bkey = banner ? S.phase + S.level + (ev ? ev.n : '') : '';
+    if (banner && bkey !== fx.banner) banner = banner.replace('class="banner"', 'class="banner enter"');
+    const shake = ev && ev.kind === 'oops' && bkey !== fx.banner;
+    fx.banner = bkey;
+    const nowReady = new Set(S.players.filter(p => S.phase === 'ready' && p.ready).map(p => p.id));
+    const seats = S.players.map(p => `<div class="seat ${nowReady.has(p.id) ? 'ready' : ''} ${nowReady.has(p.id) && !fx.ready.has(p.id) ? 'pop' : ''} ${p.connected ? '' : 'off'}" style="${nowReady.has(p.id) && fx.ready.has(p.id) ? phase(2000) : ''}">
         <span class="dot" style="background:${p.color}">${esc(p.name[0]).toUpperCase()}</span>
         <span>${esc(p.name)}<small>${!p.connected ? 'déconnecté' : S.phase==='ready' ? (p.ready ? 'prêt' : 'se concentre…') : p.hand.length + ' carte' + (p.hand.length>1?'s':'')}</small></span>
         <div class="fan">${p.hand.map(() => back()).join('')}</div></div>`).join('');
     $app.innerHTML = `<div class="screen tv">${head}
       <div class="table">
-        <div class="felt"><div class="pile">${pileCards || '<div class="emptypile">La pile est vide.<br>Qui commence ?</div>'}</div>${hist}${banner}</div>
-        <div><div class="hint ${S.phase==='playing' ? 'shh' : ''}">${S.phase==='playing' ? 'Chut… plus un mot. Posez quand vous le sentez.' : ''}</div>
+        <div class="felt ${shake ? 'shake' : ''}"><div class="pile">${pileCards || '<div class="emptypile">La pile est vide.<br>Qui commence ?</div>'}</div>${hist}${banner}</div>
+        <div><div class="hint ${S.phase==='playing' ? 'shh' : ''}" style="${phase(2400)}">${S.phase==='playing' ? 'Chut… plus un mot. Posez quand vous le sentez.' : ''}</div>
         <div class="seats">${seats}</div></div>
       </div></div>`;
-    S.newCard = false;
+    S.newCard = false; fx.ready = nowReady;
+    const ck = (S.phase === 'levelWon' || S.phase === 'won') ? S.phase + S.level : '';
+    if (ck && ck !== fx.cheer) confetti(S.phase === 'won' ? 160 : 70);
+    fx.cheer = ck;
+    $app.querySelector('#mus').onclick = toggleMus;
+    $app.querySelector('#fs').onclick = fullscreen;
     const b1 = $app.querySelector('#next'); if (b1) b1.onclick = nextLevel;
     const b2 = $app.querySelector('#again'); if (b2) b2.onclick = backToLobby;
   }
 
+  function toggleMus(){ Music.toggle(); render() }
   function openNet(){
     makeHost(code, onMsg, () => {}, onClose,
       () => { netOk = true; netErr = ''; render() },
@@ -416,7 +577,7 @@ function startPlayer(code){
   code = code.toUpperCase();
   const myId = store.get('chut-id') || uid(); store.set('chut-id', myId);
   let name = store.get('chut-name') || '';
-  let send = null, st = null, status = 'form', err = '', lastLives = null, toastT;
+  let send = null, st = null, status = 'form', err = '', lastLives = null, toastT, prevHand = [], brk = false, cheer = '';
 
   function toast(t){
     clearTimeout(toastT); document.querySelector('.toast')?.remove();
@@ -440,7 +601,8 @@ function startPlayer(code){
     if (m.t === 'who'){ if (send) send({t:'join', id:myId, name}); return }
     if (m.t === 'state'){
       if (lastLives !== null && m.lives < lastLives){ try { navigator.vibrate && navigator.vibrate([120,60,120]) } catch(e){} document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash') }
-      lastLives = m.lives; st = m; status = 'in'; render();
+      brk = lastLives !== null && m.lives < lastLives;
+      lastLives = m.lives; st = m; status = 'in'; keepAwake(); render();
     }
   }
   const act = t => () => { if (send) send({t}) };
@@ -469,9 +631,10 @@ function startPlayer(code){
     const others = st.players.filter(p => p.name !== st.name || p.color !== st.color)
       .map(p => `<span class="${st.phase==='ready' && p.ready ? 'ready' : ''}">${esc(p.name)} · ${st.phase === 'lobby' ? '✓' : p.count}</span>`).join('');
     const head = `<header><span class="me"><span class="dot" style="background:${st.color}">${esc(st.name[0]).toUpperCase()}</span>${esc(st.name)}</span>
-      ${st.phase === 'lobby' ? `<span class="dim">Table ${esc(code)}</span>` : `<span class="dim">Niv. ${st.level}/${st.maxLevel}</span>${hearts(st.lives)}`}</header>`;
+      ${st.phase === 'lobby' ? `<span class="dim">Table ${esc(code)}</span>` : `<span class="dim">Niv. ${st.level}/${st.maxLevel}</span>${hearts(st.lives, brk)}`}</header>`;
     let zone = '';
-    const hand = st.hand.map((n,i) => card(n, i === 0 && st.phase === 'playing' ? 'next' : '')).join('');
+    const dealt = st.hand.some(n => !prevHand.includes(n)); prevHand = st.hand.slice();
+    const hand = st.hand.map((n,i) => card(n, (i === 0 && st.phase === 'playing' ? 'next ' : '') + (dealt ? 'deal' : '')).replace('class=', `style="animation-delay:${i*.08}s" class=`)).join('');
     if (st.phase === 'lobby'){
       zone = `<h2>Tu es à table !</h2><p class="dim">Attendez tout le monde, puis lancez.<br>${st.total} joueur${st.total>1?'s':''} connecté${st.total>1?'s':''}.</p>
         <button class="big" id="start" ${st.total < 2 ? 'disabled' : ''}>Lancer la partie</button>`;
@@ -490,9 +653,19 @@ function startPlayer(code){
     }
     const top = st.phase === 'lobby' ? '' : `<div class="top"><span class="dim">Sur la pile</span>${st.top ? card(st.top) : '<span>rien encore</span>'}</div>`;
     $app.innerHTML = `<div class="screen ph">${head}${top}<div class="zone">${zone}</div><div class="others">${others}</div></div>`;
+    brk = false;
+    const r = $app.querySelector('#ready'); if (r) r.style.cssText = phase(2200);
+    const ck = (st.phase === 'levelWon' || st.phase === 'won') ? st.phase + st.level : '';
+    if (ck && ck !== cheer) confetti(st.phase === 'won' ? 90 : 40);
+    cheer = ck;
     const on = (id, fn) => { const b = $app.querySelector('#'+id); if (b) b.onclick = fn };
     on('start', act('start')); on('ready', act('ready')); on('next', act('next')); on('again', act('again'));
-    on('play', () => { if (!send) return; send({t:'play'}); const b = $app.querySelector('#play'); if (b) b.disabled = true });
+    on('play', () => {
+      if (!send) return;
+      const b = $app.querySelector('#play'); if (b) b.disabled = true;
+      const c = $app.querySelector('.hand .card.next'); if (c) c.classList.add('fly');
+      setTimeout(() => send && send({t:'play'}), 200);
+    });
   }
   if (name) connect(); else render();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (status === 'lost') connect(); else if (send) send({t:'join', id:myId, name}) });
@@ -518,6 +691,7 @@ function home(){
     <h1>${logo()}</h1>
     <p>Le jeu de cartes coopératif où l'on ne dit rien. Posez vos cartes dans l'ordre, sans un mot, et gardez vos 3 vies.</p>
     <div class="row"><button id="tv">Créer une partie sur cet écran</button></div>
+    <p class="cast">Pour la télé : ouvre cette page sur l'ordinateur ou le téléphone que tu diffuses sur la télé (câble HDMI, Chromecast, AirPlay ou duplication d'écran), puis crée la partie. Sur un téléphone, tourne-le à l'horizontale.</p>
     <form class="joinform" id="j" style="margin:0">
       <p class="dim" style="margin:0">Ou rejoindre depuis ton téléphone :</p>
       <input id="c" maxlength="4" placeholder="Code (ex. KZPT)" autocomplete="off" autocapitalize="characters">

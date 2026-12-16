@@ -4,9 +4,10 @@
 {
 /* ---------- Réglages ---------- */
 const PREFIX = 'kallan-jeu-';
-const MAX_PLAYERS = 16;
+const MAX_PLAYERS = 30;
 const POINTS = {good:2, under:10, white:6};
-const COLORS = ['#ffd23f','#7ee0ff','#ff9f5a','#b8f27a','#f7a8ff','#ffffff','#ffb3c1','#9fb4ff','#7cf0b3','#ffcf9e','#d0b3ff','#ff8fa3','#a0f0ff','#e6ff8f','#ffc4f0','#c9c3ff'];
+const COLORS = ['#ffd23f','#7ee0ff','#ff9f5a','#b8f27a','#f7a8ff','#ffffff','#ffb3c1','#9fb4ff','#7cf0b3','#ffcf9e','#d0b3ff','#ff8fa3','#a0f0ff','#e6ff8f','#ffc4f0','#c9c3ff',
+  '#ffe0a0','#b0ffe0','#ffd0d0','#d0e0ff','#f0ffb0','#ffb0e0','#a0d0ff','#e0ffa0','#ffc0a0','#c0a0ff','#a0ffd0','#fff0d0','#d0fff0','#ffa0c0'];
 const AVATARS = '🦁|Lion|சிங்கம்,🐯|Tigre|புலி,🐘|Éléphant|யானை,🐒|Singe|குரங்கு,🦚|Paon|மயில்,🐼|Panda|பாண்டா,🦊|Renard|நரி,🐸|Grenouille|தவளை,🐢|Tortue|ஆமை,🐰|Lapin|முயல்,🐻|Ours|கரடி,🐱|Chat|பூனை,🐶|Chien|நாய்,🦉|Hibou|ஆந்தை,🐧|Pingouin|பென்குயின்,🦜|Perroquet|கிளி'
   .split(',').map(s => { const [e,fr,ta] = s.split('|'); return {e,fr,ta} });
 const ROLES = {
@@ -54,7 +55,7 @@ const wordCard = (w, who='') => w ? `<div class="word enter"><span class="e">${w
 function recommend(n){
   n = Math.max(3, n);
   const white = n >= 13 ? 2 : n >= 5 ? 1 : 0;
-  const under = n <= 6 ? 1 : n <= 10 ? 2 : n <= 14 ? 3 : 4;
+  const under = n <= 6 ? 1 : n <= 10 ? 2 : n <= 14 ? 3 : n <= 20 ? 4 : 5;   // jusqu'à 16 : inchangé
   return {under, white};
 }
 function counts(set, n){ return set.auto ? recommend(n) : {under:set.under, white:set.white} }
@@ -389,7 +390,7 @@ async function startHost(resumeCode){
   const say = (fr, ta) => { if (voiceOn) speakParts([[fr,'fr'],[ta,'ta']]) };
   const persist = () => {
     try {
-      const copy = JSON.parse(JSON.stringify(S, (k,v) => k === 'conn' ? undefined : v));
+      const copy = JSON.parse(JSON.stringify(S, (k,v) => k === 'conn' || k === 'lostT' ? undefined : v));
       store.set('kallan-host', JSON.stringify({code, t:Date.now(), S:copy}));
     } catch(e){}
   };
@@ -425,9 +426,10 @@ async function startHost(resumeCode){
   /* --- Déroulement --- */
   function startGame(){
     if (S.phase !== 'lobby' && S.phase !== 'end') return;
-    S.players = S.players.filter(p => p.connected);
-    const v = validity(S.set, S.players.length);
+    const v = validity(S.set, online().length);
     if (!v.ok){ push(); return }
+    S.players.filter(p => !p.connected).forEach(p => { clearTimeout(p.lostT); Presence.event('late', p.name) });
+    S.players = S.players.filter(p => p.connected);
     const pr = choosePair(S.set, custom, recent);
     S.pair = {civ:pr.civ, und:pr.und, theme:pr.theme, themeInfo:pr.themeInfo, key:pr.key};
     recent = [pr.key, ...recent.filter(k => k !== pr.key)].slice(0, 60); store.set('kallan-recent', JSON.stringify(recent));
@@ -584,7 +586,50 @@ async function startHost(resumeCode){
       case 'guess': if (p && S.phase === 'guess' && S.elim.id === p.id) doGuess(+m.i); break;
       case 'again': if (isChef) again(true); break;
       case 'settings': if (isChef) again(false); break;
+      case 'leave': if (p) leave(p); break;
     }
+  }
+  /* --- Présence : annonces, départs volontaires, panneau de l'organisateur --- */
+  const online = () => S.players.filter(p => p.connected);
+  function news(kind, p){
+    Presence.event(kind, p.name);
+    const txt = Presence.plain(kind, p.name);
+    for (const o of S.players) if (o !== p && o.connected && o.conn) sendTo(o.conn, {t:'news', txt});
+    Presence.refresh();
+  }
+  function leave(p){
+    clearTimeout(p.lostT);
+    if (p.conn) conns.delete(p.conn.id);
+    p.connected = false; p.conn = null; p.left = true; p.offAt = Date.now();
+    if (S.phase === 'lobby' || S.phase === 'end') S.players = S.players.filter(x => x !== p);
+    news('left', p);
+    if (S.phase === 'reveal' && S.players.every(x => x.seen || !x.connected)) startClues(); else push();
+  }
+  function kick(id){
+    const p = byId(id); if (!p || (S.phase !== 'lobby' && S.phase !== 'end')) return;
+    clearTimeout(p.lostT);
+    if (p.conn){ sendTo(p.conn, {t:'refused', why:'L\'organisateur t\'a retiré de la partie.', ta:''}); conns.delete(p.conn.id) }
+    S.players = S.players.filter(x => x !== p); news('kick', p); push();
+  }
+  function endGame(){
+    if (S.phase === 'lobby' || S.phase === 'end') return;
+    timer(0);
+    S.players = S.players.filter(p => p.connected);
+    S.players.forEach(p => { p.alive = true; p.role = null; p.seen = false });
+    S.elim = null; S.guess = null; S.votes = {}; S.phase = 'lobby'; bump(); push();
+  }
+  function openPlayers(){
+    const inGame = S.phase !== 'lobby' && S.phase !== 'end';
+    Presence.openPanel({
+      note: inGame ? 'Partie en cours : un joueur déconnecté garde son rôle et son mot, et retrouve sa place en revenant. Il ne bloque ni les indices ni le vote.'
+        : 'Le salon reste ouvert : les joueurs arrivent quand ils veulent.',
+      players: () => S.players.map(p => ({id:p.id, name:p.name, av:p.av, color:p.color, status: p.left ? 'left' : p.connected ? 'on' : 'off', since:p.offAt,
+        info: inGame ? (p.alive ? 'en jeu' : 'éliminé') : 'dans le salon'})),
+      canKick: () => !inGame,
+      onKick: kick,
+      onNudge: id => { const p = byId(id); if (p && p.conn) sendTo(p.conn, {t:'nudge'}) },
+      actions: inGame ? [{label:'Terminer la partie', confirm:'Vraiment terminer ?', cls:'danger', run:endGame}] : []
+    });
   }
   /* --- Messages des téléphones (chiffrés après la poignée de main) --- */
   function sendTo(c, obj){
@@ -617,20 +662,22 @@ async function startHost(resumeCode){
   function onMsg(c, m){
     if (m.t === 'join'){
       const name = String(m.name||'').trim().slice(0,14);
-      let p = byId(String(m.id||''));
+      let p = byId(String(m.id||'')), ev = null;
       if (!p){
         if (S.phase !== 'lobby' && S.phase !== 'end'){ sendTo(c, {t:'refused', why:'Une partie est en cours. Attendez la fin pour rejoindre.', ta:'விளையாட்டு நடக்கிறது. முடியும் வரை காத்திருங்கள்.'}); return }
         if (S.players.length >= MAX_PLAYERS){ sendTo(c, {t:'refused', why:`La partie est pleine (${MAX_PLAYERS} joueurs maximum).`, ta:`இடம் இல்லை (அதிகபட்சம் ${MAX_PLAYERS} பேர்).`}); return }
         const usedC = S.players.map(x => x.color);
-        p = {id:String(m.id||uid()), color:COLORS.find(x => !usedC.includes(x)) || COLORS[0], alive:true, score:0, gain:0};
-        S.players.push(p); SFX.join();
-      }
+        p = {id:String(m.id||uid()), color:COLORS.find(x => !usedC.includes(x)) || COLORS[S.players.length % COLORS.length], alive:true, score:0, gain:0};
+        S.players.push(p); SFX.join(); ev = 'join';
+      } else if (!p.connected && (p.lostShown || p.left)) ev = 'back';
       const usedA = S.players.filter(x => x !== p).map(x => x.av);
       let av = AVATARS.find(a => a.e === m.av && !usedA.includes(a.e));
       if (!av) av = AVATARS.find(a => a.e === p.av) || AVATARS.find(a => !usedA.includes(a.e)) || AVATARS[0];
       p.av = av.e; p.name = name || av.fr;
       if (p.conn && p.conn !== c) conns.delete(p.conn.id);
+      clearTimeout(p.lostT); p.lostShown = false; p.left = false; p.offAt = 0;
       p.connected = true; p.conn = c; conns.set(c.id, p.id);
+      if (ev) news(ev, p);
       push(); return;
     }
     const p = byId(conns.get(c.id)); if (!p){ c.send({t:'who'}); return }
@@ -639,24 +686,26 @@ async function startHost(resumeCode){
   function onClose(c){
     const p = byId(conns.get(c.id)); conns.delete(c.id);
     if (p && p.conn === c){
-      p.connected = false;
-      if (S.phase === 'lobby') S.players = S.players.filter(x => x !== p);
+      // Déconnexion temporaire : le joueur garde sa place (salon compris), son rôle et son mot.
+      p.connected = false; p.offAt = Date.now();
+      clearTimeout(p.lostT);
+      p.lostT = setTimeout(() => { if (!p.connected && !p.left && S.players.includes(p)){ p.lostShown = true; news('lost', p) } }, 4000);
       if (S.phase === 'reveal' && S.players.every(x => x.seen || !x.connected)) startClues(); else push();
     }
   }
 
   function pubPlayers(){
     const showAll = S.phase === 'end';
-    return S.players.map(p => ({id:p.id, name:p.name, av:p.av, color:p.color, alive:p.alive, on:!!p.connected, seen:p.seen,
+    return S.players.map(p => ({id:p.id, name:p.name, av:p.av, color:p.color, alive:p.alive, on:!!p.connected, left:!!p.left, seen:p.seen,
       voted:!!S.votes[p.id] && S.phase === 'vote', score:p.score||0, gain:p.gain||0, won:!!p.won,
       role: showAll || (p.role && !p.alive) ? p.role : null}));
   }
   let saveT, pn = 0;
   function push(){
     const players = pubPlayers(), ch = chef(), left = S.end ? S.end - Date.now() : 0;
-    const v = validity(S.set, S.players.length);
+    const v = validity(S.set, online().length);
     pn++;
-    const base = {t:'state', pn, seq:S.seq, phase:S.phase, round:S.round, set:S.set, n:S.players.length, players, chef:ch && ch.id,
+    const base = {t:'state', pn, seq:S.seq, phase:S.phase, round:S.round, set:S.set, n:online().length, players, chef:ch && ch.id,
       order:S.order, turn:S.turn, cands:S.cands, tie:S.tie, luck:S.luck, elim:S.elim, winner:S.winner,
       votes: S.phase === 'elim' ? S.lastVotes : null, nVotes:Object.keys(S.votes).length, left, total:S.total,
       guess: S.guess && {ok:S.guess.ok, w:S.guess.w}, valid:v, custom:custom.length,
@@ -668,7 +717,7 @@ async function startHost(resumeCode){
       sendTo(p.conn, {...base, me:p.id, word: S.phase === 'lobby' ? null : mine, white: S.phase !== 'lobby' && p.role === 'white', myVote:S.votes[p.id] || null,
         opts: S.phase === 'guess' && S.elim.id === p.id ? S.opts : null});
     }
-    render();
+    render(); Presence.refresh();
     clearTimeout(saveT); saveT = setTimeout(persist, 300);
   }
 
@@ -685,7 +734,7 @@ async function startHost(resumeCode){
     const pls = (list, extra) => `<div class="pls">${list.map(p => avatar(p, [!p.alive ? 'dead' : '', !p.connected ? 'off' : '', extra ? extra(p) : ''].join(' '))).join('')}</div>`;
     const inGame = S.phase !== 'lobby' && S.phase !== 'end';
     const info = inGame ? `<span class="chip">${ti.e} ${esc(ti.fr)}</span><span class="chip">${bi('Tour ' + S.round, 'சுற்று ' + S.round)}</span><span class="chip">👥 ${alive().length}</span>` : '';
-    const ctrls = `<div class="ctrls"><button class="toggle" data-a="voice" title="Voix du conteur">${voiceOn ? '🗣️' : '🤐'}</button><button class="toggle" data-a="music" title="Musique">${MUSIC.on ? '🎵' : '🔇'}</button><input type="range" min="0" max="1" step="0.05" value="${master ? master.gain.value : (store.get('kallan-vol') ?? .8)}" id="vol" aria-label="Volume">${document.fullscreenEnabled ? `<button class="toggle" data-a="fs" title="Plein écran">⛶</button>` : ''}</div>`;
+    const ctrls = `<div class="ctrls"><button class="toggle" data-a="voice" title="Voix du conteur">${voiceOn ? '🗣️' : '🤐'}</button><button class="toggle" data-a="music" title="Musique">${MUSIC.on ? '🎵' : '🔇'}</button><input type="range" min="0" max="1" step="0.05" value="${master ? master.gain.value : (store.get('kallan-vol') ?? .8)}" id="vol" aria-label="Volume">${document.fullscreenEnabled ? `<button class="toggle" data-a="fs" title="Plein écran">⛶</button>` : ''}<button class="toggle pr-open" data-a="players" title="Joueurs : connectés, déconnectés, partis">👥 ${S.players.filter(p => p.connected).length}</button></div>`;
     const head = `<header>${logo()}${inGame ? phaseBar() : ''}<div class="hinfo">${info}${ctrls}${netErr ? `<span class="err">${netErr}</span>` : ''}</div></header>`;
     let body = '';
     onSecond = s => { if (s <= 5 && s > 0) SFX.tick(); else if (S.phase === 'talk' && s % 2 === 0) SFX.heart() };
@@ -693,13 +742,13 @@ async function startHost(resumeCode){
     if (S.phase === 'lobby'){
       sky('lobby'); MUSIC.set('lobby');
       const qr = qrcode(0,'M'); qr.addData(joinUrl()); qr.make();
-      const n = S.players.length;
-      body = `<div class="lobby3">
+      const n = online().length, nOff = S.players.length - n;
+      body = `<div class="gofloat"><button class="gold" data-a="start" ${validity(S.set, n).ok ? '' : 'disabled'}>▶ Démarrer la partie · ${n} 👥</button></div><div class="lobby3">
         <div class="col">
           <div class="joinbox enter"><div class="qr">${qr.createSvgTag({cellSize:4, margin:0, scalable:true})}</div>
             <div><div class="how">${bi('Scannez pour jouer', 'விளையாட ஸ்கேன் செய்யுங்கள்')}</div><div class="code">${netOk || LOCAL ? code : '····'}</div><div class="url">${esc(joinUrl())}</div></div></div>
-          <div class="panel"><h3 style="margin-bottom:12px">${bi(`Joueurs connectés : ${n}`, `இணைந்தவர்கள்: ${n}`)}</h3>
-            ${n ? `<div class="pls">${S.players.map(p => `<div style="position:relative">${p === ch ? '<span class="chef">👑</span>' : ''}${avatar(p, 'enter')}</div>`).join('')}</div>`
+          <div class="panel"><h3 style="margin-bottom:12px">${bi(`Joueurs connectés : ${n}`, `இணைந்தவர்கள்: ${n}`)}${nOff ? ` <span class="dim" style="font-size:.7em">· ${nOff} en reconnexion 📶</span>` : ''}</h3>
+            ${S.players.length ? `<div class="pls ${S.players.length > 16 ? 'many' : ''}">${S.players.map(p => `<div style="position:relative">${p === ch ? '<span class="chef">👑</span>' : ''}${avatar(p, 'enter' + (p.connected ? '' : ' off'))}</div>`).join('')}</div>`
                 : `<p class="dim">${bi('En attente des joueurs…', 'விளையாட்டாளர்களுக்காக காத்திருக்கிறோம்…')}</p>`}
           </div>
           ${hist.length ? `<div class="panel"><h3 style="margin-bottom:8px">🕘 ${bi('Dernières parties', 'கடைசி விளையாட்டுகள்')}</h3><div class="hist">${hist.slice(0,5).map(h => `<div>${h.th.e} <b>${esc(h.civ)}</b> / ${esc(h.und)} · ${h.w === 'good' ? '😇' : h.w === 'white' ? '👻' : '🕵️'}<span class="when">${new Date(h.d).toLocaleDateString('fr-FR', {day:'numeric', month:'short'})} ${new Date(h.d).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}</span></div>`).join('')}</div></div>` : ''}
@@ -812,6 +861,7 @@ async function startHost(resumeCode){
     if (a === 'sound'){ render(); return }
     if (a === 'fs'){ const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}))).catch(() => {}); return }
     if (a === 'rules'){ showRules(() => { lastKey = ''; render() }); return }
+    if (a === 'players'){ openPlayers(); return }
     if (a === 'custom'){ modal = customModal; render(); return }
     if (a === 'closecw'){ modal = null; render(); return }
     if (a === 'delcw'){ custom.splice(+b.dataset.v, 1); store.set('kallan-custom', JSON.stringify(custom)); if (!custom.length) S.set.themes = S.set.themes.filter(x => x !== 'perso'); if (!S.set.themes.length) S.set.themes = ['maison']; push(); return }
@@ -904,6 +954,8 @@ async function startPlayer(code){
     if (!kp) onMsg(m);               // appareil sans chiffrement disponible
   }
   function onMsg(m){
+    if (m.t === 'news'){ if (status === 'in') Presence.toast(m.txt); return }
+    if (m.t === 'nudge'){ Presence.nudged(); return }
     if (m.t === 'refused'){ if (link) link.end(); link = null; status = 'error'; err = m.why; errTa = m.ta || ''; render(); return }
     if (m.t !== 'state') return;
     if (m.pn <= lastPn) return;          // doublon (deux relais) ou message en retard
@@ -947,7 +999,18 @@ async function startPlayer(code){
   }
   const langPicker = () => `<div class="langs">${[['both','🇫🇷 + தமிழ்','Les deux'],['fr','🇫🇷 Français','Écrit'],['ta','தமிழ்','படிக்க'],['tav','🔊 தமிழ்','கேட்க (à l\'oreille)']].map(([k,l,s]) => `<button data-lang="${k}" class="${LANG === k ? 'on' : ''}">${l}<small>${s}</small></button>`).join('')}</div>`;
 
+  function quit(){
+    tell('leave');
+    store.set('kallan-left', code);
+    setTimeout(() => { if (link) link.end(); link = null; send = null }, 500);
+    clearTimeout(waitT); clearTimeout(retryT); status = 'left'; st = null; render();
+  }
   function render(){
+    if (status === 'left'){
+      sky('lobby');
+      Presence.leftScreen($app, () => { store.del('kallan-left'); status = 'connecting'; connect() });
+      return;
+    }
     if (status === 'form' || status === 'error'){
       sky('lobby');
       $app.innerHTML = `<div class="screen ph"><div class="top">${logo()}<button class="ghost" data-listen="join" style="min-height:40px;padding:4px 12px">🔊</button></div><main>
@@ -1085,7 +1148,7 @@ async function startPlayer(code){
     }
     lastPhase = ph;
     const banner = status === 'lost' ? `<div class="banner">📡 ${bi('Reconnexion en cours…', 'மீண்டும் இணைக்கிறது…')}</div>` : '';
-    $app.innerHTML = `${banner}<div class="screen ph ${still ? 'still' : ''}">${top}<main>${body}</main><p class="lock center">🔒 ${bi('Connexion chiffrée', 'பாதுகாப்பான இணைப்பு')}</p></div>${peek ? `<div class="peek" id="pkx">${myWordCard().replace('flipcard ', 'flipcard open ')}</div>` : ''}${modalLang ? `<div class="modal"><div class="panel" style="display:flex;flex-direction:column;gap:12px;align-items:center">${langPicker()}<button class="gold" data-a="closelang">👍 OK</button></div></div>` : ''}`;
+    $app.innerHTML = `${banner}<div class="screen ph ${still ? 'still' : ''}">${top}<main>${body}${Presence.quitButton()}</main><p class="lock center">🔒 ${bi('Connexion chiffrée', 'பாதுகாப்பான இணைப்பு')}</p></div>${peek ? `<div class="peek" id="pkx">${myWordCard().replace('flipcard ', 'flipcard open ')}</div>` : ''}${modalLang ? `<div class="modal"><div class="panel" style="display:flex;flex-direction:column;gap:12px;align-items:center">${langPicker()}<button class="gold" data-a="closelang">👍 OK</button></div></div>` : ''}`;
     setTimer(st.left > 0 ? st.left : 0, st.total);
     st.left = TIMER.end ? TIMER.end - Date.now() : 0;   // évite de repartir de zéro au prochain affichage
     onSecond = s => { if (s <= 5 && s > 0 && ((ph === 'clues' && st.order[st.turn] === st.me) || (ph === 'vote' && !st.myVote))) buzz([30]) };
@@ -1099,6 +1162,7 @@ async function startPlayer(code){
     $app.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { sel = b.dataset.sel; SFX.click(); render() });
     $app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { tell('guess', {i:+b.dataset.g}) });
     bindCommon();
+    Presence.bindQuit($app, quit);
     $app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
       const a = b.dataset.a;
       if (a === 'lang'){ modalLang = true; render(); return }
@@ -1114,7 +1178,8 @@ async function startPlayer(code){
     $app.querySelectorAll('[data-listen]').forEach(b => b.onclick = e => { e.stopPropagation(); unlockPlayer(); instr(b.dataset.listen, false) });
   }
   // Reconnexion automatique si ce téléphone était déjà dans cette partie
-  if (av && store.get('kallan-code') === code) connect(); else render();
+  if (store.get('kallan-left') === code){ status = 'left'; render() }
+  else if (av && store.get('kallan-code') === code) connect(); else render();
 }
 
 /* ================================================================

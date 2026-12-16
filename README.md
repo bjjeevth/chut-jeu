@@ -4,9 +4,23 @@ Jeu de cartes coopératif à jouer en groupe : la partie s'affiche sur la télé
 
 Posez toutes les cartes (1 à 100) dans l'ordre croissant, sans parler. L'équipe a 3 vies.
 
-- Ouvrir le site sur l'écran de la télé et cliquer « Créer une partie sur cet écran ».
-- Les joueurs scannent le QR code ou tapent le code à 4 lettres.
-- Test sur un seul ordinateur : ajouter `?local` à l'adresse et ouvrir plusieurs onglets.
+## Jouer
+
+1. Ouvrir https://bjjeevth.github.io/chut-jeu/ sur l'appareil diffusé sur la télé (ordinateur en HDMI, ou téléphone en Chromecast / AirPlay / Smart View / duplication d'écran) et cliquer « Créer une partie sur cet écran ».
+2. Les joueurs scannent le QR code (ou tapent le code à 4 lettres) avec leur propre téléphone.
+3. Un joueur lance la partie. Avant chaque manche : « Je suis prêt », compte à rebours, puis silence.
+
+## Fonctionnement
+
+- Un seul fichier `index.html`, hébergé sur GitHub Pages.
+- La télé est l'arbitre : elle garde les cartes, les vies et les niveaux, et envoie à chaque téléphone uniquement ses propres cartes.
+- Les messages passent par un relais MQTT public (`wss://broker.emqx.io:8084/mqtt`), ce qui marche même si les appareils ne sont pas sur le même Wi-Fi.
+- Si la page de la télé est rechargée, « Reprendre la partie » restaure la partie et les téléphones se reconnectent seuls.
+- Musique et effets sonores générés dans le navigateur (aucun fichier audio), réglables dans « Réglages ».
+
+## Tester sur un seul ordinateur
+
+Ajouter `?local` à l'adresse et ouvrir la télé et les joueurs dans plusieurs onglets.
 
 ---
 

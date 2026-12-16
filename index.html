@@ -8,53 +8,65 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#2b0f3a;--bg2:#3b1650;--pink:#ff5c8a;--lemon:#ffe14d;--card:#fff7ee;--ink:#2b0f3a;--txt:#fff4fb;--dim:#c9a9d6;color-scheme:dark}
+:root{--bg:#2b0f3a;--bg2:#3b1650;--bg3:#4a1d63;--pink:#ff5c8a;--lemon:#ffe14d;--card:#fff7ee;--ink:#2b0f3a;--txt:#fff4fb;--dim:#c9a9d6;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--txt);font:17px/1.45 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:14px 26px;min-height:48px;cursor:pointer;background:var(--pink);color:#fff;font-size:20px;transition:transform .12s}
-button:active{transform:scale(.96)}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:14px 26px;min-height:48px;cursor:pointer;background:var(--pink);color:#fff;font-size:20px;transition:transform .12s;box-shadow:0 4px 0 rgba(0,0,0,.22)}
+button:active{transform:scale(.96) translateY(2px)}
 button:focus-visible,input:focus-visible{outline:4px solid var(--lemon);outline-offset:3px}
-button.alt{background:transparent;color:var(--txt);border:2px solid var(--dim)}
+button.alt{background:transparent;color:var(--txt);border:2px solid var(--dim);box-shadow:none}
 button.yel{background:var(--lemon);color:var(--ink)}
+button.link{background:none;box-shadow:none;color:var(--dim);text-decoration:underline;font-weight:500;font-size:17px}
 button:disabled{opacity:.4;cursor:default}
-input{font:inherit;font-size:22px;padding:14px 18px;border-radius:18px;border:3px solid var(--bg2);background:var(--card);color:var(--ink);width:100%;text-transform:uppercase}
-input.name{text-transform:none}
+.field{font:inherit;font-size:22px;padding:14px 18px;border-radius:18px;border:3px solid var(--bg2);background:var(--card);color:var(--ink);width:100%;text-transform:uppercase}
+.field.name{text-transform:none}
 h1,h2,h3{margin:0;line-height:1.05}
 .logo{font-weight:700;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:.25em}
 .logo svg{height:.9em;width:auto}
 .screen{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .dim{color:var(--dim)}
-.center{text-align:center}
 
 /* Accueil */
-.home{justify-content:center;align-items:center;gap:28px;padding:32px 20px;text-align:center}
+.home{justify-content:center;align-items:center;gap:24px;padding:32px 20px;text-align:center}
 .home .logo{font-size:clamp(64px,14vw,140px)}
-.home p{max-width:30em;margin:0 auto;color:var(--dim)}
+.home p{max-width:32em;margin:0 auto;color:var(--dim)}
 .home .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.cast{font-size:15px;max-width:34em}
 .rules{max-width:640px;text-align:left;background:var(--bg2);border-radius:28px;padding:22px 26px}
 .rules ol{margin:8px 0 0;padding-left:1.2em}
 .rules li{margin:6px 0}
 
-/* Carte */
-.card{--w:120px;width:var(--w);aspect-ratio:5/7;border-radius:calc(var(--w)*.14);background:var(--card);color:var(--ink);display:grid;place-items:center;position:relative;box-shadow:0 calc(var(--w)*.05) 0 rgba(0,0,0,.25);font-weight:700;font-size:calc(var(--w)*.48);flex:none}
+/* Cartes */
+.card{--w:120px;width:var(--w);aspect-ratio:5/7;border-radius:calc(var(--w)*.14);background:linear-gradient(160deg,#fffdf8,#f6e9da);color:var(--ink);display:grid;place-items:center;position:relative;font-weight:700;font-size:calc(var(--w)*.46);flex:none;
+  box-shadow:inset 0 0 0 calc(var(--w)*.035) #fffdf8,inset 0 0 0 calc(var(--w)*.048) rgba(255,92,138,.28),0 calc(var(--w)*.05) calc(var(--w)*.1) rgba(0,0,0,.32)}
 .card::before,.card::after{content:attr(data-n);position:absolute;font-size:calc(var(--w)*.13);color:var(--pink)}
-.card::before{top:7%;left:10%}.card::after{bottom:7%;right:10%;transform:rotate(180deg)}
-.card.back{background:var(--pink);color:transparent}
+.card::before{top:8%;left:12%}.card::after{bottom:8%;right:12%;transform:rotate(180deg)}
+.card.back{background:radial-gradient(circle at 50% 45%,#ff7aa0,#e8406f);color:transparent}
 .card.back::before,.card.back::after{content:""}
-.card.back span{position:absolute;inset:12%;border-radius:calc(var(--w)*.08);border:calc(var(--w)*.025) dashed rgba(255,255,255,.55)}
-.card.bad{background:#5d2a6e;color:var(--dim);text-decoration:line-through}
+.card.back span{position:absolute;inset:12%;border-radius:calc(var(--w)*.08);border:calc(var(--w)*.025) solid rgba(255,255,255,.45)}
+.card.bad{background:#5d2a6e;color:var(--dim);text-decoration:line-through;box-shadow:none}
+
+/* Boutons ronds */
+.ico{padding:0;width:52px;height:52px;min-height:0;display:grid;place-items:center;background:var(--bg2);color:var(--txt);box-shadow:none}
+.ico svg{width:26px;height:26px}.ico.off{opacity:.5}
+.ctl{display:flex;gap:10px}
 
 /* TV */
-.tv{padding:clamp(16px,2.5vw,40px);gap:clamp(12px,2vw,28px)}
-.tv header{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.tv{padding:clamp(16px,2.5vw,40px);gap:clamp(12px,2vw,26px)}
+.tv header{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
 .tv header .logo{font-size:clamp(36px,4vw,64px)}
-.stat{display:flex;gap:clamp(16px,3vw,48px);align-items:center;font-size:clamp(20px,2.2vw,34px);font-weight:600}
+.stat{display:flex;gap:clamp(14px,2.4vw,40px);align-items:center;font-size:clamp(20px,2.2vw,34px);font-weight:600;flex-wrap:wrap}
+.lvl{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.prog{display:flex;gap:5px}
+.prog i{width:clamp(8px,.8vw,14px);height:clamp(8px,.8vw,14px);border-radius:50%;background:rgba(255,255,255,.15)}
+.prog i.done{background:var(--lemon)}
+.prog i.cur{background:var(--pink);box-shadow:0 0 0 3px rgba(255,92,138,.3)}
 .lives{display:flex;gap:8px}
-.lives svg{width:clamp(30px,3vw,52px);height:auto}
+.lives svg{width:clamp(30px,3vw,52px);height:auto;overflow:visible}
 .lives .lost{opacity:.22}
 .lobby{flex:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:center}
-.joinbox{background:var(--card);color:var(--ink);border-radius:36px;padding:clamp(20px,3vw,44px);display:flex;gap:clamp(16px,3vw,40px);align-items:center;flex-wrap:wrap}
+.joinbox{background:var(--card);color:var(--ink);border-radius:36px;padding:clamp(20px,3vw,44px);display:flex;gap:clamp(16px,3vw,40px);align-items:center;flex-wrap:wrap;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .qr{width:clamp(160px,20vw,300px);aspect-ratio:1;flex:none}
 .qr svg{width:100%;height:100%;display:block}
 .code{font-size:clamp(60px,8vw,128px);font-weight:700;letter-spacing:.08em;line-height:1;color:var(--pink)}
@@ -62,24 +74,37 @@ h1,h2,h3{margin:0;line-height:1.05}
 .who h2{font-size:clamp(28px,3vw,44px);margin-bottom:16px}
 .plist{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
 .pchip{display:inline-flex;align-items:center;gap:10px;background:var(--bg2);border-radius:999px;padding:8px 18px 8px 8px;font-size:clamp(18px,1.8vw,26px);font-weight:600}
-.pchip.off{opacity:.45}
 .dot{width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;color:var(--ink);font-weight:700;font-size:.85em;flex:none}
-.table{flex:1;display:grid;grid-template-rows:1fr auto;gap:clamp(12px,2vw,28px);min-height:0}
-.felt{position:relative;background:var(--bg2);border-radius:48px;display:grid;place-items:center;overflow:hidden;min-height:300px}
-.pile{position:relative;width:clamp(160px,18vw,280px);aspect-ratio:5/7}
-.pile .card{--w:clamp(160px,18vw,280px);position:absolute;inset:0;transition:transform .35s}
-.pile .card.new{animation:drop .45s cubic-bezier(.2,1.4,.4,1)}
-@keyframes drop{from{transform:translateY(-60%) scale(1.25) rotate(-12deg);opacity:0}}
-.emptypile{width:100%;height:100%;border-radius:14%;border:4px dashed rgba(255,255,255,.2);display:grid;place-items:center;color:var(--dim);font-size:clamp(16px,1.6vw,24px);text-align:center;padding:12px}
-.banner{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:rgba(59,22,80,.97)}
-.banner.enter{animation:fade .35s}.banner.enter h2{animation:popin .6s cubic-bezier(.2,1.5,.4,1)}.banner.enter .discard .card{animation:popin .5s cubic-bezier(.2,1.5,.4,1) backwards}
-.banner.enter .discard .card:nth-child(2){animation-delay:.1s}.banner.enter .discard .card:nth-child(3){animation-delay:.2s}.banner.enter .discard .card:nth-child(n+4){animation-delay:.3s}
+.note{font-size:16px;color:var(--lemon);margin:14px 0 0}
+.table{flex:1;display:grid;grid-template-rows:1fr auto;gap:clamp(12px,2vw,26px);min-height:0}
+.felt{position:relative;background:var(--bg2);border-radius:48px;display:grid;place-items:center;overflow:hidden;min-height:300px;box-shadow:inset 0 0 80px rgba(0,0,0,.25)}
+.felt::before{content:"";position:absolute;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,92,138,.22),transparent 65%);animation:halo 7s ease-in-out infinite}
+@keyframes halo{50%{transform:scale(1.15);opacity:.6}}
+.pile{position:relative;width:clamp(160px,18vw,280px);max-width:40vh;aspect-ratio:5/7}
+.pile .card{--w:min(clamp(160px,18vw,280px),40vh);position:absolute;inset:0}
+.pile .card.new{animation:drop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes drop{from{transform:translateY(-70%) scale(1.3) rotate(-14deg);opacity:0}}
+.emptypile{position:relative;width:100%;height:100%;border-radius:14%;border:4px dashed rgba(255,255,255,.2);display:grid;place-items:center;color:var(--dim);font-size:clamp(16px,1.6vw,24px);text-align:center;padding:12px}
+.banner{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--bg2);z-index:2}
 .banner h2{font-size:clamp(44px,6vw,96px)}
 .banner p{font-size:clamp(20px,2vw,30px);margin:12px 0 0;color:var(--dim)}
 .banner .discard{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
 .banner .discard .card{--w:clamp(60px,6vw,96px)}
+.banner.enter{animation:fade .35s}.banner.enter h2{animation:popin .6s cubic-bezier(.2,1.5,.4,1)}
+.banner.enter .discard .card{animation:popin .5s cubic-bezier(.2,1.5,.4,1) backwards}
+.deckfly{display:flex;justify-content:center;margin-top:22px;height:calc(clamp(40px,4vw,64px)*1.4)}
+.deckfly .card{--w:clamp(40px,4vw,64px);margin-left:calc(var(--w)*-.7);animation:fan .7s cubic-bezier(.2,1.3,.4,1) backwards}
+.deckfly .card:first-child{margin-left:0}
+@keyframes fan{from{transform:translateY(40px) rotate(0) scale(.5);opacity:0}}
+.autobar{width:min(320px,70%);height:8px;border-radius:99px;background:rgba(255,255,255,.12);margin:20px auto 0;overflow:hidden}
+.autobar i{display:block;height:100%;background:var(--lemon);animation:shrink linear forwards}
+@keyframes shrink{from{width:100%}to{width:0}}
+.cdbox{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(43,15,58,.72);z-index:2}
+.cdnum{display:block;font-size:clamp(110px,16vw,240px);font-weight:700;line-height:1;color:var(--lemon);animation:cd 1s ease-out}
+@keyframes cd{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}85%{opacity:1}100%{transform:scale(.7);opacity:.15}}
+.cdbox p{font-size:clamp(20px,2vw,30px);color:var(--dim);margin:10px 0 0}
 @keyframes fade{from{opacity:0}}
-.played{position:absolute;left:24px;bottom:20px;right:24px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;color:var(--dim);font-size:16px}
+.played{position:absolute;left:24px;bottom:20px;right:24px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;color:var(--dim);font-size:16px;z-index:1}
 .played b{background:rgba(255,255,255,.08);border-radius:10px;padding:2px 10px;color:var(--txt);font-weight:500}
 .seats{display:flex;flex-wrap:wrap;gap:clamp(10px,1.6vw,22px);justify-content:center}
 .seat{background:var(--bg2);border-radius:26px;padding:12px 18px;display:flex;align-items:center;gap:14px;font-size:clamp(18px,1.7vw,26px);font-weight:600;border:3px solid transparent}
@@ -88,41 +113,65 @@ h1,h2,h3{margin:0;line-height:1.05}
 .fan{display:flex}
 .fan .card{--w:clamp(26px,2.4vw,40px);margin-left:calc(var(--w)*-.55)}
 .fan .card:first-child{margin-left:0}
+.fan .card.deal{animation:deal .5s cubic-bezier(.2,1.3,.4,1) backwards}
 .seat small{display:block;font-size:.7em;font-weight:500;color:var(--dim)}
-.hint{text-align:center;font-size:clamp(18px,1.8vw,28px);color:var(--lemon);font-weight:600;min-height:1.4em}
+.hint{text-align:center;font-size:clamp(18px,1.8vw,28px);color:var(--lemon);font-weight:600;min-height:1.4em;margin-bottom:6px}
 .shh{animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
 .tvbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.tv.last::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;box-shadow:inset 0 0 120px rgba(255,40,90,.45);animation:vign 2.2s ease-in-out infinite}
+@keyframes vign{50%{opacity:.35}}
+.last .lives svg:not(.lost){animation-duration:.9s}
 
 /* Téléphone */
 .ph{padding:16px 16px 20px;gap:14px}
 .ph header{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.ph header .logo{font-size:30px}
-.ph .lives svg{width:26px}
-.ph .top{display:flex;align-items:center;justify-content:center;gap:14px;background:var(--bg2);border-radius:24px;padding:12px}
-.ph .top .card{--w:58px}
+.ph header .right{display:flex;align-items:center;gap:10px}
+.ph .lives svg{width:24px}
+.ph .ico{width:40px;height:40px}.ph .ico svg{width:20px;height:20px}
+.ph .top{display:flex;align-items:center;justify-content:center;gap:14px;background:var(--bg2);border-radius:24px;padding:10px 14px;flex-wrap:wrap}
+.ph .top .card{--w:54px}
 .ph .zone{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;text-align:center}
+.ph .zone.enter{animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
 .ph .zone h2{font-size:32px}
+.ph.last{box-shadow:inset 0 0 0 4px rgba(255,92,138,.55)}
 .hand{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:6px}
-.hand .card{--w:clamp(70px,22vw,120px)}
-.hand .card.next{--w:clamp(110px,40vw,190px);box-shadow:0 0 0 5px var(--lemon),0 8px 0 rgba(0,0,0,.25)}
+.hand .card{--w:clamp(66px,21vw,116px)}
+.hand .card.next{--w:clamp(110px,40vw,190px);cursor:pointer;box-shadow:inset 0 0 0 calc(var(--w)*.035) #fffdf8,0 0 0 5px var(--lemon),0 10px 24px rgba(0,0,0,.35);transition:transform .12s}
+.hand .card.next:active{transform:scale(.94)}
 .big{width:100%;font-size:26px;padding:20px;border-radius:28px;min-height:72px}
 .me{display:flex;align-items:center;gap:10px;font-weight:600}
 .others{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:15px}
 .others span{background:var(--bg2);border-radius:999px;padding:4px 12px}
 .others span.ready{box-shadow:inset 0 0 0 2px var(--lemon)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--lemon);color:var(--ink);padding:12px 22px;border-radius:999px;font-weight:600;z-index:9;animation:fade .2s}
+.okbadge{width:110px;height:110px;border-radius:50%;background:var(--lemon);color:var(--ink);display:grid;place-items:center;animation:popin .5s cubic-bezier(.2,1.5,.4,1)}
+.okbadge svg{width:56px;height:56px}
+.phcd{font-size:120px;font-weight:700;color:var(--lemon);line-height:1;animation:cd 1s ease-out}
 .joinform{max-width:420px;width:100%;margin:auto;display:flex;flex-direction:column;gap:16px;text-align:center}
 .flash{animation:flash .6s}
 @keyframes flash{0%,100%{background:var(--bg)}30%{background:#7a1d3d}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--lemon);color:var(--ink);padding:12px 22px;border-radius:999px;font-weight:600;z-index:20;animation:fade .2s;max-width:90vw;text-align:center}
 
-@media(max-width:820px){.lobby{grid-template-columns:minmax(0,1fr)}}
+/* Réglages */
+.modal{position:fixed;inset:0;background:rgba(20,6,28,.7);display:grid;place-items:center;z-index:30;padding:16px;animation:fade .2s}
+.sheet{background:var(--bg2);border-radius:28px;padding:24px;width:min(440px,100%);display:flex;flex-direction:column;gap:6px;animation:rise .3s ease-out;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto}
+.sheet h2{font-size:28px;margin-bottom:8px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:18px}
+.opt small{display:block;color:var(--dim);font-size:14px}
+.opt input[type=checkbox]{appearance:none;-webkit-appearance:none;width:56px;height:32px;border-radius:99px;background:rgba(255,255,255,.18);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
+.opt input[type=checkbox]::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.opt input[type=checkbox]:checked{background:var(--pink)}
+.opt input[type=checkbox]:checked::after{transform:translateX(24px)}
+.opt input[type=range]{width:160px;accent-color:var(--pink);height:32px}
+.sheet button{margin-top:14px}
+
 /* Animations */
 #app{position:relative;z-index:1}
 .bgfx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-.bgfx span{position:absolute;border-radius:50%;opacity:.13;animation:drift linear infinite alternate}
-.bgfx span.c{border-radius:14%;opacity:.08;border:3px solid var(--card);background:none}
-@keyframes drift{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+.bgfx span{position:absolute;border-radius:50%;opacity:.5;animation:drift linear infinite alternate}
+.bgfx span.c{border-radius:14%;opacity:.08;border:3px solid var(--card)}
+@keyframes drift{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
 @keyframes popin{from{transform:scale(.3);opacity:0}}
 @keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.14)}24%{transform:scale(1)}}
 @keyframes breakh{0%{transform:scale(1)}25%{transform:scale(1.5) rotate(-12deg)}50%{transform:scale(.8) rotate(10deg);opacity:1}100%{transform:scale(1);opacity:.22}}
@@ -143,34 +192,36 @@ h1,h2,h3{margin:0;line-height:1.05}
 .seat.pop{animation:popin .45s cubic-bezier(.2,1.5,.4,1)}
 #ready{animation:breathe 2.2s ease-in-out infinite}
 .hand .card.deal{animation:deal .55s cubic-bezier(.2,1.3,.4,1) backwards}
-.hand .card.fly{animation:fly .35s ease-in forwards}
-.played b{animation:popin .3s backwards}
+.hand .card.fly{animation:fly .3s ease-in forwards}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}
 .confetti i{position:absolute;top:-24px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
-.mus{padding:0;width:52px;height:52px;min-height:0;display:grid;place-items:center;background:var(--bg2);color:var(--txt)}
-.mus svg{width:26px;height:26px}.mus.off{opacity:.5}
-.mus.on svg{animation:beat 2s ease-in-out infinite}
-.tvctl{display:flex;gap:10px}
-.cast{font-size:15px;color:var(--dim);max-width:34em;margin:0 auto}
-.pile{max-width:40vh}.pile .card{--w:min(clamp(160px,18vw,280px),40vh)}
+.ico.on svg{animation:beat 2s ease-in-out infinite}
+
+/* Animations réduites (réglage, ou préférence du système par défaut) */
+.calm *,.calm *::before,.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
+.calm .bgfx,.calm .confetti,.calm .tv.last::after{display:none}
+
+/* Formats : grand écran, ordinateur, téléphone en paysage qui sert d'écran télé */
+@media(max-width:820px){.lobby{grid-template-columns:minmax(0,1fr)}}
 @media(max-height:520px){
   .tv{padding:10px 16px;gap:8px}
-  .tv header .logo{font-size:28px}.stat{font-size:18px;gap:14px}.lives svg{width:24px}
-  .mus{width:40px;height:40px}.mus svg{width:20px;height:20px}
-  .felt{min-height:0;border-radius:24px}
+  .tv header .logo{font-size:28px}.stat{font-size:18px;gap:14px}.lives svg{width:24px}.prog i{width:7px;height:7px}
+  .ico{width:40px;height:40px}.ico svg{width:20px;height:20px}
+  .felt{min-height:0;border-radius:24px;padding-bottom:26px}
   .table{gap:8px}
-  .seat{padding:6px 12px;font-size:15px;border-radius:16px}.dot{font-size:.8em}
+  .seat{padding:6px 12px;font-size:15px;border-radius:16px}
   .fan .card{--w:20px}
-  .hint{font-size:15px}
+  .hint{font-size:15px;margin-bottom:2px}
   .banner h2{font-size:34px}.banner p{font-size:16px;margin-top:6px}.banner .discard .card{--w:44px}
+  .deckfly{margin-top:10px}.deckfly .card{--w:32px}
+  .cdnum{font-size:96px}.cdbox p{font-size:16px}
   .played{bottom:6px;font-size:12px}
-  .pile{max-width:30vh}.pile .card{--w:30vh}.felt{padding-bottom:26px}
+  .pile{max-width:30vh}.pile .card{--w:30vh}
   .joinbox{padding:16px;border-radius:24px;gap:16px}.qr{width:min(150px,40vh)}.code{font-size:52px}
   .who h2{font-size:24px;margin-bottom:8px}.plist{margin-bottom:10px}.pchip{font-size:16px}
   .lobby{gap:16px}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -181,28 +232,58 @@ h1,h2,h3{margin:0;line-height:1.05}
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script>
 {
-/* ---------- Réglages ---------- */
-const PREFIX = 'chut-jeu-cartes-';           // préfixe du canal local
-const LIVES = 3;                              // vies de départ
+/* ================================================================
+   RÉGLAGES DE BASE
+   ================================================================ */
+const PREFIX = 'chut-jeu-cartes-';            // canal local (mode test ?local)
+const LIVES = 3;
 const LEVELS = {2:12, 3:10, 4:8, 5:7, 6:6, 7:6, 8:5};
 const MAX_PLAYERS = 8;
+const COUNTDOWN = 3000;                        // suspense avant chaque manche (ms)
+const AUTO_NEXT = 6000;                        // délai du passage automatique (ms)
 const COLORS = ['#ffe14d','#7ee0ff','#ff9f5a','#b8f27a','#f7a8ff','#ffffff','#ffb3c1','#9fb4ff'];
 const params = new URLSearchParams(location.search);
-const LOCAL = params.has('local');            // test sur un seul ordinateur (onglets)
+const LOCAL = params.has('local');             // test sur un seul ordinateur (onglets)
 
 const $app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {
   get(k){ try { return (LOCAL ? sessionStorage : localStorage).getItem(k) } catch(e){ return null } },
-  set(k,v){ try { (LOCAL ? sessionStorage : localStorage).setItem(k,v) } catch(e){} }
+  set(k,v){ try { (LOCAL ? sessionStorage : localStorage).setItem(k,v) } catch(e){} },
+  del(k){ try { (LOCAL ? sessionStorage : localStorage).removeItem(k) } catch(e){} }
 };
 const uid = () => Math.random().toString(36).slice(2,10);
+const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+
+/* Préférences de l'appareil (mémorisées) */
+const SET = {music:true, vol:60, sfx:true, calm:matchMedia('(prefers-reduced-motion: reduce)').matches, auto:false};
+try { Object.assign(SET, JSON.parse(store.get('chut-set') || '{}')) } catch(e){}
+if (store.get('chut-music') === 'off' && !store.get('chut-set')) SET.music = false;
+function saveSet(){ store.set('chut-set', JSON.stringify(SET)); applySet() }
+function applySet(){ document.documentElement.classList.toggle('calm', !!SET.calm); Snd.apply() }
+
+/* ================================================================
+   ICÔNES ET PETITS ÉLÉMENTS
+   ================================================================ */
+const phase = ms => `animation-delay:-${(performance.now() % ms)/1000}s`;   // boucles sans à-coup au rafraîchissement
 const LOGO_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ff5c8a"/><rect x="17" y="8" width="6" height="24" rx="3" fill="#fff7ee"/><path d="M9 22q11 7 22 0" stroke="#2b0f3a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+const MUS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg>';
+const FS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+const GEAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const logo = () => `<span class="logo">${LOGO_SVG.replace('<svg ', `<svg style="${phase(6000)}" `)}Chut !</span>`;
 const heart = (lost, brk) => `<svg viewBox="0 0 24 22" class="${lost?'lost':''} ${brk?'break':''}" style="${lost?'':phase(1600)}"><path d="M12 21C5 15 1 11.5 1 6.8 1 3.5 3.6 1 6.7 1c2.1 0 4 1.2 5.3 3 1.3-1.8 3.2-3 5.3-3C20.4 1 23 3.5 23 6.8 23 11.5 19 15 12 21z" fill="#ff5c8a"/></svg>`;
-const hearts = (n, brk) => `<div class="lives" aria-label="${n} vies">${[0,1,2].map(i=>heart(i>=n, brk && i===n)).join('')}</div>`;
-const phase = ms => `animation-delay:-${(performance.now() % ms)/1000}s`; // garde les animations en boucle sans à-coup
+const hearts = (n, brk) => `<div class="lives" role="img" aria-label="${plural(n,'vie')}">${[0,1,2].map(i => heart(i >= n, brk && i === n)).join('')}</div>`;
+const card = (n, cls='', attrs='') => `<div class="card ${cls}" data-n="${n}" ${attrs}>${n}</div>`;
+const back = (cls='', attrs='') => `<div class="card back ${cls}" ${attrs}><span></span></div>`;
+
+function toast(t){
+  document.querySelector('.toast')?.remove();
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d);
+  setTimeout(() => d.remove(), 2600);
+}
 function confetti(n){
+  if (SET.calm) return;
   const box = document.createElement('div'); box.className = 'confetti';
   const cols = ['#ff5c8a','#ffe14d','#7ee0ff','#b8f27a','#fff7ee','#f7a8ff'];
   for (let i = 0; i < n; i++){
@@ -212,203 +293,293 @@ function confetti(n){
   }
   document.body.append(box); setTimeout(() => box.remove(), 4500);
 }
+/* Fond animé très léger : halos colorés (dégradés, sans flou coûteux) et quelques cartes fantômes */
 (() => {
-  const fx = document.querySelector('.bgfx'), cols = ['#ff5c8a','#ffe14d','#7ee0ff','#ff5c8a','#f7a8ff'];
+  const cols = ['255,92,138','255,225,77','126,224,255','255,92,138','247,168,255','255,225,77'];
   let h = '';
   for (let i = 0; i < 9; i++){
-    const c = i > 5, sz = c ? 70 + Math.random()*50 : 120 + Math.random()*260;
-    h += `<span class="${c ? 'c' : ''}" style="width:${sz}px;height:${c ? sz*1.4 : sz}px;left:${Math.random()*95}%;top:${Math.random()*90}%;background:${c ? 'none' : cols[i%5]};--dx:${(Math.random()-.5)*300}px;--dy:${(Math.random()-.5)*240}px;--r:${(Math.random()-.5)*90}deg;animation-duration:${22+Math.random()*20}s;${c ? '' : 'filter:blur(30px)'}"></span>`;
+    const c = i > 5, sz = c ? 70 + Math.random()*50 : 220 + Math.random()*300;
+    h += `<span class="${c ? 'c' : ''}" style="width:${sz}px;height:${c ? sz*1.4 : sz}px;left:${Math.random()*95-5}%;top:${Math.random()*90-5}%;${c ? '' : `background:radial-gradient(circle,rgba(${cols[i]},.32),transparent 68%);`}--dx:${(Math.random()-.5)*300}px;--dy:${(Math.random()-.5)*240}px;--r:${(Math.random()-.5)*90}deg;animation-duration:${24+Math.random()*20}s"></span>`;
   }
-  fx.innerHTML = h;
+  document.querySelector('.bgfx').innerHTML = h;
 })();
 
-/* ---------- Écran toujours allumé + plein écran ---------- */
+/* ================================================================
+   ÉCRAN TOUJOURS ALLUMÉ + PLEIN ÉCRAN (avec solutions de repli)
+   ================================================================ */
+const CAN_WAKE = 'wakeLock' in navigator;
 let wake = null;
 async function keepAwake(){
-  try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wake){ wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null) } } catch(e){}
+  try { if (CAN_WAKE && document.visibilityState === 'visible' && !wake){ wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null) } } catch(e){}
 }
 document.addEventListener('visibilitychange', keepAwake);
+const CAN_FS = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 function fullscreen(){
+  if (!CAN_FS){ toast("Plein écran indisponible ici : tourne le téléphone à l'horizontale, ou utilise « Sur l'écran d'accueil » dans le menu Partager."); return }
   const d = document.documentElement, fs = document.fullscreenElement || document.webkitFullscreenElement;
   try {
     if (fs) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    else { const r = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (r && r.catch) r.catch(() => {}); try { screen.orientation.lock('landscape').catch(() => {}) } catch(e){} }
+    else {
+      const r = (d.requestFullscreen || d.webkitRequestFullscreen).call(d);
+      if (r && r.then) r.then(() => { try { screen.orientation.lock('landscape').catch(() => {}) } catch(e){} }).catch(() => {});
+    }
   } catch(e){}
 }
-const FS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
 
-/* ---------- Musique de fond douce (générée, aucune piste à télécharger) ---------- */
-const Music = (() => {
-  let ctx, master, bus, timer, step = 0, level = .5;
-  let on = store.get('chut-music') !== 'off';
-  const CH = [[48,55,64,71],[45,52,60,67],[41,48,57,64],[43,50,55,62]];   // Do7M, Lam7, Fa7M, Sol
-  const BELL = [72,74,76,79,81,84];
+/* ================================================================
+   SON : musique douce générée (piano, nappes, clochettes) + effets
+   Rien à télécharger. Démarre après un geste (règle des navigateurs).
+   ================================================================ */
+const Snd = (() => {
+  let ctx = null, master, mus, sfx, bus, noise, duck = 1, musicOn = false, nextBar = 0, bar = 0, timer = null;
   const hz = m => 440 * 2 ** ((m-69)/12);
-  function voice(m, t, d, type, vol, det){
+  function init(){
+    if (ctx){ if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return true }
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.connect(ctx.destination);
+      mus = ctx.createGain(); sfx = ctx.createGain(); mus.gain.value = 0;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+      const dl = ctx.createDelay(); dl.delayTime.value = .42;
+      const fb = ctx.createGain(); fb.gain.value = .28;
+      bus = ctx.createGain();
+      bus.connect(lp); bus.connect(dl); dl.connect(fb).connect(dl); dl.connect(lp); lp.connect(mus);
+      mus.connect(master); sfx.connect(master);
+      const len = Math.floor(ctx.sampleRate * .4); noise = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random()*2 - 1;
+      apply(); return true;
+    } catch(e){ ctx = null; return false }
+  }
+  function apply(){
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    master.gain.setTargetAtTime(SET.vol/100, t, .1);
+    mus.gain.setTargetAtTime(SET.music && musicOn ? .6*duck : 0, t, .8);
+    sfx.gain.setTargetAtTime(SET.sfx ? .85 : 0, t, .03);
+  }
+  /* Instruments */
+  function piano(m, t, vol, out, dur){
+    out = out || bus; dur = dur || 2.6;
+    [1,2,3].forEach((h,i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), a = vol/(1 + i*2.5);
+      o.type = 'sine'; o.frequency.value = hz(m)*h;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .008);
+      g.gain.exponentialRampToValueAtTime(a*.3, t + .25); g.gain.exponentialRampToValueAtTime(.0001, t + dur/(1 + i*.6));
+      o.connect(g).connect(out); o.start(t); o.stop(t + dur + .05);
+    });
+  }
+  function pad(m, t, d, vol){
     const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.value = hz(m); o.detune.value = det || 0;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 2.2);
-    g.gain.setValueAtTime(vol, t + d - 2.5); g.gain.linearRampToValueAtTime(0, t + d);
-    o.connect(g).connect(bus); o.start(t); o.stop(t + d + .1);
+    o.type = 'triangle'; o.frequency.value = hz(m);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 1.4);
+    g.gain.setValueAtTime(vol, t + d - 1); g.gain.linearRampToValueAtTime(0, t + d + .8);
+    o.connect(g).connect(bus); o.start(t); o.stop(t + d + .9);
   }
-  function bell(m, t){
+  function bell(m, t, vol, out){
+    [[1,1],[2.76,.25]].forEach(([r,k]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = hz(m)*r;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol*k, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 2.4);
+      o.connect(g).connect(out || bus); o.start(t); o.stop(t + 2.5);
+    });
+  }
+  function swish(t, vol){
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noise; f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(700, t + .14);
+    g.gain.setValueAtTime(vol || .22, t); g.gain.exponentialRampToValueAtTime(.0001, t + .16);
+    s.connect(f).connect(g).connect(sfx); s.start(t); s.stop(t + .2);
+  }
+  function tone(f1, f2, t, d, vol, type){
     const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine'; o.frequency.value = hz(m);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.035, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + 3);
-    o.connect(g).connect(bus); o.start(t); o.stop(t + 3.1);
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(sfx); o.start(t); o.stop(t + d + .05);
   }
-  function tick(){
-    const t = ctx.currentTime + .1, ch = CH[step % 4];
-    ch.forEach(m => { voice(m, t, 9.5, 'sine', .035); voice(m, t, 9.5, 'triangle', .012, 7) });
-    voice(ch[0] - 12, t, 9.5, 'sine', .05);
-    for (let k = 0; k < 4; k++) if (Math.random() < .55) bell(BELL[Math.floor(Math.random()*BELL.length)], t + k*2 + Math.random()*.4);
-    step++;
+  /* Musique : boucle continue planifiée à l'avance (aucune coupure) */
+  const CH = [[48,55,64,71],[45,52,60,67],[41,48,57,64],[43,50,55,62]], BAR = 3.6;
+  function schedule(){
+    if (!ctx || !musicOn) return;
+    while (nextBar < ctx.currentTime + 2.5){
+      const t = nextBar, ch = CH[Math.floor(bar/2) % 4];
+      if (bar % 2 === 0){ ch.forEach(m => pad(m, t, BAR*2, .016)); piano(ch[0]-12, t, .085) }
+      [0,1,2,3,2,1].forEach((k,i) => { if (Math.random() < .72) piano(ch[k]+12, t + i*BAR/6 + (Math.random()-.5)*.03, .04 + Math.random()*.02) });
+      if (Math.random() < .45) bell([84,86,88,91,93][Math.floor(Math.random()*5)], t + BAR*(.3 + Math.random()*.5), .022);
+      nextBar += BAR; bar++;
+    }
   }
-  return {
-    get on(){ return on },
-    start(){
-      if (ctx) return;
-      try {
-        ctx = actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-        master = ctx.createGain(); master.gain.value = on ? level : 0;
-        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600;
-        const dl = ctx.createDelay(); dl.delayTime.value = .48;
-        const fb = ctx.createGain(); fb.gain.value = .32;
-        bus = ctx.createGain();
-        bus.connect(lp); bus.connect(dl); dl.connect(fb).connect(dl); dl.connect(lp);
-        lp.connect(master).connect(ctx.destination);
-        tick(); timer = setInterval(tick, 8000);
-      } catch(e){}
+  const FX = {
+    join:  t => { bell(79, t, .09, sfx); bell(86, t + .13, .09, sfx) },
+    deal:  (t, n) => { for (let i = 0; i < Math.min(n || 4, 10); i++) swish(t + i*.075) },
+    ok:    (t, n) => { piano(60 + Math.round((n||50)/100*24), t, .17, sfx, 1.6); bell(96, t + .02, .025, sfx) },
+    wrong: t => { tone(150, 60, t, .3, .35); piano(63, t + .05, .08, sfx, 1); piano(62, t + .22, .08, sfx, 1.2) },
+    life:  t => { piano(57, t, .13, sfx, 2.6); piano(53, t + .45, .13, sfx, 2.6); piano(48, t + .9, .15, sfx, 3.4); tone(65, 60, t + .9, 2.4, .12) },
+    ready: t => bell(88, t, .045, sfx),
+    tick:  t => { tone(900, 700, t, .08, .12); tone(450, 350, t, .1, .08) },
+    go:    t => { bell(91, t, .08, sfx); bell(96, t + .08, .06, sfx) },
+    level: t => { [72,76,79,84].forEach((m,i) => piano(m, t + i*.12, .13, sfx, 1.8)); bell(96, t + .5, .05, sfx) },
+    final: t => {
+      [[72,0],[76,.18],[79,.36],[84,.54],[79,.8],[84,.98],[88,1.16],[91,1.4]].forEach(([m,d]) => piano(m, t + d, .14, sfx, 1.6));
+      [72,76,79,84,88].forEach(m => piano(m, t + 1.8, .1, sfx, 4));
+      [96,98,100,103].forEach((m,i) => bell(m, t + 2 + i*.2, .04, sfx));
     },
-    toggle(){ on = !on; store.set('chut-music', on ? 'on' : 'off'); if (master) master.gain.setTargetAtTime(on ? level : 0, ctx.currentTime, .4) },
-    volume(v){ if (v === level) return; level = v; if (master && on) master.gain.setTargetAtTime(v, ctx.currentTime, 1.2) }
+    over:  t => { [67,63,60,55].forEach((m,i) => piano(m, t + i*.42, .13, sfx, 2.6)) },
+    tap:   t => { tone(720, 520, t, .07, .14); swish(t, .12) }
+  };
+  return {
+    init, apply,
+    get ready(){ return !!ctx },
+    music(on){ if (!init()) return; musicOn = on; if (on && !timer){ nextBar = ctx.currentTime + .15; timer = setInterval(schedule, 500); schedule() } apply() },
+    duck(x){ if (duck === x) return; duck = x; apply() },
+    play(name, n){ if (!SET.sfx || !ctx) return; if (ctx.state === 'suspended') ctx.resume().catch(() => {}); try { FX[name](ctx.currentTime + .02, n) } catch(e){} }
   };
 })();
-const MUS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg>';
+addEventListener('pointerdown', () => Snd.init(), {passive:true});
+applySet();
 
-const card = (n, cls='') => `<div class="card ${cls}" data-n="${n}">${n}</div>`;
-const back = (cls='') => `<div class="card back ${cls}"><span></span></div>`;
+/* Fenêtre de réglages (télé et téléphone) */
+function openSettings(isTv, after){
+  const opt = (id, label, sub, input) => `<label class="opt"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span>${input}</label>`;
+  const chk = (id, on) => `<input type="checkbox" id="${id}" ${on ? 'checked' : ''}>`;
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="sheet" role="dialog" aria-label="Réglages"><h2>Réglages</h2>
+    ${isTv ? opt('mu', 'Musique douce', 'Piano et clochettes, sur cet écran', chk('s-mu', SET.music)) : ''}
+    ${opt('vo', 'Volume', '', `<input type="range" id="s-vo" min="0" max="100" value="${SET.vol}">`)}
+    ${opt('sf', 'Effets sonores', isTv ? '' : 'Petits sons sur ce téléphone', chk('s-sf', SET.sfx))}
+    ${opt('ca', 'Animations réduites', 'Moins de mouvement à l\'écran', chk('s-ca', SET.calm))}
+    ${isTv ? opt('au', 'Niveau suivant automatique', 'Après 6 secondes', chk('s-au', SET.auto)) : ''}
+    <button class="yel" id="s-ok">Fermer</button></div>`;
+  document.body.append(m);
+  const g = id => m.querySelector('#'+id);
+  const upd = () => {
+    if (g('s-mu')) SET.music = g('s-mu').checked;
+    SET.vol = +g('s-vo').value; SET.sfx = g('s-sf').checked; SET.calm = g('s-ca').checked;
+    if (g('s-au')) SET.auto = g('s-au').checked;
+    saveSet();
+  };
+  m.addEventListener('input', upd); m.addEventListener('change', upd);
+  g('s-sf').addEventListener('change', () => { Snd.init(); Snd.play('ready') });
+  const close = () => { m.remove(); after && after() };
+  g('s-ok').onclick = close;
+  m.addEventListener('click', e => { if (e.target === m) close() });
+  g('s-ok').focus();
+}
 
-/* ---------- Réseau (relais MQTT public, ou BroadcastChannel en mode local) ---------- */
+/* ================================================================
+   RÉSEAU : relais MQTT public (WebSocket sécurisé), ou onglets en mode local.
+   La télé est l'arbitre : elle garde les cartes, les vies et les niveaux.
+   ================================================================ */
 const BROKER = 'wss://broker.emqx.io:8084/mqtt', TOPIC = 'chutjeu/v1/';
 function makeHost(code, onMsg, onOpen, onClose, onReady, onError){
+  const conns = {}, seen = {};
+  function inbound(f, d, reply){
+    let c = conns[f];
+    if (d === '__bye'){ if (c){ delete conns[f]; onClose(c) } return }
+    if (!c){ c = conns[f] = {id:f, send:reply}; onOpen(c) }
+    seen[f] = Date.now();
+    if (d === '__ping'){ c.send('__pong'); return }
+    onMsg(c, d);
+  }
+  setInterval(() => { for (const k in conns) if (Date.now() - seen[k] > 20000){ const c = conns[k]; delete conns[k]; onClose(c) } }, 3000);
   if (LOCAL){
-    const bc = new BroadcastChannel(PREFIX+code), conns = {};
-    bc.onmessage = e => {
-      const m = e.data; if (m.to !== 'host') return;
-      let c = conns[m.from];
-      if (!c){ c = conns[m.from] = {id:m.from, send:d => bc.postMessage({to:m.from, data:d})}; onOpen(c) }
-      if (m.data === '__bye') { delete conns[m.from]; onClose(c); return }
-      onMsg(c, m.data);
-    };
+    const bc = new BroadcastChannel(PREFIX+code);
+    bc.onmessage = e => { const m = e.data; if (m.to === 'host') inbound(m.from, m.data, d => bc.postMessage({to:m.from, data:d})) };
     setTimeout(onReady, 0);
     return;
   }
   const cl = mqtt.connect(BROKER, {reconnectPeriod:2000, connectTimeout:10000});
-  const conns = {}, seen = {};
-  cl.on('connect', () => cl.subscribe(TOPIC+code+'/h', e => e ? onError({type:'abonnement'}) : onReady()));
+  cl.on('connect', () => cl.subscribe(TOPIC+code+'/h', {qos:1}, e => e ? onError({type:'abonnement'}) : onReady()));
   cl.on('error', e => onError({type:e && e.message}));
+  cl.on('offline', () => onError({type:'hors ligne'}));
   cl.on('message', (t, buf) => {
     let m; try { m = JSON.parse(buf) } catch(e){ return }
-    if (!m || typeof m.f !== 'string') return;
-    let c = conns[m.f];
-    if (m.d === '__bye'){ if (c){ delete conns[m.f]; onClose(c) } return }
-    if (!c){ c = conns[m.f] = {id:m.f, send:d => cl.publish(TOPIC+code+'/p/'+m.f, JSON.stringify(d))}; onOpen(c) }
-    seen[m.f] = Date.now();
-    if (m.d === '__ping'){ c.send('__pong'); return }
-    onMsg(c, m.d);
+    if (!m || typeof m.f !== 'string' || m.f.length > 20) return;
+    inbound(m.f, m.d, d => cl.publish(TOPIC+code+'/p/'+m.f, JSON.stringify(d), {qos:1}));
   });
-  setInterval(() => { for (const k in conns) if (Date.now() - seen[k] > 20000){ const c = conns[k]; delete conns[k]; onClose(c) } }, 3000);
 }
-function makeClient(code, onMsg, onOpen, onClose, onError){
+function makeClient(code, onMsg, onOpen, onClose){
+  const me = uid();
+  let last = Date.now(), lost = false, send, cl = null, bc = null;
+  const got = m => { last = Date.now(); lost = false; if (m !== '__pong') onMsg(m) };
   if (LOCAL){
-    const me = uid(), bc = new BroadcastChannel(PREFIX+code);
-    bc.onmessage = e => { if (e.data.to === me) onMsg(e.data.data) };
-    const send = d => bc.postMessage({to:'host', from:me, data:d});
-    addEventListener('pagehide', () => send('__bye'));
+    bc = new BroadcastChannel(PREFIX+code);
+    bc.onmessage = e => { if (e.data.to === me) got(e.data.data) };
+    send = d => bc.postMessage({to:'host', from:me, data:d});
     setTimeout(() => onOpen(send), 0);
-    return {end(){}};
+  } else {
+    cl = mqtt.connect(BROKER, {reconnectPeriod:2000, connectTimeout:10000});
+    send = d => cl.publish(TOPIC+code+'/h', JSON.stringify({f:me, d}), {qos:1});
+    cl.on('connect', () => cl.subscribe(TOPIC+code+'/p/'+me, {qos:1}, () => onOpen(send)));
+    cl.on('message', (t, buf) => { let m; try { m = JSON.parse(buf) } catch(e){ return } got(m) });
   }
-  const me = uid(), cl = mqtt.connect(BROKER, {reconnectPeriod:2000, connectTimeout:10000});
-  let last = Date.now(), lost = false;
-  const send = d => cl.publish(TOPIC+code+'/h', JSON.stringify({f:me, d}));
-  cl.on('connect', () => cl.subscribe(TOPIC+code+'/p/'+me, () => onOpen(send)));
-  cl.on('error', e => onError({type:e && e.message}));
-  cl.on('message', (t, buf) => {
-    let m; try { m = JSON.parse(buf) } catch(e){ return }
-    last = Date.now(); lost = false;
-    if (m !== '__pong') onMsg(m);
-  });
   const iv = setInterval(() => {
-    if (cl.connected) send('__ping');
+    if (!cl || cl.connected) send('__ping');
     if (!lost && Date.now() - last > 20000){ lost = true; onClose() }
   }, 5000);
-  addEventListener('pagehide', () => send('__bye'));
-  return {end(){ clearInterval(iv); try { cl.end(true) } catch(e){} }};
+  const bye = () => send('__bye');
+  addEventListener('pagehide', bye);
+  return {end(){ clearInterval(iv); removeEventListener('pagehide', bye); try { cl && cl.end(true); bc && bc.close() } catch(e){} }};
 }
-
-/* ---------- Sons (écran TV) ---------- */
-let actx;
-function beep(notes){
-  try {
-    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-    let t = actx.currentTime;
-    for (const [f,d] of notes){
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = 'triangle'; o.frequency.value = f;
-      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.25,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+d);
-      o.connect(g).connect(actx.destination); o.start(t); o.stop(t+d); t += d*.8;
-    }
-  } catch(e){}
-}
-const SFX = {
-  play: n => beep([[300+n*6,.18]]),
-  oops: () => beep([[220,.25],[165,.4]]),
-  win:  () => beep([[523,.15],[659,.15],[784,.3]]),
-  over: () => beep([[392,.3],[311,.3],[262,.6]]),
-  join: () => beep([[660,.12],[880,.12]])
-};
 
 /* ================================================================
-   ÉCRAN TV (hôte) : garde l'état de la partie
+   ÉCRAN TÉLÉ (hôte) : arbitre de la partie, écran public
    ================================================================ */
-function startHost(){
-  Music.start(); keepAwake();
-  const fx = {lives:LIVES, seen:new Set(), banner:'', ready:new Set(), cheer:''};
-  let code = Array.from({length:4}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
-  const S = { phase:'lobby', level:0, maxLevel:0, lives:LIVES, pile:[], players:[], event:null, newCard:false };
-  const conns = new Map(); // conn.id -> player id
+const SAVE_KEY = 'chut-host';
+function savedGame(){
+  try { const s = JSON.parse(store.get(SAVE_KEY) || 'null'); if (s && s.S && s.S.phase !== 'lobby' && Date.now() - s.t < 3*3600e3) return s } catch(e){}
+  return null;
+}
+
+function startHost(saved){
+  Snd.init(); Snd.music(true); keepAwake();
+  const fx = {lives:LIVES, seen:new Set(), banner:'', ready:new Set(), cheer:'', dealt:'', cdShown:-1};
+  let code, S;
+  if (saved){
+    code = saved.code; S = saved.S;
+    S.players.forEach(p => { p.connected = false; p.conn = null; fx.seen.add('l'+p.id) });
+    if (S.phase === 'countdown') S.phase = 'playing';
+    fx.lives = S.lives; fx.dealt = S.gid + S.level;
+  } else {
+    code = Array.from({length:4}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
+    S = {gid:uid(), seq:0, phase:'lobby', level:0, maxLevel:0, lives:LIVES, pile:[], players:[], event:null, cdEnd:0, autoEnd:0};
+  }
+  const conns = new Map();   // identifiant de connexion -> identifiant du joueur
+  const T = {cd:null, auto:null, tick:null};
   let netOk = false, netErr = '';
 
   const joinUrl = () => location.origin + location.pathname + '?p=' + code + (LOCAL ? '&local' : '');
   const byId = id => S.players.find(p => p.id === id);
-  const active = () => S.players.filter(p => p.connected || S.phase !== 'lobby');
+  const cardsLeft = () => S.players.reduce((a,p) => a + p.hand.length, 0);
 
   function deal(){
     const deck = Array.from({length:100}, (_,i) => i+1);
     for (let i = deck.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [deck[i],deck[j]] = [deck[j],deck[i]] }
     S.players.forEach(p => { p.hand = deck.splice(0, S.level).sort((a,b) => a-b); p.ready = false });
-    S.pile = []; S.event = null; S.phase = 'ready';
+    S.pile = []; S.event = null; S.phase = 'ready'; S.autoEnd = 0;
+    Snd.play('deal', S.players.length * S.level);
   }
   function startGame(){
+    if (S.phase !== 'lobby') return;
     S.players = S.players.filter(p => p.connected);
     if (S.players.length < 2) return;
     S.maxLevel = LEVELS[S.players.length] || 5;
-    S.lives = LIVES; S.level = 1; deal(); push();
+    S.lives = LIVES; S.level = 1; S.gid = uid(); deal(); push();
   }
-  function nextLevel(){
-    if (S.phase !== 'levelWon') return;
-    S.level++; deal(); push();
+  function nextLevel(lv){
+    if (S.phase !== 'levelWon' || (lv && lv !== S.level)) return;   // évite les doublons
+    clearTimeout(T.auto); S.level++; deal(); push();
   }
   function backToLobby(){
+    if (S.phase !== 'won' && S.phase !== 'lost') return;
+    clearTimeout(T.auto); clearTimeout(T.cd);
     S.phase = 'lobby'; S.level = 0; S.pile = []; S.event = null;
     S.players = S.players.filter(p => p.connected);
-    S.players.forEach(p => { p.hand = []; p.ready = false }); push();
+    S.players.forEach(p => { p.hand = []; p.ready = false });
+    store.del(SAVE_KEY); push();
   }
-  function cardsLeft(){ return S.players.reduce((a,p) => a + p.hand.length, 0) }
-
-  function play(p){
+  function play(p, k){
     if (S.phase !== 'playing' || !p.hand.length) return;
+    if (k != null && p.hand[0] !== k) return;                       // message en double ou périmé
     const n = p.hand.shift();
     S.pile.push({n, by:p.name, color:p.color});
     const lower = [];
@@ -418,257 +589,344 @@ function startHost(){
       S.lives--;
       lower.sort((a,b) => a.n-b.n);
       S.event = {kind:'oops', n, by:p.name, lower};
-      SFX.oops();
-      if (S.lives <= 0){ S.phase = 'lost'; setTimeout(SFX.over, 500) }
+      Snd.play('wrong'); setTimeout(() => Snd.play('life'), 380);
+      if (S.lives <= 0){ S.phase = 'lost'; setTimeout(() => Snd.play('over'), 1700) }
       else if (!cardsLeft()) levelDone();
       else { S.phase = 'ready'; S.players.forEach(o => o.ready = !o.hand.length) }
     } else {
-      S.event = null; SFX.play(n);
+      S.event = null; Snd.play('ok', n);
       if (!cardsLeft()) levelDone();
     }
     push();
   }
   function levelDone(){
-    if (S.level >= S.maxLevel){ S.phase = 'won' } else S.phase = 'levelWon';
-    setTimeout(SFX.win, 300);
+    if (S.level >= S.maxLevel){ S.phase = 'won'; setTimeout(() => Snd.play('final'), 300) }
+    else {
+      S.phase = 'levelWon'; setTimeout(() => Snd.play('level'), 300);
+      if (SET.auto){ S.autoEnd = Date.now() + AUTO_NEXT; const lv = S.level; T.auto = setTimeout(() => nextLevel(lv), AUTO_NEXT) }
+    }
   }
   function setReady(p){
-    if (S.phase !== 'ready') return;
-    p.ready = true; checkReady();
+    if (S.phase !== 'ready' || p.ready) return;
+    p.ready = true; Snd.play('ready'); checkReady();
   }
   function checkReady(){
-    if (S.phase === 'ready' && S.players.every(o => o.ready || !o.connected || !o.hand.length)) S.phase = 'playing';
+    if (S.phase === 'ready' && S.players.every(o => o.ready || !o.connected || !o.hand.length)){
+      S.phase = 'countdown'; S.cdEnd = Date.now() + COUNTDOWN;
+      clearTimeout(T.cd);
+      T.cd = setTimeout(() => { if (S.phase === 'countdown'){ S.phase = 'playing'; Snd.play('go'); push() } }, COUNTDOWN);
+    }
     push();
   }
+
   function onMsg(c, m){
     if (!m || typeof m !== 'object') return;
     if (m.t === 'join'){
-      const name = String(m.name||'').trim().slice(0,14) || 'Joueur';
-      let p = byId(String(m.id||''));
+      const name = String(m.name || '').trim().slice(0,14) || 'Joueur';
+      let p = byId(String(m.id || '').slice(0,20));
       if (!p){
         if (S.phase !== 'lobby'){ c.send({t:'refused', why:'Une partie est en cours. Attendez la fin pour rejoindre.'}); return }
         if (S.players.length >= MAX_PLAYERS){ c.send({t:'refused', why:'La table est pleine (8 joueurs maximum).'}); return }
         const used = S.players.map(x => x.color);
-        p = {id:String(m.id||uid()), name, color:COLORS.find(x => !used.includes(x)) || COLORS[0], hand:[], ready:false};
-        S.players.push(p); SFX.join();
+        p = {id:String(m.id || uid()).slice(0,20), name, color:COLORS.find(x => !used.includes(x)) || COLORS[0], hand:[], ready:false};
+        S.players.push(p); Snd.play('join');
       }
-      p.name = name; p.connected = true; p.conn = c;
+      if (p.conn && p.conn !== c) conns.delete(p.conn.id);
+      p.name = name; p.connected = true; p.conn = c; p.cid = c.id;
       conns.set(c.id, p.id);
-      push(); return;
+      if (S.phase === 'ready') checkReady(); else push();
+      return;
     }
     const p = byId(conns.get(c.id)); if (!p){ c.send({t:'who'}); return }
     if (m.t === 'ready') setReady(p);
-    else if (m.t === 'play') play(p);
-    else if (m.t === 'start' && S.phase === 'lobby') startGame();
-    else if (m.t === 'next') nextLevel();
+    else if (m.t === 'play') play(p, m.k);
+    else if (m.t === 'start') startGame();
+    else if (m.t === 'next') nextLevel(m.lv);
     else if (m.t === 'again') backToLobby();
+    else if (m.t === 'sync') push();
+  }
+  function onOpen(c){
+    // Après une reprise de partie : on reconnaît le téléphone à son identifiant de connexion.
+    const p = S.players.find(x => x.cid === c.id && !x.connected);
+    if (p){ p.conn = c; p.connected = true; conns.set(c.id, p.id); push() }
   }
   function onClose(c){
     const p = byId(conns.get(c.id)); conns.delete(c.id);
     if (p && p.conn === c){
-      p.connected = false;
+      p.connected = false; p.conn = null;
       if (S.phase === 'lobby') S.players = S.players.filter(x => x !== p);
       if (S.phase === 'ready') checkReady(); else push();
     }
   }
 
   function push(){
+    S.seq++;
     const pub = S.players.map(p => ({name:p.name, color:p.color, count:p.hand.length, ready:p.ready, on:!!p.connected}));
-    const top = S.pile.length ? S.pile[S.pile.length-1].n : null;
+    const top = S.pile.length ? S.pile[S.pile.length-1].n : null, now = Date.now();
     for (const p of S.players){
       if (!p.connected || !p.conn) continue;
-      p.conn.send({t:'state', phase:S.phase, level:S.level, maxLevel:S.maxLevel, lives:S.lives, top,
+      p.conn.send({t:'state', gid:S.gid, seq:S.seq, phase:S.phase, level:S.level, maxLevel:S.maxLevel, lives:S.lives, top, left:cardsLeft(),
+        cd:S.phase === 'countdown' ? Math.max(0, S.cdEnd - now) : 0, auto:S.phase === 'levelWon' && S.autoEnd ? Math.max(0, S.autoEnd - now) : 0,
         hand:p.hand, ready:p.ready, name:p.name, color:p.color, players:pub, event:S.event, total:S.players.length});
     }
+    if (S.phase !== 'lobby') store.set(SAVE_KEY, JSON.stringify({code, t:now, S:{...S, newCard:false, players:S.players.map(({conn, ...q}) => q)}}));
     render();
   }
 
   function render(){
     const brk = S.lives < fx.lives; fx.lives = S.lives;
-    const mus = `<button class="mus ${Music.on ? 'on' : 'off'}" id="mus" aria-label="Musique ${Music.on ? 'activée' : 'coupée'}" title="Musique">${MUS_SVG}</button>`;
-    Music.volume(S.phase === 'playing' ? .28 : .5);
+    Snd.duck({playing:.55, countdown:.3, won:.25, lost:.25, levelWon:.7}[S.phase] || 1);
+    const ctl = `<div class="ctl">
+      <button class="ico ${SET.music ? 'on' : 'off'}" id="mus" aria-label="Musique ${SET.music ? 'activée' : 'coupée'}" title="Musique">${MUS_SVG}</button>
+      <button class="ico" id="set" aria-label="Réglages" title="Réglages">${GEAR_SVG}</button>
+      <button class="ico" id="fs" aria-label="Plein écran" title="Plein écran">${FS_SVG}</button></div>`;
+    const finished = S.phase === 'levelWon' || S.phase === 'won';
+    const prog = `<div class="prog" aria-hidden="true">${Array.from({length:S.maxLevel}, (_,i) => `<i class="${i < S.level-1 || (i === S.level-1 && finished) ? 'done' : i === S.level-1 ? 'cur' : ''}"></i>`).join('')}</div>`;
     const head = `<header>${logo()}<div class="stat">${S.phase === 'lobby' ? '' :
-      `<span>Niveau ${S.level} <span class="dim">/ ${S.maxLevel}</span></span>${hearts(S.lives, brk)}`}<div class="tvctl">${mus}<button class="mus" id="fs" aria-label="Plein écran" title="Plein écran">${FS_SVG}</button></div></div></header>`;
+      `<div class="lvl"><span>Niveau ${S.level} <span class="dim">/ ${S.maxLevel}</span></span>${prog}</div>${hearts(S.lives, brk)}`}${ctl}</div></header>`;
     const fresh = id => { const n = !fx.seen.has(id); fx.seen.add(id); return n };
+    const bind = () => {
+      $app.querySelector('#mus').onclick = () => { SET.music = !SET.music; saveSet(); render() };
+      $app.querySelector('#set').onclick = () => openSettings(true, render);
+      $app.querySelector('#fs').onclick = fullscreen;
+    };
+
     if (S.phase === 'lobby'){
       const qr = qrcode(0,'M'); qr.addData(joinUrl()); qr.make();
       const list = S.players.map(p => `<span class="pchip ${fresh('l'+p.id) ? 'pop' : ''}"><span class="dot" style="background:${p.color}">${esc(p.name[0]).toUpperCase()}</span>${esc(p.name)}</span>`).join('');
       $app.innerHTML = `<div class="screen tv">${head}
         <div class="lobby">
-          <div class="joinbox">
+          <div class="joinbox" style="${phase(5000)}">
             <div class="qr">${qr.createSvgTag({cellSize:6, margin:0, scalable:true})}</div>
-            <div><div class="dim" style="color:#7a5a86;font-size:22px;font-weight:600">Scannez ou tapez le code</div>
+            <div><div style="color:#7a5a86;font-size:22px;font-weight:600">Scannez ou tapez le code</div>
               <div class="code">${code}</div><div class="url"></div></div>
           </div>
           <div class="who">
-            <h2>${S.players.length ? S.players.length + (S.players.length > 1 ? ' joueurs à table' : ' joueur à table') : 'En attente des joueurs…'}</h2>
+            <h2>${S.players.length ? plural(S.players.length, 'joueur') + ' à table' : 'En attente des joueurs…'}</h2>
             <div class="plist">${list}</div>
-            <p class="dim" style="font-size:20px">${netOk ? 'De 2 à 8 joueurs. Chacun rejoint avec son propre téléphone (pas avec l\'appareil qui diffuse sur la télé).' : esc(netErr || 'Connexion au serveur de jeu…')}</p>
+            <p class="dim" style="font-size:20px">${netOk ? "De 2 à 8 joueurs. Chacun rejoint avec son propre téléphone, pas avec l'appareil qui diffuse sur la télé." : esc(netErr || 'Connexion au serveur de jeu…')}</p>
             <div class="tvbtns" style="justify-content:flex-start"><button id="go" ${S.players.length < 2 ? 'disabled' : ''}>Lancer la partie</button>
             <button class="alt" id="rules">Règles</button></div>
+            ${CAN_WAKE ? '' : '<p class="note">Cet appareil ne peut pas bloquer la mise en veille : désactive-la dans ses réglages pendant la partie.</p>'}
           </div>
         </div></div>`;
-      $app.querySelector('.joinbox').style.cssText = phase(5000);
       $app.querySelector('.url').textContent = joinUrl();
-      $app.querySelector('#mus').onclick = toggleMus;
-      $app.querySelector('#fs').onclick = fullscreen;
+      bind();
       $app.querySelector('#go').onclick = startGame;
       $app.querySelector('#rules').onclick = () => showRules(render);
       return;
     }
+
     const pileCards = S.pile.slice(-5).map((c,i,a) => {
       const rot = ((c.n*37)%17)-8, last = i === a.length-1;
-      return `<div class="card ${last && S.newCard ? 'new' : ''}" data-n="${c.n}" style="transform:rotate(${last?0:rot}deg)">${c.n}</div>`;
+      return `<div class="card ${last && S.newCard ? 'new' : ''}" data-n="${c.n}" style="transform:rotate(${last ? 0 : rot}deg)">${c.n}</div>`;
     }).join('');
-    const hist = S.pile.length > 1 ? `<div class="played">${S.pile.slice(0,-1).slice(-14).map((c,i,a) => `<b style="${i === a.length-1 && S.newCard ? '' : 'animation:none'}">${c.n}</b>`).join('')}</div>` : '';
-    let banner = '';
+    const hist = S.pile.length > 1 ? `<div class="played">${S.pile.slice(0,-1).slice(-14).map((c,i,a) => `<b class="${i === a.length-1 && S.newCard ? 'pop' : ''}">${c.n}</b>`).join('')}</div>` : '';
     const ev = S.event;
     const oopsTxt = ev && ev.kind === 'oops' ? `<p>${esc(ev.by)} a posé le ${ev.n}… mais ces cartes étaient plus petites :</p>
-       <div class="discard">${ev.lower.map(l => card(l.n,'bad')).join('')}</div>` : '';
-    if (S.phase === 'ready') banner = `<div class="banner"><div>${ev ? `<h2>Oups !</h2>${oopsTxt}<p style="margin-top:22px">On respire, et tout le monde se remet prêt.</p>` :
-       `<h2>Niveau ${S.level}</h2><p>${S.level} carte${S.level>1?'s':''} chacun. Regardez vos cartes, puis touchez « Prêt ».</p>`}</div></div>`;
-    if (S.phase === 'levelWon') banner = `<div class="banner"><div>${ev ? `<h2>Ouf !</h2>${oopsTxt}` : '<h2>Bravo !</h2>'}<p>Niveau ${S.level} réussi. Prochain : ${S.level+1} cartes chacun.</p>
-       <div class="tvbtns" style="margin-top:26px"><button class="yel" id="next">Niveau suivant</button></div></div></div>`;
-    if (S.phase === 'won') banner = `<div class="banner"><div><h2>Esprits connectés !</h2><p>Les ${S.maxLevel} niveaux réussis avec ${S.lives} vie${S.lives>1?'s':''} restante${S.lives>1?'s':''}.</p>
-       <div class="tvbtns" style="margin-top:26px"><button class="yel" id="again">Rejouer</button></div></div></div>`;
-    if (S.phase === 'lost') banner = `<div class="banner"><div><h2>Plus de vies…</h2>${oopsTxt}<p>Vous êtes allés jusqu'au niveau ${S.level}.</p>
-       <div class="tvbtns" style="margin-top:26px"><button class="yel" id="again">Rejouer</button></div></div></div>`;
+       <div class="discard">${ev.lower.map((l,i) => card(l.n, 'bad', `style="animation-delay:${i*.1}s"`)).join('')}</div>` : '';
+    const dealKey = S.gid + S.level, newDeal = S.phase === 'ready' && !ev && dealKey !== fx.dealt;
+    let banner = '';
+    if (S.phase === 'ready') banner = ev
+      ? `<h2>Oups !</h2>${oopsTxt}<p style="margin-top:22px">${S.lives === 1 ? 'Plus qu’une vie… ' : ''}On respire, et tout le monde se remet prêt.</p>`
+      : `<h2>Niveau ${S.level}</h2><p>${plural(S.level, 'carte')} chacun. Regardez vos cartes, puis touchez « Je suis prêt ».</p>
+         <div class="deckfly">${Array.from({length:Math.min(S.level, 8)}, (_,i) => back('', `style="animation-delay:${.2 + i*.08}s;transform:rotate(${(i - Math.min(S.level,8)/2)*6}deg)"`)).join('')}</div>`;
+    if (S.phase === 'levelWon') banner = `${ev ? `<h2>Ouf !</h2>${oopsTxt}` : '<h2>Bravo !</h2>'}<p>Niveau ${S.level} réussi. Prochain : ${plural(S.level+1, 'carte')} chacun.</p>
+       ${S.autoEnd ? `<div class="autobar"><i style="animation-duration:${Math.max(0, S.autoEnd - Date.now())}ms"></i></div><p style="font-size:18px">Niveau suivant dans un instant…</p>` : ''}
+       <div class="tvbtns" style="margin-top:26px"><button class="yel" id="next">Niveau suivant</button></div>`;
+    if (S.phase === 'won') banner = `<h2>Esprits connectés !</h2><p>Les ${S.maxLevel} niveaux réussis avec ${plural(S.lives, 'vie')} en réserve.</p>
+       <div class="tvbtns" style="margin-top:26px"><button class="yel" id="again">Rejouer</button></div>`;
+    if (S.phase === 'lost') banner = `<h2>Plus de vies…</h2>${oopsTxt}<p>Vous êtes allés jusqu'au niveau ${S.level}. Belle complicité !</p>
+       <div class="tvbtns" style="margin-top:26px"><button class="yel" id="again">Rejouer</button></div>`;
     const bkey = banner ? S.phase + S.level + (ev ? ev.n : '') : '';
-    if (banner && bkey !== fx.banner) banner = banner.replace('class="banner"', 'class="banner enter"');
-    const shake = ev && ev.kind === 'oops' && bkey !== fx.banner;
+    const enter = banner && bkey !== fx.banner;
+    if (banner) banner = `<div class="banner ${enter ? 'enter' : ''}"><div>${banner}</div></div>`;
+    const shake = ev && ev.kind === 'oops' && enter && S.phase !== 'levelWon';
     fx.banner = bkey;
+    const cd = S.phase === 'countdown' ? `<div class="cdbox"><div><span class="cdnum">${Math.max(1, Math.ceil((S.cdEnd - Date.now())/1000))}</span><p>Concentrez-vous… plus un mot.</p></div></div>` : '';
     const nowReady = new Set(S.players.filter(p => S.phase === 'ready' && p.ready).map(p => p.id));
-    const seats = S.players.map(p => `<div class="seat ${nowReady.has(p.id) ? 'ready' : ''} ${nowReady.has(p.id) && !fx.ready.has(p.id) ? 'pop' : ''} ${p.connected ? '' : 'off'}" style="${nowReady.has(p.id) && fx.ready.has(p.id) ? phase(2000) : ''}">
+    const seats = S.players.map((p,si) => `<div class="seat ${nowReady.has(p.id) ? 'ready' : ''} ${nowReady.has(p.id) && !fx.ready.has(p.id) ? 'pop' : ''} ${p.connected ? '' : 'off'}" style="${nowReady.has(p.id) && fx.ready.has(p.id) ? phase(2000) : ''}">
         <span class="dot" style="background:${p.color}">${esc(p.name[0]).toUpperCase()}</span>
-        <span>${esc(p.name)}<small>${!p.connected ? 'déconnecté' : S.phase==='ready' ? (p.ready ? 'prêt' : 'se concentre…') : p.hand.length + ' carte' + (p.hand.length>1?'s':'')}</small></span>
-        <div class="fan">${p.hand.map(() => back()).join('')}</div></div>`).join('');
-    $app.innerHTML = `<div class="screen tv">${head}
+        <span>${esc(p.name)}<small>${!p.connected ? 'déconnecté' : S.phase === 'ready' ? (p.ready || !p.hand.length ? 'prêt' : 'se concentre…') : plural(p.hand.length, 'carte')}</small></span>
+        <div class="fan">${p.hand.map((_,i) => back(newDeal ? 'deal' : '', newDeal ? `style="animation-delay:${.5 + si*.12 + i*.07}s"` : '')).join('')}</div></div>`).join('');
+    if (newDeal) fx.dealt = dealKey;
+    const left = cardsLeft();
+    const hint = S.phase === 'playing' ? `Chut… encore ${plural(left, 'carte')} à poser.` : S.phase === 'ready' && ev ? '' : '';
+    const last = S.lives === 1 && ['ready','countdown','playing'].includes(S.phase);
+    $app.innerHTML = `<div class="screen tv ${last ? 'last' : ''}">${head}
       <div class="table">
-        <div class="felt ${shake ? 'shake' : ''}"><div class="pile">${pileCards || '<div class="emptypile">La pile est vide.<br>Qui commence ?</div>'}</div>${hist}${banner}</div>
-        <div><div class="hint ${S.phase==='playing' ? 'shh' : ''}" style="${phase(2400)}">${S.phase==='playing' ? 'Chut… plus un mot. Posez quand vous le sentez.' : ''}</div>
+        <div class="felt ${shake ? 'shake' : ''}"><div class="pile">${pileCards || '<div class="emptypile">La pile est vide.<br>Qui commence ?</div>'}</div>${hist}${banner}${cd}</div>
+        <div><div class="hint ${S.phase === 'playing' ? 'shh' : ''}" style="${phase(2400)}">${hint}</div>
         <div class="seats">${seats}</div></div>
       </div></div>`;
     S.newCard = false; fx.ready = nowReady;
-    const ck = (S.phase === 'levelWon' || S.phase === 'won') ? S.phase + S.level : '';
-    if (ck && ck !== fx.cheer) confetti(S.phase === 'won' ? 160 : 70);
+    const ck = finished ? S.phase + S.level : '';
+    if (ck && ck !== fx.cheer){
+      confetti(S.phase === 'won' ? 160 : 70);
+      if (S.phase === 'won'){ setTimeout(() => confetti(120), 1400); setTimeout(() => confetti(120), 2800) }
+    }
     fx.cheer = ck;
-    $app.querySelector('#mus').onclick = toggleMus;
-    $app.querySelector('#fs').onclick = fullscreen;
-    const b1 = $app.querySelector('#next'); if (b1) b1.onclick = nextLevel;
+    bind();
+    const b1 = $app.querySelector('#next'); if (b1) b1.onclick = () => nextLevel(S.level);
     const b2 = $app.querySelector('#again'); if (b2) b2.onclick = backToLobby;
+    // Compte à rebours : chiffre mis à jour chaque seconde, avec un petit tic
+    clearInterval(T.tick);
+    if (S.phase === 'countdown'){
+      const shown = Math.max(1, Math.ceil((S.cdEnd - Date.now())/1000));
+      if (shown !== fx.cdShown){ fx.cdShown = shown; Snd.play('tick') }
+      T.tick = setInterval(() => {
+        const n = Math.max(1, Math.ceil((S.cdEnd - Date.now())/1000)), el = $app.querySelector('.cdnum');
+        if (el && n !== fx.cdShown){ fx.cdShown = n; const c = el.cloneNode(); c.textContent = n; el.replaceWith(c); Snd.play('tick') }
+      }, 100);
+    } else fx.cdShown = -1;
   }
 
-  function toggleMus(){ Music.toggle(); render() }
-  function openNet(){
-    makeHost(code, onMsg, () => {}, onClose,
-      () => { netOk = true; netErr = ''; render() },
-      err => {
-        netErr = 'Connexion au serveur de jeu perdue, nouvelle tentative…'; netOk = false; render();
-      });
+  makeHost(code, onMsg, onOpen, onClose,
+    () => { netOk = true; netErr = ''; render() },
+    () => { netErr = 'Connexion au serveur de jeu perdue, nouvelle tentative…'; netOk = false; if (S.phase === 'lobby') render() });
+  if (saved){
+    if (S.phase === 'levelWon' && S.autoEnd){ S.autoEnd = 0 }
+    toast('Partie reprise : les téléphones se reconnectent automatiquement.');
   }
-  openNet(); render();
-  addEventListener('click', () => { if (!actx) beep([[1,.01]]) }, {once:true});
+  render();
 }
 
 /* ================================================================
-   ÉCRAN JOUEUR (téléphone)
+   ÉCRAN JOUEUR (téléphone) : la manette personnelle
    ================================================================ */
 function startPlayer(code){
-  code = code.toUpperCase();
+  code = code.toUpperCase().replace(/[^A-Z]/g, '').slice(0,4);
   const myId = store.get('chut-id') || uid(); store.set('chut-id', myId);
   let name = store.get('chut-name') || '';
-  let send = null, st = null, status = 'form', err = '', lastLives = null, toastT, prevHand = [], brk = false, cheer = '';
+  let send = null, st = null, status = 'form', err = '', link = null, waitT = null, retryT = null, everIn = false;
+  let lastLives = null, lastGid = '', lastSeq = 0, prevHand = [], brk = false, cheer = '', viewKey = '', cdT = null, pending = null;
 
-  function toast(t){
-    clearTimeout(toastT); document.querySelector('.toast')?.remove();
-    const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d);
-    toastT = setTimeout(() => d.remove(), 2200);
-  }
-  let link = null, waitT;
   function connect(){
     if (link) link.end();
-    status = 'connecting'; st = null; render();
-    clearTimeout(waitT);
-    waitT = setTimeout(() => { if (!st){ if (link) link.end(); link = null; status = 'error'; err = 'Aucune partie avec le code ' + code + '. Vérifiez le code sur la télé.'; render() } }, 9000);
+    clearTimeout(waitT); clearTimeout(retryT);
+    status = everIn ? 'lost' : 'connecting'; render();
+    waitT = setTimeout(() => {
+      if (status === 'in') return;
+      if (link) link.end(); link = null;
+      if (everIn){ status = 'lost'; render(); retryT = setTimeout(connect, 3000) }
+      else { status = 'error'; err = 'Aucune partie avec le code ' + code + '. Vérifie le code affiché sur la télé.'; render() }
+    }, 9000);
     link = makeClient(code, onMsg,
       s => { send = s; send({t:'join', id:myId, name}) },
-      () => { if (status === 'in'){ status = 'lost'; render() } },
-      () => {});
+      () => { if (status === 'in'){ status = 'lost'; render(); retryT = setTimeout(connect, 2500) } });
   }
   function onMsg(m){
-    if (!m) return;
-    if (m.t === 'refused'){ if (link) link.end(); link = null; status = 'error'; err = m.why; render(); return }
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'refused'){ if (link) link.end(); link = null; clearTimeout(waitT); status = 'error'; err = m.why; render(); return }
     if (m.t === 'who'){ if (send) send({t:'join', id:myId, name}); return }
-    if (m.t === 'state'){
-      if (lastLives !== null && m.lives < lastLives){ try { navigator.vibrate && navigator.vibrate([120,60,120]) } catch(e){} document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash') }
-      brk = lastLives !== null && m.lives < lastLives;
-      lastLives = m.lives; st = m; status = 'in'; keepAwake(); render();
+    if (m.t !== 'state') return;
+    if (m.gid === lastGid && m.seq <= lastSeq) return;            // message en double ou arrivé en retard
+    lastGid = m.gid; lastSeq = m.seq;
+    if (lastLives !== null && m.lives < lastLives && m.phase !== 'lobby'){
+      try { navigator.vibrate && navigator.vibrate([140,70,140]) } catch(e){}
+      document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash');
+      brk = true;
     }
+    if (pending != null && m.top === pending && m.phase !== 'lobby'){ toast('Carte ' + pending + ' posée ✓'); pending = null }
+    else if (pending != null && !m.hand.includes(pending)) pending = null;
+    lastLives = m.lives; st = m; status = 'in'; everIn = true; clearTimeout(waitT); keepAwake();
+    if (m.phase === 'countdown'){ const end = Date.now() + m.cd; st.cdEnd = end }
+    render();
   }
-  const act = t => () => { if (send) send({t}) };
+  const act = t => () => { if (send){ Snd.play('tap'); send({t}) } };
+
+  function playTop(){
+    if (!send || !st || st.phase !== 'playing' || !st.hand.length || pending != null) return;
+    const k = st.hand[0]; pending = k;
+    Snd.play('tap');
+    const b = $app.querySelector('#play'); if (b) b.disabled = true;
+    const c = $app.querySelector('.hand .card.next'); if (c) c.classList.add('fly');
+    send({t:'play', k});
+    setTimeout(() => { if (pending === k && st && st.hand[0] === k){ send({t:'play', k}) } }, 2500);   // renvoi si le message s'est perdu
+  }
 
   function render(){
+    clearInterval(cdT);
     if (status === 'form' || status === 'error'){
       $app.innerHTML = `<div class="screen ph"><form class="joinform" id="f">
         <h1 class="logo" style="font-size:64px;justify-content:center">${LOGO_SVG}Chut !</h1>
         <p class="dim" style="margin:0">Partie <b style="color:var(--lemon)">${esc(code)}</b></p>
-        <input class="name" id="n" maxlength="14" placeholder="Ton prénom" autocomplete="given-name" required>
+        <input class="field name" id="n" maxlength="14" placeholder="Ton prénom" autocomplete="given-name" required>
         <button class="big" type="submit">Rejoindre la table</button>
         <p style="color:var(--pink);min-height:1.4em;margin:0" id="e"></p></form></div>`;
       const n = $app.querySelector('#n'); n.value = name;
       $app.querySelector('#e').textContent = status === 'error' ? err : '';
-      $app.querySelector('#f').onsubmit = e => { e.preventDefault(); name = n.value.trim().slice(0,14); if (!name) return; store.set('chut-name', name); connect() };
+      $app.querySelector('#f').onsubmit = e => { e.preventDefault(); Snd.init(); name = n.value.trim().slice(0,14); if (!name) return; store.set('chut-name', name); connect() };
       return;
     }
     if (status === 'connecting' || !st){
-      $app.innerHTML = `<div class="screen ph"><div class="zone"><h1 class="logo" style="font-size:56px">${LOGO_SVG}Chut !</h1><p class="dim">Connexion à la table ${esc(code)}…</p></div></div>`;
+      $app.innerHTML = `<div class="screen ph"><div class="zone"><h1 class="logo" style="font-size:56px">${logo().replace('class="logo"','')}</h1><p class="dim shh">Connexion à la table ${esc(code)}…</p></div></div>`;
       return;
     }
     if (status === 'lost'){
-      $app.innerHTML = `<div class="screen ph"><div class="zone"><h2>Connexion perdue</h2><p class="dim">Tes cartes t'attendent sur la télé.</p><button class="big" id="re">Se reconnecter</button></div></div>`;
+      $app.innerHTML = `<div class="screen ph"><div class="zone"><h2>Reconnexion…</h2><p class="dim shh">Tes cartes t'attendent sur la télé.</p><button class="big alt" id="re">Réessayer maintenant</button></div></div>`;
       $app.querySelector('#re').onclick = connect; return;
     }
     const others = st.players.filter(p => p.name !== st.name || p.color !== st.color)
-      .map(p => `<span class="${st.phase==='ready' && p.ready ? 'ready' : ''}">${esc(p.name)} · ${st.phase === 'lobby' ? '✓' : p.count}</span>`).join('');
+      .map(p => `<span class="${st.phase === 'ready' && p.ready ? 'ready' : ''}">${esc(p.name)} · ${st.phase === 'lobby' ? '✓' : p.count}</span>`).join('');
+    const last = st.lives === 1 && ['ready','countdown','playing'].includes(st.phase);
     const head = `<header><span class="me"><span class="dot" style="background:${st.color}">${esc(st.name[0]).toUpperCase()}</span>${esc(st.name)}</span>
-      ${st.phase === 'lobby' ? `<span class="dim">Table ${esc(code)}</span>` : `<span class="dim">Niv. ${st.level}/${st.maxLevel}</span>${hearts(st.lives, brk)}`}</header>`;
+      <span class="right">${st.phase === 'lobby' ? `<span class="dim">Table ${esc(code)}</span>` : `<span class="dim">Niv. ${st.level}/${st.maxLevel}</span>${hearts(st.lives, brk)}`}
+      <button class="ico" id="set" aria-label="Réglages">${GEAR_SVG}</button></span></header>`;
+    const dealt = st.hand.some(n => !prevHand.includes(n));
+    if (dealt && st.hand.length) Snd.play('deal', st.hand.length);
+    prevHand = st.hand.slice();
+    const hand = st.hand.map((n,i) => card(n, (i === 0 && st.phase === 'playing' ? 'next ' : '') + (dealt ? 'deal' : ''),
+      `style="animation-delay:${dealt ? i*.08 : 0}s" ${i === 0 && st.phase === 'playing' ? 'role="button" tabindex="0" aria-label="Poser le ' + n + '"' : ''}`)).join('');
     let zone = '';
-    const dealt = st.hand.some(n => !prevHand.includes(n)); prevHand = st.hand.slice();
-    const hand = st.hand.map((n,i) => card(n, (i === 0 && st.phase === 'playing' ? 'next ' : '') + (dealt ? 'deal' : '')).replace('class=', `style="animation-delay:${i*.08}s" class=`)).join('');
     if (st.phase === 'lobby'){
-      zone = `<h2>Tu es à table !</h2><p class="dim">Attendez tout le monde, puis lancez.<br>${st.total} joueur${st.total>1?'s':''} connecté${st.total>1?'s':''}.</p>
+      zone = `<h2>Tu es à table !</h2><p class="dim">Attendez tout le monde, puis lancez.<br>${plural(st.total, 'joueur')} connecté${st.total > 1 ? 's' : ''}.</p>
         <button class="big" id="start" ${st.total < 2 ? 'disabled' : ''}>Lancer la partie</button>`;
     } else if (st.phase === 'ready'){
-      zone = `<div class="hand">${hand}</div>${st.event ? '<p class="dim" style="margin:0">Oups ! Une vie de perdue.</p>' : ''}
-        ${!st.hand.length ? '<h2>Plus de cartes pour toi</h2><p class="dim" style="margin:0">Les autres se remettent prêts.</p>' : st.ready ? '<h2 class="shh">Prêt. On attend les autres…</h2>' : '<button class="big yel" id="ready">Je suis prêt</button>'}`;
+      zone = `<div class="hand">${hand}</div>${st.event ? `<p class="dim" style="margin:0">Oups ! Une vie de perdue.${st.lives === 1 ? ' Plus qu’une…' : ''}</p>` : ''}
+        ${!st.hand.length ? '<h2>Plus de cartes pour toi</h2><p class="dim" style="margin:0">Les autres se remettent prêts.</p>'
+          : st.ready ? `<div class="okbadge">${CHECK_SVG}</div><h2>Prêt !</h2><p class="dim shh" style="margin:0">On attend les autres…</p>`
+          : '<button class="big yel" id="ready">Je suis prêt</button>'}`;
+    } else if (st.phase === 'countdown'){
+      zone = `<div class="phcd" id="cd">${Math.max(1, Math.ceil((st.cdEnd - Date.now())/1000))}</div><h2>Concentration…</h2><div class="hand">${hand}</div>`;
     } else if (st.phase === 'playing'){
-      zone = st.hand.length ? `<div class="hand">${hand}</div><button class="big" id="play">Poser le ${st.hand[0]}</button><p class="dim shh" style="margin:0">Chut… on ne parle pas !</p>`
-        : `<h2>Plus de cartes</h2><p class="dim">Regarde la télé et laisse les autres finir.</p>`;
+      zone = st.hand.length ? `<div class="hand">${hand}</div><button class="big" id="play" ${pending != null ? 'disabled' : ''}>Poser le ${st.hand[0]}</button><p class="dim shh" style="margin:0">Chut… encore ${plural(st.left, 'carte')} en jeu.</p>`
+        : `<div class="okbadge">${CHECK_SVG}</div><h2>Plus de cartes</h2><p class="dim">Regarde la télé et laisse les autres finir.</p>`;
     } else if (st.phase === 'levelWon'){
-      zone = `<h2>Niveau réussi !</h2><button class="big yel" id="next">Niveau suivant</button>`;
+      zone = `<h2>Niveau réussi !</h2>${st.auto ? '<p class="dim">Le niveau suivant arrive…</p>' : ''}<button class="big yel" id="next">Niveau suivant</button>`;
     } else if (st.phase === 'won'){
       zone = `<h2>Victoire !</h2><p class="dim">Tous les niveaux sont réussis.</p><button class="big yel" id="again">Rejouer</button>`;
     } else if (st.phase === 'lost'){
       zone = `<h2>Partie perdue</h2><p class="dim">Niveau ${st.level} atteint.</p><button class="big yel" id="again">Rejouer</button>`;
     }
+    const key = st.phase + st.level + (st.ready ? 'r' : '');
+    const enter = key !== viewKey; viewKey = key;
     const top = st.phase === 'lobby' ? '' : `<div class="top"><span class="dim">Sur la pile</span>${st.top ? card(st.top) : '<span>rien encore</span>'}</div>`;
-    $app.innerHTML = `<div class="screen ph">${head}${top}<div class="zone">${zone}</div><div class="others">${others}</div></div>`;
+    $app.innerHTML = `<div class="screen ph ${last ? 'last' : ''}">${head}${top}<div class="zone ${enter ? 'enter' : ''}">${zone}</div><div class="others">${others}</div></div>`;
     brk = false;
     const r = $app.querySelector('#ready'); if (r) r.style.cssText = phase(2200);
     const ck = (st.phase === 'levelWon' || st.phase === 'won') ? st.phase + st.level : '';
     if (ck && ck !== cheer) confetti(st.phase === 'won' ? 90 : 40);
     cheer = ck;
     const on = (id, fn) => { const b = $app.querySelector('#'+id); if (b) b.onclick = fn };
-    on('start', act('start')); on('ready', act('ready')); on('next', act('next')); on('again', act('again'));
-    on('play', () => {
-      if (!send) return;
-      const b = $app.querySelector('#play'); if (b) b.disabled = true;
-      const c = $app.querySelector('.hand .card.next'); if (c) c.classList.add('fly');
-      setTimeout(() => send && send({t:'play'}), 200);
-    });
+    on('start', act('start')); on('again', act('again'));
+    on('ready', () => { if (send){ Snd.play('tap'); send({t:'ready'}); st.ready = true; render() } });
+    on('next', () => { if (send){ Snd.play('tap'); send({t:'next', lv:st.level}) } });
+    on('play', playTop);
+    on('set', () => openSettings(false));
+    const nc = $app.querySelector('.hand .card.next');
+    if (nc){ nc.onclick = playTop; nc.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); playTop() } } }
+    if (st.phase === 'countdown') cdT = setInterval(() => {
+      const el = $app.querySelector('#cd'); if (!el) return;
+      const n = Math.max(1, Math.ceil((st.cdEnd - Date.now())/1000));
+      if (String(n) !== el.textContent){ const c = el.cloneNode(); c.textContent = n; el.replaceWith(c) }
+    }, 100);
   }
   if (name) connect(); else render();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (status === 'lost') connect(); else if (send) send({t:'join', id:myId, name}) });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || status === 'form' || status === 'error') return;
+    if (status === 'lost') connect(); else if (send) send({t:'join', id:myId, name});
+  });
 }
 
 /* ================================================================
@@ -687,20 +945,24 @@ function showRules(backFn){
   $app.querySelector('#b').onclick = backFn;
 }
 function home(){
+  const sv = savedGame();
   $app.innerHTML = `<div class="screen home">
     <h1>${logo()}</h1>
     <p>Le jeu de cartes coopératif où l'on ne dit rien. Posez vos cartes dans l'ordre, sans un mot, et gardez vos 3 vies.</p>
-    <div class="row"><button id="tv">Créer une partie sur cet écran</button></div>
-    <p class="cast">Pour la télé : ouvre cette page sur l'ordinateur ou le téléphone que tu diffuses sur la télé (câble HDMI, Chromecast, AirPlay ou duplication d'écran), puis crée la partie. Sur un téléphone, tourne-le à l'horizontale.</p>
+    <div class="row"><button id="tv">Créer une partie sur cet écran</button>
+      ${sv ? `<button class="yel" id="resume">Reprendre la partie ${esc(sv.code)} (niveau ${sv.S.level})</button>` : ''}</div>
+    <p class="cast">Pour la télé : ouvre cette page sur l'ordinateur ou le téléphone que tu diffuses sur la télé (câble HDMI, Chromecast, AirPlay, Smart View ou duplication d'écran), puis crée la partie. Sur un téléphone, tourne-le à l'horizontale et touche le bouton plein écran.</p>
     <form class="joinform" id="j" style="margin:0">
-      <p class="dim" style="margin:0">Ou rejoindre depuis ton téléphone :</p>
-      <input id="c" maxlength="4" placeholder="Code (ex. KZPT)" autocomplete="off" autocapitalize="characters">
+      <p class="dim" style="margin:0">Ou rejoindre une partie depuis ton téléphone :</p>
+      <input class="field" id="c" maxlength="4" placeholder="Code (ex. KZPT)" autocomplete="off" autocapitalize="characters">
       <button class="alt" type="submit">Rejoindre</button>
     </form>
-    <button class="alt" id="r" style="border:0;text-decoration:underline">Lire les règles</button>
+    <div class="row"><button class="link" id="r">Lire les règles</button><button class="link" id="s">Réglages</button></div>
   </div>`;
-  $app.querySelector('#tv').onclick = startHost;
+  $app.querySelector('#tv').onclick = () => { store.del(SAVE_KEY); startHost() };
+  if (sv) $app.querySelector('#resume').onclick = () => startHost(sv);
   $app.querySelector('#r').onclick = () => showRules(home);
+  $app.querySelector('#s').onclick = () => openSettings(true);
   $app.querySelector('#j').onsubmit = e => {
     e.preventDefault(); const c = $app.querySelector('#c').value.trim().toUpperCase();
     if (c.length !== 4) return;

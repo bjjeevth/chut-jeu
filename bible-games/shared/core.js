@@ -4,6 +4,7 @@
    ===================================================================== */
 (function(){
 const BFG = window.BFG = window.BFG || {};
+BFG.Presence = window.Presence;            // brique commune « présence » (shared/presence.js)
 const params = new URLSearchParams(location.search);
 
 BFG.params = params;
@@ -112,7 +113,8 @@ BFG.bi = (o, mode='mix', cls='') => {
 /* ---------- Avatars, couleurs, équipes ---------- */
 BFG.AVATARS = '🦁|Lion|சிங்கம்,🐑|Brebis|ஆடு,🕊️|Colombe|புறா,🐟|Poisson|மீன்,🐫|Chameau|ஒட்டகம்,🐘|Éléphant|யானை,🦚|Paon|மயில்,🐢|Tortue|ஆமை,🐰|Lapin|முயல்,🦉|Hibou|ஆந்தை,🐻|Ours|கரடி,🐱|Chat|பூனை,🐶|Chien|நாய்,🦊|Renard|நரி,🐸|Grenouille|தவளை,🦜|Perroquet|கிளி'
   .split(',').map(s => { const [e,fr,ta] = s.split('|'); return {e,fr,ta} });
-BFG.COLORS = ['#ffc93c','#7ee0ff','#ff9f5a','#b8f27a','#f7a8ff','#ffffff','#ffb3c1','#9fb4ff','#7cf0b3','#ffcf9e','#d0b3ff','#ff8fa3','#c3f0ff','#fff3a6','#b0ffd9','#ffd0f0'];
+BFG.COLORS = ['#ffc93c','#7ee0ff','#ff9f5a','#b8f27a','#f7a8ff','#ffffff','#ffb3c1','#9fb4ff','#7cf0b3','#ffcf9e','#d0b3ff','#ff8fa3','#c3f0ff','#fff3a6','#b0ffd9','#ffd0f0',
+  '#ffe0a0','#b0ffe0','#ffd0d0','#d0e0ff','#f0ffb0','#ffb0e0','#a0d0ff','#e0ffa0','#ffc0a0','#c0a0ff','#a0ffd0','#fff0d0','#d0fff0','#ffa0c0'];
 BFG.TEAMS = [
   {e:'☀️', fr:'Soleil',  ta:'சூரியன்',    c:'#ffc93c'},
   {e:'🌊', fr:'Océan',   ta:'கடல்',       c:'#3ec5f0'},

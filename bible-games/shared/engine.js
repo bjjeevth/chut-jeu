@@ -23,7 +23,7 @@
    ===================================================================== */
 (function(){
 const BFG = window.BFG, A = () => BFG.audio, esc = BFG.esc;
-const MAX_PLAYERS = 16, SAVE_KEY = 'bfg-host';
+const MAX_PLAYERS = 30, SAVE_KEY = 'bfg-host';
 
 BFG.savedRoom = () => {
   const s = BFG.store.json(SAVE_KEY, null);
@@ -158,37 +158,71 @@ BFG.startHost = function(opts = {}){
     if (m.t === 'join'){
       const id = String(m.id || '').slice(0, 40); if (!id) return;
       if (S.banned.includes(id)){ c.send({t:'kicked'}); return }
-      let p = byId(id);
+      let p = byId(id), ev = null;
       if (!p){
-        if (S.players.length >= MAX_PLAYERS){ c.send({t:'refused', why:{fr:'La partie est pleine (16 joueurs maximum).', ta:'இடம் இல்லை (அதிகபட்சம் 16 பேர்).'}}); return }
+        if (S.players.length >= MAX_PLAYERS){ c.send({t:'refused', why:{fr:`La partie est pleine (${MAX_PLAYERS} joueurs maximum).`, ta:`இடம் இல்லை (அதிகபட்சம் ${MAX_PLAYERS} பேர்).`}}); return }
         const usedC = S.players.map(x => x.color);
-        p = {id, color:BFG.COLORS.find(x => !usedC.includes(x)) || BFG.COLORS[0], score:0, gain:0, team:null, joined:Date.now()};
+        p = {id, color:BFG.COLORS.find(x => !usedC.includes(x)) || BFG.COLORS[S.players.length % BFG.COLORS.length], score:0, gain:0, team:null, joined:Date.now()};
         if (S.teams) p.team = smallestTeam();
-        S.players.push(p); A().sfx('join');
-      }
+        S.players.push(p); A().sfx('join'); ev = 'join';
+      } else if (!p.connected && (p.lostShown || p.left)) ev = 'back';
       const usedA = S.players.filter(x => x !== p).map(x => x.av);
       let av = BFG.AVATARS.find(a => a.e === m.av && !usedA.includes(a.e));
       if (!av) av = BFG.AVATARS.find(a => a.e === p.av) || BFG.AVATARS.find(a => !usedA.includes(a.e)) || BFG.AVATARS[0];
       p.av = av.e; p.name = String(m.name || '').trim().slice(0, 14) || av.fr;
       p.lang = BFG.LANGS[m.lang] ? m.lang : (p.lang || 'fr');
       const old = pconn.get(p.id); if (old && old !== c) connP.delete(old.id);
+      clearTimeout(p.lostT); p.lostShown = false; p.left = false; p.offAt = 0;
       p.connected = true; pconn.set(p.id, c); connP.set(c.id, p.id);
+      if (ev) news(ev, p);
       if (S.phase === 'play' && game() && game().onPresence) game().onPresence(ctx);
       push(); return;
     }
     const p = byId(connP.get(c.id)); if (!p){ c.send({t:'who'}); return }
     if (m.t === 'lang' && BFG.LANGS[m.lang]){ p.lang = m.lang; push(); return }
     if (m.t === 'ctl'){ if (p === chef()) control(m.a); return }
+    if (m.t === 'leave'){ leave(p, c); return }
     if (m.t === 'g' && S.phase === 'play' && game()) game().onAction(ctx, p, m);
   }
   function onClose(c){
     const p = byId(connP.get(c.id)); connP.delete(c.id);
     if (p && pconn.get(p.id) === c){
-      p.connected = false; pconn.delete(p.id);
-      if (S.phase === 'lobby') S.players = S.players.filter(x => x !== p);
+      // Déconnexion temporaire : le joueur garde sa place (salle comprise), son équipe et ses points.
+      p.connected = false; pconn.delete(p.id); p.offAt = Date.now();
+      clearTimeout(p.lostT);
+      p.lostT = setTimeout(() => { if (!p.connected && !p.left && S.players.includes(p)){ p.lostShown = true; news('lost', p) } }, 4000);
       if (S.phase === 'play' && game() && game().onPresence) game().onPresence(ctx);
       push();
     }
+  }
+  /* ----- Présence : annonces, départs volontaires, panneau de l'organisateur ----- */
+  function news(kind, p){
+    BFG.Presence.event(kind, p.name);
+    const txt = BFG.Presence.plain(kind, p.name);
+    for (const o of S.players){ const c = pconn.get(o.id); if (o !== p && o.connected && c) c.send({t:'news', txt}) }
+    BFG.Presence.refresh();
+  }
+  function leave(p, c){
+    clearTimeout(p.lostT);
+    connP.delete(c.id); pconn.delete(p.id);
+    p.connected = false; p.left = true; p.offAt = Date.now();
+    if (S.phase === 'lobby' || S.phase === 'setup') S.players = S.players.filter(x => x !== p);
+    news('left', p);
+    if (S.phase === 'play' && game() && game().onPresence) game().onPresence(ctx);
+    push();
+  }
+  function openPlayers(){
+    const inGame = S.phase === 'play';
+    BFG.Presence.openPanel({
+      note: inGame ? 'Partie en cours : un joueur déconnecté garde son équipe et ses points, et retrouve sa place en revenant. Sans réponse, il marque 0 point.'
+        : 'La salle reste ouverte : les joueurs arrivent quand ils veulent.',
+      players: () => S.players.map(p => ({id:p.id, name:p.name, av:p.av, color:p.color, status: p.left ? 'left' : p.connected ? 'on' : 'off', since:p.offAt,
+        info: inGame || S.phase === 'final' ? (p.score || 0) + ' pts' : 'dans la salle'})),
+      canKick: () => S.phase === 'lobby' || S.phase === 'setup',
+      onKick: id => { const p = byId(id); if (p){ clearTimeout(p.lostT); kick(id); news('kick', p) } },
+      onNudge: id => { const c = pconn.get(id); if (c) c.send({t:'nudge'}) },
+      actions: inGame ? [{label:'Terminer la partie', confirm:'Vraiment terminer ?', cls:'danger', run:finish}] : []
+    });
   }
 
   /* ----- Envoi de l'état à chaque téléphone ----- */
@@ -205,12 +239,12 @@ BFG.startHost = function(opts = {}){
       if (S.phase === 'play' && g && S.G) try { view = g.phoneState(ctx, p) } catch(e){ console.error(e) }
       c.send({...base, me:pub(p), chef: ch === p, view});
     }
-    render(); save();
+    render(); save(); BFG.Presence.refresh();
   }
   function save(){
     clearTimeout(saveT);
     saveT = setTimeout(() => {
-      const copy = {...S, saved:Date.now(), players:S.players.map(p => ({...p}))};
+      const copy = {...S, saved:Date.now(), players:S.players.map(({lostT, ...p}) => ({...p}))};
       BFG.store.set(SAVE_KEY, JSON.stringify(copy));
     }, 300);
   }
@@ -222,7 +256,7 @@ BFG.startHost = function(opts = {}){
     return `<header>
       <div class="row">${BFG.logo('inline')}${g && S.phase !== 'lobby' ? `<span class="chip">${g.art.split(' ')[0]} ${L(g.name)}</span>` : ''}</div>
       <div class="hinfo">${extra}
-        <span class="chip">🔑 ${S.code}</span><span class="chip">👥 ${online().length}</span>
+        <span class="chip">🔑 ${S.code}</span><button class="tool pr-open" data-a="players" title="Joueurs : connectés, déconnectés, partis">👥 ${online().length}</button>
         ${netErr ? `<span class="err">${esc(netErr)}</span>` : netOk ? '' : '<span class="chip">⏳</span>'}
         <button class="tool" data-a="lang" title="Langue de l'écran">${S.langMode === 'fr' ? 'FR' : S.langMode === 'ta' ? 'தமிழ்' : 'FR+த'}</button>
         <button class="tool" data-a="vol" title="Son">${BFG.prefs.mute ? '🔇' : '🔊'}</button>
@@ -246,14 +280,14 @@ BFG.startHost = function(opts = {}){
   }
   function plist(extra = () => ''){
     const ps = S.players;
-    return ps.length ? `<div class="pls">${ps.map(p => BFG.avatar(p, (p.connected ? '' : 'off ') + 'pop', extra(p))).join('')}</div>`
+    return ps.length ? `<div class="pls ${ps.length > 16 ? 'many' : ''}">${ps.map(p => BFG.avatar(p, (p.connected ? '' : 'off ') + 'pop', extra(p))).join('')}</div>`
       : `<p class="dim float">${L('waitPl')}</p>`;
   }
   function viewLobby(){
     return `<div class="screen tv">${header()}
       <main><div class="lobbygrid">
         <div style="display:flex;flex-direction:column;gap:16px">${joinBox()}
-          <div class="panel"><h3 style="margin-bottom:10px">👥 ${L('players')} (${online().length})</h3>${plist(p => `<button class="x" data-a="kick" data-id="${esc(p.id)}" title="Retirer">✕</button>`)}</div></div>
+          <div class="panel"><h3 style="margin-bottom:10px">👥 ${L('players')} (${online().length})${S.players.length > online().length ? ` <span class="dim" style="font-size:.7em">· ${S.players.length - online().length} en reconnexion 📶</span>` : ''}</h3>${plist(p => `<button class="x" data-a="kick" data-id="${esc(p.id)}" title="Retirer">✕</button>`)}</div></div>
         <div style="display:flex;flex-direction:column;gap:12px"><h2 class="big" style="font-size:clamp(24px,2.4vw,40px)">🎮 ${L('chooseGame')}</h2>
           <div class="cards">${BFG.CATALOG.map(g => BFG.gameCard(g, {lang:S.langMode, tv:true, sel:S.gameId === g.id})).join('')}</div></div>
       </div></main></div>`;
@@ -273,7 +307,7 @@ BFG.startHost = function(opts = {}){
             <div class="row center" style="margin-top:8px"><button class="small ghost" data-a="balance">🔀 ${L({fr:'Répartir au hasard', ta:'தானாகப் பிரி'})}</button><span class="dim small">${L({fr:'Touchez un joueur pour changer son équipe', ta:'அணியை மாற்ற ஒருவரைத் தொடுங்கள்'})}</span></div>`
             : plist(p => `<button class="x" data-a="kick" data-id="${esc(p.id)}" title="Retirer">✕</button>`)}</div>
           <div class="panel" style="display:flex;gap:12px;align-items:center">${joinBoxMini()}</div>
-          <div class="btns"><button class="ghost" data-a="lobby">← ${L('back')}</button><button class="gold" data-a="start" ${online().length ? '' : 'disabled'}>▶ ${L('start')}</button></div>
+          <div class="btns gobar"><button class="ghost" data-a="lobby">← ${L('back')}</button><button class="gold" data-a="start" ${online().length ? '' : 'disabled'}>▶ ${L('start')}</button></div>
         </div></div></main></div>`;
   }
   function joinBoxMini(){
@@ -319,7 +353,8 @@ BFG.startHost = function(opts = {}){
     if (a === 'play') chooseGame(b.dataset.id);
     else if (a === 'set') setOpt(b.dataset.k, b.dataset.v);
     else if (a === 'start') startGame();
-    else if (a === 'kick') kick(b.dataset.id);
+    else if (a === 'kick'){ const p = byId(b.dataset.id); if (p){ clearTimeout(p.lostT); kick(b.dataset.id); news('kick', p) } }
+    else if (a === 'players') openPlayers();
     else if (a === 'balance'){ balance(); push() }
     else if (a === 'lobby') toLobby();
     else if (a === 'again') again();

@@ -69,12 +69,10 @@ async function waitHost(page, fn, what, ms = 15000){
 
   /* ---------- 6 téléphones ---------- */
   const names = ['Mamie', 'Papa', 'Léa', 'Arun', 'Priya', 'Tom'];
-  const langs = ['fr', 'fr', 'fr', 'ta', 'ta', 'ta'];
   const phones = [];
   for (let i = 0; i < 6; i++){
     const d = await newDevice(browser, true);
     await d.page.goto(`http://localhost:${WEB}/bible-games/?p=${code}&broker=${encodeURIComponent(BROKER)}`);
-    await d.page.click(`[data-a=pickLang][data-l=${langs[i]}]`);
     await d.page.fill('#nm', names[i]);
     await d.page.click(`.avpick button:nth-child(${i + 1})`);
     if (i === 0) await d.page.screenshot({path:path.join(SHOTS, '02-telephone-inscription.png')});
@@ -83,7 +81,7 @@ async function waitHost(page, fn, what, ms = 15000){
   }
   S = await waitHost(tv.page, S => S.players.filter(p => p.connected).length === 6, '6 joueurs connectés');
   check(S.players.filter(p => p.connected).length === 6, 'connexion des 6 téléphones');
-  check(S.players.filter(p => p.lang === 'ta').length === 3, 'choix de langue : 3 en tamoul, 3 en français');
+  check(!(await phones[0].page.$('[data-a=pickLang]')), 'pas de choix de langue individuel sur le téléphone (choix par l\'organisateur)');
   await sleep(500);
   await tv.page.screenshot({path:path.join(SHOTS, '03-tv-salle.png')});
   await phones[3].page.screenshot({path:path.join(SHOTS, '04-telephone-attente-tamoul.png')});
@@ -95,6 +93,9 @@ async function waitHost(page, fn, what, ms = 15000){
   await tv.page.click('[data-a=set][data-k=count][data-v="5"]');
   await tv.page.click('[data-a=set][data-k=auto][data-v=off]');
   await tv.page.click('[data-a=set][data-k=time][data-v="15"]');      // on avance question par question
+  check(await tv.page.$eval('[data-a=start]', b => b.disabled), 'Démarrer bloqué tant que la langue n\'est pas choisie');
+  await tv.page.click('[data-a=langmode][data-v=mix]');
+  check(!(await tv.page.$eval('[data-a=start]', b => b.disabled)) && (await host(tv.page)).langMode === 'mix', 'langue choisie : bilingue français / tamoul');
   S = await host(tv.page);
   const t0 = S.players.filter(p => p.team === 0).length, t1 = S.players.filter(p => p.team === 1).length;
   check(t0 === 3 && t1 === 3, `répartition automatique équilibrée : ${t0} / ${t1}`);
@@ -201,6 +202,8 @@ async function waitHost(page, fn, what, ms = 15000){
   /* ---------- Rechargement de la TV puis reprise ---------- */
   await tv.page.click('[data-a=again]');
   await tv.page.waitForSelector('[data-a=start]');
+  check((await host(tv.page)).langMode === null, 'Rejouer : la langue est redemandée avant la nouvelle partie');
+  await tv.page.click('[data-a=langmode][data-v=fr]');
   await tv.page.click('[data-a=start]');
   await waitHost(tv.page, S => S.G && S.G.sub === 'question', 'nouvelle partie');
   await tv.page.reload();

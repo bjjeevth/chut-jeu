@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#170b3b">
-<title>Bible Family Games · குடும்ப வேதாகம விளையாட்டுகள்</title>
+<title>Bible Family Games</title>
 <meta name="description" content="Jeux bibliques en famille sur la télé et les téléphones, en français et en tamoul.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 </head>
 <body data-mood="lobby">
 <div id="bg"><div class="rays"></div></div>
-<div id="app"><div class="screen" style="display:grid;place-items:center"><p>Chargement… · ஏற்றுகிறது…</p></div></div>
+<div id="app"><div class="screen" style="display:grid;place-items:center"><p>Chargement…</p></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
@@ -24,7 +24,23 @@
 <script src="shared/player.js"></script>
 <script src="games/registry.js"></script>
 <script src="content/questions.js"></script>
+<script src="content/stories.js"></script>
+<script src="content/emoji.js"></script>
+<script src="content/personnages.js"></script>
+<script src="content/vraifaux.js"></script>
+<script src="content/mysteres.js"></script>
+<script src="content/mimes.js"></script>
+<script src="content/versets.js"></script>
+<script src="content/escape.js"></script>
+<script src="shared/rounds.js"></script>
 <script src="games/bible-quiz/game.js"></script>
+<script src="games/bible-emoji/game.js"></script>
+<script src="games/qui-suis-je/game.js"></script>
+<script src="games/mime-biblique/game.js"></script>
+<script src="games/bible-mystere/game.js"></script>
+<script src="games/verset-melange/game.js"></script>
+<script src="games/vrai-faux/game.js"></script>
+<script src="games/escape-game/game.js"></script>
 <script>
 /* =====================================================================
    BIBLE FAMILY GAMES — site : intro, menu, pages, puis TV ou téléphone.
@@ -39,78 +55,96 @@ if (BFG.prefs.calm) document.body.classList.add('calm');
 const keep = () => (BFG.LOCAL ? '&local' : '') + (BFG.FAST ? '&fast' : '') + (P.get('broker') ? '&broker=' + encodeURIComponent(P.get('broker')) : '');
 
 let page = 'home';
-const PAGES = [['home','🏠','Accueil','முகப்பு'], ['games','🎮','Tous les jeux','அனைத்து விளையாட்டுகள்'], ['soiree','🎉','Mode soirée familiale','குடும்ப இரவு'], ['ranks','🏆','Classements','தரவரிசை'], ['settings','⚙️','Paramètres','அமைப்புகள்'], ['help','❓','Aide et règles','உதவி, விதிகள்']];
-const bi = (fr, ta) => BFG.bi({fr, ta});
+const PAGES = [['home','🏠','Accueil'], ['games','🎮','Tous les jeux'], ['soiree','🎉','Mode soirée familiale'], ['ranks','🏆','Classements'], ['settings','⚙️','Paramètres'], ['help','❓','Aide et règles']];
+let ev = {list:[], lang:null};      // préparation de la soirée familiale
 
 function nav(){
-  return `<div class="nav">${BFG.logo('inline')}<div class="links">${PAGES.map(([k, e, fr, ta]) => `<button class="${page === k ? 'on' : ''}" data-page="${k}">${e} ${fr}</button>`).join('')}</div></div>`;
+  return `<div class="nav">${BFG.homeBtn()}${BFG.logo('inline')}<div class="links">${PAGES.map(([k, e, fr]) => `<button class="${page === k ? 'on' : ''}" data-page="${k}">${e} ${fr}</button>`).join('')}</div></div>`;
 }
 function home(){
   const saved = BFG.savedRoom();
   return `<div class="hero">
       <div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start">
         ${BFG.logo()}
-        <p style="font-size:clamp(18px,1.6vw,24px);max-width:620px">${bi('Des jeux bibliques pour toute la famille : la télé est le plateau, chacun joue avec son téléphone. Sans compte, sans application.', 'முழுக் குடும்பத்துக்குமான வேதாகம விளையாட்டுகள்: டிவி தான் மேடை, ஒவ்வொருவரும் தங்கள் போனில் விளையாடலாம்.')}</p>
+        <p style="font-size:clamp(18px,1.6vw,24px);max-width:620px">Des jeux bibliques pour toute la famille : la télé est le plateau, chacun joue avec son téléphone. Sans compte, sans application. En français, ou en français et tamoul.</p>
       </div>
       <div class="cta panel">
-        <button class="gold" data-a="create">📺 ${bi('Créer une partie sur cet écran', 'இந்தத் திரையில் விளையாட்டை உருவாக்கு')}</button>
-        ${saved ? `<button class="sky" data-a="resume">↩️ ${bi('Reprendre la salle ' + saved.code, 'அறை ' + saved.code + ' ஐத் தொடர்')}</button>` : ''}
-        <p class="dim small">${bi('À ouvrir sur l\'ordinateur ou le téléphone affiché sur la télé. Il sert d\'écran : il n\'a pas besoin de jouer.', 'டிவியில் காட்டப்படும் கணினி அல்லது போனில் திறக்கவும்.')}</p>
-        <form class="join" id="join"><input id="code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters"><button class="sky" type="submit">📱 ${bi('Rejoindre', 'சேர்')}</button></form>
+        <button class="gold" data-a="create">📺 Créer une partie sur cet écran</button>
+        ${saved ? `<button class="sky" data-a="resume">↩️ Reprendre la salle ${esc(saved.code)}</button>` : ''}
+        <p class="dim small">À ouvrir sur l'ordinateur ou le téléphone affiché sur la télé. Il sert d'écran : il n'a pas besoin de jouer.</p>
+        <form class="join" id="join"><input id="code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters"><button class="sky" type="submit">📱 Rejoindre</button></form>
       </div></div>
-    <h2 style="font-size:clamp(24px,2.4vw,36px)">🎮 ${bi('Les jeux', 'விளையாட்டுகள்')}</h2>
-    <div class="cards">${BFG.CATALOG.map(g => BFG.gameCard(g, {lang:'mix'})).join('')}</div>`;
+    <h2 style="font-size:clamp(24px,2.4vw,36px)">🎮 Les jeux</h2>
+    <div class="cards">${BFG.CATALOG.map(g => BFG.gameCard(g)).join('')}</div>`;
 }
 function games(){
-  return `<div class="page" style="max-width:1300px"><h2>🎮 Tous les jeux<span class="ta">அனைத்து விளையாட்டுகள்</span></h2>
-    <p>${bi('Les jeux marqués « Bientôt » arrivent un par un, chacun testé avant le suivant.', '« விரைவில் » என்று குறிக்கப்பட்டவை ஒவ்வொன்றாக வரும்.')}</p>
-    <div class="cards">${BFG.CATALOG.map(g => BFG.gameCard(g, {lang:'mix'})).join('')}</div></div>`;
+  return `<div class="page" style="max-width:1300px"><h2>🎮 Tous les jeux</h2>
+    <p>Choisissez un jeu : la salle s'ouvre sur cet écran, les joueurs rejoignent avec le QR code. La langue (français, ou bilingue français / tamoul) se choisit juste avant de lancer la partie.</p>
+    <div class="cards">${BFG.CATALOG.map(g => BFG.gameCard(g)).join('')}</div></div>`;
 }
 function soiree(){
-  return `<div class="page"><h2>🎉 Mode soirée familiale<span class="ta">குடும்ப இரவு</span></h2>
-    <div class="panel"><p><span class="chip warn">Bientôt · விரைவில்</span></p>
-    <p style="margin-top:10px">Enchaînez plusieurs jeux dans une même soirée : l'animateur choisit les jeux et leur ordre, les équipes gardent leurs points d'un jeu à l'autre, puis une finale et un podium général terminent la soirée.</p>
-    <p class="dim" style="margin-top:8px">Ce mode sera construit quand plusieurs jeux seront jouables (phase 6 du plan). En attendant, à la fin d'un Bible Quiz, « Rejouer » relance une partie avec les mêmes joueurs et les mêmes équipes.</p></div></div>`;
+  const ok = BFG.CATALOG.filter(g => g.status === 'ok');
+  const can = ev.list.length >= 2 && ev.lang;
+  return `<div class="page" style="max-width:1100px"><h2>🎉 Mode soirée familiale</h2>
+    <div class="panel"><p>Enchaînez plusieurs jeux avec les mêmes joueurs et les mêmes équipes : les points s'additionnent d'un jeu à l'autre, un classement s'affiche entre chaque jeu, le dernier jeu est la <b>finale (points x2)</b>, puis podium général.</p></div>
+    <div class="panel"><h3>1. Choisissez les jeux dans l'ordre (touchez pour ajouter)</h3>
+      <div class="evpick">${ok.map(g => { const i = ev.list.indexOf(g.id); return `<button class="evg ${i >= 0 ? 'on' : ''}" data-ev="${g.id}">${i >= 0 ? `<span class="num">${i + 1}</span>` : ''}${g.art.split(' ')[0]} ${esc(g.name.fr)}</button>` }).join('')}</div>
+      ${ev.list.length ? `<p class="dim">Ordre : ${ev.list.map((id, i) => `${i + 1}. ${esc(BFG.CATALOG.find(g => g.id === id).name.fr)}${i === ev.list.length - 1 && ev.list.length > 1 ? ' (finale x2)' : ''}`).join(' → ')} <button class="small ghost" data-a="evclear">✕ Vider</button></p>` : '<p class="dim">Au moins 2 jeux.</p>'}</div>
+    <div class="panel"><h3>2. Langue de la soirée (obligatoire)</h3>
+      <div class="modes">${Object.entries(BFG.MODES).map(([k, m]) => `<button class="mode ${ev.lang === k ? 'on' : ''}" data-evlang="${k}"><b>${m.e} ${m.label}</b><span>${m.desc}</span></button>`).join('')}</div></div>
+    <div class="btns"><button class="gold" data-a="evgo" ${can ? '' : 'disabled'}>🎉 Ouvrir la salle de la soirée</button></div>
+    ${can ? '' : '<p class="dim center">Choisissez au moins 2 jeux et la langue.</p>'}</div>`;
 }
 function ranks(){
   const h = BFG.history.all();
-  const name = id => { const g = BFG.CATALOG.find(x => x.id === id); return g ? g.name.fr : id };
-  return `<div class="page"><h2>🏆 Classements<span class="ta">தரவரிசை</span></h2>
-    <p class="dim">${bi('Les dernières parties jouées sur cet écran.', 'இந்தத் திரையில் விளையாடிய கடைசி விளையாட்டுகள்.')}</p>
+  const name = id => { if (id === 'soiree') return '🎉 Soirée familiale'; const g = BFG.CATALOG.find(x => x.id === id); return g ? g.name.fr : id };
+  return `<div class="page"><h2>🏆 Classements</h2>
+    <p class="dim">Les dernières parties jouées sur cet écran.</p>
     ${h.length ? `<div class="panel"><table class="hist"><tr><th>Date</th><th>Jeu</th><th>Podium</th><th>Équipe</th></tr>
       ${h.map(e => `<tr><td>${new Date(e.at).toLocaleDateString('fr-FR', {day:'numeric', month:'short'})} ${new Date(e.at).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}</td><td>${esc(name(e.game))}</td>
         <td>${e.top.map((p, i) => `${['🥇','🥈','🥉'][i]} ${p.av} ${esc(p.n)} (${p.s})`).join('<br>')}</td><td>${e.team ? `${e.team.e} ${esc(e.team.n)} (${e.team.s})` : '—'}</td></tr>`).join('')}</table></div>`
-      : `<div class="panel">${bi('Aucune partie pour l\'instant. À vous de jouer !', 'இன்னும் விளையாட்டு இல்லை. விளையாடுங்கள்!')}</div>`}</div>`;
+      : `<div class="panel">Aucune partie pour l'instant. À vous de jouer !</div>`}</div>`;
 }
 function settings(){
   const p = BFG.prefs;
-  return `<div class="page"><h2>⚙️ Paramètres<span class="ta">அமைப்புகள்</span></h2><div class="panel">
-    <div class="setrow"><b>🎵 ${bi('Volume de la musique', 'இசை ஒலி அளவு')}</b><input type="range" min="0" max="1" step=".05" value="${p.music}" data-pref="music"></div>
-    <div class="setrow"><b>🔔 ${bi('Volume des effets', 'ஒலி விளைவுகள்')}</b><input type="range" min="0" max="1" step=".05" value="${p.sfx}" data-pref="sfx"></div>
-    <div class="setrow"><b>🔇 ${bi('Couper tout le son', 'ஒலியை நிறுத்து')}</b><div class="seg"><button data-set="mute" data-v="0" class="${!p.mute ? 'on' : ''}">Son activé</button><button data-set="mute" data-v="1" class="${p.mute ? 'on' : ''}">Muet</button></div></div>
-    <div class="setrow"><b>🗣️ ${bi('Voix qui lit les questions', 'கேள்விகளைப் படிக்கும் குரல்')}</b><div class="seg"><button data-set="voice" data-v="1" class="${p.voice ? 'on' : ''}">Oui</button><button data-set="voice" data-v="0" class="${!p.voice ? 'on' : ''}">Non</button></div></div>
-    <div class="setrow"><b>🌐 ${bi('Langue de l\'écran TV', 'டிவி திரையின் மொழி')}</b><div class="seg">${[['fr','Français'], ['ta','தமிழ்'], ['mix','Les deux']].map(([k, l]) => `<button data-set="tvLang" data-v="${k}" class="${p.tvLang === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-    <div class="setrow"><b>🌀 ${bi('Réduire les animations', 'அசைவூட்டங்களைக் குறை')}</b><div class="seg"><button data-set="calm" data-v="0" class="${!p.calm ? 'on' : ''}">Non</button><button data-set="calm" data-v="1" class="${p.calm ? 'on' : ''}">Oui</button></div></div>
-    <div class="setrow"><b>🔊 ${bi('Tester le son et la voix', 'ஒலியைச் சோதி')}</b><div class="row"><button class="small ghost" data-a="testfr">🔈 Français</button><button class="small ghost" data-a="testta">🔈 தமிழ்</button></div></div>
+  return `<div class="page"><h2>⚙️ Paramètres</h2><div class="panel">
+    <div class="setrow"><b>🎵 Volume de la musique</b><input type="range" min="0" max="1" step=".05" value="${p.music}" data-pref="music"></div>
+    <div class="setrow"><b>🔔 Volume des effets</b><input type="range" min="0" max="1" step=".05" value="${p.sfx}" data-pref="sfx"></div>
+    <div class="setrow"><b>🔇 Couper tout le son</b><div class="seg"><button data-set="mute" data-v="0" class="${!p.mute ? 'on' : ''}">Son activé</button><button data-set="mute" data-v="1" class="${p.mute ? 'on' : ''}">Muet</button></div></div>
+    <div class="setrow"><b>🗣️ Voix qui lit les questions</b><div class="seg"><button data-set="voice" data-v="1" class="${p.voice ? 'on' : ''}">Oui</button><button data-set="voice" data-v="0" class="${!p.voice ? 'on' : ''}">Non</button></div></div>
+    <div class="setrow"><b>🌀 Réduire les animations</b><div class="seg"><button data-set="calm" data-v="0" class="${!p.calm ? 'on' : ''}">Non</button><button data-set="calm" data-v="1" class="${p.calm ? 'on' : ''}">Oui</button></div></div>
+    <div class="setrow"><b>🔊 Tester le son et la voix</b><div class="row"><button class="small ghost" data-a="testfr">🔈 Français</button><button class="small ghost" data-a="testta">🔈 Tamoul</button></div></div>
     <p class="dim small" style="margin-top:10px">Voix tamoule sur cet appareil : ${BFG.audio.hasVoice('ta') ? '✅ disponible' : '❌ non trouvée (les joueurs ont alors la prononciation écrite et les images)'}</p>
   </div></div>`;
 }
 function help(){
-  return `<div class="page"><h2>❓ Aide et règles<span class="ta">உதவி, விதிகள்</span></h2>
+  return `<div class="page"><h2>❓ Aide et règles</h2>
     <div class="panel"><h3>📺 Préparer la partie</h3><ol>
       <li>Ouvrez ce site sur l'ordinateur ou le téléphone affiché sur la télé (câble HDMI, Chromecast, AirPlay, Smart View ou partage d'écran).</li>
       <li>Cliquez « Créer une partie ». Un QR code et un code de 4 lettres apparaissent.</li>
-      <li>Chaque joueur scanne le QR code avec son téléphone (ou tape le code), choisit sa langue, son prénom et son animal.</li>
-      <li>Sur la télé, choisissez un jeu, réglez la partie (difficulté, durée, équipes…) puis « Démarrer ».</li></ol>
-      <p class="dim">Le bouton ⛶ met la télé en plein écran, 🔊 règle la musique et les effets, FR / தமிழ் change la langue de l'écran. Le premier joueur connecté a aussi des boutons Pause et Suivant sur son téléphone.</p></div>
+      <li>Chaque joueur scanne le QR code avec son téléphone (ou tape le code), choisit son prénom et son animal. Le salon reste ouvert : on peut arriver à tout moment (jusqu'à 30 joueurs).</li>
+      <li>Sur la télé, choisissez un jeu, choisissez la langue de la partie, réglez-la (difficulté, durée, équipes…) puis « Démarrer ».</li></ol>
+      <p class="dim">Le bouton ⛶ met la télé en plein écran, 🔊 règle la musique et les effets, 🏠 HOME revient à l'accueil des jeux (avec confirmation). Avant chaque partie, l'organisateur choisit la langue : « Français uniquement » ou « Bilingue français / tamoul ». Le premier joueur connecté a aussi des boutons Pause et Suivant sur son téléphone.</p></div>
     <div class="panel"><h3>❓ Bible Quiz</h3><ul>
       <li>Une question s'affiche sur la télé, chacun répond sur son téléphone avant la fin du chrono.</li>
       <li>Bonne réponse : 100 points (réglable), plus un bonus si vous répondez vite. Mauvaise réponse : 0.</li>
       <li>Questions à indices : 100 % des points au 1er indice, 70 % au 2e, 40 % au 3e.</li>
       <li>La question bonus vaut double. Seule la première réponse compte.</li>
       <li>Après chaque question : la bonne réponse, une explication et la référence biblique.</li></ul></div>
-    <div class="panel"><h3>🌐 Français et tamoul</h3><p>Chaque joueur choisit sa langue sur son téléphone. Pour ceux qui parlent tamoul sans le lire : bouton 🔈 sur chaque question et chaque réponse, prononciation en lettres latines et images.</p>
-      <p class="dim">⚠️ Les textes tamouls n'ont pas encore été relus par une personne qui maîtrise le tamoul : ils sont marqués « à vérifier ». La voix tamoule dépend de l'appareil (souvent présente sur Android, parfois absente ailleurs).</p></div>
+    <div class="panel"><h3>😀 Bible Emoji</h3><p>Des émojis racontent une histoire biblique : choisissez la bonne parmi 4. À mi-temps, un indice (le livre biblique) apparaît, mais une réponse après l'indice ne vaut plus que 60 % des points.</p></div>
+    <div class="panel"><h3>🕵️ Qui suis-je ?</h3><p>Quatre indices apparaissent l'un après l'autre. Répondre au 1er indice = 100 % des points, au 2e = 75 %, au 3e = 50 %, au 4e = 30 %. Le portrait s'affiche à la fin.</p></div>
+    <div class="panel"><h3>🎭 Mime biblique</h3><p>À tour de rôle, un joueur reçoit une carte secrète sur son téléphone (il peut la passer selon le réglage) et la mime sans parler. Les autres choisissent la réponse sur leur téléphone, une seule tentative. Devineur : 50 à 100 points selon la rapidité ; mime : 30 points par joueur qui trouve. En équipes, seule l'équipe du mime devine.</p></div>
+    <div class="panel"><h3>🖼️ Bible Mystère</h3><p>Une scène cachée sous 16 tuiles se dévoile et devient de plus en plus nette. Reconnaître l'histoire tôt rapporte plus (100 %, 75 %, 50 %, 30 %).</p></div>
+    <div class="panel"><h3>📜 Le verset mélangé</h3><p>Remettez les morceaux d'un verset (Louis Segond 1910) dans l'ordre sur votre téléphone, en touchant ou en glissant les morceaux. 3 essais ; chaque erreur coûte 25 % des points et montre les morceaux bien placés. Le premier qui trouve gagne 20 points de plus.</p></div>
+    <div class="panel"><h3>✅ Vrai ou Faux</h3><p>Une affirmation : vrai ou faux ? Correction et référence après chaque réponse. En mode Rafale : 6 secondes par affirmation, sans pause, bonus de série à partir de 3 bonnes réponses d'affilée.</p></div>
+    <div class="panel"><h3>🗝️ Escape Game</h3><p>Toute la salle coopère pour ouvrir 6 portes avant la fin du temps. N'importe qui peut proposer une réponse ; une erreur coûte 30 secondes. 3 indices pour toute la partie. À la porte 4, chaque téléphone cache des lettres : parlez-vous ! Score commun pour tous.</p></div>
+    <div class="panel"><h3>🎉 Soirée familiale</h3><p>Choisissez plusieurs jeux dans l'ordre et la langue une seule fois. Les points s'additionnent, un classement s'affiche entre les jeux, le dernier jeu compte double.</p></div>
+    <div class="panel"><h3>🌐 Français ou bilingue</h3><p>Avant chaque partie, l'organisateur choisit « Français uniquement » (aucun texte tamoul) ou « Bilingue français / tamoul » (questions, réponses et explications dans les deux langues, prononciation en lettres latines, boutons 🔈 Français et 🔈 Tamoul). Les menus restent toujours en français.</p>
+      <p class="dim">⚠️ Les textes tamouls n'ont pas encore été relus par une personne qui maîtrise le tamoul : ils sont marqués « à vérifier ». La voix tamoule dépend de l'appareil (souvent présente sur Android, parfois absente ailleurs) ; sans voix, la prononciation écrite s'affiche.</p></div>
+    <div class="panel"><h3>🏠 Quitter et revenir</h3><ul>
+      <li>Le bouton 🏠 HOME demande toujours une confirmation pendant une partie : « Continuer la partie » ou « Quitter et revenir à l'accueil ».</li>
+      <li>Un joueur qui quitte ne casse pas la partie des autres. S'il revient, il retrouve sa place et ses points.</li>
+      <li>Si l'organisateur quitte l'écran principal, la partie est mise en pause et les téléphones l'indiquent ; « Reprendre la salle » sur l'accueil la relance. Il peut aussi « Fermer le salon pour tout le monde ».</li></ul></div>
     <div class="panel"><h3>🔧 En cas de souci</h3><ul>
       <li>Un téléphone perd la connexion : il se reconnecte tout seul et retrouve son score.</li>
       <li>La page de la télé a été rechargée : sur l'accueil, « Reprendre la salle » relance la même partie, avec le même code.</li>
@@ -127,10 +161,16 @@ function startHost(opts){ BFG.audio.unlock(); BFG.startHost(opts) }
 
 $app.addEventListener('click', e => {
   if (!$app.querySelector('.site')) return;
+  const evb = e.target.closest('[data-ev]');
+  if (evb){ const id = evb.dataset.ev, i = ev.list.indexOf(id); i >= 0 ? ev.list.splice(i, 1) : ev.list.push(id); BFG.audio.sfx('click'); render(); return }
+  const evl = e.target.closest('[data-evlang]'); if (evl){ ev.lang = evl.dataset.evlang; BFG.audio.sfx('click'); render(); return }
   const pg = e.target.closest('[data-page]'); if (pg){ page = pg.dataset.page; BFG.audio.sfx('click'); render(); scrollTo(0, 0); return }
   const b = e.target.closest('[data-a]');
   if (b){
     const a = b.dataset.a;
+    if (a === 'home'){ location.href = BFG.homeUrl(); return }
+    if (a === 'evclear'){ ev.list = []; render(); return }
+    if (a === 'evgo'){ if (ev.list.length >= 2 && ev.lang) startHost({evening:{list:ev.list.slice(), lang:ev.lang}}); return }
     if (a === 'create') return startHost({});
     if (a === 'resume') return startHost({resume:true});
     if (a === 'play') return startHost({gameId:b.dataset.id});
@@ -150,7 +190,7 @@ $app.addEventListener('submit', e => {
   if (e.target.id !== 'join' || !$app.querySelector('.site')) return;
   e.preventDefault();
   const c = $app.querySelector('#code').value.trim().toUpperCase();
-  if (!/^[A-Z]{4}$/.test(c)){ BFG.toast('Le code a 4 lettres · குறியீடு 4 எழுத்துகள்'); return }
+  if (!/^[A-Z]{4}$/.test(c)){ BFG.toast('Le code a 4 lettres'); return }
   history.replaceState(null, '', '?p=' + c + keep()); BFG.startPlayer(c);
 });
 
@@ -165,7 +205,7 @@ function intro(done){
 }
 
 if (!BFG.LOCAL && typeof mqtt === 'undefined'){
-  $app.innerHTML = `<div class="screen site" style="justify-content:center;align-items:center;text-align:center">${BFG.logo()}<p>${bi('La bibliothèque réseau n\'a pas pu se charger. Vérifiez Internet puis rechargez la page.', 'இணையத்தைச் சரிபார்த்து பக்கத்தை மீண்டும் ஏற்றுங்கள்.')}</p></div>`;
+  $app.innerHTML = `<div class="screen site" style="justify-content:center;align-items:center;text-align:center">${BFG.logo()}<p>La bibliothèque réseau n'a pas pu se charger. Vérifiez Internet puis rechargez la page.</p></div>`;
 } else if (P.get('p')) BFG.startPlayer(P.get('p'));
 else if (P.get('host') && BFG.GAMES[P.get('host')]) intro(() => startHostOnClick(P.get('host')));
 else intro(render);
@@ -175,7 +215,7 @@ function startHostOnClick(id){
   const g = BFG.CATALOG.find(x => x.id === id);
   $app.innerHTML = `<div class="screen site" style="justify-content:center;align-items:center;text-align:center;gap:24px">${BFG.logo()}
     <div style="width:min(360px,90vw);text-align:left">${BFG.gameCard(g)}</div>
-    <button class="gold" data-a="play" data-id="${id}" style="font-size:28px;padding:18px 34px">📺 ${bi('Créer la partie sur cet écran', 'இந்தத் திரையில் உருவாக்கு')}</button>
+    <button class="gold" data-a="play" data-id="${id}" style="font-size:28px;padding:18px 34px">📺 Créer la partie sur cet écran</button>
     <button class="ghost small" data-page="home">🏠 Accueil</button></div>`;
 }
 })();

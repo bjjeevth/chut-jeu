@@ -184,29 +184,29 @@ BFG.registerGame({
   /* ---------- Écran TV ---------- */
   tv(ctx){
     hostCtx = ctx;
-    const G = ctx.G, q = G.q, M = ctx.mode, L = o => BFG.bi(o, M), set = ctx.set;
+    const G = ctx.G, q = G.q, M = ctx.mode, L = o => BFG.bi(o, M), F = BFG.F, set = ctx.set;
     const ty = TYPES[q.type];
     const head = `<div class="row center" style="width:100%"><span class="chip">${esc(BFG.UI.question.fr)} ${G.i + 1} / ${G.list.length}</span>
-      <span class="chip">${ty.e} ${L(ty)}</span><span class="chip">⭐ ${L(lv[q.level])}</span>
-      ${q.check && q.check.ta !== 'ok' && M !== 'fr' ? `<span class="chip warn">⚠️ ${esc(BFG.UI.toCheck.fr)}</span>` : ''}</div>`;
+      <span class="chip">${ty.e} ${F(ty)}</span><span class="chip">⭐ ${F(lv[q.level])}</span>
+      ${q.check && q.check.ta !== 'ok' && M === 'mix' ? `<span class="chip warn">⚠️ ${esc(BFG.UI.toCheck.fr)}</span>` : ''}</div>`;
     if (G.sub === 'intro') return `${head}
       <div class="big enter" style="font-size:clamp(50px,8vw,140px)">${ty.e}</div>
-      <div class="big enter">${esc(BFG.UI.question.fr)} ${G.i + 1}${M !== 'fr' ? `<span class="ta" style="display:block">${esc(BFG.UI.question.ta)} ${G.i + 1}</span>` : ''}</div>
-      ${G.bonus ? `<div class="panel enter" style="font-size:clamp(24px,3vw,50px);font-weight:800;color:var(--gold)">⭐ ${L('bonus')} ⭐</div>` : ''}
+      <div class="big enter">${esc(BFG.UI.question.fr)} ${G.i + 1}</div>
+      ${G.bonus ? `<div class="panel enter" style="font-size:clamp(24px,3vw,50px);font-weight:800;color:var(--gold)">⭐ ${F('bonus')} ⭐</div>` : ''}
       ${BFG.ring('clamp(80px,9vw,140px)')}`;
 
     const players = ctx.players();
     const showQ = q.type !== 'audio' || G.sub !== 'question';
     const qbox = `<div class="qbox enter"><span class="tag">${ty.e} ${esc(ty.fr)}</span>${G.bonus ? `<span class="tag bonus">⭐ x2</span>` : ''}
       ${q.img ? `<div class="img">${q.img}</div>` : ''}
-      ${showQ ? `<div class="q">${L(q.q)}</div>` : `<div class="img float">🎧</div><div class="q">${L({fr:'Écoutez la question…', ta:'கேள்வியைக் கேளுங்கள்…'})}</div>`}
-      ${q.type === 'audio' || q.type === 'indices' ? `<button class="small ghost" style="background:var(--violet);margin-top:8px" data-a="g" data-g="replay">🔁 ${L({fr:'Réécouter', ta:'மீண்டும் கேள்'})}</button>` : ''}</div>`;
+      ${showQ ? `<div class="q">${L(q.q)}</div>` : `<div class="img float">🎧</div><div class="q">Écoutez la question…</div>`}
+      ${q.type === 'audio' || q.type === 'indices' ? `<button class="small ghost" style="background:var(--violet);margin-top:8px" data-a="g" data-g="replay">🔁 Réécouter</button>` : ''}</div>`;
     const clues = q.type === 'indices' ? `<div class="clues">${q.clues.map((c, i) => i <= (G.sub === 'question' ? G.ci : 9) ? `<div class="clue slide"><span class="n">${i + 1}</span>${L(c)}<span class="chip" style="margin-left:auto;font-size:.6em">${Math.round(CLUE_MULT[i] * 100)} %</span></div>` : `<div class="clue hidden"><span class="n">${i + 1}</span>…</div>`).join('')}</div>` : '';
     const voters = i => G.sub === 'question' ? '' : `<span class="cnt">${players.filter(p => G.ans[p.id] && G.ans[p.id].v === i).map(p => `<div class="av" style="--c:${p.color}" title="${esc(p.name)}">${p.av}</div>`).join('')}</span>`;
     const cls = i => G.sub === 'question' ? '' : i === q.correct ? 'right' : 'fade';
     let opts = '';
-    if (q.type === 'vf') opts = `<div class="opts" style="max-width:900px">${[['true','var(--o3)','✅'], ['false','var(--o0)','❌']].map(([k, c, e], i) => `<div class="opt ${cls(i)}" style="--c:${c};justify-content:center"><span>${e}</span>${L(k)}${voters(i)}</div>`).join('')}</div>`;
-    else if (q.type === 'direct') opts = G.sub === 'question' ? `<div class="panel" style="font-size:clamp(20px,2vw,32px)">✏️ ${L({fr:'Écrivez votre réponse sur votre téléphone', ta:'உங்கள் பதிலைப் போனில் எழுதுங்கள்'})}</div>`
+    if (q.type === 'vf') opts = `<div class="opts" style="max-width:900px">${[['true','var(--o3)','✅'], ['false','var(--o0)','❌']].map(([k, c, e], i) => `<div class="opt ${cls(i)}" style="--c:${c};justify-content:center"><span>${e}</span>${F(k)}${voters(i)}</div>`).join('')}</div>`;
+    else if (q.type === 'direct') opts = G.sub === 'question' ? `<div class="panel" style="font-size:clamp(20px,2vw,32px)">✏️ Écrivez votre réponse sur votre téléphone</div>`
       : `<div class="opt right enter" style="--c:var(--o3);max-width:900px;justify-content:center">${L(q.answerText)}</div>`;
     else opts = `<div class="opts">${q.opts.map((o, i) => { const s = BFG.OPT_STYLE[i]; return `<div class="opt ${cls(i)}" style="--c:${s.c}"><span class="k">${s.s}</span>${L(o)}${voters(i)}</div>` }).join('')}</div>`;
 
@@ -219,14 +219,14 @@ BFG.registerGame({
     }
     if (G.sub === 'reveal'){
       return `${head}${qbox}${clues}${opts}
-        <div class="expl enter">💡 ${L(q.expl)}<br><span class="ref">📖 ${esc(M === 'ta' ? q.ref.ta : q.ref.fr)}${M === 'mix' ? ' · ' + esc(q.ref.ta) : ''}</span></div>
+        <div class="expl enter">💡 ${L(q.expl)}<br><span class="ref">📖 ${esc(q.ref.fr)}${M === 'mix' && q.ref.ta ? ' · ' + esc(q.ref.ta) : ''}</span></div>
         <div class="pls">${players.map(p => { const r = G.res[p.id] || {}; return BFG.avatar(p, r.ok ? 'ok' : r.none ? 'off' : 'bad', r.ok ? `<span class="gain">+${r.pts}</span>` : '') }).join('')}</div>`;
     }
     // board
     const rk = BFG.rank(players);
     const teams = BFG.rank(ctx.teamList());
-    return `<h2 class="big enter">📊 ${L('ranking')}</h2>
-      ${teams.length ? `<div class="teams">${teams.map(t => `<div class="team enter" style="--tc:${t.c}"><h3>${t.rk === 1 ? '👑' : ''}${t.e} ${L(t)}<span class="sc">${t.score}</span></h3><div class="dim">+${t.gain}</div></div>`).join('')}</div>` : ''}
+    return `<h2 class="big enter">📊 ${F('ranking')}</h2>
+      ${teams.length ? `<div class="teams">${teams.map(t => `<div class="team enter" style="--tc:${t.c}"><h3>${t.rk === 1 ? '👑' : ''}${t.e} ${esc(t.fr)}<span class="sc">${t.score}</span></h3><div class="dim">+${t.gain}</div></div>`).join('')}</div>` : ''}
       <div class="board">${rk.slice(0, 10).map((p, i) => `<div class="r ${p.rk === 1 ? 'top' : ''}" style="animation-delay:${i * .08}s"><span class="rk">${p.rk}</span><div class="av" style="--c:${p.color}">${p.av}</div>${p.team != null && BFG.TEAMS[p.team] ? BFG.TEAMS[p.team].e : ''} ${esc(p.name)}<span class="plus">${p.gain ? '+' + p.gain : ''}</span><span class="pts">${p.score}</span></div>`).join('')}</div>
       <div class="dim">${G.i + 1 < G.list.length ? `${esc(BFG.UI.next.fr)} : ${esc(BFG.UI.question.fr)} ${G.i + 2} / ${G.list.length}${G.i + 1 === G.bonusAt ? ' ⭐ x2' : ''}` : '🏁'}</div>`;
   },
@@ -248,21 +248,21 @@ BFG.registerGame({
 
   /* ---------- Écran téléphone ---------- */
   phone(v, P){
-    const T = P.T, TX = P.TX, esc = P.esc, L = P.lang;
+    const T = P.T, TX = P.TX, esc = P.esc, L = 'fr';
     const head = `<div class="row center"><span class="chip">${esc(T('question'))} ${v.n} / ${v.total}</span><span class="chip">${TYPES[v.type].e} ${esc(BFG.tx(TYPES[v.type], L))}</span>${v.bonus ? '<span class="chip" style="background:var(--gold);color:var(--ink)">⭐ x2</span>' : ''}</div>`;
     if (v.sub === 'intro') return `${head}<div class="big enter" style="font-size:80px">${TYPES[v.type].e}</div><div class="big">${esc(T('lookTv'))}</div>${v.bonus ? `<div class="panel"><b>⭐ ${esc(T('bonus'))}</b></div>` : ''}`;
-    const listen = o => `<button class="listen" data-say="${o}">🔈 ${esc(T('listen'))}</button>`;
+    const listen = o => P.listen(o);
     const qText = v.type === 'audio' && v.sub === 'question'
       ? `<div class="img">🎧</div><div>${listen('q')}</div>`
       : `${v.img ? `<div class="img">${v.img}</div>` : ''}${v.type === 'indices' ? '' : TX(v.q)}<div style="margin-top:8px">${listen('q')}</div>`;
-    const clues = v.clues ? `<div class="clues">${v.clues.map((c, i) => `<div class="clue slide" style="font-size:19px"><span class="n">${i + 1}</span><span>${TX(c)}</span><button class="listen" data-say="c${i}" style="margin-left:auto;padding:4px 10px">🔈</button></div>`).join('')}</div>` : '';
+    const clues = v.clues ? `<div class="clues">${v.clues.map((c, i) => `<div class="clue slide" style="font-size:19px"><span class="n">${i + 1}</span><span>${TX(c)}</span><span style="margin-left:auto">${P.listen('c' + i, true)}</span></div>`).join('')}</div>` : '';
     const answered = v.mine !== null && v.mine !== undefined;
 
     if (v.sub === 'question'){
       let inp;
       if (v.type === 'vf') inp = `<div class="vf"><button class="t ${answered ? v.mine === 0 ? 'chosen' : 'dim' : ''}" data-ans="0" ${answered ? 'disabled' : ''}>✅<span>${esc(T('true'))}</span></button><button class="f ${answered ? v.mine === 1 ? 'chosen' : 'dim' : ''}" data-ans="1" ${answered ? 'disabled' : ''}>❌<span>${esc(T('false'))}</span></button></div>`;
       else if (v.type === 'direct') inp = answered ? `<div class="panel"><b>« ${esc(v.mine)} »</b></div>` : `<form id="df" style="width:100%;display:flex;flex-direction:column;gap:10px"><input id="dtext" maxlength="60" autocomplete="off" placeholder="${esc(T('type'))}"><button class="gold" type="submit">📨 ${esc(T('send'))}</button></form>`;
-      else inp = `<div class="popts">${v.opts.map((o, i) => { const s = BFG.OPT_STYLE[i]; return `<div class="popt ${answered ? v.mine === i ? 'chosen' : 'dim' : ''}"><button class="pick" style="--c:${s.c}" data-ans="${i}" ${answered ? 'disabled' : ''}><span class="k">${s.s}</span><span>${TX(o)}</span></button><button class="say" data-say="o${i}" aria-label="${esc(T('listen'))}">🔈</button></div>` }).join('')}</div>`;
+      else inp = `<div class="popts">${v.opts.map((o, i) => { const s = BFG.OPT_STYLE[i]; return `<div class="popt ${answered ? v.mine === i ? 'chosen' : 'dim' : ''}"><button class="pick" style="--c:${s.c}" data-ans="${i}" ${answered ? 'disabled' : ''}><span class="k">${s.s}</span><span>${TX(o)}</span></button>${P.mode === 'mix' ? `<span class="say2">${P.listen('o' + i, true)}</span>` : `<button class="say" data-say="o${i}" data-l="fr" aria-label="${esc(T('listen'))}">🔈</button>`}</div>` }).join('')}</div>`;
       return `${head}<div class="pq">${qText}</div>${clues}${BFG.bar()}${answered ? `<div class="chip" style="background:var(--mint);color:var(--ink);font-size:20px">✔ ${esc(T('sent'))}</div>` : ''}${inp}`;
     }
     // reveal / board
@@ -272,7 +272,7 @@ BFG.registerGame({
         <div class="e">${r.ok ? '🎉' : r.none ? '⌛' : '😕'}</div><div class="big">${esc(T(r.ok ? 'good' : r.none ? 'noAns' : 'bad'))}</div>
         ${r.ok ? `<div class="pts">+${r.pts}</div>` : ''}</div>
       ${r.ok ? '' : `<div class="pq"><span class="small">${esc(T('answerWas'))}</span><br>${right}</div>`}
-      ${v.expl ? `<div class="expl" style="font-size:18px">💡 ${TX(v.expl, false)}<br><span class="ref">📖 ${esc(L === 'ta' ? v.ref.ta : v.ref.fr)}</span><div style="margin-top:6px">${listen('e')}</div></div>` : ''}
+      ${v.expl ? `<div class="expl" style="font-size:18px">💡 ${TX(v.expl, false)}<br><span class="ref">📖 ${esc(v.ref.fr)}${P.mode === 'mix' && v.ref.ta ? ' · ' + esc(v.ref.ta) : ''}</span><div style="margin-top:6px">${listen('e')}</div></div>` : ''}
       ${v.rank ? `<div class="chip" style="font-size:20px">🏅 ${esc(T('rank'))} ${v.rank} / ${v.of}</div>` : ''}`;
   },
   phoneBind(root, P){
@@ -289,11 +289,7 @@ BFG.registerGame({
       e.preventDefault(); const t = root.querySelector('#dtext').value.trim(); if (!t || P.local.sent) return;
       P.local.sent = true; BFG.audio.sfx('sent'); P.send({a:'ans', v:t}); v.mine = t; P.render();
     };
-    root.querySelectorAll('[data-say]').forEach(b => b.onclick = () => {
-      const k = b.dataset.say;
-      const o = k === 'q' ? v.q : k === 'e' ? v.expl : k[0] === 'o' ? v.opts[+k.slice(1)] : k[0] === 'c' ? v.clues[+k.slice(1)] : null;
-      P.say(o);
-    });
+    P.bindSay(root, k => k === 'q' ? v.q : k === 'e' ? v.expl : k[0] === 'o' ? v.opts[+k.slice(1)] : k[0] === 'c' ? v.clues[+k.slice(1)] : null);
   }
 });
 })();

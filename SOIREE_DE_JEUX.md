@@ -11,7 +11,7 @@ Une soirée, c'est **un seul QR code pour toute la soirée** : les joueurs entre
 3. Composer le programme : ajouter des jeux, changer l'ordre (▲ ▼), en retirer (✕). Jeux disponibles : Kirukkal !, Kallan !, Petit Bac, Chut ! et chacun des 8 jeux de Bible Family Games (12 entrées au total, 12 jeux maximum par soirée).
 4. Choisir la langue (« Français uniquement » ou « Bilingue français / tamoul »), les équipes (aucune, 2, 3 ou 4) et le barème de points.
 5. « Démarrer la soirée ». Pour chaque jeu : annonce sur la télé, bouton « Lancer ». La télé ouvre le jeu, crée sa salle, et tous les téléphones y entrent seuls avec le prénom de la soirée.
-6. Dans le jeu, un bandeau « 🎉 Soirée · jeu 2/5 » reste affiché en bas à droite. Quand la partie est finie, le bouton « 🏁 Classement » clignote : il enregistre le résultat et ramène la télé et les téléphones au classement de la soirée.
+6. Dans le jeu, un bandeau « 🎉 Soirée · jeu 2/5 » reste affiché en bas de la télé, à côté des boutons « HOME » et « Terminer la partie ». Quand la partie est finie, le bouton « 🏁 Classement » clignote : il enregistre le résultat et ramène la télé et les téléphones au classement de la soirée.
 7. Depuis le classement : « Jeu suivant », « Pause », « Détail par jeu » ou « Terminer la soirée ». Après le dernier jeu : podium final, puis « Nouvelle soirée avec les mêmes joueurs » ou « Fermer la soirée ».
 
 Durée, nombre de manches et options de chaque jeu se règlent dans le salon du jeu, au moment où il s'ouvre (les écrans de réglage des jeux ne sont pas dupliqués dans la soirée).

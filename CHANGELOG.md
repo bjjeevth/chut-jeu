@@ -1,0 +1,43 @@
+# Journal des changements
+
+Les versions publiées sont celles fusionnées sur `main` (GitHub Pages). Une ligne « non fusionné » décrit une Pull Request en attente d'accord.
+
+## Non fusionné : audit, tests de résistance et soirée multijeux
+
+Ajouts
+
+- **Soirée de jeux** (`soiree/`) : un seul salon et un seul QR code pour enchaîner plusieurs jeux parmi les 5 (et les 8 jeux bibliques), programme modifiable, langue, équipes, classement cumulé individuel et par équipes, podium final, barème de points réglable, arrivées tardives, pause, reprise après rechargement de la télé, récupération de la soirée depuis un téléphone. Mode d'emploi : `SOIREE_DE_JEUX.md`.
+- **Passerelle** `soiree/bridge.js`, chargée par les 5 jeux et inactive hors soirée : elle fait entrer les joueurs dans chaque jeu avec leur identité de soirée et rapporte le résultat.
+- **Campagne de tests automatisés** (`tests/`) : charge de 2 à 30 joueurs, résistance, sécurité, multi-écrans, endurance, soirée de bout en bout. Ce sont des simulations ; aucun test réel n'est revendiqué.
+- Documents : `AUDIT_TECHNIQUE.md`, `PLAN_CORRECTIONS.md`, `RAPPORT_TESTS.md`, `GRILLE_RECETTE.md`, `SOIREE_DE_JEUX.md`, ce journal.
+- Accueil : carte « Soirée de jeux », étiquettes de nombre de joueurs à jour.
+
+Corrections
+
+- Chut !, Kallan !, Petit Bac, Bible Family Games : « Quitter la partie » puis « Revenir » aussitôt ne coupe plus la nouvelle connexion.
+- Petit Bac : le paramètre de test `?broker=` n'est accepté que depuis `localhost`.
+- Bible Family Games : le paramètre de test `?broker=` accepte deux relais locaux.
+- README racine : description du double relais.
+
+Sans changement
+
+- Aucune règle de jeu modifiée. Aucun contenu modifié (`kirukkal/words.js`, `bible-games/content/`). Les adresses des jeux sont inchangées.
+
+## 16/12/2026
+
+- Bible Family Games : contenus enrichis des 8 jeux, 6 niveaux au quiz, 5 scénarios d'Escape Game, contrôle automatique des contenus (PR 13). Détail : `BIBLE_FAMILY_CONTENTS.md`.
+- Kirukkal ! : 1 526 mots, 26 catégories, 8 niveaux, réglage Difficulté, points et temps bonus aux niveaux élevés, mémoire des mots joués, contrôle automatique des mots (PR 12). Détail : `CONTENUS_KIRUKKAL.md`. Tests `kirukkal/tests/niveaux.test.js` : KIR-D01 à D04 (base de mots), N01 à N14 (niveaux et progression), E01 à E04 (écrans), A01 à A05 (page des mots), Z01 (erreurs JavaScript). Tout le tamoul reste « à relire ».
+- Absences, arrivées en cours de partie, choix de langue par l'organisateur, boutons « HOME » et « Terminer la partie » dans Chut !, Kallan !, Petit Bac et Kirukkal ! (PR 11).
+- Bible Family Games v0.2 : les 8 jeux, langue avant chaque partie, HOME, Terminer, soirée familiale interne (PR 10).
+- Salon ouvert jusqu'à 30 joueurs et brique de présence commune `presence.js` dans les 5 jeux (PR 9).
+- Accueil commun `jeux/` (PR 8).
+- Bible Family Games : socle et Bible Quiz (PR 7).
+- Petit Bac : version complète (PR 6).
+- Nouveau jeu Kirukkal ! (PR 5).
+- Kallan ! v2 : chiffrement, double relais, reprise de la télé, voix tamoule de secours (PR 4).
+- Chut ! : double relais HiveMQ + EMQX après une panne d'EMQX en test réel (PR 3).
+- Premières versions de Petit Bac (PR 2) et de Kallan ! (PR 1).
+
+## 15/12/2026
+
+- Première version de Chut !, puis passage de WebRTC à un relais MQTT.

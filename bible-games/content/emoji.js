@@ -1,0 +1,48 @@
+/* =====================================================================
+   BIBLE EMOJI — énigmes en émojis. s = clé d'une histoire de content/stories.js,
+   e = suite d'émojis, l = niveau (1 facile/enfants, 2 moyen, 3 difficile/adultes).
+   Les 3 mauvaises propositions sont tirées au hasard parmi les autres histoires
+   du même Testament. L'indice (à mi-temps) donne le livre biblique.
+   ===================================================================== */
+window.BFG_EMOJI = [
+  {s:'arche', e:'🚢 🌧️ 🐘 🦒 🌈', l:1},
+  {s:'creation', e:'🌍 ☀️ 🌙 🌳 🐟 👫', l:1},
+  {s:'adam-eve', e:'🌳 🍎 🐍 👫', l:1},
+  {s:'david-goliath', e:'👦 🪨 🎯 🗡️ 🧌', l:1},
+  {s:'jonas', e:'🧔 ⛵ 🌊 🐋 🏖️', l:1},
+  {s:'daniel', e:'🙏 🧔 🦁 🦁 😇', l:1},
+  {s:'naissance', e:'⭐ 👶 🐑 🐄 👼', l:1},
+  {s:'mer-rouge', e:'🧔 🪄 🌊 ↔️ 🌊 🚶 🚶', l:1},
+  {s:'pains', e:'🍞 🍞 🍞 🍞 🍞 🐟 🐟 👨‍👩‍👧‍👦', l:1},
+  {s:'tempete', e:'⛵ 🌪️ 😴 🙋 🌤️', l:1},
+  {s:'brebis', e:'🐑 ✖️ 99 🔍 🐑 🎉', l:1},
+  {s:'zachee', e:'🧍 📏 🌳 👀 🏠', l:1},
+  {s:'resurrection', e:'✝️ 🪨 🕳️ 👼 🌅', l:1},
+  {s:'babel', e:'🧱 🧱 🏗️ ☁️ 🗣️ ❓', l:2},
+  {s:'jacob-echelle', e:'😴 🪨 🪜 👼 👼 ☁️', l:2},
+  {s:'joseph-tunique', e:'👦 🧥 🌈 😠 👬 💰', l:2},
+  {s:'moise-bebe', e:'👶 🧺 🌊 🌾 👸', l:2},
+  {s:'buisson', e:'🌿 🔥 👞 🧔 🗣️', l:2},
+  {s:'manne', e:'🏜️ ☀️ 🍞 ☁️ ⬇️', l:2},
+  {s:'commandements', e:'⛰️ ⚡ 🪨 🪨 🔟 📜', l:2},
+  {s:'jericho', e:'🏰 🔄 7️⃣ 🎺 📣 🧱 💥', l:2},
+  {s:'samson', e:'💪 💇‍♂️ ✂️ 😵 🏛️', l:2},
+  {s:'eau-vin', e:'💒 🫙 💧 ➡️ 🍷', l:2},
+  {s:'marche-eau', e:'🌊 🚶 🌙 ⛵ 😱', l:2},
+  {s:'samaritain', e:'🛣️ 🤕 🚶 🚶 🫏 ❤️', l:2},
+  {s:'prodigue', e:'👦 💰 🎉 🐖 🏃 🤗', l:2},
+  {s:'lazare', e:'🪦 4️⃣ 😢 🗣️ 🚶', l:2},
+  {s:'mages', e:'⭐ 🐫 🐫 👑 🎁 👶', l:2},
+  {s:'bapteme', e:'🏞️ 💧 🧔 🕊️ ☁️', l:2},
+  {s:'pentecote', e:'🔥 👅 💨 🗣️ 🌍', l:3},
+  {s:'elie-feu', e:'⛰️ 🪵 💧 💧 🔥 ⬇️', l:3},
+  {s:'elie-char', e:'🔥 🐎 🛞 🌪️ ☁️', l:3},
+  {s:'fournaise', e:'🗿 🙅 🙅 🙅 🔥 😇', l:3},
+  {s:'gedeon', e:'3️⃣0️⃣0️⃣ 🎺 🏺 🔥 🏃', l:3},
+  {s:'peche', e:'🌙 🎣 ❌ ☀️ 🕸️ 🐟🐟🐟', l:3},
+  {s:'semeur', e:'🧑‍🌾 🌱 🛤️ 🪨 🌵 🌾', l:3},
+  {s:'rameaux', e:'🫏 🌴 🌴 🙌 🏙️', l:3},
+  {s:'cene', e:'🍞 🍷 👥 1️⃣2️⃣ 🕯️', l:3},
+  {s:'paul-damas', e:'🛣️ 🏇 ⚡ 😵 👁️', l:3},
+  {s:'pierre-prison', e:'⛓️ 😴 👼 🔓 🚪', l:3}
+];

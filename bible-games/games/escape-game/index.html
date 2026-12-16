@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escape Game biblique · Bible Family Games</title>
+<!-- Page directe du jeu : elle ouvre la plateforme commune avec Bible Quiz présélectionné.
+     Le jeu lui-même (règles, écrans) est dans game.js, chargé par ../../index.html. -->
+<script>
+  var q = new URLSearchParams(location.search); q.set('host', 'escape-game');
+  location.replace('../../?' + q.toString().replace('local=', 'local').replace('fast=', 'fast'));
+</script>
+</head>
+<body style="background:#170b3b;color:#fff;font-family:system-ui;text-align:center;padding:40px">
+<p><a style="color:#ffc93c" href="../../?host=escape-game">Ouvrir Escape Game biblique</a></p>
+</body>
+</html>

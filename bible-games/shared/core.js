@@ -10,7 +10,7 @@ const params = new URLSearchParams(location.search);
 BFG.params = params;
 BFG.LOCAL = params.has('local');          // test sur un seul ordinateur (onglets)
 BFG.FAST = params.has('fast');            // tests : minuteurs très courts
-BFG.VERSION = '0.1.0';
+BFG.VERSION = '0.2.0';
 
 /* ---------- Petits outils ---------- */
 BFG.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -101,14 +101,47 @@ const UI = {
 };
 BFG.UI = UI;
 BFG.t = (k, lang) => BFG.tx(UI[k] || {fr:k}, lang || 'fr');
-// Bloc bilingue pour la TV : selon le mode de la salle (fr, ta, mix).
-BFG.bi = (o, mode='mix', cls='') => {
-  if (typeof o === 'string') o = UI[o] || {fr:o};
-  const fr = BFG.esc(o.fr || ''), ta = BFG.esc(o.ta || '');
-  if (mode === 'fr' || !ta) return `<span class="bi ${cls}"><span class="fr">${fr}</span></span>`;
-  if (mode === 'ta') return `<span class="bi ${cls}"><span class="fr">${ta}</span>${o.ro ? `<span class="ro">${BFG.esc(o.ro)}</span>` : ''}</span>`;
-  return `<span class="bi ${cls}"><span class="fr">${fr}</span><span class="ta">${ta}</span></span>`;
+/* Deux modes de langue, choisis par l'organisateur AVANT chaque partie :
+     'fr'  = Français uniquement : aucun texte tamoul n'apparaît.
+     'mix' = Bilingue : le CONTENU (questions, réponses, indices, explications) est en français
+             ET en tamoul (+ prononciation latine + écoute). Les menus restent en français. */
+BFG.MODES = {
+  fr:  {e:'🇫🇷', label:'Français uniquement', desc:'Tout le contenu du jeu est en français. Aucun texte tamoul.'},
+  mix: {e:'🇫🇷🇮🇳', label:'Bilingue français / tamoul', desc:'Questions, réponses, indices et explications en français et en tamoul, avec prononciation et écoute.'}
 };
+BFG.normMode = m => m === 'fr' ? 'fr' : m ? 'mix' : null;
+// Libellé d'interface : TOUJOURS en français (clé de BFG.UI, texte, ou objet {fr}).
+BFG.F = o => BFG.esc(typeof o === 'string' ? (UI[o] ? UI[o].fr : o) : (o && o.fr) || '');
+// Contenu de jeu selon le mode : français seul, ou français + tamoul (+ prononciation).
+BFG.bi = (o, mode='fr', cls='') => {
+  if (typeof o === 'string') return `<span class="bi ${cls}"><span class="fr">${BFG.F(o)}</span></span>`;
+  o = o || {};
+  const fr = BFG.esc(o.fr || ''), ta = BFG.esc(o.ta || '');
+  if (mode !== 'mix' || !ta) return `<span class="bi ${cls}"><span class="fr">${fr}</span></span>`;
+  return `<span class="bi ${cls}"><span class="fr">${fr}</span><span class="ta">${ta}</span>${o.ro ? `<span class="ro">${BFG.esc(o.ro)}</span>` : ''}</span>`;
+};
+// Adresse de l'accueil général de la plateforme (page jeux/ à côté de bible-games/).
+BFG.homeUrl = () => {
+  const path = location.pathname, i = path.indexOf('/bible-games/');
+  return (i >= 0 ? path.slice(0, i) : path.replace(/\/[^/]*$/, '')) + '/jeux/' + (BFG.LOCAL ? '?local' : '');
+};
+BFG.homeBtn = (cls = '') => `<button class="homebtn ${cls}" data-a="home" title="Revenir à l'accueil des jeux">🏠 HOME</button>`;
+// Fenêtre de confirmation maison (pas de boîte de dialogue du navigateur).
+BFG.modal = ({icon = '❔', title, text = '', buttons = []}) => {
+  document.querySelector('.bfg-modal')?.remove();
+  const d = document.createElement('div'); d.className = 'bfg-modal';
+  d.innerHTML = `<div class="box enter"><div class="ic">${icon}</div><h3>${BFG.esc(title)}</h3>${text ? `<p>${text}</p>` : ''}
+    <div class="mbtns">${buttons.map((b, i) => `<button class="${b.cls || 'ghost'}" data-m="${i}">${BFG.esc(b.label)}</button>`).join('')}</div></div>`;
+  d.addEventListener('click', e => {
+    const b = e.target.closest('[data-m]');
+    if (!b && e.target !== d) return;
+    d.remove(); if (b && buttons[+b.dataset.m].run) buttons[+b.dataset.m].run();
+  });
+  document.body.append(d); return d;
+};
+BFG.QUIT_Q = 'Voulez-vous vraiment quitter la partie et revenir à l\'accueil ?';
+BFG.confirmHome = (onQuit, extra = []) => BFG.modal({icon:'🏠', title:BFG.QUIT_Q,
+  buttons:[{label:'Continuer la partie', cls:'gold'}, {label:'Quitter et revenir à l\'accueil', cls:'sky', run:onQuit}, ...extra]});
 
 /* ---------- Avatars, couleurs, équipes ---------- */
 BFG.AVATARS = '🦁|Lion|சிங்கம்,🐑|Brebis|ஆடு,🕊️|Colombe|புறா,🐟|Poisson|மீன்,🐫|Chameau|ஒட்டகம்,🐘|Éléphant|யானை,🦚|Paon|மயில்,🐢|Tortue|ஆமை,🐰|Lapin|முயல்,🦉|Hibou|ஆந்தை,🐻|Ours|கரடி,🐱|Chat|பூனை,🐶|Chien|நாய்,🦊|Renard|நரி,🐸|Grenouille|தவளை,🦜|Perroquet|கிளி'
@@ -124,7 +157,7 @@ BFG.TEAMS = [
 BFG.OPT_STYLE = [{k:'A', c:'var(--o0)', s:'🕊️'}, {k:'B', c:'var(--o1)', s:'⭐'}, {k:'C', c:'var(--o2)', s:'🍇'}, {k:'D', c:'var(--o3)', s:'🌿'}];
 
 BFG.avatar = (p, extra='', inner='') => `<div class="pl ${extra}" style="--c:${p.color}" data-pid="${BFG.esc(p.id)}">${p.team != null && BFG.TEAMS[p.team] ? `<span class="tm">${BFG.TEAMS[p.team].e}</span>` : ''}<div class="av">${p.av}</div><div class="nm">${BFG.esc(p.name)}</div>${inner}</div>`;
-BFG.logo = (cls='') => `<span class="logo ${cls}"><span class="book">📖</span><span class="l1">BIBLE</span><span class="l2">FAMILY GAMES</span>${cls.includes('inline') ? '' : '<span class="l3">குடும்ப வேதாகம விளையாட்டுகள்</span>'}</span>`;
+BFG.logo = (cls='') => `<span class="logo ${cls}"><span class="book">📖</span><span class="l1">BIBLE</span><span class="l2">FAMILY GAMES</span>${cls.includes('inline') ? '' : '<span class="l3">Jeux bibliques en famille</span>'}</span>`;
 
 /* ---------- Classement (ex aequo = même place) ---------- */
 BFG.rank = (list, key = x => x.score) => {

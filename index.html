@@ -469,10 +469,26 @@ function openSettings(isTv, after){
    RÉSEAU : relais MQTT public (WebSocket sécurisé), ou onglets en mode local.
    La télé est l'arbitre : elle garde les cartes, les vies et les niveaux.
    ================================================================ */
-const BROKER = 'wss://broker.emqx.io:8084/mqtt', TOPIC = 'chutjeu/v1/';
+// Deux relais publics utilisés en même temps : si l'un est lent ou en panne, l'autre prend le relais.
+const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'chutjeu/v1/';
+function relays(sub, onMsg, onUp){
+  const cls = BROKERS.map(u => {
+    const cl = mqtt.connect(u, {reconnectPeriod:3000, connectTimeout:10000});
+    cl.on('connect', () => cl.subscribe(sub, {qos:1}, e => { if (!e) onUp() }));
+    cl.on('message', (t, buf) => { let m; try { m = JSON.parse(buf) } catch(e){ return } onMsg(m) });
+    cl.on('error', () => {});
+    return cl;
+  });
+  return {
+    up: () => cls.some(c => c.connected),
+    pub: (topic, msg) => cls.forEach(c => { if (c.connected) c.publish(topic, msg, {qos:1}) }),
+    end: () => cls.forEach(c => { try { c.end(true) } catch(e){} })
+  };
+}
 function makeHost(code, onMsg, onOpen, onClose, onReady, onError){
-  const conns = {}, seen = {};
-  function inbound(f, d, reply){
+  const conns = {}, seen = {}, dup = new Map();
+  function inbound(f, i, d, reply){
+    if (i != null){ const k = f + ':' + i; if (dup.has(k)) return; dup.set(k, 1); if (dup.size > 800) dup.delete(dup.keys().next().value) }
     let c = conns[f];
     if (d === '__bye'){ if (c){ delete conns[f]; onClose(c) } return }
     if (!c){ c = conns[f] = {id:f, send:reply}; onOpen(c) }
@@ -483,42 +499,37 @@ function makeHost(code, onMsg, onOpen, onClose, onReady, onError){
   setInterval(() => { for (const k in conns) if (Date.now() - seen[k] > 20000){ const c = conns[k]; delete conns[k]; onClose(c) } }, 3000);
   if (LOCAL){
     const bc = new BroadcastChannel(PREFIX+code);
-    bc.onmessage = e => { const m = e.data; if (m.to === 'host') inbound(m.from, m.data, d => bc.postMessage({to:m.from, data:d})) };
+    bc.onmessage = e => { const m = e.data; if (m.to === 'host') inbound(m.from, m.i, m.data, d => bc.postMessage({to:m.from, data:d})) };
     setTimeout(onReady, 0);
     return;
   }
-  const cl = mqtt.connect(BROKER, {reconnectPeriod:2000, connectTimeout:10000});
-  cl.on('connect', () => cl.subscribe(TOPIC+code+'/h', {qos:1}, e => e ? onError({type:'abonnement'}) : onReady()));
-  cl.on('error', e => onError({type:e && e.message}));
-  cl.on('offline', () => onError({type:'hors ligne'}));
-  cl.on('message', (t, buf) => {
-    let m; try { m = JSON.parse(buf) } catch(e){ return }
+  let wasUp = false;
+  const r = relays(TOPIC+code+'/h', m => {
     if (!m || typeof m.f !== 'string' || m.f.length > 20) return;
-    inbound(m.f, m.d, d => cl.publish(TOPIC+code+'/p/'+m.f, JSON.stringify(d), {qos:1}));
-  });
+    inbound(m.f, m.i, m.d, d => r.pub(TOPIC+code+'/p/'+m.f, JSON.stringify(d)));
+  }, () => { if (!wasUp){ wasUp = true; onReady() } });
+  setInterval(() => { const up = r.up(); if (up !== wasUp){ wasUp = up; up ? onReady() : onError({type:'hors ligne'}) } }, 2000);
 }
 function makeClient(code, onMsg, onOpen, onClose){
   const me = uid();
-  let last = Date.now(), lost = false, send, cl = null, bc = null;
+  let last = Date.now(), lost = false, n = 0, send, r = null, bc = null, opened = false;
   const got = m => { last = Date.now(); lost = false; if (m !== '__pong') onMsg(m) };
   if (LOCAL){
     bc = new BroadcastChannel(PREFIX+code);
     bc.onmessage = e => { if (e.data.to === me) got(e.data.data) };
-    send = d => bc.postMessage({to:'host', from:me, data:d});
+    send = d => bc.postMessage({to:'host', from:me, i:++n, data:d});
     setTimeout(() => onOpen(send), 0);
   } else {
-    cl = mqtt.connect(BROKER, {reconnectPeriod:2000, connectTimeout:10000});
-    send = d => cl.publish(TOPIC+code+'/h', JSON.stringify({f:me, d}), {qos:1});
-    cl.on('connect', () => cl.subscribe(TOPIC+code+'/p/'+me, {qos:1}, () => onOpen(send)));
-    cl.on('message', (t, buf) => { let m; try { m = JSON.parse(buf) } catch(e){ return } got(m) });
+    send = d => r.pub(TOPIC+code+'/h', JSON.stringify({f:me, i:++n, d}));
+    r = relays(TOPIC+code+'/p/'+me, got, () => { if (!opened){ opened = true; onOpen(send) } else send({t:'sync'}) });
   }
   const iv = setInterval(() => {
-    if (!cl || cl.connected) send('__ping');
+    if (!r || r.up()) send('__ping');
     if (!lost && Date.now() - last > 20000){ lost = true; onClose() }
   }, 5000);
   const bye = () => send('__bye');
   addEventListener('pagehide', bye);
-  return {end(){ clearInterval(iv); removeEventListener('pagehide', bye); try { cl && cl.end(true); bc && bc.close() } catch(e){} }};
+  return {end(){ clearInterval(iv); removeEventListener('pagehide', bye); try { r && r.end(); bc && bc.close() } catch(e){} }};
 }
 
 /* ================================================================

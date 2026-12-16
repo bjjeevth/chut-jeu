@@ -93,7 +93,7 @@ canvas.board{display:block;background:#fff;border-radius:18px;aspect-ratio:4/3;b
 .word .w1{font-size:32px;font-weight:800;line-height:1.05}
 .word .w2{font-size:18px;font-weight:700;color:#7a3a9a}
 .word .w3{font-size:15px;opacity:.65;font-style:italic}
-.word .lv{position:absolute;top:8px;right:12px;font-size:14px}
+.word .lv{display:inline-block;margin-top:4px;font-size:13px;font-weight:800;background:rgba(29,15,69,.1);padding:2px 10px;border-radius:99px}
 .say{background:var(--ink);color:#fff;width:46px;height:46px;min-height:0;padding:0;font-size:22px;box-shadow:none}
 
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
@@ -313,7 +313,10 @@ canvas.board{display:block;background:#fff;border-radius:18px;aspect-ratio:4/3;b
 .admw td{padding:3px}
 .admw td input,.admw td select{font-size:16px;padding:6px 10px;border-radius:10px}
 .admw .e input{width:64px;text-align:center;font-size:22px}
-.admw .lvc{width:110px}
+.admw .lvc{width:150px}
+.admw .stc{width:150px}
+.admw .stats{display:flex;gap:8px;flex-wrap:wrap}
+.admw .stats span{background:rgba(255,255,255,.14);padding:4px 12px;border-radius:99px;font-size:15px}
 .admw tr.new td{background:rgba(255,210,63,.15)}
 .admw .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .admw .tabs button{min-height:36px;padding:4px 12px;font-size:15px;background:rgba(255,255,255,.14);box-shadow:none}
@@ -366,8 +369,25 @@ const MODES = {
   challenge:{e:'🎯', fr:'Défi', ta:'சவால்', d:'Chaque manche : une seule couleur, ou un seul trait sans lever le doigt.'},
   kids:     {e:'🧸', fr:'Enfants', ta:'குழந்தைகள்', d:'Mots faciles, et tout le monde répond en touchant des images qui parlent.'}
 };
-const LEVELS = [{e:'🎲',fr:'Mélange',ta:'கலவை'},{e:'⭐',fr:'Facile',ta:'எளிது'},{e:'⭐⭐',fr:'Moyen',ta:'நடுத்தரம்'},{e:'⭐⭐⭐',fr:'Difficile',ta:'கடினம்'}];
-const MULT = [1, 1, 1.25, 1.5];
+/* Huit niveaux de mots (voir CONTENUS_KIRUKKAL.md). Réglage « Difficulté » : 0 = mélange, 1 à 8 = un seul niveau, 9 = progression. */
+const LVMAX = 8, LV_MIX = 0, LV_PROG = 9;
+const LEVELS = [
+  {e:'🎲', fr:'Mélange',       d:'Trois mots de difficultés différentes à chaque tour : un simple, un moyen, un corsé. Le dessinateur choisit son risque.'},
+  {e:'1',  fr:'Découverte',    d:'Niveau 1 : objets très simples, dessinés en quelques traits.'},
+  {e:'2',  fr:'Facile',        d:'Niveau 2 : vocabulaire courant et concret.'},
+  {e:'3',  fr:'Intermédiaire', d:'Niveau 3 : mots concrets plus variés, avec un détail qui fait la différence. Points ×1,25.'},
+  {e:'4',  fr:'Confirmé',      d:'Niveau 4 : métiers, lieux, actions, monuments. Il faut souvent une petite scène. Points ×1,25.'},
+  {e:'5',  fr:'Difficile',     d:'Niveau 5 : scènes composées, situations et mots de culture. Points ×1,5.'},
+  {e:'6',  fr:'Expert',        d:'Niveau 6 : émotions, expressions imagées, idées. Points ×1,5 et 15 secondes de plus.'},
+  {e:'7',  fr:'Challenge',     d:'Niveau 7 : mots rares, subtils ou abstraits. Points ×1,75 et 30 secondes de plus.'},
+  {e:'8',  fr:'Maître',        d:'Niveau 8 : proverbes et notions abstraites, le défi ultime. Points ×2 et 30 secondes de plus.'},
+  {e:'📈', fr:'Progression',   d:'La difficulté monte du niveau 1 au niveau 8 au fil de la partie.'}
+];
+const MULT = [1, 1, 1, 1.25, 1.25, 1.5, 1.5, 1.75, 2];     // points selon le niveau du mot
+const TBONUS = [0, 0, 0, 0, 0, 0, 15, 30, 30];             // secondes ajoutées au temps de dessin
+const fmtMult = m => '×' + String(m).replace('.', ',');
+const lvTag = lv => `Niv. ${lv} · ${LEVELS[lv].fr}`;
+const STATUS = {t:'À traduire', a:'Traduit automatiquement', r:'À relire', v:'Validé par un locuteur'};   // état de la traduction tamoule
 const DRAWCOLS = ['#111111','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#6d4c41','#ec407a','#9e9e9e'];
 const SIZES = [5, 12, 26];
 const DEFAULTS = {lang:'bi', mode:'classic', teams:0, time:60, turns:1, level:0, cats:null, hints:true, endOn:'first',
@@ -395,7 +415,15 @@ function toast(msg){ const t = document.getElementById('toast'); t.innerHTML = m
 /* ---------- Base de mots (words.js + modifications faites dans « Gérer les mots ») ---------- */
 const EDITS_KEY = PREFIX + 'mots';
 const PERSO = {id:'perso', e:'⭐', fr:'Mots de la famille', ta:'எங்கள் சொற்கள்', ro:'engal sorkal'};
-function loadEdits(){ try { const e = JSON.parse(localStorage.getItem(EDITS_KEY)); if (e && e.ov && e.add) return e } catch(e){} return {ov:{}, add:[]} }
+/* Les modifications enregistrées avant le passage à 8 niveaux utilisaient 3 niveaux : 1 → 1, 2 → 3, 3 → 5. */
+function migrateEdits(e){
+  const up = line => { const f = String(line).split('|'); if (f.length >= 5) f[0] = ({1:1, 2:3, 3:5})[parseInt(f[0])] || f[0]; return f.join('|') };
+  for (const k in e.ov) if (e.ov[k]) e.ov[k] = up(e.ov[k]);
+  e.add.forEach(a => a.line = up(a.line));
+  e.v = 2; try { localStorage.setItem(EDITS_KEY, JSON.stringify(e)) } catch(err){}
+  return e;
+}
+function loadEdits(){ try { const e = JSON.parse(localStorage.getItem(EDITS_KEY)); if (e && e.ov && e.add) return e.v === 2 ? e : migrateEdits(e) } catch(e){} return {ov:{}, add:[], v:2} }
 function saveEdits(e){ try { localStorage.setItem(EDITS_KEY, JSON.stringify(e)) } catch(err){ toast('Impossible d\'enregistrer sur cet appareil') } }
 function parseLine(line, cat){
   const f = String(line).split('|').map(s => s.trim());
@@ -403,10 +431,16 @@ function parseLine(line, cat){
   const sp = s => s.split(',').map(x => x.trim()).filter(Boolean);
   const fr = sp(f[2]), ta = sp(f[3]), ro = sp(f[4]);
   if (!fr.length) return null;
-  return {lv: Math.min(3, Math.max(1, parseInt(f[0]) || 1)), e: f[1] || '❓', fr, ta: ta.length ? ta : [fr[0]], ro: ro.length ? ro : [fr[0]], cat};
+  const st = !ta.length ? 't' : (f[5] in STATUS ? f[5] : 'r');     // sans indication, une traduction est « à relire »
+  return {lv: Math.min(LVMAX, Math.max(1, parseInt(f[0]) || 1)), e: f[1] || '❓', fr, ta: ta.length ? ta : [fr[0]], ro: ro.length ? ro : [fr[0]], cat, st};
 }
-const lineOf = w => [w.lv, w.e, w.fr.join(','), w.ta.join(','), w.ro.join(',')].join('|');
+const untranslated = w => w.st === 't' && w.ta[0] === w.fr[0];      // « à traduire » sans texte tamoul : les champs restent vides
+const lineOf = w => [w.lv, w.e, w.fr.join(','), untranslated(w) ? '' : w.ta.join(','), untranslated(w) ? '' : w.ro.join(',')].concat(w.st && w.st !== 'r' ? [w.st] : []).join('|');
 let CATS = [], WORDS = [];
+/* Mots déjà joués sur cet écran, gardés d'une soirée à l'autre pour éviter les répétitions. */
+const SEEN_KEY = PREFIX + 'vus', SEEN_MAX = 1200;
+function loadSeen(){ try { const a = JSON.parse(store.get(SEEN_KEY)); if (Array.isArray(a)) return a.filter(k => typeof k === 'string').slice(-SEEN_MAX) } catch(e){} return [] }
+function saveSeen(a){ store.set(SEEN_KEY, JSON.stringify(a.slice(-SEEN_MAX))) }
 function buildDB(){
   const ed = loadEdits(), src = window.KIRUKKAL_CATS || [];
   CATS = src.map(c => ({id:c.id, e:c.e, fr:c.fr, ta:c.ta, ro:c.ro})).concat([PERSO]);
@@ -709,7 +743,7 @@ function startHost(resume){
   let closed = false;                 // salon fermé par « Terminer la partie »
   if (resume){ try { S = JSON.parse(store.get(HOSTKEY)) } catch(e){} }
   if (!S) S = {code: Array.from({length:4}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join(''),
-               phase:'lobby', players:[], settings:{...DEFAULTS}, order:[], turn:0, total:1, end:0, left:0, paused:false, R:null, used:[], admin:null, voice:true, rounds:0};
+               phase:'lobby', players:[], settings:{...DEFAULTS}, order:[], turn:0, total:1, end:0, left:0, paused:false, R:null, used:loadSeen(), admin:null, voice:true, rounds:0};
   else {
     S.players.forEach(p => p.on = false);
     if (!['lobby','end'].includes(S.phase)) S.paused = true;
@@ -775,25 +809,51 @@ function startHost(resume){
 
   /* --- Mots --- */
   function pool(){
-    const cats = sett().cats; const lvMax = isMode('kids') ? 1 : 3;
+    const cats = sett().cats; const lvMax = isMode('kids') ? 2 : LVMAX;
     let ws = WORDS.filter(w => (!cats || cats.includes(w.cat)) && w.lv <= lvMax);
     if (!ws.length) ws = WORDS.filter(w => w.lv <= lvMax);
     return ws;
   }
+  /* Niveau visé par la progression : de 1 à 8, réparti sur toutes les manches de la partie. */
+  const progLevel = () => Math.min(LVMAX, 1 + Math.floor((Math.max(1, S.rounds) - 1) * LVMAX / Math.max(1, roundsTotal())));
+  /* Niveaux acceptés pour chacune des trois propositions faites au dessinateur. */
+  function levelsNow(){
+    if (isMode('kids')) return [[1], [1, 2], [2]];
+    const lv = sett().level;
+    if (lv >= 1 && lv <= LVMAX) return [[lv], [lv], [lv]];
+    if (lv === LV_PROG){ const l = progLevel(); return [[l], [l], [Math.min(LVMAX, l + 1)]] }
+    return [[1, 2, 3], [4, 5], [6, 7, 8]];
+  }
+  /* Un mot déjà joué (pendant cette soirée ou les précédentes sur cet écran) ne revient pas tant qu'il reste des mots neufs du même niveau. */
+  function useWord(w){
+    S.used.push(w.key);
+    if (S.used.length > SEEN_MAX) S.used = S.used.slice(-SEEN_MAX);
+    saveSeen(S.used);
+  }
   function pickChoices(){
-    const all = pool(); let ws = all.filter(w => !S.used.includes(w.key));
-    if (ws.length < 3){ S.used = []; ws = all }
-    const lv = isMode('kids') ? 1 : sett().level;
-    const out = [];
-    const take = list => { const c = shuffle(list.filter(w => !out.includes(w)))[0]; if (c) out.push(c) };
-    if (lv) for (let i = 0; i < 3; i++) take(ws.filter(w => w.lv === lv));
-    else [1,2,3].forEach(l => take(ws.filter(w => w.lv === l)));
-    while (out.length < 3 && out.length < ws.length) take(ws);
+    const all = pool(), out = [];
+    const fresh = lvs => all.filter(w => lvs.includes(w.lv) && !S.used.includes(w.key) && !out.includes(w));
+    for (const lvs of levelsNow()){
+      let c = fresh(lvs);
+      if (!c.length){                       // réserve épuisée pour ces niveaux : on oublie leurs mots déjà joués
+        const keys = new Set(all.filter(w => lvs.includes(w.lv)).map(w => w.key));
+        if (keys.size){ S.used = S.used.filter(k => !keys.has(k)); saveSeen(S.used); c = fresh(lvs) }
+      }
+      if (!c.length){                       // aucun mot de ce niveau dans les catégories choisies : niveau le plus proche
+        const rest = all.filter(w => !out.includes(w)), near = rest.filter(w => !S.used.includes(w.key));
+        const from = near.length ? near : rest;
+        const d = Math.min(...from.map(w => Math.abs(w.lv - lvs[0])));
+        c = from.filter(w => Math.abs(w.lv - lvs[0]) === d);
+      }
+      const other = c.filter(w => !out.some(o => o.cat === w.cat));     // trois catégories différentes quand c'est possible
+      if (other.length) c = other;
+      if (c.length) out.push(pick(c));
+    }
     return out.sort((a, b) => a.lv - b.lv);
   }
   function makePicks(w){
     const same = shuffle(WORDS.filter(x => x.cat === w.cat && x.key !== w.key && x.e !== w.e));
-    const other = shuffle(WORDS.filter(x => x.cat !== w.cat && x.e !== w.e && x.lv <= 2));
+    const other = shuffle(WORDS.filter(x => x.cat !== w.cat && x.e !== w.e && x.lv <= 4));
     const out = [w];
     for (const x of same.concat(other)){ if (out.length >= 8) break; if (!out.some(o => o.e === x.e)) out.push(x) }
     const all = shuffle(out).map(x => ({k:x.key, e:x.e, fr:x.fr[0], ta:x.ta[0], ro:x.ro[0]}));
@@ -864,8 +924,8 @@ function startHost(resume){
   function chooseWord(i){
     const r = R(); if (S.phase !== 'choose') return;
     const w = r.choices[i] || r.choices[0];
-    r.word = w; S.used.push(w.key); r.picks = makePicks(w);
-    S.phase = 'draw'; clock((FAST ? 12 : sett().time) * 1000);
+    r.word = w; useWord(w); r.picks = makePicks(w);
+    S.phase = 'draw'; clock((FAST ? 12 : sett().time + (TBONUS[w.lv] || 0)) * 1000);
     if (isRelay()) r.relay = relayActive();
     SFX.click(); push();
   }
@@ -945,7 +1005,7 @@ function startHost(resume){
   }
   function endRound(){
     const r = R(); if (!r || !['draw','choose'].includes(S.phase)) return;
-    if (!r.word){ r.word = r.choices[0]; S.used.push(r.word.key) }
+    if (!r.word){ r.word = r.choices[0]; useWord(r.word) }
     S.phase = 'reveal'; S.paused = false; clock(T_REVEAL);
     // Série cassée pour ceux qui n'ont pas trouvé
     online().forEach(p => { if (!knows(p.id) && !r.found[p.id]) p.streak = 0 });
@@ -1146,7 +1206,7 @@ function startHost(resume){
     const names = r.drawers.map(id => P(id)?.name || '?').join(' et ');
     Presence.announce(`<span>⏭️</span><span>${Presence.esc(names)} n'est plus là : tour passé, sans points.</span>`, 'info');
     if (net) for (const o of S.players) if (o.on) net.send(o.id, {t:'news', txt:`${names} n'est plus là : tour passé, sans points.`});
-    if (S.phase === 'choose' || !r.word){ r.word = r.choices[0]; S.used.push(r.word.key) }
+    if (S.phase === 'choose' || !r.word){ r.word = r.choices[0]; useWord(r.word) }
     r.skipped = true;
     S.phase = 'reveal'; S.paused = false; clock(T_REVEAL); SFX.fail(); push();
   }
@@ -1205,7 +1265,7 @@ function startHost(resume){
         st[k] = v;
         if (k === 'teams') balance();
         if (k === 'mode' && v === 'relay' && !st.teams){ st.teams = 2; balance() }
-        if (k === 'mode' && v === 'kids') st.level = 1;
+        if (k === 'mode' && v === 'kids') st.level = LV_MIX;
         SFX.click(); break;
       }
       case 'cat': {
@@ -1260,7 +1320,8 @@ function startHost(resume){
       <div><h3>👥 Équipes <span class="ta">அணிகள்</span></h3>${seg('teams', [[0,'Chacun pour soi'],[2,'2 équipes'],[3,'3 équipes'],[4,'4 équipes']])}</div>
       <div><h3>⏱️ Temps pour dessiner <span class="ta">நேரம்</span></h3>${seg('time', [[30,'30 s'],[45,'45 s'],[60,'60 s'],[90,'90 s'],[120,'2 min']])}</div>
       ${inGame ? '' : `<div><h3>🔁 Chacun dessine <span class="ta">ஒவ்வொருவரும்</span></h3>${seg('turns', [[1,'1 fois'],[2,'2 fois'],[3,'3 fois']])}</div>`}
-      <div><h3>🎚️ Difficulté <span class="ta">கடினம்</span></h3>${seg('level', LEVELS.map((l, i) => [i, `${l.e} ${l.fr}`]))}</div>
+      <div><h3>🎚️ Difficulté <span class="ta">கடினம்</span></h3>${st.mode === 'kids' ? '<p class="mdesc">Mode Enfants : uniquement des mots des niveaux 1 et 2.</p>' : `${seg('level', [LV_MIX, LV_PROG, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [i, i >= 1 && i <= LVMAX ? `${i} · ${LEVELS[i].fr}` : `${LEVELS[i].e} ${LEVELS[i].fr}`]))}
+        <p class="mdesc">${(LEVELS[st.level] || LEVELS[0]).d}</p>`}</div>
       <div><h3>📚 Catégories <span class="ta">வகைகள்</span> <button class="sm ghost" data-a="catall">Toutes</button></h3>
         <div class="cats">${cats.map(c => `<button class="${sel.includes(c.id) ? 'on' : ''}" data-a="cat" data-v="${c.id}"><span class="e">${c.e}</span>${c.fr}</button>`).join('')}</div></div>
       <div style="display:flex;gap:16px;flex-wrap:wrap">
@@ -1268,7 +1329,7 @@ function startHost(resume){
         <div><h3>🏁 Fin de manche <span class="ta">சுற்று முடிவு</span></h3>${seg('endOn', [['first','Au 1er qui trouve'],['all','Quand tous ont trouvé']])}</div>
       </div>
       <div><h3>🏆 Points <span class="ta">புள்ளிகள்</span> <button class="sm ghost" data-a="pts">✏️ Modifier</button></h3>
-        <p class="mdesc">${st.pts[0]} / ${st.pts[1]} / ${st.pts[2]} / ${st.pts[3]} selon la rapidité · dessinateur ${st.drawer} · bonus sans indice +${st.bNoHint} · série +${st.bStreak} · mots moyens ×1,25, difficiles ×1,5</p></div>
+        <p class="mdesc">${st.pts[0]} / ${st.pts[1]} / ${st.pts[2]} / ${st.pts[3]} selon la rapidité · dessinateur ${st.drawer} · bonus sans indice +${st.bNoHint} · série +${st.bStreak} · niveaux 3-4 ×1,25 · 5-6 ×1,5 · 7 ×1,75 · 8 ×2</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sm ghost" data-a="words">📝 Gérer les mots et traductions</button>${inGame ? '<button class="sm ghost" data-a="reset">0️⃣ Scores à zéro</button>' : ''}</div>
     </div>`;
   }
@@ -1352,7 +1413,7 @@ function startHost(resume){
       top = `<div class="reveal enter"><div class="word"><span class="e">${w.e}</span><div><div class="w1">${esc(w.fr[0])}</div><div class="w2">${esc(w.ta[0])}</div><div class="w3">${esc(w.ro[0])}</div></div></div><div class="res">${res}</div></div>`;
     } else {
       const meta = [];
-      if (r.word){ const c = catOf(r.word.cat); meta.push(`<span class="chip">${c.e} ${c.fr} · ${'⭐'.repeat(r.word.lv)}</span>`) }
+      if (r.word){ const c = catOf(r.word.cat); meta.push(`<span class="chip">${c.e} ${c.fr} · ${lvTag(r.word.lv)}</span>`) }
       if (!isMode('classic')) meta.push(`<span class="chip">${MODES[sett().mode].e} ${MODES[sett().mode].fr}</span>`);
       if (r.ch) meta.push(`<span class="chip g">${r.ch === 'mono' ? '🎯 Une seule couleur' : '🎯 Un seul trait, sans lever le doigt'}</span>`);
       const hint = r.word && r.hint ? `<div class="hintbox">${hintHTML(pattern(r.word.fr[0], r.hint))}<small>${esc(pattern(r.word.ro[0], r.hint))} · ${[...r.word.fr[0]].filter(ch => /\p{L}/u.test(ch)).length} lettres</small></div>` : '';
@@ -1506,8 +1567,8 @@ function startClient(code){
     const lang = L();
     const main = lang === 'au' ? '' : esc(wordIn(w, lang));
     const sub = MODEFR ? '' : lang === 'fr' ? `${esc(w.ta[0])}` : lang === 'ta' ? esc(w.ro[0]) : lang === 'ro' ? esc(w.ta[0]) : '';
-    return `<div class="word ${opts.cls || ''}" ${opts.attr || ''}>${opts.lv ? `<span class="lv">${'⭐'.repeat(w.lv)}</span>` : ''}<span class="e">${w.e}</span>
-      ${opts.row ? '<div class="tx">' : ''}${main ? `<div class="w1">${main}</div>` : ''}${sub ? `<div class="w2">${sub}</div>` : ''}${lang === 'fr' ? '' : `<div class="w3">${esc(w.fr[0])}</div>`}${opts.row ? '</div>' : ''}
+    return `<div class="word ${opts.cls || ''}" ${opts.attr || ''}><span class="e">${w.e}</span>
+      ${opts.row ? '<div class="tx">' : ''}${main ? `<div class="w1">${main}</div>` : ''}${sub ? `<div class="w2">${sub}</div>` : ''}${lang === 'fr' ? '' : `<div class="w3">${esc(w.fr[0])}</div>`}${opts.lv ? `<div><span class="lv">${lvTag(w.lv)}${MULT[w.lv] > 1 ? ' · ' + fmtMult(MULT[w.lv]) : ''}</span></div>` : ''}${opts.row ? '</div>' : ''}
       ${sayBtn(w, lang)}</div>`;
   }
   const meP = () => CL.st && CL.st.pl.find(p => p.id === CL.me);
@@ -1772,11 +1833,12 @@ function startAdmin(){
   const ed = () => loadEdits();
   function rowHTML(w){
     return `<tr data-k="${esc(w.key)}">
-      <td class="lvc"><select data-f="lv">${[1,2,3].map(l => `<option value="${l}" ${w.lv === l ? 'selected' : ''}>${LEVELS[l].e} ${LEVELS[l].fr}</option>`).join('')}</select></td>
+      <td class="lvc"><select data-f="lv">${[1,2,3,4,5,6,7,8].map(l => `<option value="${l}" ${w.lv === l ? 'selected' : ''}>${l} · ${LEVELS[l].fr}</option>`).join('')}</select></td>
       <td class="e"><input data-f="e" value="${esc(w.e)}"></td>
       <td><input data-f="fr" value="${esc(w.fr.join(', '))}" title="Français (réponses acceptées séparées par des virgules)"></td>
       <td><input data-f="ta" value="${esc(w.ta.join(', '))}" title="Tamoul"></td>
       <td><input data-f="ro" value="${esc(w.ro.join(', '))}" title="Phonétique"></td>
+      <td class="stc"><select data-f="st" title="État de la traduction tamoule">${Object.entries(STATUS).map(([k, n]) => `<option value="${k}" ${(w.st || 'r') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
       <td class="acts" style="white-space:nowrap"><button data-a="say" title="Écouter en tamoul">🔊</button><button data-a="save" title="Enregistrer">💾</button><button data-a="del" title="Supprimer">🗑️</button></td></tr>`;
   }
   function render(){
@@ -1784,12 +1846,15 @@ function startAdmin(){
     $app.innerHTML = `<div class="admw">
       <header style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">${logo()}<h2>${bi('📝 Gérer les mots et traductions', 'சொற்கள் மற்றும் மொழிபெயர்ப்புகள்')}</h2></header>
       <p class="dim">Chaque mot a sa version française, tamoule et phonétique. Plusieurs réponses acceptées : séparez-les par des virgules (la première est affichée). Les changements sont gardés sur cet appareil : ouvrez la partie depuis le même navigateur. Pour les rendre permanents pour tout le monde, téléchargez le fichier words.js et remplacez celui du site.</p>
+      <div class="stats"><span>📚 ${WORDS.length} mots</span>${[1,2,3,4,5,6,7,8].map(l => `<span>Niv. ${l} : ${WORDS.filter(w => w.lv === l).length}</span>`).join('')}</div>
+      <div class="stats">${Object.entries(STATUS).map(([k, n]) => `<span>${n} : ${WORDS.filter(w => w.st === k).length}</span>`).join('')}</div>
+      <p class="dim">Une traduction tamoule n'est « validée » que lorsqu'une personne qui parle tamoul l'a relue : changez alors son état dans la colonne « Traduction », puis enregistrez (💾).</p>
       <div class="tabs">${CATS.map(c => `<button class="${!q && cat === c.id ? 'on' : ''}" data-a="cat" data-v="${c.id}">${c.e} ${c.fr} (${WORDS.filter(w => w.cat === c.id).length})</button>`).join('')}</div>
       <input id="q" placeholder="🔎 Chercher un mot dans toutes les catégories…" value="${esc(q)}">
       <div class="panel"><h3 style="margin-bottom:8px">➕ Ajouter un mot ${q ? '' : `dans « ${esc(catOf(cat).fr)} »`}</h3>
-        <table><tr class="new" data-k="">${rowHTML({key:'', lv:1, e:'', fr:[''], ta:[''], ro:['']}).replace(/^<tr[^>]*>/, '').replace(/<\/tr>$/, '').replace('data-a="save" title="Enregistrer">💾', 'data-a="add" title="Ajouter">➕').replace('<button data-a="del" title="Supprimer">🗑️</button>', '')}</tr></table>
+        <table><tr class="new" data-k="">${rowHTML({key:'', lv:1, e:'', fr:[''], ta:[''], ro:[''], st:'r'}).replace(/^<tr[^>]*>/, '').replace(/<\/tr>$/, '').replace('data-a="save" title="Enregistrer">💾', 'data-a="add" title="Ajouter">➕').replace('<button data-a="del" title="Supprimer">🗑️</button>', '')}</tr></table>
         ${q ? `<select id="addcat" style="margin-top:6px">${CATS.map(c => `<option value="${c.id}">${c.e} ${c.fr}</option>`).join('')}</select>` : ''}</div>
-      <div class="panel" style="overflow:auto"><table><tr class="dim"><td>Niveau</td><td>Image</td><td>Français</td><td>Tamoul</td><td>Phonétique</td><td></td></tr>${list.map(rowHTML).join('') || '<tr><td colspan="6" class="dim">Aucun mot</td></tr>'}</table></div>
+      <div class="panel" style="overflow:auto"><table><tr class="dim"><td>Niveau</td><td>Image</td><td>Français</td><td>Tamoul</td><td>Phonétique</td><td>Traduction</td><td></td></tr>${list.map(rowHTML).join('') || '<tr><td colspan="7" class="dim">Aucun mot</td></tr>'}</table></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="gold" data-a="export">⬇️ Télécharger words.js</button><button class="ghost" data-a="undoall">↺ Annuler toutes mes modifications</button><a href="./${LOCAL ? '?local' : ''}" style="color:var(--cyan);align-self:center">⬅ Retour au jeu</a></div>
     </div>`;
     const qi = document.getElementById('q');
@@ -1797,7 +1862,7 @@ function startAdmin(){
   }
   function readRow(tr){
     const g = f => tr.querySelector(`[data-f=${f}]`).value.replace(/\|/g, '/').trim();
-    return [g('lv'), g('e') || '❓', g('fr'), g('ta'), g('ro')].join('|');
+    return [g('lv'), g('e') || '❓', g('fr'), g('ta'), g('ro'), g('st') || 'r'].join('|');
   }
   $app.onclick = e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
@@ -1805,13 +1870,13 @@ function startAdmin(){
     if (a === 'cat'){ cat = b.dataset.v; q = ''; render(); return }
     if (a === 'say'){ const v = tr.querySelector('[data-f=ta]').value.split(',')[0].trim(); if (v) say([[v, 'ta']]); return }
     if (a === 'export'){
-      const txt = `/* Base de mots du jeu Kirukkal ! (கிறுக்கல்)\n   Une ligne = un mot :  niveau | emoji | français | tamoul | phonétique\n   Plusieurs réponses acceptées : séparées par des virgules (la première est affichée). */\nwindow.KIRUKKAL_CATS = [\n` +
+      const txt = `/* Base de mots du jeu Kirukkal ! (கிறுக்கல்)\n   Une ligne = un mot :  niveau | emoji | français | tamoul | phonétique | statut (facultatif)\n   - niveau : de 1 à 8 (1 Découverte, 2 Facile, 3 Intermédiaire, 4 Confirmé, 5 Difficile, 6 Expert, 7 Challenge, 8 Maître)\n   - plusieurs réponses acceptées : séparées par des virgules (la première est affichée)\n   - statut de la traduction tamoule : t = à traduire, a = traduit automatiquement, r = à relire (par défaut), v = validé par un locuteur compétent\n   Après chaque modification :  node kirukkal/tools/verifier-mots.js */\nwindow.KIRUKKAL_CATS = [\n` +
         CATS.filter(c => WORDS.some(w => w.cat === c.id)).map(c => `{id:'${c.id}', e:'${c.e}', fr:${JSON.stringify(c.fr)}, ta:${JSON.stringify(c.ta)}, ro:${JSON.stringify(c.ro || '')}, words:\`\n${WORDS.filter(w => w.cat === c.id).map(lineOf).join('\n').replace(/[`\\$]/g, '')}\n\`}`).join(',\n') + '\n];\n';
       const url = URL.createObjectURL(new Blob([txt], {type:'text/javascript'}));
       const l = document.createElement('a'); l.href = url; l.download = 'words.js'; document.body.append(l); l.click(); l.remove();
       toast('words.js téléchargé'); return;
     }
-    if (a === 'undoall'){ if (Date.now() - (b._t || 0) < 3000){ saveEdits({ov:{}, add:[]}); buildDB(); render(); toast('Modifications annulées') } else { b._t = Date.now(); toast('Appuyez encore pour confirmer') } return }
+    if (a === 'undoall'){ if (Date.now() - (b._t || 0) < 3000){ saveEdits({ov:{}, add:[], v:2}); buildDB(); render(); toast('Modifications annulées') } else { b._t = Date.now(); toast('Appuyez encore pour confirmer') } return }
     if (!tr) return;
     const key = tr.dataset.k, line = readRow(tr);
     if (a === 'add'){

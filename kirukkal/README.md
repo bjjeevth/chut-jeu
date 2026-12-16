@@ -14,13 +14,18 @@ Langues, au choix de chaque joueur : français, tamoul écrit, tamoul en lettres
 
 Modes : Classique, Relais (en équipes), Duel, À l'aveugle, Défi (une couleur / un seul trait), Enfants (mots faciles, réponses en images).
 
-Points : 100 / 75 / 50 / 25 selon la rapidité (mots moyens ×1,25, difficiles ×1,5), points pour le dessinateur, bonus sans indice, premier, série. Tout se règle dans « ✏️ Modifier ».
+Difficulté : 8 niveaux de mots, de « Découverte » à « Maître ». L'organisateur choisit Mélange (un mot simple, un moyen, un corsé à chaque tour), Progression (la difficulté monte pendant la partie) ou un niveau précis. Un mot déjà joué ne revient pas tant qu'il reste des mots neufs, même d'une soirée à l'autre sur le même écran télé.
+
+Points : 100 / 75 / 50 / 25 selon la rapidité (niveaux 3-4 ×1,25, niveaux 5-6 ×1,5, niveau 7 ×1,75, niveau 8 ×2), points pour le dessinateur, bonus sans indice, premier, série. Tout se règle dans « ✏️ Modifier ». Les niveaux 6 à 8 donnent 15 à 30 secondes de dessin en plus.
 
 ## Mots et traductions
 
-- Fichier `words.js` : une ligne par mot, `niveau|emoji|français|tamoul|phonétique`, plusieurs réponses séparées par des virgules.
+- 1 526 mots dans 26 catégories : inventaire, critères des niveaux et tests dans [CONTENUS_KIRUKKAL.md](../CONTENUS_KIRUKKAL.md).
+- Fichier `words.js` : une ligne par mot, `niveau|emoji|français|tamoul|phonétique|statut`, niveau de 1 à 8, plusieurs réponses séparées par des virgules. Le statut dit où en est la traduction tamoule : `t` à traduire, `a` traduit automatiquement, `r` à relire (par défaut), `v` validé par un locuteur.
 - Page **Gérer les mots et traductions** (`kirukkal/?admin`) : ajouter, corriger, supprimer des mots, écouter le tamoul, puis **Télécharger words.js** pour remplacer le fichier du site.
-- Les traductions tamoules et la phonétique ont été écrites par Claude : à faire relire par un tamoulophone avant de les considérer comme validées.
+- Les traductions tamoules et la phonétique ont été écrites par Claude : toutes sont au statut « à relire ». Une personne qui parle tamoul peut les marquer « validées » une à une dans la page **Gérer les mots**.
+- Contrôle automatique après chaque modification (doublons, champs manquants, niveaux) : `node kirukkal/tools/verifier-mots.js`.
+- Tests automatisés (simulations) : `node kirukkal/tests/niveaux.test.js`.
 
 ## Technique
 

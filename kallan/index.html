@@ -233,6 +233,21 @@ h1,h2,h3,p{margin:0}
 .ph .theme .ta{font-size:11px}
 .ph .timers{grid-template-columns:1fr}
 @media (max-width:900px){.lobbygrid{grid-template-columns:1fr}.themes{grid-template-columns:repeat(4,1fr)}}
+@media (max-height:520px) and (orientation:landscape){
+  .tv{padding:8px 14px;gap:6px}.tv header .logo{font-size:26px}.tv .hinfo{font-size:14px}.toggle{min-height:34px;font-size:16px}
+  .tv main{gap:8px}.tv .big{font-size:24px}.tv .pl{--s:44px}.tv .pl .nm{font-size:13px}
+  .spot{gap:20px}.spot .pl{--s:80px}.spot .pl .nm{font-size:18px}
+  .tv .ring{width:96px!important;height:96px!important}.tv .ring b{font-size:38px!important}
+  .rcard{width:110px}.rcard .backf .e,.rcard .front{font-size:44px}.rcard .backf .r{font-size:18px}.rcard .backf .ta{font-size:13px}
+  .stamp{font-size:18px}.tally .voters .av{--s:22px}.tally .n{font-size:18px}
+  .tv .btns button{min-height:40px;padding:6px 14px;font-size:14px}
+  .guessopts{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.gopt .e{font-size:26px}.gopt{font-size:12px;padding:6px}
+  .word{min-width:120px;padding:8px 14px}.word .e{font-size:36px}.word .fr{font-size:18px}.word .ta{font-size:15px}
+  .board{min-width:0;width:100%}.board .row{font-size:14px;padding:3px 10px}.board .row .av{--s:28px}
+  .joinbox{padding:12px}.qr{width:130px}.code{font-size:48px}
+  #sky .orb{display:none}
+}
+@media (max-width:600px){.tv .big{font-size:28px}.joinbox{flex-direction:row;padding:12px}.qr{width:130px}.code{font-size:44px}.tv .hinfo .chip{font-size:15px;padding:4px 10px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -781,6 +796,9 @@ function startHost(){
   }
   openNet(); render();
   addEventListener('click', () => { if (!actx) beep([[1,.01]]) }, {once:true});
+  // Garde l'écran allumé (utile quand un téléphone diffuse la partie sur la télé)
+  const keepAwake = () => { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}) } catch(e){} };
+  keepAwake(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake() });
   window.__kallanHost = S;     // pour les tests
 }
 
@@ -1024,6 +1042,7 @@ function home(){
     <p class="sub">${bi('Qui est l\'imposteur ?', 'யார் அந்த கள்ளன்?')}</p>
     <div class="roles"><span class="chip">😇 ${bi('Gentils', 'நல்லவர்கள்')}</span><span class="chip">🕵️ Undercover</span><span class="chip">👻 Mister White</span></div>
     <button class="gold" id="tv">📺 ${bi('Créer une partie sur la télé', 'டிவியில் விளையாட்டை உருவாக்கு')}</button>
+    <p class="dim" style="max-width:520px;font-size:16px">${bi('À ouvrir sur l\'ordinateur ou le téléphone qui est partagé sur la télé. Cet appareil sert d\'écran : les joueurs jouent avec leur propre téléphone.', 'டிவியில் பகிரப்படும் கணினி அல்லது போனில் திறக்கவும். விளையாடுபவர்கள் தங்கள் சொந்த போனைப் பயன்படுத்துவார்கள்.')}</p>
     <form id="j" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:460px">
       <input id="c" maxlength="4" placeholder="Code · குறியீடு" autocomplete="off" autocapitalize="characters" style="flex:1 1 180px;text-transform:uppercase">
       <button class="teal" type="submit">📱 ${bi('Rejoindre', 'சேர்')}</button>

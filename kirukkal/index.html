@@ -128,6 +128,8 @@ canvas.board{display:block;background:#fff;border-radius:18px;aspect-ratio:4/3;b
 .team{border-radius:20px;padding:10px 6px;background:color-mix(in srgb,var(--tc) 22%,transparent);border:3px solid var(--tc)}
 .team h4{margin:0 0 8px;text-align:center;font-size:clamp(16px,1.3vw,22px);color:var(--tc)}
 .pman{position:relative}
+.pls.many{gap:8px 2px}.pls.many .pl{--s:44px}
+.pl.off .nm::after{content:' 📶'}
 .pman .mini{position:absolute;top:-6px;right:-4px;display:flex;gap:2px}
 .pman .mini button{width:26px;height:26px;min-height:0;padding:0;font-size:13px;background:rgba(0,0,0,.6);box-shadow:none}
 .crown{position:absolute;top:-14px;left:50%;translate:-50% 0;font-size:20px}
@@ -225,6 +227,9 @@ canvas.board{display:block;background:#fff;border-radius:18px;aspect-ratio:4/3;b
   .side{grid-column:1;grid-row:auto}
   .boards{height:min(72vw,62dvh)}
   .setpanel{max-height:none}
+  .tv .startbar{position:fixed;left:0;right:0;bottom:0;z-index:50;text-align:center;padding:12px 16px max(14px,env(safe-area-inset-bottom))}
+  .tv .lgrid{padding-bottom:90px}
+  .tv .setpanel{backdrop-filter:none;-webkit-backdrop-filter:none}
   .score{max-height:none}
 }
 
@@ -319,6 +324,7 @@ canvas.board{display:block;background:#fff;border-radius:18px;aspect-ratio:4/3;b
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="words.js"></script>
+<script src="presence.js"></script>
 <script>
 {
 /* =================================================================
@@ -331,14 +337,15 @@ const PREFIX = 'kirukkal-jeu-';
 const params = new URLSearchParams(location.search);
 const LOCAL = params.has('local');          // test : plusieurs onglets, sans réseau
 const FAST = params.has('fast');            // test : chronos très courts
-const MAXP = 16;
+const MAXP = 30;
 const TEAMS = [
   {c:'#ff4d6d', e:'🔴', fr:'Rouge', ta:'சிவப்பு'},
   {c:'#3fa9ff', e:'🔵', fr:'Bleue', ta:'நீலம்'},
   {c:'#3ee08f', e:'🟢', fr:'Verte', ta:'பச்சை'},
   {c:'#ffc93c', e:'🟡', fr:'Jaune', ta:'மஞ்சள்'}
 ];
-const PCOLS = ['#ffd23f','#7ee0ff','#ff9f5a','#b8f27a','#f7a8ff','#ffffff','#ffb3c1','#9fb4ff','#7cf0b3','#ffcf9e','#d0b3ff','#ff8fa3','#a0f0ff','#ffe08a','#c8ff9e','#ffc2e8'];
+const PCOLS = ['#ffd23f','#7ee0ff','#ff9f5a','#b8f27a','#f7a8ff','#ffffff','#ffb3c1','#9fb4ff','#7cf0b3','#ffcf9e','#d0b3ff','#ff8fa3','#a0f0ff','#ffe08a','#c8ff9e','#ffc2e8',
+  '#ffe0a0','#b0ffe0','#ffd0d0','#d0e0ff','#f0ffb0','#ffb0e0','#a0d0ff','#e0ffa0','#ffc0a0','#c0a0ff','#a0ffd0','#fff0d0','#d0fff0','#ffa0c0'];
 const AVATARS = '🦁|Lion|சிங்கம்,🐯|Tigre|புலி,🐘|Éléphant|யானை,🐒|Singe|குரங்கு,🦚|Paon|மயில்,🐼|Panda|பாண்டா,🦊|Renard|நரி,🐸|Grenouille|தவளை,🐢|Tortue|ஆமை,🐰|Lapin|முயல்,🐻|Ours|கரடி,🐱|Chat|பூனை,🐶|Chien|நாய்,🦉|Hibou|ஆந்தை,🐧|Pingouin|பென்குயின்,🦜|Perroquet|கிளி'
   .split(',').map(s => { const [e,fr,ta] = s.split('|'); return {e,fr,ta} });
 const LANGS = {
@@ -682,8 +689,14 @@ function setHTML(html, key){
    ÉCRAN TÉLÉ (hôte) : garde tout l'état de la partie
    ================================================================= */
 const HOSTKEY = PREFIX + 'hote';
+/* Garde l'écran allumé quand le navigateur le permet (télé diffusée depuis un téléphone, manettes) */
+function keepAwake(){
+  const ask = () => { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}) } catch(e){} };
+  ask(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ask() });
+}
+
 function startHost(resume){
-  document.body.classList.add('tv');
+  document.body.classList.add('tv'); keepAwake();
   buildDB();
   addEventListener('storage', e => { if (e.key === EDITS_KEY){ buildDB(); push() } });
   let S = null;
@@ -1022,8 +1035,14 @@ function startHost(resume){
 
   /* --- Messages des téléphones --- */
   const handlers = {
-    open(c){ const p = P(c.id); if (p && !p.on){ p.on = true; syncBoard(p); push() } },
-    close(c){ const p = P(c.id); if (p){ p.on = false; push() } },
+    open(c){ const p = P(c.id); if (p && !p.on && !p.left){ setOn(p); syncBoard(p); push() } },
+    close(c){
+      const p = P(c.id); if (!p || !p.on) return;
+      // Déconnexion temporaire : le joueur garde sa place, son équipe et ses points.
+      p.on = false; p.offAt = Date.now(); clearTimeout(p.lostT);
+      p.lostT = setTimeout(() => { if (!p.on && !p.left && S.players.includes(p)){ p.lostShown = true; news('lost', p) } }, 4000);
+      push();
+    },
     ready(){ netOk = true; netErr = ''; renderTV() },
     error(){ netErr = 'Connexion au relais…'; renderTV() },
     msg(c, d){
@@ -1041,12 +1060,14 @@ function startHost(resume){
           S.players.push(p); autoTeam(p);
           if (!S.admin || !P(S.admin)?.on) S.admin = p.id;
           if (!['lobby','end'].includes(S.phase)) S.order.push(p.id);
-          SFX.join();
-        } else { if (name) p.name = name; p.av = av; p.lang = lang; p.on = true }
+          SFX.join(); news('join', p);
+        } else { if (name) p.name = name; p.av = av; p.lang = lang; p.left = false; setOn(p) }
         syncBoard(p); push(); return;
       }
       if (!p) return;
-      if (!p.on){ p.on = true }
+      if (d.t === 'leave'){ leave(p); return }
+      if (p.left) return;                 // a quitté : il revient seulement par « hello »
+      if (!p.on) setOn(p);
       switch (d.t){
         case 'hi': syncBoard(p); push(); break;
         case 'lang': if (LANGS[d.l]){ p.lang = d.l; push() } break;
@@ -1065,6 +1086,38 @@ function startHost(resume){
       }
     }
   };
+  /* --- Présence : annonces, départs volontaires, panneau de l'organisateur --- */
+  function news(kind, p){
+    Presence.event(kind, p.name);
+    const txt = Presence.plain(kind, p.name);
+    if (net) for (const o of S.players) if (o !== p && o.on) net.send(o.id, {t:'news', txt});
+    Presence.refresh();
+  }
+  function setOn(p){
+    const back = p.lostShown;
+    clearTimeout(p.lostT); p.lostShown = false; p.offAt = 0; p.on = true;
+    if (back) news('back', p);
+  }
+  function leave(p){
+    clearTimeout(p.lostT);
+    p.on = false; p.left = true; p.offAt = Date.now();
+    if (S.phase === 'lobby') S.players = S.players.filter(x => x !== p);
+    if (S.admin === p.id) S.admin = online()[0]?.id || null;
+    news('left', p); push();
+  }
+  function openPlayers(){
+    const inGame = !['lobby','end'].includes(S.phase);
+    Presence.openPanel({
+      note: inGame ? 'Partie en cours : un joueur déconnecté garde son équipe et ses points, et retrouve sa place en revenant.'
+        : 'Le salon reste ouvert : les joueurs arrivent quand ils veulent.',
+      players: () => S.players.map(p => ({id:p.id, name:p.name, av:p.av, color:col(p), status: p.left ? 'left' : p.on ? 'on' : 'off', since:p.offAt,
+        info: inGame ? p.score + ' pts' : 'dans le salon'})),
+      canKick: () => true,
+      onKick: id => { const p = P(id); if (p){ clearTimeout(p.lostT); removePlayer(id); news('kick', p) } },
+      onNudge: id => { if (net) net.send(id, {t:'nudge'}) },
+      actions: inGame ? [{label:'Terminer la partie', confirm:'Vraiment terminer ?', cls:'danger', run:endGame}] : []
+    });
+  }
   function connect(){
     if (!LOCAL && typeof mqtt === 'undefined'){ netErr = 'Pas de connexion internet'; renderTV(); return }
     net = makeHost(code, handlers);
@@ -1091,7 +1144,8 @@ function startHost(resume){
       }
       case 'catall': st.cats = null; break;
       case 'team': { const p = P(ds.id); if (p && nTeams()){ p.team = (p.team + 1) % nTeams(); SFX.click() } break }
-      case 'kick': removePlayer(ds.id); return;
+      case 'kick': { const p = P(ds.id); if (p){ clearTimeout(p.lostT); removePlayer(ds.id); news('kick', p) } return }
+      case 'players': openPlayers(); return;
       case 'mk': S.admin = ds.id; break;
       case 'balance': balance(); SFX.click(); break;
       case 'start': startGame(); return;
@@ -1173,13 +1227,13 @@ function startHost(resume){
   function playersHTML(){
     const n = S.players.length;
     if (!n) return `<p class="dim" style="text-align:center;padding:20px">${bi('En attente des joueurs…', 'விளையாட்டாளர்களுக்காக காத்திருக்கிறோம்…')}</p>`;
-    if (!nTeams()) return `<div class="pls">${S.players.map(pman).join('')}</div>`;
+    if (!nTeams()) return `<div class="pls ${S.players.length > 16 ? 'many' : ''}">${S.players.map(pman).join('')}</div>`;
     return `<div class="teams" style="--n:${Math.min(nTeams(), 2)}">${TEAMS.slice(0, nTeams()).map((t, i) => `<div class="team" style="--tc:${t.c}"><h4>${t.e} ${bi('Équipe ' + t.fr, t.ta + ' அணி')}</h4>
       <div class="pls">${S.players.filter(p => p.team === i).map(pman).join('') || '<span class="dim">—</span>'}</div></div>`).join('')}</div>
       <div style="text-align:center;margin-top:10px"><button class="sm ghost" data-a="balance">🔀 Équilibrer les équipes</button></div>`;
   }
   const head = extra => `<header>${logo()}<div class="hinfo">${extra || ''}${netErr ? `<span class="err">⚠️ ${netErr}</span>` : ''}
-      <button class="sm ghost" data-a="voice" title="Voix">${S.voice ? '🔊' : '🔇'}</button><button class="sm ghost" data-a="quit" title="Quitter">🚪</button></div></header>`;
+      <button class="sm ghost" data-a="voice" title="Voix">${S.voice ? '🔊' : '🔇'}</button><button class="sm ghost pr-open" data-a="players" title="Joueurs : connectés, déconnectés, partis">👥 ${online().length}</button><button class="sm ghost" data-a="quit" title="Quitter">🚪</button></div></header>`;
 
   function tvLobby(){
     const n = online().length, need = isMode('duel') ? 3 : 2;
@@ -1192,7 +1246,7 @@ function startHost(resume){
             <div>📺 Le dessin apparaît ici, en direct. Les autres devinent sur leur téléphone. <span class="ta">மற்றவர்கள் கண்டுபிடிக்கிறார்கள்</span></div>
             <div>🌐 Chacun choisit sa langue : français, tamoul, tamoul en lettres latines ou tamoul audio.</div></div>
         </div>
-        <div class="panel"><h3 style="margin-bottom:12px">${bi(`Joueurs : ${n}`, `விளையாட்டாளர்கள்: ${n}`)}</h3>${playersHTML()}
+        <div class="panel"><h3 style="margin-bottom:12px">${bi(`Joueurs : ${n}`, `விளையாட்டாளர்கள்: ${n}`)}${S.players.length > n ? ` <span class="dim" style="font-size:.7em">· ${S.players.length - n} en reconnexion 📶</span>` : ''}</h3>${playersHTML()}
           <p class="mdesc" style="margin-top:10px">👑 = animateur : il peut lancer la partie, faire pause et passer depuis son téléphone. 🎙 nomme un autre animateur, ⇄ change d'équipe, ✖ retire un joueur.</p></div>
         <div class="panel setpanel">${settingsHTML(false)}
           <div class="startbar"><button class="startbtn gold" data-a="start" ${n >= need ? '' : 'disabled'}>${bi('▶ Lancer la partie', 'விளையாட்டைத் தொடங்கு')}</button>
@@ -1259,6 +1313,7 @@ function startHost(resume){
       <button data-a="next" title="${S.phase === 'reveal' ? 'Manche suivante' : 'Passer'}">⏭️</button>
       <button data-a="cfg" title="Réglages">⚙️</button>
       <button data-a="voice" title="Voix">${S.voice ? '🔊' : '🔇'}</button>
+      <button class="pr-open" data-a="players" title="Joueurs : connectés, déconnectés, partis">👥</button>
       <button data-a="stop" title="Terminer la partie">🏁</button></div>`;
     return `<div class="stage">
       <div class="top">${top}</div>
@@ -1292,6 +1347,7 @@ function startHost(resume){
     if (!['choose','draw','reveal'].includes(S.phase)) TIMER = {end:0, total:1, frozen:null};
     const html = S.phase === 'lobby' ? tvLobby() : S.phase === 'end' ? tvEnd() : tvStage();
     setHTML(html, S.phase + (R() ? R().n : '') + (UI.cfg ? 'c' : '') + (UI.pts ? 'p' : '') + (UI.qr ? 'q' : ''));
+    Presence.refresh();
   }
 
   if (resume && S.phase !== 'lobby') toast('Partie reprise : appuyez sur ▶️ pour continuer');
@@ -1304,7 +1360,7 @@ function startHost(resume){
    TÉLÉPHONE (manette du joueur)
    ================================================================= */
 function startClient(code){
-  document.body.classList.add('phone');
+  document.body.classList.add('phone'); keepAwake();
   code = String(code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
   const PROF = PREFIX + 'profil';
   let prof = {}; try { prof = JSON.parse(store.get(PROF)) || {} } catch(e){}
@@ -1354,6 +1410,8 @@ function startClient(code){
       return;
     }
     if (d.t === 'kicked'){ CL.kicked = true; store.del(meKey); render(); return }
+    if (d.t === 'news'){ if (CL.st && !CL.left) Presence.toast(d.txt); return }
+    if (d.t === 'nudge'){ Presence.nudged(); return }
     if (d.t === 'full'){ CL.full = true; render(); return }
   }
   let fbT;
@@ -1493,8 +1551,12 @@ function startClient(code){
       <div style="text-align:right;margin-top:12px"><button class="ghost" data-a="langui">✖</button></div></div></div>`;
   }
 
+  const leftKey = PREFIX + 'left-' + code;
+  CL.left = store.get(leftKey) === '1';
+  function quit(){ send({t:'leave'}); store.set(leftKey, '1'); CL.left = true; render() }
   function render(){
     CL.sayList = [];
+    if (CL.left){ lastHtml = ''; Presence.leftScreen($app, () => { CL.left = false; store.del(leftKey); if (CL.send) hello(); else join(); render() }); return }
     let html, key = CL.step;
     if (CL.kicked) html = scrMsg(bi('Tu as été retiré de la partie', 'நீ விளையாட்டிலிருந்து நீக்கப்பட்டாய்'), '<button class="gold" data-a="rejoin">Rejoindre à nouveau</button>');
     else if (CL.full) html = scrMsg(bi('La partie est complète', 'விளையாட்டு நிரம்பியது'), `${MAXP} joueurs maximum`);
@@ -1509,6 +1571,7 @@ function startClient(code){
       else if (ph === 'draw') html = st.me.slot >= 0 ? scrDraw() : scrGuess();
       else if (ph === 'reveal') html = scrReveal();
       else html = scrEnd();
+      if (ph !== 'draw') html = html.replace(/<\/div>$/, Presence.quitButton() + '</div>');
       if (CL.ui.lang) html += langOverlay();
     }
     if (CL.lost) html += `<div class="lost">📡 ${bi('Connexion perdue, reconnexion…', 'இணைப்பு துண்டிக்கப்பட்டது…')}</div>`;
@@ -1560,6 +1623,7 @@ function startClient(code){
 
   /* --- Actions du joueur --- */
   $app.onclick = e => {
+    if (e.target.closest('[data-pr-quit]')){ Presence.confirmQuit(quit); return }
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a, v = b.dataset.v;
     if (a !== 'say') e.preventDefault();
@@ -1609,7 +1673,7 @@ function startClient(code){
     }
   };
   render();
-  if (CL.step === 'join') join();
+  if (CL.step === 'join' && CL.left) render(); else if (CL.step === 'join') join();
 }
 
 /* =================================================================

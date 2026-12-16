@@ -311,7 +311,7 @@ h1,h2,h3{margin:0;line-height:1.05}
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
-<script src="presence.js"></script>
+<script src="presence.js" data-home="../jeux/"></script>
 <script>
 {
 /* ================================================================
@@ -612,6 +612,8 @@ function startHost(saved){
     letters:EASY.slice(), used:[], players:[], deadline:0, stopBy:null, timeUp:false, rc:0, votes:{}, decide:{}, rows:null,
     ptsUnique:10, ptsDup:5, contest:'vote', history:[] };
   const conns = new Map();
+  const asking = new Map(), admitted = new Set(), later = new Set();   // arrivées en cours de partie
+  let closed = false;                 // salon fermé par « Terminer la partie »
   const fx = {key:'', seen:new Set(), lastSec:-1, tab:'partie', intro:!saved, detail:false, scoreAnim:''};
   let netOk = false, netErr = '', drawT = null, collectT = null;
   if (saved) S.players.forEach(p => { p.connected = false; p.conn = null });
@@ -623,6 +625,7 @@ function startHost(saved){
   const online = () => S.players.filter(p => p.connected);
 
   function save(){
+    if (closed) return;
     try {
       const players = S.players.map(({conn, lostT, ...p}) => ({...p, connected:false}));
       store.set('pb-host', JSON.stringify({code, at:Date.now(), S:{...S, players, rows:null}}));
@@ -685,6 +688,10 @@ function startHost(saved){
     S.phase = 'lobby'; S.round = 0; fx.detail = false;
     S.players = S.players.filter(p => p.connected);
     S.players.forEach(p => { p.score = 0; p.roundPts = 0; p.ans = []; p.det = [] }); push();
+    // Le salon rouvre : les arrivées en attente entrent directement.
+    later.clear(); Presence.dismissAll();
+    for (const [, q] of [...asking]) onMsg(q.c, q.m);
+    asking.clear();
   }
   function goHome(){ store.del('pb-host'); location.href = location.pathname + (LOCAL ? '?local' : TEST_BROKER ? '?broker=' + encodeURIComponent(TEST_BROKER) : '') }
   function vote(p, target, v){
@@ -707,14 +714,36 @@ function startHost(saved){
     S.players = S.players.filter(x => x !== p); push();
   }
 
+  /* Bouton « Terminer la partie » (ou HOME) : ferme le salon pour tout le monde. */
+  function closeAll(){
+    if (closed) return;
+    clearTimeout(drawT); clearTimeout(collectT);
+    for (const p of S.players){ clearTimeout(p.lostT); if (p.connected && p.conn) p.conn.send({t:'closed'}) }
+    for (const [, q] of asking) q.c.send({t:'closed'});
+    closed = true; store.del('pb-host'); Presence.dismissAll(); Presence.closePanel(); render();
+  }
   /* ----- messages des téléphones ----- */
   function onMsg(c, m){
     if (!m || typeof m !== 'object') return;
+    if (closed){ c.send({t:'closed'}); return }          // salon fermé par l'organisateur
     if (m.t === 'join'){
       const name = String(m.name||'').trim().slice(0,14) || 'Joueur';
       let p = byId(String(m.id||'')), ev = null;
       if (!p){
         if (S.players.length >= MAX_PLAYERS){ c.send({t:'refused', why:'La partie est complète (' + MAX_PLAYERS + ' joueurs maximum).'}); return }
+        // Arrivée en cours de partie : l'organisateur accepte (Accepter) ou la reporte à la prochaine partie (Plus tard).
+        const nid = String(m.id||'');
+        if (S.phase !== 'lobby' && !admitted.has(nid)){
+          if (later.has(nid)){ c.send({t:'refused', wait:true, why:'L\'organisateur te fera entrer à la prochaine partie. Tu entreras automatiquement dans le salon.'}); return }
+          asking.set(nid, {c, m});
+          c.send({t:'pending', why:'L\'organisateur doit accepter ton arrivée dans la partie en cours.'});
+          Presence.request(nid, (m.av && AVATARS.includes(m.av) ? m.av + ' ' : '') + name,
+            () => { const q = asking.get(nid); asking.delete(nid); if (!q) return; admitted.add(nid); onMsg(q.c, q.m) },
+            () => { const q = asking.get(nid); asking.delete(nid); later.add(nid);
+              if (q) q.c.send({t:'refused', wait:true, why:'L\'organisateur te fera entrer à la prochaine partie. Tu entreras automatiquement dans le salon.'}) });
+          return;
+        }
+        admitted.delete(nid);
         const usedC = S.players.map(x => x.color), usedA = S.players.map(x => x.av);
         const av = AVATARS.includes(m.av) && !usedA.includes(m.av) ? m.av : AVATARS.find(a => !usedA.includes(a)) || AVATARS[0];
         p = {id:String(m.id||uid()), name, av, color:COLORS.find(x => !usedC.includes(x)) || COLORS[S.players.length % COLORS.length], score:0, prev:0, roundPts:0,
@@ -761,14 +790,14 @@ function startHost(saved){
   function openPlayers(){
     const inGame = S.phase !== 'lobby';
     Presence.openPanel({
-      note: inGame ? 'Partie en cours : un joueur déconnecté garde ses réponses et ses points, et retrouve sa place en revenant.'
+      note: inGame ? 'Partie en cours : un joueur déconnecté garde ses réponses et ses points, et retrouve sa place en revenant. Un joueur qui quitte reste au classement avec la mention « a quitté ». Un nouveau joueur ne peut entrer qu\'avec votre accord.'
         : 'Le salon reste ouvert : les joueurs arrivent quand ils veulent.',
       players: () => S.players.map(p => ({id:p.id, name:p.name, av:p.av, color:p.color, status: p.left ? 'left' : p.connected ? 'on' : 'off', since:p.offAt,
         info: inGame ? (p.score || 0) + ' pts' : 'dans le salon'})),
       canKick: () => !inGame,
       onKick: id => { const p = byId(id); if (p){ clearTimeout(p.lostT); kick(p); news('kick', p) } },
       onNudge: id => { const p = byId(id); if (p && p.conn) p.conn.send({t:'nudge'}) },
-      actions: inGame ? [{label:'Terminer la partie', confirm:'Vraiment terminer ?', cls:'danger', run:backToLobby}] : []
+      actions: inGame ? [{label:'↩ Arrêter et revenir au salon', confirm:'Vraiment revenir au salon ?', cls:'danger', run:backToLobby}] : []
     });
   }
   function onClose(c){
@@ -825,6 +854,8 @@ function startHost(saved){
   }
   function rerender(){ if (S.phase === 'draw') return patchHeader(); fx.key = ''; fx.noFx = true; render(); fx.noFx = false }
   function render(){
+    if (closed){ Presence.endedScreen($app, true, goHome); return }
+    Presence.dock({busy: () => S.players.length > 0, onEnd: closeAll, lobby: S.phase === 'lobby'});
     const k = key(), fresh = k !== fx.key && !fx.noFx; fx.key = k;
     if (S.phase === 'lobby') return renderLobby();
     fx.intro = false;
@@ -987,7 +1018,7 @@ function startHost(saved){
     const el = $app.querySelector('#prog'); if (!el) return;
     el.innerHTML = S.players.map(p => {
       const f = filled(p), n = S.cats.length;
-      return `<div class="pp ${f === n ? 'full' : ''} ${p.connected ? '' : 'off'}">${avatar(p)}<span>${esc(p.name)}</span><span class="bar"><i style="width:${f/n*100}%"></i></span><span class="dim">${f}/${n}</span></div>`;
+      return `<div class="pp ${f === n ? 'full' : ''} ${p.connected ? '' : 'off'}">${avatar(p)}<span>${esc(p.name)}${p.left ? ' <small class="dim">· a quitté</small>' : ''}</span><span class="bar"><i style="width:${f/n*100}%"></i></span><span class="dim">${f}/${n}</span></div>`;
     }).join('');
   }
   function tickClock(){
@@ -1041,7 +1072,7 @@ function startHost(saved){
       <div class="boardhead"><span>#</span><span></span><span>Joueur</span><span>Manche</span><span>Total</span></div>
       <div class="board" style="height:calc(var(--rh) * ${S.players.length})">${S.players.map(p => {
         const b = before.r.get(p), a = after.r.get(p), start = animate ? b : a;
-        return `<div class="srow" data-id="${esc(p.id)}" style="--c:${p.color};top:calc(var(--rh) * ${start.pos})"><span class="rk">${start.rank}</span>${avatar(p)}<span class="nm">${esc(p.name)}${p.connected ? '' : ' <small class="dim">(parti)</small>'}</span><span class="plus">+${p.roundPts}</span><span class="tot">${animate ? p.prev : p.score}</span></div>` }).join('')}</div>
+        return `<div class="srow" data-id="${esc(p.id)}" style="--c:${p.color};top:calc(var(--rh) * ${start.pos})"><span class="rk">${start.rank}</span>${avatar(p)}<span class="nm">${esc(p.name)}${p.left ? ' <small class="dim">(a quitté)</small>' : p.connected ? '' : ' <small class="dim">📶</small>'}</span><span class="plus">+${p.roundPts}</span><span class="tot">${animate ? p.prev : p.score}</span></div>` }).join('')}</div>
       <div class="tvbtns"><button class="alt" id="det">Détail des points</button><button class="yel" id="next">${last ? 'Voir le podium' : 'Manche suivante'}</button></div>
       ${fx.detail ? detailHtml() : ''}</div>`;
     wire(); $app.querySelector('#next').onclick = afterScores;
@@ -1110,7 +1141,7 @@ function startPlayer(code){
   code = code.toUpperCase();
   const myId = store.get('pb-id') || uid(); store.set('pb-id', myId);
   let name = store.get('pb-name') || '', av = store.get('pb-av') || AVATARS[Math.floor(Math.random()*AVATARS.length)];
-  let send = null, st = null, status = 'form', err = '', link = null, waitT, viewKey = '', deadline = 0, clockIv = null, spinIv = null, cheer = '', locked = false;
+  let send = null, st = null, status = 'form', err = '', link = null, waitT, retryT, viewKey = '', deadline = 0, clockIv = null, spinIv = null, cheer = '', locked = false;
   const timers = {};
 
   function toast(t){
@@ -1121,9 +1152,13 @@ function startPlayer(code){
   const buzz = p => { try { navigator.vibrate && navigator.vibrate(p) } catch(e){} };
   function connect(){
     if (link) link.end();
-    status = 'connecting'; st = null; viewKey = ''; render();
-    clearTimeout(waitT);
-    waitT = setTimeout(() => { if (!st){ if (link) link.end(); link = null; status = 'error'; err = 'Aucune partie avec le code ' + code + '. Vérifiez le code sur la télé.'; render() } }, 10000);
+    if (status !== 'waiting'){ status = 'connecting'; render() }
+    st = null; viewKey = '';
+    clearTimeout(waitT); clearTimeout(retryT);
+    waitT = setTimeout(() => {
+      if (status === 'waiting'){ if (link) link.end(); link = null; retryT = setTimeout(connect, 8000); return }
+      if (status === 'pending') return;
+      if (!st){ if (link) link.end(); link = null; status = 'error'; err = 'Aucune partie avec le code ' + code + '. Vérifiez le code sur la télé.'; render() } }, 10000);
     link = makeClient(code, onMsg,
       s => { send = s; send({t:'join', id:myId, name, av}) },
       () => { if (status === 'in'){ status = 'lost'; viewKey = ''; render() } });
@@ -1136,7 +1171,13 @@ function startPlayer(code){
   }
   function onMsg(m){
     if (!m) return;
-    if (m.t === 'refused'){ if (link) link.end(); link = null; status = 'error'; err = m.why; render(); return }
+    if (m.t === 'refused'){
+      if (link) link.end(); link = null; clearTimeout(waitT); clearTimeout(retryT); err = m.why;
+      if (m.wait){ status = 'waiting'; render(); retryT = setTimeout(connect, 8000); return }   // on réessaie jusqu'à l'ouverture du salon
+      status = 'error'; render(); return
+    }
+    if (m.t === 'closed'){ if (link) link.end(); link = null; send = null; clearTimeout(waitT); clearTimeout(retryT); store.del('pb-left'); status = 'closed'; render(); return }
+    if (m.t === 'pending'){ clearTimeout(waitT); status = 'pending'; err = m.why; render(); return }
     if (m.t === 'kicked'){ if (link) link.end(); link = null; status = 'error'; err = 'L\'animateur t\'a retiré de la partie.'; render(); return }
     if (m.t === 'who'){ if (send) send({t:'join', id:myId, name, av}); return }
     if (m.t === 'news'){ if (status === 'in') Presence.toast(m.txt); return }
@@ -1166,7 +1207,10 @@ function startPlayer(code){
     const k = status + ':' + (st ? st.k : '');
     if (status === 'in' && st.phase === 'play' && k === viewKey) return;
     viewKey = k; clearInterval(clockIv); clearInterval(spinIv); document.querySelector('.modal')?.remove();
+    if (status === 'closed'){ Presence.endedScreen($app, false); return }
     if (status === 'left'){ Presence.leftScreen($app, () => { store.del('pb-left'); connect() }); return }
+    if (status === 'waiting'){ Presence.waitScreen($app, 'Partie en cours…', err); return }
+    if (status === 'pending'){ Presence.waitScreen($app, 'Demande envoyée…', err); return }
     if (status === 'form' || status === 'error'){
       $app.innerHTML = `<div class="screen ph"><form class="joinform" id="f">
         <h1 style="font-size:48px">${word('PETIT BAC')}</h1>
@@ -1292,7 +1336,7 @@ function startPlayer(code){
     if (left <= 0){ flush(); lockInputs(); toast('Temps écoulé !') }
   }
   if (store.get('pb-left') === code){ status = 'left'; render() } else if (name) connect(); else render();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || status === 'left') return; if (status === 'lost') connect(); else if (send) send({t:'join', id:myId, name, av}) });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || status === 'left' || status === 'closed') return; if (status === 'lost') connect(); else if (send) send({t:'join', id:myId, name, av}) });
 }
 
 /* ================================================================

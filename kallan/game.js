@@ -957,7 +957,7 @@ async function startPlayer(code){
     if (m.t === 'news'){ if (status === 'in') Presence.toast(m.txt); return }
     if (m.t === 'nudge'){ Presence.nudged(); return }
     if (m.t === 'refused'){ if (link) link.end(); link = null; status = 'error'; err = m.why; errTa = m.ta || ''; render(); return }
-    if (m.t !== 'state') return;
+    if (m.t !== 'state' || status === 'left') return;
     if (m.pn <= lastPn) return;          // doublon (deux relais) ou message en retard
     lastPn = m.pn;
     clearTimeout(retryT);

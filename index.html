@@ -894,7 +894,7 @@ function startPlayer(code){
     if (m.t === 'who'){ if (send) send({t:'join', id:myId, name}); return }
     if (m.t === 'news'){ if (status === 'in') Presence.toast(m.txt); return }
     if (m.t === 'nudge'){ Presence.nudged(); return }
-    if (m.t !== 'state') return;
+    if (m.t !== 'state' || status === 'left') return;
     if (m.gid === lastGid && m.seq <= lastSeq) return;            // message en double ou arrivé en retard
     lastGid = m.gid; lastSeq = m.seq;
     if (lastLives !== null && m.lives < lastLives && m.phase !== 'lobby'){

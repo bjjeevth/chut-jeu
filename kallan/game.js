@@ -461,8 +461,8 @@ async function startHost(resumeCode){
     push();
   }
   function announceTurn(){ const p = byId(S.order[S.turn]); if (p && S.phase === 'clues'){ SFX.turn(); say('À ' + p.name, p.name + ', உங்கள் முறை') } }
-  // Un joueur déconnecté n'a que 15 secondes pour son indice : il ne bloque pas la partie.
-  const ABSENT_TURN = 15;
+  // Un joueur déconnecté n'a que 30 secondes pour son indice : il ne bloque pas la partie.
+  const ABSENT_TURN = 30;
   const turnTime = () => { const p = byId(S.order[S.turn]); return secs(p && !p.connected ? Math.min(ABSENT_TURN, S.set.clue) : S.set.clue) };
   function nextTurn(seq){
     if (S.phase !== 'clues' || seq !== S.seq) return;    // déjà avancé : on ignore
@@ -670,7 +670,7 @@ async function startHost(resumeCode){
   function openPlayers(){
     const inGame = S.phase !== 'lobby' && S.phase !== 'end';
     Presence.openPanel({
-      note: inGame ? 'Partie en cours : un joueur déconnecté garde son rôle et son mot, et retrouve sa place en revenant. Il ne bloque ni les indices (15 s pour son tour) ni le vote. Après 2 minutes d\'absence, vous pouvez le retirer : il est éliminé et son rôle est révélé.'
+      note: inGame ? 'Partie en cours : un joueur déconnecté garde son rôle et son mot, et retrouve sa place en revenant. Il ne bloque ni les indices (30 s pour son tour) ni le vote. Après 2 minutes d\'absence, vous pouvez le retirer : il est éliminé et son rôle est révélé.'
         : 'Le salon reste ouvert : les joueurs arrivent quand ils veulent.',
       players: () => S.players.map(p => ({id:p.id, name:p.name, av:p.av, color:p.color, status: p.left ? 'left' : p.connected ? 'on' : 'off', since:p.offAt,
         info: inGame ? (p.alive ? 'en jeu' : 'éliminé') : 'dans le salon'})),
@@ -748,7 +748,7 @@ async function startHost(resumeCode){
       p.lostT = setTimeout(() => { if (!p.connected && !p.left && S.players.includes(p)){ p.lostShown = true; news('lost', p) } }, 4000);
       clearTimeout(p.graceT);
       if (inGame()) p.graceT = setTimeout(() => { if (!p.connected && !p.left && S.players.includes(p) && inGame()){ Presence.event('absent', p.name); Presence.refresh() } }, GRACE + 100);
-      // C'était son tour d'indice : il ne lui reste que 15 secondes.
+      // C'était son tour d'indice : il ne lui reste que 30 secondes.
       if (S.phase === 'clues' && S.order[S.turn] === p.id && S.end){ S.end = Math.min(S.end, Date.now() + secs(ABSENT_TURN)); S.total = Math.min(S.total, secs(ABSENT_TURN)) }
       if (S.phase === 'reveal' && S.players.every(x => x.seen || !x.connected)) startClues(); else push();
     }

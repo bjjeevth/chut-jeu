@@ -1135,7 +1135,7 @@ function startHost(resume){
     push();
   }
   /* Dessinateur absent : son tour est passé, sans points. */
-  const ABSENT_DRAW = 15000;
+  const ABSENT_DRAW = 30000;
   function drawersGone(minMs = 0){
     const r = R(); if (!r || !['choose','draw'].includes(S.phase)) return false;
     const now = Date.now();
@@ -1179,7 +1179,7 @@ function startHost(resume){
   function openPlayers(){
     const inGame = !['lobby','end'].includes(S.phase);
     Presence.openPanel({
-      note: inGame ? 'Partie en cours : un joueur déconnecté garde son équipe et ses points, et retrouve sa place en revenant. Un dessinateur absent plus de 15 s passe son tour (sans points). Un nouveau joueur ne peut entrer qu\'avec votre accord.'
+      note: inGame ? 'Partie en cours : un joueur déconnecté garde son équipe et ses points, et retrouve sa place en revenant. Un dessinateur absent plus de 30 s passe son tour (sans points). Un nouveau joueur ne peut entrer qu\'avec votre accord.'
         : 'Le salon reste ouvert : les joueurs arrivent quand ils veulent.',
       players: () => S.players.map(p => ({id:p.id, name:p.name, av:p.av, color:col(p), status: p.left ? 'left' : p.on ? 'on' : 'off', since:p.offAt,
         info: inGame ? p.score + ' pts' : 'dans le salon'})),

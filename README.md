@@ -28,10 +28,11 @@ Ajouter `?local` à l'adresse et ouvrir la télé et les joueurs dans plusieurs 
 
 Jeu d'imposteur bilingue tamoul-français, dans le dossier [`kallan/`](kallan/) : https://bjjeevth.github.io/chut-jeu/kallan/
 
-Chaque joueur reçoit un mot secret sur son téléphone (image + français + tamoul + prononciation, avec lecture vocale). Les gentils ont le même mot, l'Undercover un mot proche, Mister White aucun mot. Indices à tour de rôle, débat, vote, avec minuteurs et un conteur vocal sur la télé.
-
-- Thèmes : Maison & famille, Cuisine, Animaux, Bible, Délirant, Fêtes & loisirs, Métiers, Mélange.
-- Ajouter des mots : modifier `kallan/words.js` (une ligne = deux mots proches).
+- L'écran TV (ordinateur ou téléphone partagé sur la télé) est l'hôte : il garde seul les rôles, les mots, les votes et les minuteurs. Rechargé, il reprend la partie (`?tv=CODE`).
+- Chaque téléphone échange avec la télé par un canal chiffré (ECDH P-256 + AES-GCM) via deux relais MQTT publics en parallèle (HiveMQ et EMQX).
+- Mots : `kallan/words.js` (français | tamoul | prononciation | emoji ; « ! » = paire difficile). Page de vérification : `kallan/mots.html`.
+- Voix tamoule de secours : `kallan/audio/` (synthèse eSpeak NG, robotique), utilisée si le téléphone n'a pas de voix tamoule. Régénérer après modification des mots.
+- Consignes vocales des téléphones : `kallan/phrases.js`.
 - Test sur un seul ordinateur : `kallan/?local` dans plusieurs onglets (ajouter `&fast` pour des minuteurs de 4 s).
 
 ---

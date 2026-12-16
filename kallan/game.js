@@ -1,0 +1,1169 @@
+/* Kallan ! (கள்ளன்) — jeu d'imposteur bilingue tamoul-français.
+   L'écran TV est l'hôte : il garde seul l'état de la partie (rôles, mots, votes, minuteurs)
+   et parle à chaque téléphone par un canal chiffré (ECDH + AES-GCM) via un relais MQTT public. */
+{
+/* ---------- Réglages ---------- */
+const PREFIX = 'kallan-jeu-';
+const MAX_PLAYERS = 16;
+const POINTS = {good:2, under:10, white:6};
+const COLORS = ['#ffd23f','#7ee0ff','#ff9f5a','#b8f27a','#f7a8ff','#ffffff','#ffb3c1','#9fb4ff','#7cf0b3','#ffcf9e','#d0b3ff','#ff8fa3','#a0f0ff','#e6ff8f','#ffc4f0','#c9c3ff'];
+const AVATARS = '🦁|Lion|சிங்கம்,🐯|Tigre|புலி,🐘|Éléphant|யானை,🐒|Singe|குரங்கு,🦚|Paon|மயில்,🐼|Panda|பாண்டா,🦊|Renard|நரி,🐸|Grenouille|தவளை,🐢|Tortue|ஆமை,🐰|Lapin|முயல்,🐻|Ours|கரடி,🐱|Chat|பூனை,🐶|Chien|நாய்,🦉|Hibou|ஆந்தை,🐧|Pingouin|பென்குயின்,🦜|Perroquet|கிளி'
+  .split(',').map(s => { const [e,fr,ta] = s.split('|'); return {e,fr,ta} });
+const ROLES = {
+  good:  {e:'😇', fr:'Civil',       ta:'நல்லவர்'},
+  under: {e:'🕵️', fr:'Undercover',  ta:'அண்டர்கவர்'},
+  white: {e:'👻', fr:'Mister White', ta:'மிஸ்டர் வைட்'}
+};
+const TIMES = {clue:[15,20,30,45,60], talk:[30,60,90,120,180], vote:[15,20,30,45,60]};
+const DIFFS = {facile:['Facile','எளிது','🙂'], moyen:['Moyen','நடுத்தரம்','🤔'], difficile:['Difficile','கடினம்','🔥']};
+const PHASES = [['reveal','🌙','Secret','ரகசியம்'],['clues','🎤','Indices','குறிப்புகள்'],['talk','🗣️','Débat','விவாதம்'],['vote','🗳️','Vote','வாக்கு'],['elim','⚖️','Verdict','தீர்ப்பு']];
+const params = new URLSearchParams(location.search);
+const LOCAL = params.has('local');
+const FAST = params.has('fast');             // tests : minuteurs très courts
+
+const parseWord = s => { const [fr,ta,ro,e] = s.trim().split('|'); return {fr,ta:ta||'',ro:ro||'',e:e||'❓'} };
+const parsePair = l => { const hard = l.startsWith('!'); const [a,b] = l.replace(/^!/,'').split(' / ').map(parseWord); return {a, b, hard} };
+const BASE_THEMES = (window.KALLAN_THEMES || []).map(t => ({...t, pairs:t.pairs.map(parsePair)}));
+const MIX = {id:'mix', e:'🎲', fr:'Mélange', ta:'கலவை'};
+const PHRASES = window.KALLAN_PHRASES || {};
+const AUDIO = window.KALLAN_AUDIO || {};
+
+const $app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let PHONE = false, LANG = 'both';           // préférence de langue (téléphone)
+const bi = (fr, ta, cls='') => {
+  if (PHONE && LANG === 'fr') return `<span class="bi ${cls}"><span class="fr">${fr}</span></span>`;
+  if (PHONE && (LANG === 'ta' || LANG === 'tav')) return `<span class="bi ${cls}"><span class="fr">${ta}</span></span>`;
+  return `<span class="bi ${cls}"><span class="fr">${fr}</span><span class="ta">${ta}</span></span>`;
+};
+const store = {
+  get(k){ try { return (LOCAL ? sessionStorage : localStorage).getItem(k) } catch(e){ return null } },
+  set(k,v){ try { (LOCAL ? sessionStorage : localStorage).setItem(k,v) } catch(e){} },
+  del(k){ try { (LOCAL ? sessionStorage : localStorage).removeItem(k) } catch(e){} },
+  json(k, d){ try { return JSON.parse(this.get(k)) ?? d } catch(e){ return d } }
+};
+const uid = () => Math.random().toString(36).slice(2,10);
+const shuffle = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]] } return a };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const logo = (small) => `<span class="logo"><span class="k">Kallan !</span>${small ? '' : '<span class="t">கள்ளன்</span>'}</span>`;
+const avatar = (p, extra='', style='') => `<div class="pl ${extra}" style="--c:${p.color};${style}"><div class="av">${p.av}</div><div class="nm">${esc(p.name)}</div></div>`;
+const sky = s => { document.body.dataset.sky = s };
+const wordCard = (w, who='') => w ? `<div class="word enter"><span class="e">${w.e}</span><span class="fr">${esc(w.fr)}</span><span class="ta">${esc(w.ta)}</span><span class="ro">${esc(w.ro)}</span>${who ? `<span class="who">${who}</span>` : ''}</div>` : '';
+
+/* ---------- Règles des rôles ---------- */
+function recommend(n){
+  n = Math.max(3, n);
+  const white = n >= 13 ? 2 : n >= 5 ? 1 : 0;
+  const under = n <= 6 ? 1 : n <= 10 ? 2 : n <= 14 ? 3 : 4;
+  return {under, white};
+}
+function counts(set, n){ return set.auto ? recommend(n) : {under:set.under, white:set.white} }
+function validity(set, n){
+  const {under, white} = counts(set, n), bad = under + white, good = n - bad;
+  if (n < 3) return {ok:false, fr:`Il faut au moins 3 joueurs (${n} connectés)`, ta:`குறைந்தது 3 பேர் தேவை (${n} பேர்)`, under, white, good};
+  if (bad < 1) return {ok:false, fr:'Il faut au moins 1 imposteur', ta:'குறைந்தது 1 கள்ளன் தேவை', under, white, good};
+  if (good < 2 || good <= bad) return {ok:false, fr:`Trop d'imposteurs : il faut plus de civils (${good}) que d'imposteurs (${bad})`, ta:`கள்ளர்கள் அதிகம்: நல்லவர்கள் (${good}) கள்ளர்களை (${bad}) விட அதிகமாக இருக்க வேண்டும்`, under, white, good};
+  return {ok:true, under, white, good};
+}
+
+/* ---------- Chiffrement de bout en bout (Web Crypto) ---------- */
+const CR = window.crypto && crypto.subtle;
+const b64 = buf => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s) };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const genKP = () => CR ? CR.generateKey({name:'ECDH', namedCurve:'P-256'}, false, ['deriveKey']).catch(() => null) : Promise.resolve(null);
+const pubOf = async kp => kp ? b64(await CR.exportKey('raw', kp.publicKey)) : null;
+async function deriveKey(kp, pub){
+  if (!kp || !pub) return null;
+  try {
+    const k = await CR.importKey('raw', unb64(pub), {name:'ECDH', namedCurve:'P-256'}, false, []);
+    return await CR.deriveKey({name:'ECDH', public:k}, kp.privateKey, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+  } catch(e){ return null }
+}
+async function seal(key, obj){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await CR.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(obj))));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+  return {x:b64(out)};
+}
+async function unseal(key, x){
+  const d = unb64(x);
+  const pt = await CR.decrypt({name:'AES-GCM', iv:d.slice(0,12)}, key, d.slice(12));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+/* ---------- Minuteur (affichage commun TV + téléphone) ---------- */
+let TIMER = {end:0, total:1};
+function setTimer(left, total){ TIMER = {end: left > 0 ? Date.now() + left : 0, total: Math.max(1,total||1)} }
+const ring = (size, cls='') => `<div class="ring js-ring ${cls}" style="width:${size};height:${size}"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg><b class="js-left" style="font-size:calc(${size} * .38)"></b></div>`;
+const bar = () => `<div class="bar js-bar" style="width:100%"><i></i></div>`;
+let lastSec = -1, onSecond = null;
+function tick(){
+  const left = TIMER.end ? Math.max(0, TIMER.end - Date.now()) : 0;
+  const sec = Math.ceil(left/1000), frac = left / TIMER.total, hurry = TIMER.end && sec <= 5;
+  for (const el of document.querySelectorAll('.js-left')) el.textContent = TIMER.end ? sec : '';
+  for (const el of document.querySelectorAll('.js-ring')){ el.querySelector('.fg').setAttribute('stroke-dashoffset', String(100 - frac*100)); el.classList.toggle('hurry', !!hurry) }
+  for (const el of document.querySelectorAll('.js-bar')){ el.querySelector('i').style.transform = `scaleX(${frac})`; el.classList.toggle('hurry', !!hurry) }
+  if (sec !== lastSec){ lastSec = sec; if (onSecond && TIMER.end) onSecond(sec) }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---------- Réseau (relais MQTT public, ou BroadcastChannel en mode local) ---------- */
+/* Deux relais publics en parallèle : si l'un tombe, l'autre continue (messages dédoublonnés) */
+const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'kallanjeu/v2/';
+function relays(sub, onMsg, onUp){
+  const cls = BROKERS.map(u => {
+    const cl = mqtt.connect(u, {reconnectPeriod:3000, connectTimeout:10000});
+    cl.on('connect', () => cl.subscribe(sub, {qos:1}, e => { if (!e) onUp() }));
+    cl.on('message', (t, buf) => { let m; try { m = JSON.parse(buf) } catch(e){ return } onMsg(m) });
+    cl.on('error', () => {});
+    return cl;
+  });
+  return {
+    up: () => cls.some(c => c.connected),
+    pub: (topic, msg) => cls.forEach(c => { if (c.connected) c.publish(topic, msg, {qos:1}) }),
+    end: () => cls.forEach(c => { try { c.end(true) } catch(e){} })
+  };
+}
+function makeHost(code, onMsg, onClose, onReady, onError){
+  const conns = {}, seen = {}, dup = new Map();
+  function inbound(f, i, d, reply){
+    if (i != null){ const k = f + ':' + i; if (dup.has(k)) return; dup.set(k, 1); if (dup.size > 1500) dup.delete(dup.keys().next().value) }
+    let c = conns[f];
+    if (d === '__bye'){ if (c){ delete conns[f]; onClose(c) } return }
+    if (!c) c = conns[f] = {id:f, send:reply};
+    seen[f] = Date.now();
+    if (d === '__ping'){ c.send('__pong'); onMsg(c, '__ping'); return }
+    onMsg(c, d);
+  }
+  setInterval(() => { for (const k in conns) if (Date.now() - seen[k] > 20000){ const c = conns[k]; delete conns[k]; onClose(c) } }, 3000);
+  if (LOCAL){
+    const bc = new BroadcastChannel(PREFIX+code);
+    bc.onmessage = e => { const m = e.data; if (m.to === 'host') inbound(m.from, m.i, m.data, d => bc.postMessage({to:m.from, data:d})) };
+    setTimeout(onReady, 0);
+    return;
+  }
+  let wasUp = false;
+  const r = relays(TOPIC+code+'/h', m => {
+    if (!m || typeof m.f !== 'string' || m.f.length > 20) return;
+    inbound(m.f, m.i, m.d, d => r.pub(TOPIC+code+'/p/'+m.f, JSON.stringify(d)));
+  }, () => { if (!wasUp){ wasUp = true; onReady() } });
+  setInterval(() => { const up = r.up(); if (up !== wasUp){ wasUp = up; up ? onReady() : onError() } }, 2000);
+}
+function makeClient(code, onMsg, onOpen, onClose){
+  const me = uid();
+  let last = Date.now(), lost = false, n = 0, send, r = null, bc = null;
+  const got = m => { last = Date.now(); lost = false; if (m !== '__pong') onMsg(m) };
+  if (LOCAL){
+    bc = new BroadcastChannel(PREFIX+code);
+    bc.onmessage = e => { if (e.data.to === me) got(e.data.data) };
+    send = d => bc.postMessage({to:'host', from:me, i:++n, data:d});
+    setTimeout(() => onOpen(send), 0);
+  } else {
+    send = d => r.pub(TOPIC+code+'/h', JSON.stringify({f:me, i:++n, d}));
+    r = relays(TOPIC+code+'/p/'+me, got, () => onOpen(send));   // chaque (re)connexion d'un relais refait la poignée de main
+  }
+  const iv = setInterval(() => {
+    if (!r || r.up()) send('__ping');
+    if (!lost && Date.now() - last > 20000){ lost = true; onClose() }
+  }, 5000);
+  const bye = () => send('__bye');
+  addEventListener('pagehide', bye);
+  return {end(){ clearInterval(iv); removeEventListener('pagehide', bye); try { send('__bye') } catch(e){} try { r && r.end(); bc && bc.close() } catch(e){} }};
+}
+
+/* ---------- Sons, musique, voix ---------- */
+let actx, master, musicBus, sfxBus;
+function audio(){
+  if (!actx){
+    try {
+      actx = new (window.AudioContext||window.webkitAudioContext)();
+      master = actx.createGain(); master.gain.value = +(store.get('kallan-vol') ?? .8); master.connect(actx.destination);
+      musicBus = actx.createGain(); musicBus.gain.value = 0; musicBus.connect(master);
+      sfxBus = actx.createGain(); sfxBus.gain.value = 1; sfxBus.connect(master);
+    } catch(e){ return null }
+  }
+  if (actx.state === 'suspended') actx.resume().catch(() => {});
+  return actx;
+}
+function beep(notes, type='triangle', vol=.22){
+  const a = audio(); if (!a) return;
+  try {
+    let t = a.currentTime;
+    for (const [f,d] of notes){
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+      o.connect(g).connect(sfxBus); o.start(t); o.stop(t+d+.05); t += d*.85;
+    }
+  } catch(e){}
+}
+function noise(dur=.4, vol=.15, freq=1200){
+  const a = audio(); if (!a) return;
+  try {
+    const b = a.createBuffer(1, a.sampleRate*dur, a.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2-1) * (1 - i/d.length);
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    f.type = 'bandpass'; f.frequency.setValueAtTime(freq, a.currentTime); f.frequency.exponentialRampToValueAtTime(freq*3, a.currentTime+dur);
+    g.gain.value = vol; s.buffer = b; s.connect(f).connect(g).connect(sfxBus); s.start();
+  } catch(e){}
+}
+const SFX = {
+  join:  () => beep([[660,.1],[880,.14]]),
+  night: () => beep([[392,.4],[330,.4],[262,.7]], 'sine'),
+  day:   () => beep([[523,.15],[659,.15],[784,.15],[1047,.3]]),
+  turn:  () => { noise(.35,.12,600); beep([[880,.12]]) },
+  tick:  () => beep([[1200,.05]], 'square', .08),
+  vote:  () => beep([[300,.15],[300,.15],[450,.3]], 'sawtooth', .12),
+  ballot:() => { beep([[520,.08],[780,.12]], 'triangle', .18) },
+  drum:  () => { for (let i = 0; i < 16; i++) setTimeout(() => beep([[90+i*5,.07]], 'square', .09), i*110) },
+  reveal:() => beep([[784,.12],[988,.12],[1319,.35]]),
+  win:   () => beep([[523,.15],[659,.15],[784,.15],[1047,.2],[784,.12],[1047,.5]]),
+  lose:  () => beep([[392,.3],[311,.3],[262,.6]], 'sawtooth', .12),
+  click: () => beep([[700,.04]], 'square', .05),
+  heart: () => { beep([[60,.12]], 'sine', .35); setTimeout(() => beep([[55,.14]], 'sine', .3), 180) }
+};
+/* Musique d'ambiance générée (aucun fichier) : nappe douce + notes de cloche, humeur selon la phase */
+const MOODS = {
+  lobby: {chord:[130.8,196,246.9,329.6], bells:[523,587,659,784,880], every:1.7, pulse:0},
+  night: {chord:[110,164.8,220,261.6], bells:[440,523,587,659,784], every:2.4, pulse:0},
+  day:   {chord:[174.6,220,261.6,349.2], bells:[523,659,698,784,880,1047], every:1.3, pulse:0},
+  tense: {chord:[146.8,174.6,220,233.1], bells:[587,622,698,880,932], every:1.9, pulse:.9},
+  win:   {chord:[130.8,164.8,196,261.6], bells:[523,659,784,1047,1319], every:.7, pulse:0}
+};
+const MUSIC = {on: store.get('kallan-music') !== '0', mood:null, pad:[], next:0, nextPulse:0, iv:null,
+  set(mood){
+    const a = audio(); if (!a || mood === this.mood) return;
+    this.mood = mood; const m = MOODS[mood], t = a.currentTime;
+    for (const v of this.pad){ v.g.gain.setTargetAtTime(0, t, .8); v.o.stop(t+4) }
+    this.pad = m.chord.map((f,i) => {
+      const o = a.createOscillator(), g = a.createGain(), fl = a.createBiquadFilter();
+      o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f; o.detune.value = (i-1.5)*4;
+      fl.type = 'lowpass'; fl.frequency.value = 900;
+      g.gain.value = 0; g.gain.setTargetAtTime(.05, t, 1.5);
+      o.connect(fl).connect(g).connect(musicBus); o.start();
+      return {o, g};
+    });
+    musicBus.gain.setTargetAtTime(this.on ? .9 : 0, t, .5);
+    if (!this.iv) this.iv = setInterval(() => this.loop(), 200);
+  },
+  loop(){
+    const a = actx; if (!a || !this.mood || !this.on) return;
+    const m = MOODS[this.mood], t = a.currentTime;
+    if (t >= this.next){
+      this.next = t + m.every * (.6 + Math.random()*.8);
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = 'sine'; o.frequency.value = pick(m.bells);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.06, t+.02); g.gain.exponentialRampToValueAtTime(.0001, t+2.2);
+      o.connect(g).connect(musicBus); o.start(t); o.stop(t+2.3);
+    }
+    if (m.pulse && t >= this.nextPulse){
+      this.nextPulse = t + m.pulse;
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = 'sine'; o.frequency.value = 55;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t+.02); g.gain.exponentialRampToValueAtTime(.0001, t+.3);
+      o.connect(g).connect(musicBus); o.start(t); o.stop(t+.35);
+    }
+  },
+  toggle(){ this.on = !this.on; store.set('kallan-music', this.on ? '1' : '0'); if (musicBus) musicBus.gain.setTargetAtTime(this.on ? .9 : 0, actx.currentTime, .3) }
+};
+function setVolume(v){ store.set('kallan-vol', v); if (master) master.gain.value = v }
+
+let voices = [];
+const loadVoices = () => { try { voices = speechSynthesis.getVoices() } catch(e){} };
+if ('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices }
+const voiceFor = l => voices.find(v => v.lang.replace('_','-').toLowerCase().startsWith(l));
+const player = new Audio();       // lecteur unique : débloqué au premier toucher (iPhone)
+let playerUnlocked = false;
+function unlockPlayer(){ if (playerUnlocked) return; playerUnlocked = true; try { player.src = 'data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAABIADAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjU0AAAAAAAAAAAAAAAAJAAAAAAAAAAAASDs90hvAAAAAAAAAAAAAAAAAAAA//tQxAADwAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV'; player.play().catch(() => {}) } catch(e){} }
+/* Tamoul : voix de l'appareil si elle existe, sinon l'enregistrement de secours */
+function sayTa(text){
+  if (voiceFor('ta')){ speakParts([[text,'ta']]); return 'tts' }
+  const f = AUDIO[text];
+  if (f){ try { speechSynthesis && speechSynthesis.cancel() } catch(e){} try { player.src = 'audio/' + f; player.play().catch(() => {}) } catch(e){} return 'file' }
+  speakParts([[text,'ta']], true); return 'try';
+}
+function speakParts(parts, force){
+  if (!('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    for (const [text, l] of parts){
+      const v = voiceFor(l);
+      if (!v && !force && l !== 'fr') continue;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = l === 'ta' ? 'ta-IN' : 'fr-FR'; if (v) u.voice = v; u.rate = .95;
+      speechSynthesis.speak(u);
+    }
+  } catch(e){}
+}
+function rain(chars, n=60, cls='rain'){
+  const d = document.createElement('div'); d.className = cls;
+  for (let i = 0; i < n; i++){
+    const c = document.createElement('i');
+    if (cls === 'confetti'){ c.style.background = pick(['#ffd23f','#ff5c8a','#3ee0c5','#7ee0ff','#fff','#b8f27a']) }
+    else { c.textContent = pick(chars); c.style.fontSize = (24 + Math.random()*30) + 'px' }
+    c.style.left = Math.random()*100 + '%';
+    c.style.animationDuration = (2.5 + Math.random()*3) + 's';
+    c.style.animationDelay = Math.random()*1.5 + 's';
+    d.append(c);
+  }
+  document.body.append(d); setTimeout(() => d.remove(), 7500);
+}
+const confetti = () => rain(null, 130, 'confetti');
+
+/* ---------- Thèmes : sélection des paires ---------- */
+function allThemes(custom){
+  const t = BASE_THEMES.slice();
+  if (custom && custom.length) t.push({id:'perso', e:'✏️', fr:'Mes mots', ta:'என் சொற்கள்', pairs:custom.map(parsePair)});
+  return t;
+}
+function choosePair(set, custom, recent){
+  const themes = allThemes(custom);
+  let pool;
+  if (set.surprise) pool = [pick(BASE_THEMES)];
+  else if (set.themes.includes('mix')) pool = themes;
+  else pool = themes.filter(t => set.themes.includes(t.id));
+  if (!pool.length) pool = [themes[0]];
+  const key = (a,b) => [a.fr,b.fr].sort().join('|');
+  const cands = [];
+  for (const th of pool){
+    if (set.diff === 'facile'){
+      for (let i = 0; i < th.pairs.length; i++) for (let j = 0; j < th.pairs.length; j++){
+        if (i === j || th.pairs[i].hard || th.pairs[j].hard) continue;
+        const a = pick([th.pairs[i].a, th.pairs[i].b]), b = pick([th.pairs[j].a, th.pairs[j].b]);
+        if (a.fr !== b.fr) cands.push({a, b, th});
+      }
+    } else {
+      const want = set.diff === 'difficile';
+      let ps = th.pairs.filter(p => p.hard === want);
+      if (!ps.length) ps = th.pairs;
+      for (const p of ps) cands.push({a:p.a, b:p.b, th});
+    }
+  }
+  const fresh = cands.filter(c => !recent.includes(key(c.a, c.b)));
+  const c = pick(fresh.length ? fresh : cands);
+  const [civ, und] = shuffle([c.a, c.b]);
+  return {civ, und, theme:c.th.id, themeInfo:{e:c.th.e, fr:c.th.fr, ta:c.th.ta}, key:key(c.a, c.b), themeObj:c.th};
+}
+
+/* ================================================================
+   ÉCRAN TV (hôte) : source de vérité de la partie
+   ================================================================ */
+async function startHost(resumeCode){
+  const saved = resumeCode ? store.json('kallan-host', null) : null;
+  const code = resumeCode || Array.from({length:4}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
+  history.replaceState(null, '', '?tv=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : ''));
+  const DEFAULT_SET = {themes:['maison'], surprise:false, diff:'moyen', auto:true, under:1, white:0, clue:30, talk:90, vote:30, win:'parity', wwin:'solo'};
+  let S = {
+    phase:'lobby', seq:0, round:0, players:[], set:{...DEFAULT_SET, ...store.json('kallan-set', {})},
+    pair:null, order:[], turn:0, votes:{}, cands:[], tie:false, luck:false, elim:null, lastVotes:{},
+    guess:null, opts:[], winner:null, end:0, total:1, games:0
+  };
+  if (saved && saved.code === code && Date.now() - saved.t < 6*3600e3){
+    S = saved.S; S.players.forEach(p => { p.connected = false; p.conn = null });
+  }
+  const conns = new Map();
+  const hostKP = await genKP(), hostPub = await pubOf(hostKP);
+  let netOk = false, netErr = '', voiceOn = store.get('kallan-voice') !== '0', lastKey = '', modal = null, firstRender = true;
+  let custom = store.json('kallan-custom', []), recent = store.json('kallan-recent', []), hist = store.json('kallan-history', []);
+  const needTap = !!saved;
+
+  const joinUrl = () => location.origin + location.pathname + '?p=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : '');
+  const byId = id => S.players.find(p => p.id === id);
+  const alive = () => S.players.filter(p => p.alive);
+  const chef = () => S.players.find(p => p.connected) || null;
+  const secs = s => (FAST ? Math.min(s, 4) : s) * 1000;
+  const bump = () => { S.seq++ };
+  function timer(ms){ S.end = ms ? Date.now() + ms : 0; S.total = ms || 1 }
+  /* Un seul aiguillage pour la fin des minuteurs : une phase ne peut avancer qu'une fois */
+  function onTimeout(){
+    const ph = S.phase;
+    if (ph === 'clues') nextTurn(S.seq);
+    else if (ph === 'talk') startVote();
+    else if (ph === 'vote') tally();
+    else if (ph === 'elim') afterReveal();
+    else if (ph === 'guess') doGuess(-1);
+    else if (ph === 'guessres'){ S.guess.ok ? finish(S.set.wwin === 'team' ? 'bad' : 'white') : afterElim() }
+  }
+  setInterval(() => { if (S.end && Date.now() >= S.end){ S.end = 0; onTimeout() } }, 150);
+  const say = (fr, ta) => { if (voiceOn) speakParts([[fr,'fr'],[ta,'ta']]) };
+  const persist = () => {
+    try {
+      const copy = JSON.parse(JSON.stringify(S, (k,v) => k === 'conn' ? undefined : v));
+      store.set('kallan-host', JSON.stringify({code, t:Date.now(), S:copy}));
+    } catch(e){}
+  };
+
+  function setOpt(k, v){
+    if (S.phase !== 'lobby' && S.phase !== 'end') return;
+    const st = S.set;
+    if (k === 'theme'){
+      const ok = v === 'mix' || allThemes(custom).some(t => t.id === v); if (!ok) return;
+      st.surprise = false;
+      if (v === 'mix') st.themes = ['mix'];
+      else {
+        let th = st.themes.filter(x => x !== 'mix');
+        th = th.includes(v) ? th.filter(x => x !== v) : [...th, v];
+        st.themes = th.length ? th : [v];
+      }
+    }
+    else if (k === 'surprise') st.surprise = !st.surprise;
+    else if (k === 'diff' && DIFFS[v]) st.diff = v;
+    else if (k === 'auto'){ st.auto = !!+v; if (!st.auto){ const r = recommend(S.players.length); st.under = r.under; st.white = r.white } }
+    else if (k === 'under' || k === 'white'){
+      if (st.auto){ const r = recommend(S.players.length); st.under = r.under; st.white = r.white; st.auto = false }
+      st[k] = Math.max(0, Math.min(k === 'under' ? 8 : 4, st[k] + (v > 0 ? 1 : -1)));
+    }
+    else if (k === 'win' && (v === 'parity' || v === 'last')) st.win = v;
+    else if (k === 'wwin' && (v === 'solo' || v === 'team')) st.wwin = v;
+    else if (TIMES[k] && TIMES[k].includes(+v)) st[k] = +v;
+    else return;
+    store.set('kallan-set', JSON.stringify(st));
+    SFX.click(); push();
+  }
+
+  /* --- Déroulement --- */
+  function startGame(){
+    if (S.phase !== 'lobby' && S.phase !== 'end') return;
+    S.players = S.players.filter(p => p.connected);
+    const v = validity(S.set, S.players.length);
+    if (!v.ok){ push(); return }
+    const pr = choosePair(S.set, custom, recent);
+    S.pair = {civ:pr.civ, und:pr.und, theme:pr.theme, themeInfo:pr.themeInfo, key:pr.key};
+    recent = [pr.key, ...recent.filter(k => k !== pr.key)].slice(0, 60); store.set('kallan-recent', JSON.stringify(recent));
+    const roles = shuffle([...Array(v.under).fill('under'), ...Array(v.white).fill('white'), ...Array(v.good).fill('good')]);
+    S.players.forEach((p,i) => { p.role = roles[i]; p.alive = true; p.seen = false; p.gain = 0; p.won = false });
+    S.round = 1; S.winner = null; S.elim = null; S.guess = null; S.tie = false; S.votes = {}; S.lastVotes = {};
+    S.counts = {under:v.under, white:v.white, good:v.good};
+    S.phase = 'reveal'; bump(); timer(0);
+    SFX.night(); say('La nuit tombe. Chacun regarde son mot en secret, sans le montrer.', 'இரவு வந்துவிட்டது. உங்கள் சொல்லை ரகசியமாகப் பாருங்கள். யாருக்கும் காட்டாதீர்கள்.');
+    push();
+  }
+  function seen(p){ if (S.phase !== 'reveal' || p.seen) return; p.seen = true; SFX.click(); if (S.players.every(x => x.seen || !x.connected)) setTimeout(() => startClues(S.seq), 900); push() }
+  function startClues(seq){
+    if (seq !== undefined && seq !== S.seq) return;
+    if (S.phase !== 'reveal' && S.phase !== 'elim' && S.phase !== 'guessres') return;
+    let order = shuffle(alive().map(p => p.id));
+    if (order.length > 1 && byId(order[0]).role === 'white') order.push(order.shift());   // Mister White ne commence jamais
+    S.order = order; S.turn = 0; S.phase = 'clues'; S.tie = false; bump();
+    SFX.day();
+    say(S.round === 1 ? 'Le jour se lève ! Chacun son tour, donnez un indice sur votre mot.' : 'Nouveau tour d\'indices !',
+        S.round === 1 ? 'விடிந்துவிட்டது! ஒவ்வொருவராக உங்கள் சொல்லைப் பற்றி ஒரு குறிப்பு சொல்லுங்கள்.' : 'புதிய சுற்று!');
+    const s0 = S.seq; setTimeout(() => { if (S.seq === s0) announceTurn() }, 2600);
+    timer(secs(S.set.clue) + 2600);
+    push();
+  }
+  function announceTurn(){ const p = byId(S.order[S.turn]); if (p && S.phase === 'clues'){ SFX.turn(); say('À ' + p.name, p.name + ', உங்கள் முறை') } }
+  function nextTurn(seq){
+    if (S.phase !== 'clues' || seq !== S.seq) return;    // déjà avancé : on ignore
+    S.turn++; bump();
+    if (S.turn >= S.order.length){ startTalk(); return }
+    timer(secs(S.set.clue)); announceTurn(); push();
+  }
+  function startTalk(){
+    S.phase = 'talk'; bump(); timer(secs(S.set.talk));
+    SFX.vote(); say('Discutez et trouvez l\'imposteur !', 'விவாதித்து கள்ளனைக் கண்டுபிடியுங்கள்!'); push();
+  }
+  function moreTime(){ if (S.phase === 'talk' && S.end){ S.end += 30000; S.total += 30000; push() } }
+  function startVote(cands){
+    if (S.phase !== 'talk' && !(S.phase === 'vote' && cands)) return;
+    S.phase = 'vote'; S.votes = {}; S.cands = cands || alive().map(p => p.id); bump();
+    timer(secs(S.set.vote));
+    SFX.vote();
+    if (cands) say('Égalité ! On revote entre les ex æquo.', 'சமநிலை! மீண்டும் வாக்களியுங்கள்.');
+    else say('Votez sur vos téléphones !', 'உங்கள் போனில் வாக்களியுங்கள்!');
+    push();
+  }
+  function vote(p, target){
+    if (S.phase !== 'vote' || !p.alive || S.votes[p.id] || !S.cands.includes(target) || target === p.id) return;
+    S.votes[p.id] = target; SFX.ballot();
+    const voters = alive().filter(x => x.connected && S.cands.some(c => c !== x.id));
+    if (voters.every(x => S.votes[x.id])){ timer(0); const s0 = S.seq; setTimeout(() => { if (S.seq === s0) tally() }, 700) }
+    push();
+  }
+  function tally(){
+    if (S.phase !== 'vote') return;
+    const count = {}; for (const c of S.cands) count[c] = 0;
+    for (const v in S.votes) count[S.votes[v]]++;
+    const max = Math.max(...Object.values(count)), top = S.cands.filter(c => count[c] === max);
+    S.lastVotes = {...S.votes};
+    if (top.length > 1 && !S.tie){ S.tie = true; startVote(top); return }
+    S.luck = top.length > 1;
+    eliminate(pick(top));
+  }
+  function eliminate(id){
+    const p = byId(id); p.alive = false;
+    S.elim = {id, role:p.role}; S.phase = 'elim'; S.tie = false; bump();
+    SFX.drum(); setTimeout(() => p.role === 'good' ? SFX.lose() : SFX.reveal(), 2900);
+    const s0 = S.seq;
+    setTimeout(() => {
+      if (S.seq !== s0) return;
+      const r = ROLES[p.role];
+      say(p.name + ' est éliminé. C\'était : ' + r.fr, p.name + ' வெளியே! அவர் ' + r.ta);
+    }, 2800);
+    timer(FAST ? 5000 : 9500);
+    push();
+  }
+  function afterReveal(){
+    if (S.phase !== 'elim') return;
+    if (S.elim.role === 'white'){
+      const th = allThemes(custom).find(t => t.id === S.pair.theme) || BASE_THEMES[0];
+      const pool = th.pairs.flatMap(p => [p.a, p.b]).filter(w => w.fr !== S.pair.civ.fr && w.fr !== S.pair.und.fr);
+      const opts = [S.pair.civ, S.pair.und], used = new Set(opts.map(w => w.fr));
+      for (const w of shuffle(pool.length >= 6 ? pool : BASE_THEMES.flatMap(t => t.pairs.flatMap(p => [p.a, p.b])))){ if (opts.length >= 8) break; if (!used.has(w.fr)){ used.add(w.fr); opts.push(w) } }
+      S.opts = shuffle(opts); S.guess = null; S.phase = 'guess'; bump();
+      timer(secs(30));
+      say('Mister White a une dernière chance : trouver le mot des civils !', 'மிஸ்டர் வைட்டுக்கு கடைசி வாய்ப்பு: நல்லவர்களின் சொல்லைக் கண்டுபிடி!');
+      push(); return;
+    }
+    afterElim();
+  }
+  function doGuess(i){
+    if (S.phase !== 'guess') return;
+    const w = S.opts[i], ok = !!w && w.fr === S.pair.civ.fr;
+    S.guess = {i, ok, w:w || null}; S.phase = 'guessres'; bump();
+    ok ? SFX.win() : SFX.lose();
+    say(ok ? 'Incroyable ! Mister White a trouvé le mot !' : 'Raté ! Ce n\'était pas le bon mot.', ok ? 'அருமை! மிஸ்டர் வைட் சொல்லைக் கண்டுபிடித்தார்!' : 'தவறு! அது சரியான சொல் இல்லை.');
+    timer(FAST ? 3000 : 6000);
+    push();
+  }
+  function winnerNow(){
+    const a = alive(), good = a.filter(p => p.role === 'good').length, bad = a.length - good;
+    if (bad === 0) return 'good';
+    if (S.set.win === 'parity' ? good <= bad : good <= 1) return 'bad';
+    return null;
+  }
+  function afterElim(){
+    if (S.phase !== 'elim' && S.phase !== 'guessres') return;
+    const w = winnerNow();
+    if (w) return finish(w);
+    S.round++; startClues();
+  }
+  function finish(w){
+    if (S.phase === 'end') return;
+    S.phase = 'end'; S.winner = w; timer(0); S.games++; bump();
+    for (const p of S.players){
+      const won = w === 'good' ? p.role === 'good' : w === 'white' ? p.role === 'white' && S.elim && p.id === S.elim.id : p.role !== 'good';
+      p.gain = won ? POINTS[p.role] : 0; p.score = (p.score||0) + p.gain; p.won = won;
+    }
+    hist = [{d:Date.now(), th:S.pair.themeInfo, civ:S.pair.civ.e + ' ' + S.pair.civ.fr, und:S.pair.und.e + ' ' + S.pair.und.fr, w, n:S.players.length}, ...hist].slice(0, 8);
+    store.set('kallan-history', JSON.stringify(hist));
+    SFX.win(); MUSIC.set('win'); setTimeout(confetti, 300);
+    const t = w === 'good' ? ['Les civils ont gagné !', 'நல்லவர்கள் வெற்றி!'] : w === 'white' ? ['Mister White a gagné !', 'மிஸ்டர் வைட் வெற்றி!'] : ['Les imposteurs ont gagné !', 'கள்ளர்கள் வெற்றி!'];
+    say(t[0], t[1]); push();
+  }
+  function again(direct){
+    if (S.phase !== 'end') return;
+    S.players = S.players.filter(p => p.connected);
+    S.players.forEach(p => { p.alive = true; p.role = null; p.seen = false });
+    S.elim = null; S.guess = null; timer(0);
+    if (direct){ startGame(); return }
+    S.phase = 'lobby'; bump(); push();
+  }
+  function forceNext(seq){
+    if (seq !== undefined && seq !== S.seq) return;
+    if (S.phase === 'reveal') startClues();
+    else if (S.phase === 'clues') nextTurn(S.seq);
+    else if (S.phase === 'talk') startVote();
+    else if (S.phase === 'vote'){ timer(0); tally() }
+    else if (S.phase === 'elim'){ timer(0); afterReveal() }
+    else if (S.phase === 'guessres'){ timer(0); onTimeout() }
+  }
+
+  function act(p, m){
+    const isChef = !p || p === chef();       // p == null : bouton touché sur la TV
+    const seq = m.s === undefined ? undefined : +m.s;
+    switch (m.t){
+      case 'set': if (isChef) setOpt(m.k, m.v); break;
+      case 'start': if (isChef && S.phase === 'lobby') startGame(); break;
+      case 'seen': if (p) seen(p); break;
+      case 'done': if (S.phase === 'clues' && (isChef || (p && S.order[S.turn] === p.id))) nextTurn(seq ?? S.seq); break;
+      case 'next': if (isChef) forceNext(seq); break;
+      case 'more': if (isChef) moreTime(); break;
+      case 'vote': if (p) vote(p, String(m.id)); break;
+      case 'guess': if (p && S.phase === 'guess' && S.elim.id === p.id) doGuess(+m.i); break;
+      case 'again': if (isChef) again(true); break;
+      case 'settings': if (isChef) again(false); break;
+    }
+  }
+  /* --- Messages des téléphones (chiffrés après la poignée de main) --- */
+  function sendTo(c, obj){
+    c.chain = (c.chain || Promise.resolve()).then(async () => {
+      const k = await c.keyP;
+      c.send(k ? await seal(k, obj) : obj);
+    }).catch(() => {});
+  }
+  function onRaw(c, m){
+    if (m === '__ping'){ if (!conns.has(c.id)) c.send({t:'who'}); return }
+    if (!m || typeof m !== 'object') return;
+    if (m.x){
+      c.rchain = (c.rchain || Promise.resolve()).then(async () => {
+        const k = c.keyP && await c.keyP;
+        if (!k){ c.send({t:'who'}); return }
+        let d; try { d = await unseal(k, m.x) } catch(e){ c.send({t:'who'}); return }
+        onMsg(c, d);
+      });
+      return;
+    }
+    if (m.t === 'join'){
+      c.keyP = deriveKey(hostKP, m.pub);
+      c.chain = null;
+      c.send({t:'hello', pub:hostPub});
+      onMsg(c, m); return;
+    }
+    if (c.keyP) return;             // une fois chiffré, on refuse le texte en clair
+    onMsg(c, m);
+  }
+  function onMsg(c, m){
+    if (m.t === 'join'){
+      const name = String(m.name||'').trim().slice(0,14);
+      let p = byId(String(m.id||''));
+      if (!p){
+        if (S.phase !== 'lobby' && S.phase !== 'end'){ sendTo(c, {t:'refused', why:'Une partie est en cours. Attendez la fin pour rejoindre.', ta:'விளையாட்டு நடக்கிறது. முடியும் வரை காத்திருங்கள்.'}); return }
+        if (S.players.length >= MAX_PLAYERS){ sendTo(c, {t:'refused', why:`La partie est pleine (${MAX_PLAYERS} joueurs maximum).`, ta:`இடம் இல்லை (அதிகபட்சம் ${MAX_PLAYERS} பேர்).`}); return }
+        const usedC = S.players.map(x => x.color);
+        p = {id:String(m.id||uid()), color:COLORS.find(x => !usedC.includes(x)) || COLORS[0], alive:true, score:0, gain:0};
+        S.players.push(p); SFX.join();
+      }
+      const usedA = S.players.filter(x => x !== p).map(x => x.av);
+      let av = AVATARS.find(a => a.e === m.av && !usedA.includes(a.e));
+      if (!av) av = AVATARS.find(a => a.e === p.av) || AVATARS.find(a => !usedA.includes(a.e)) || AVATARS[0];
+      p.av = av.e; p.name = name || av.fr;
+      if (p.conn && p.conn !== c) conns.delete(p.conn.id);
+      p.connected = true; p.conn = c; conns.set(c.id, p.id);
+      push(); return;
+    }
+    const p = byId(conns.get(c.id)); if (!p){ c.send({t:'who'}); return }
+    act(p, m);
+  }
+  function onClose(c){
+    const p = byId(conns.get(c.id)); conns.delete(c.id);
+    if (p && p.conn === c){
+      p.connected = false;
+      if (S.phase === 'lobby') S.players = S.players.filter(x => x !== p);
+      if (S.phase === 'reveal' && S.players.every(x => x.seen || !x.connected)) startClues(); else push();
+    }
+  }
+
+  function pubPlayers(){
+    const showAll = S.phase === 'end';
+    return S.players.map(p => ({id:p.id, name:p.name, av:p.av, color:p.color, alive:p.alive, on:!!p.connected, seen:p.seen,
+      voted:!!S.votes[p.id] && S.phase === 'vote', score:p.score||0, gain:p.gain||0, won:!!p.won,
+      role: showAll || (p.role && !p.alive) ? p.role : null}));
+  }
+  let saveT, pn = 0;
+  function push(){
+    const players = pubPlayers(), ch = chef(), left = S.end ? S.end - Date.now() : 0;
+    const v = validity(S.set, S.players.length);
+    pn++;
+    const base = {t:'state', pn, seq:S.seq, phase:S.phase, round:S.round, set:S.set, n:S.players.length, players, chef:ch && ch.id,
+      order:S.order, turn:S.turn, cands:S.cands, tie:S.tie, luck:S.luck, elim:S.elim, winner:S.winner,
+      votes: S.phase === 'elim' ? S.lastVotes : null, nVotes:Object.keys(S.votes).length, left, total:S.total,
+      guess: S.guess && {ok:S.guess.ok, w:S.guess.w}, valid:v, custom:custom.length,
+      themeInfo: S.phase !== 'lobby' && S.pair ? S.pair.themeInfo : null,
+      pair: S.phase === 'end' ? S.pair : null};
+    for (const p of S.players){
+      if (!p.connected || !p.conn) continue;
+      const mine = p.role === 'good' ? S.pair && S.pair.civ : p.role === 'under' ? S.pair && S.pair.und : null;
+      sendTo(p.conn, {...base, me:p.id, word: S.phase === 'lobby' ? null : mine, white: S.phase !== 'lobby' && p.role === 'white', myVote:S.votes[p.id] || null,
+        opts: S.phase === 'guess' && S.elim.id === p.id ? S.opts : null});
+    }
+    render();
+    clearTimeout(saveT); saveT = setTimeout(persist, 300);
+  }
+
+  /* --- Affichage TV --- */
+  function phaseBar(){
+    const ph = S.phase === 'guess' || S.phase === 'guessres' ? 'elim' : S.phase, idx = PHASES.findIndex(x => x[0] === ph);
+    return `<div class="phases">${PHASES.map((x,i) => `<span class="${i === idx ? 'on' : i < idx ? 'done' : ''}">${x[1]} ${x[2]}</span>`).join('')}</div>`;
+  }
+  function render(){
+    const key = S.phase + '|' + S.seq;
+    const still = key === lastKey; lastKey = key;
+    if (!still && S.phase !== 'elim') document.querySelectorAll('.rain').forEach(r => r.remove());
+    const ch = chef(), ti = S.pair && S.phase !== 'lobby' ? S.pair.themeInfo : null;
+    const pls = (list, extra) => `<div class="pls">${list.map(p => avatar(p, [!p.alive ? 'dead' : '', !p.connected ? 'off' : '', extra ? extra(p) : ''].join(' '))).join('')}</div>`;
+    const inGame = S.phase !== 'lobby' && S.phase !== 'end';
+    const info = inGame ? `<span class="chip">${ti.e} ${esc(ti.fr)}</span><span class="chip">${bi('Tour ' + S.round, 'சுற்று ' + S.round)}</span><span class="chip">👥 ${alive().length}</span>` : '';
+    const ctrls = `<div class="ctrls"><button class="toggle" data-a="voice" title="Voix du conteur">${voiceOn ? '🗣️' : '🤐'}</button><button class="toggle" data-a="music" title="Musique">${MUSIC.on ? '🎵' : '🔇'}</button><input type="range" min="0" max="1" step="0.05" value="${master ? master.gain.value : (store.get('kallan-vol') ?? .8)}" id="vol" aria-label="Volume">${document.fullscreenEnabled ? `<button class="toggle" data-a="fs" title="Plein écran">⛶</button>` : ''}</div>`;
+    const head = `<header>${logo()}${inGame ? phaseBar() : ''}<div class="hinfo">${info}${ctrls}${netErr ? `<span class="err">${netErr}</span>` : ''}</div></header>`;
+    let body = '';
+    onSecond = s => { if (s <= 5 && s > 0) SFX.tick(); else if (S.phase === 'talk' && s % 2 === 0) SFX.heart() };
+
+    if (S.phase === 'lobby'){
+      sky('lobby'); MUSIC.set('lobby');
+      const qr = qrcode(0,'M'); qr.addData(joinUrl()); qr.make();
+      const n = S.players.length;
+      body = `<div class="lobby3">
+        <div class="col">
+          <div class="joinbox enter"><div class="qr">${qr.createSvgTag({cellSize:4, margin:0, scalable:true})}</div>
+            <div><div class="how">${bi('Scannez pour jouer', 'விளையாட ஸ்கேன் செய்யுங்கள்')}</div><div class="code">${netOk || LOCAL ? code : '····'}</div><div class="url">${esc(joinUrl())}</div></div></div>
+          <div class="panel"><h3 style="margin-bottom:12px">${bi(`Joueurs connectés : ${n}`, `இணைந்தவர்கள்: ${n}`)}</h3>
+            ${n ? `<div class="pls">${S.players.map(p => `<div style="position:relative">${p === ch ? '<span class="chef">👑</span>' : ''}${avatar(p, 'enter')}</div>`).join('')}</div>`
+                : `<p class="dim">${bi('En attente des joueurs…', 'விளையாட்டாளர்களுக்காக காத்திருக்கிறோம்…')}</p>`}
+          </div>
+          ${hist.length ? `<div class="panel"><h3 style="margin-bottom:8px">🕘 ${bi('Dernières parties', 'கடைசி விளையாட்டுகள்')}</h3><div class="hist">${hist.slice(0,5).map(h => `<div>${h.th.e} <b>${esc(h.civ)}</b> / ${esc(h.und)} · ${h.w === 'good' ? '😇' : h.w === 'white' ? '👻' : '🕵️'}<span class="when">${new Date(h.d).toLocaleDateString('fr-FR', {day:'numeric', month:'short'})} ${new Date(h.d).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}</span></div>`).join('')}</div></div>` : ''}
+        </div>
+        ${configHTML(S.set, n, custom.length, true)}
+      </div>`;
+    }
+    else if (S.phase === 'reveal'){
+      sky('night'); MUSIC.set('night');
+      const nSeen = S.players.filter(p => p.seen).length;
+      body = `<main><div class="big enter">🌙 ${bi('La nuit tombe…', 'இரவு வந்துவிட்டது…')}</div>
+        <div class="big enter" style="font-size:clamp(22px,2.4vw,40px)">${bi('Regardez votre mot en secret sur votre téléphone', 'உங்கள் சொல்லை போனில் ரகசியமாகப் பாருங்கள்')}</div>
+        ${pls(S.players, p => p.seen ? 'ok' : 'float')}
+        <div class="chip" style="font-size:24px">${bi(`${nSeen} / ${S.players.length} ont compris`, `${nSeen} / ${S.players.length} பேர் புரிந்தனர்`)} ✓</div>
+        <div class="btns"><button class="ghost" data-a="next">⏭ ${bi('Tout le monde a vu', 'எல்லோரும் பார்த்தார்கள்')}</button></div></main>`;
+    }
+    else if (S.phase === 'clues'){
+      sky('day'); MUSIC.set('day');
+      const cur = byId(S.order[S.turn]), nxt = byId(S.order[S.turn+1]);
+      body = `<main><div class="big enter">☀️ ${bi('Donnez un indice !', 'ஒரு குறிப்பு சொல்லுங்கள்!')}</div>
+        <div class="spot">${cur ? avatar(cur, 'now enter') : ''}${ring('clamp(150px,15vw,240px)')}</div>
+        <div class="big enter" style="font-size:clamp(22px,2.2vw,36px)">${bi(`À ${esc(cur ? cur.name : '')} de parler`, `${esc(cur ? cur.name : '')} பேசும் முறை`)}</div>
+        <div class="order">${S.order.map((id,i) => { const p = byId(id); return avatar(p, i < S.turn ? 'done' : i === S.turn ? 'ok' : '') }).join('')}</div>
+        ${nxt ? `<p class="dim">${bi(`Ensuite : ${esc(nxt.name)}`, `அடுத்து: ${esc(nxt.name)}`)}</p>` : ''}
+        <div class="btns"><button class="ghost" data-a="next">⏭ ${bi('Passer ce joueur', 'இவரைத் தவிர்')}</button></div></main>`;
+    }
+    else if (S.phase === 'talk'){
+      sky('day'); MUSIC.set('tense');
+      body = `<main><div class="big enter">🗣️ ${bi('Discutez et trouvez l\'imposteur !', 'விவாதித்து கள்ளனைக் கண்டுபிடியுங்கள்!')}</div>
+        ${ring('clamp(180px,20vw,320px)', 'heart')}
+        ${pls(alive())}
+        <div class="btns"><button class="ghost" data-a="more">➕ 30 s</button><button class="gold" data-a="next">🗳️ ${bi('Voter maintenant', 'இப்போதே வாக்களி')}</button></div></main>`;
+    }
+    else if (S.phase === 'vote'){
+      sky('dusk'); MUSIC.set('tense');
+      const voters = alive(), nv = Object.keys(S.votes).length;
+      body = `<main><div class="big enter">🗳️ ${S.tie ? bi('Égalité ! On revote', 'சமநிலை! மீண்டும் வாக்களியுங்கள்') : bi('Votez sur votre téléphone !', 'உங்கள் போனில் வாக்களியுங்கள்!')}</div>
+        <div class="spot"><div class="ballot">🗳️</div>${ring('clamp(150px,15vw,240px)')}<div><div class="vcount">${nv} / ${voters.length}</div><div class="dim">${bi('votes reçus', 'வாக்குகள்')}</div></div></div>
+        ${S.tie ? `<div class="pls">${S.cands.map(id => avatar(byId(id), 'now')).join('')}</div>` : ''}
+        ${pls(voters, p => S.votes[p.id] ? 'ok' : '')}
+        <p class="dim">${bi('Les votes restent secrets jusqu\'au dépouillement', 'எண்ணும் வரை வாக்குகள் ரகசியம்')}</p>
+        <div class="btns"><button class="ghost" data-a="next">⏭ ${bi('Dépouiller', 'எண்ணு')}</button></div></main>`;
+    }
+    else if (S.phase === 'elim'){
+      sky('dusk'); MUSIC.set('night');
+      const p = byId(S.elim.id), r = ROLES[S.elim.role];
+      const cnt = {}; for (const v in S.lastVotes) (cnt[S.lastVotes[v]] = cnt[S.lastVotes[v]] || []).push(v);
+      const cols = Object.keys(cnt).sort((a,b) => cnt[b].length - cnt[a].length);
+      body = `<div class="veil"></div><main><div class="spot" style="align-items:center">
+        <div class="seq1" style="display:flex;flex-direction:column;gap:14px;align-items:center"><div class="tally">${cols.map(id => { const t = byId(id); return `<div class="col"><div class="voters">${cnt[id].map((v,i) => { const x = byId(v); return `<div class="av" style="--c:${x.color};animation-delay:${.8+i*.25}s">${x.av}</div>` }).join('')}</div><span class="n">${cnt[id].length}</span>${avatar(t)}</div>` }).join('') || `<p class="dim">${bi('Personne n\'a voté…', 'யாரும் வாக்களிக்கவில்லை…')}</p>`}</div>
+        ${S.luck ? `<div class="chip">🎲 ${bi('Encore égalité : le sort a décidé', 'மீண்டும் சமநிலை: அதிர்ஷ்டம் முடிவு செய்தது')}</div>` : ''}</div>
+        <div style="display:flex;flex-direction:column;gap:16px;align-items:center"><div class="big enter" style="font-size:clamp(26px,2.6vw,46px)">${bi(esc(p.name) + ' est éliminé !', esc(p.name) + ' வெளியே!')}</div>
+        <div class="reveal"><div class="rcard"><div class="front">${p.av}</div><div class="backf"><span class="e">${r.e}</span><span class="r">${r.fr}</span><span class="ta">${r.ta}</span></div></div></div>
+        <div class="stamp ${S.elim.role === 'good' ? '' : 'good'}">${S.elim.role === 'good' ? bi('Oups, un civil !', 'அச்சச்சோ, நல்லவர்!') : S.elim.role === 'white' ? bi('Démasqué !', 'பிடிபட்டார்!') : bi('Bien joué !', 'சபாஷ்!')}</div></div></div></main>`;
+      if (!still){ const role = S.elim.role; setTimeout(() => { if (S.phase === 'elim') rain(role === 'good' ? ['😢','💧','😭'] : role === 'white' ? ['👻','🫥','🤍'] : ['🕵️','🔍','🎭'], 40) }, 3000) }
+    }
+    else if (S.phase === 'guess' || S.phase === 'guessres'){
+      sky('night'); MUSIC.set('night');
+      const p = byId(S.elim.id);
+      body = `<main><div class="big enter">👻 ${bi('Dernière chance pour Mister White !', 'மிஸ்டர் வைட்டுக்கு கடைசி வாய்ப்பு!')}</div>
+        <div class="spot">${avatar(p, S.phase === 'guess' ? 'now' : '')}${S.phase === 'guess' ? ring('clamp(140px,13vw,210px)') : ''}</div>
+        ${S.phase === 'guess' ? `<div class="big float" style="font-size:clamp(22px,2.2vw,36px)">${bi('Il choisit le mot des civils sur son téléphone…', 'நல்லவர்களின் சொல்லை போனில் தேர்ந்தெடுக்கிறார்…')}</div>`
+          : `${S.guess.w ? `<div class="words">${wordCard(S.guess.w, S.guess.ok ? '✅' : '❌')}</div>` : `<p class="dim">${bi('Pas de réponse', 'பதில் இல்லை')}</p>`}
+             <div class="stamp ${S.guess.ok ? 'good' : ''}" style="animation-delay:.3s">${S.guess.ok ? bi('Trouvé !', 'கண்டுபிடித்தார்!') : bi('Raté ! La partie continue', 'தவறு! விளையாட்டு தொடர்கிறது')}</div>`}</main>`;
+    }
+    else if (S.phase === 'end'){
+      sky('win'); MUSIC.set('win');
+      const t = S.winner === 'good' ? ['😇 Les civils ont gagné !', 'நல்லவர்கள் வெற்றி!'] : S.winner === 'white' ? ['👻 Mister White a gagné !', 'மிஸ்டர் வைட் வெற்றி!'] : ['🕵️ Les imposteurs ont gagné !', 'கள்ளர்கள் வெற்றி!'];
+      const who = role => S.players.filter(p => p.role === role).map(p => p.av).join(' ');
+      const ranked = S.players.slice().sort((a,b) => (b.score||0) - (a.score||0));
+      body = `<main><div class="big enter">${bi(t[0], t[1])}</div>
+        <div class="winners">${S.players.filter(p => p.won).map(p => avatar(p)).join('')}</div>
+        <div class="words">${wordCard(S.pair.civ, '😇 ' + who('good'))}${who('under') ? wordCard(S.pair.und, '🕵️ ' + who('under')) : ''}${who('white') ? `<div class="word enter"><span class="e">👻</span><span class="fr">Mister White</span><span class="ta">மிஸ்டர் வைட்</span><span class="who">${who('white')}</span></div>` : ''}</div>
+        <div class="allroles">${S.players.map((p,i) => `<span class="rr ${p.won ? 'w' : ''}" style="animation-delay:${.6+i*.12}s"><span class="av" style="--c:${p.color}">${p.av}</span>${esc(p.name)} ${ROLES[p.role] ? ROLES[p.role].e : ''}</span>`).join('')}</div>
+        <div class="board">${ranked.slice(0,8).map(p => `<div class="row ${p.won ? 'win' : ''}"><div class="av" style="--c:${p.color}">${p.av}</div>${esc(p.name)}<span class="pts">⭐ ${p.score||0} <span class="plus">${p.gain ? '+' + p.gain : ''}</span></span></div>`).join('')}</div>
+        <div class="btns"><button class="gold" data-a="again">🔁 ${bi('Rejouer', 'மீண்டும் விளையாடு')}</button><button class="ghost" data-a="settings">⚙️ ${bi('Changer les réglages', 'அமைப்புகளை மாற்று')}</button></div></main>`;
+    }
+    const tap = needTap && (!actx || actx.state !== 'running') ? `<button class="gold snd" data-a="sound">🔊 ${bi('Touchez pour activer le son', 'ஒலிக்கு தொடுங்கள்')}</button>` : '';
+    const intro = firstRender && !saved ? `<div class="intro"><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="masks">🎭</span>${logo()}<p class="sub" style="font-size:clamp(20px,2vw,32px);font-weight:700">${bi('Qui est l\'imposteur ?', 'யார் அந்த கள்ளன்?')}</p></div></div>` : '';
+    firstRender = false;
+    $app.innerHTML = `<div class="screen tv ${still ? 'still' : ''}">${head}${body}</div>${tap}${intro}${modal ? modal() : ''}`;
+    setTimer(S.end ? S.end - Date.now() : 0, S.total);
+    const vol = $app.querySelector('#vol'); if (vol) vol.oninput = () => { audio(); setVolume(+vol.value) };
+  }
+
+  /* Éditeur de mots personnalisés (stockés sur cet appareil) */
+  const customModal = () => `<div class="modal"><div class="panel">
+    <h2>✏️ ${bi('Mes mots', 'என் சொற்கள்')}</h2>
+    <p class="dim" style="margin:6px 0">${bi('Ajoutez deux mots proches. Le tamoul et la prononciation sont facultatifs. Ils sont gardés sur cet appareil.', 'இரண்டு நெருக்கமான சொற்களைச் சேர்க்கவும்.')}</p>
+    <form id="cwf"><div class="cw">
+      <input name="fa" placeholder="Mot 1 (français)" required maxlength="30"><input name="ta" placeholder="தமிழ் 1" maxlength="30"><input name="ra" placeholder="Prononciation 1" maxlength="30"><input name="ea" placeholder="Emoji 1" maxlength="8">
+      <input name="fb" placeholder="Mot 2 (français)" required maxlength="30"><input name="tb" placeholder="தமிழ் 2" maxlength="30"><input name="rb" placeholder="Prononciation 2" maxlength="30"><input name="eb" placeholder="Emoji 2" maxlength="8">
+    </div><label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" name="hard" style="width:auto"> ${bi('Paire difficile (mots très proches)', 'கடினமான ஜோடி')}</label>
+    <div class="btns" style="justify-content:flex-start"><button class="gold" type="submit">➕ ${bi('Ajouter', 'சேர்')}</button><button class="ghost" type="button" data-a="closecw">✖ ${bi('Fermer', 'மூடு')}</button></div></form>
+    <div class="cwlist">${custom.map((l,i) => { const p = parsePair(l); return `<div>${p.hard ? '🔥' : ''} ${p.a.e} ${esc(p.a.fr)} <span class="dim">${esc(p.a.ta)}</span> / ${p.b.e} ${esc(p.b.fr)} <span class="dim">${esc(p.b.ta)}</span><button class="ghost" data-a="delcw" data-v="${i}">🗑️</button></div>` }).join('') || `<p class="dim">${bi('Aucun mot pour l\'instant.', 'இன்னும் சொற்கள் இல்லை.')}</p>`}</div>
+  </div></div>`;
+  $app.addEventListener('submit', e => {
+    if (e.target.id !== 'cwf') return; e.preventDefault();
+    const f = new FormData(e.target), cl = s => String(f.get(s)||'').replace(/[|\/]/g,' ').trim();
+    if (!cl('fa') || !cl('fb')) return;
+    custom.push((f.get('hard') ? '!' : '') + `${cl('fa')}|${cl('ta')}|${cl('ra')}|${cl('ea') || '❓'} / ${cl('fb')}|${cl('tb')}|${cl('rb')}|${cl('eb') || '❓'}`);
+    store.set('kallan-custom', JSON.stringify(custom)); SFX.join(); push();
+  });
+  $app.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b || !$app.querySelector('.tv')) return;
+    audio();
+    const a = b.dataset.a;
+    if (a === 'voice'){ voiceOn = !voiceOn; store.set('kallan-voice', voiceOn ? '1' : '0'); if (!voiceOn) try { speechSynthesis.cancel() } catch(e){}; render(); return }
+    if (a === 'music'){ MUSIC.toggle(); render(); return }
+    if (a === 'sound'){ render(); return }
+    if (a === 'fs'){ const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}))).catch(() => {}); return }
+    if (a === 'rules'){ showRules(() => { lastKey = ''; render() }); return }
+    if (a === 'custom'){ modal = customModal; render(); return }
+    if (a === 'closecw'){ modal = null; render(); return }
+    if (a === 'delcw'){ custom.splice(+b.dataset.v, 1); store.set('kallan-custom', JSON.stringify(custom)); if (!custom.length) S.set.themes = S.set.themes.filter(x => x !== 'perso'); if (!S.set.themes.length) S.set.themes = ['maison']; push(); return }
+    act(null, {t:a, k:b.dataset.k, v: b.dataset.v, s:S.seq});
+  });
+  function openNet(){
+    makeHost(code, onRaw, onClose,
+      () => { netOk = true; netErr = ''; render() },
+      () => { netErr = 'Connexion perdue, nouvelle tentative…'; netOk = false; render() });
+  }
+  openNet(); render();
+  if (S.end && Date.now() >= S.end){ S.end = 0; setTimeout(onTimeout, 500) }
+  // Garde l'écran allumé (utile quand un téléphone diffuse la partie sur la télé)
+  const keepAwake = () => { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}) } catch(e){} };
+  keepAwake(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake() });
+  window.__kallanHost = () => S;     // pour les tests
+}
+
+/* Panneau de réglages (TV et téléphone du chef) */
+function configHTML(st, n, nCustom, tv){
+  const v = validity(st, n), themes = [...allThemes(nCustom ? [''] : []).map(t => ({id:t.id, e:t.e, fr:t.fr, ta:t.ta})), MIX];
+  const seg = (k, opts) => `<div class="seg">${opts.map(([val, label]) => `<button data-a="set" data-k="${k}" data-v="${val}" class="${String(st[k]) === String(val) ? 'on' : ''}">${label}</button>`).join('')}</div>`;
+  const tlabel = v => v < 60 || v % 60 ? v + ' s' : v/60 + ' min';
+  const step = k => `<div class="step"><span class="lab"><span class="e">${ROLES[k].e}</span>${bi(ROLES[k].fr, ROLES[k].ta)}</span><span class="ctl"><button data-a="set" data-k="${k}" data-v="-1" aria-label="moins">−</button><b>${v[k]}</b><button data-a="set" data-k="${k}" data-v="1" aria-label="plus">+</button></span></div>`;
+  const themesBlock = `<div class="panel cfg">
+      <h3>🎨 ${bi('Thèmes (un ou plusieurs)', 'தலைப்புகள்')}</h3>
+      <div class="themes">${themes.map(t => { const on = !st.surprise && st.themes.includes(t.id); return `<button class="theme ${on ? 'on' : ''}" data-a="set" data-k="theme" data-v="${t.id}">${on ? '<span class="chk">✔</span>' : ''}<span class="e">${t.e}</span>${esc(t.fr)}<span class="ta">${esc(t.ta)}</span></button>` }).join('')}
+        <button class="theme sur ${st.surprise ? 'on' : ''}" data-a="set" data-k="surprise" data-v="1"><span class="e">🎁</span>Surprise<span class="ta">ஆச்சரியம்</span></button></div>
+      ${tv ? `<button class="ghost" data-a="custom" style="align-self:flex-start;min-height:40px;font-size:16px">✏️ ${bi('Ajouter mes mots', 'என் சொற்களைச் சேர்')}</button>` : ''}
+      <h3>🎯 ${bi('Difficulté', 'கடினம்')}</h3>
+      ${seg('diff', Object.entries(DIFFS).map(([k,[fr,ta,e]]) => [k, `${e} ${bi(fr, ta)}`]))}
+      <p class="dim" style="font-size:14px">${st.diff === 'facile' ? bi('Mots très différents', 'மிகவும் வேறுபட்ட சொற்கள்') : st.diff === 'moyen' ? bi('Mots proches', 'நெருக்கமான சொற்கள்') : bi('Mots presque pareils', 'கிட்டத்தட்ட ஒரே சொற்கள்')}</p>
+    </div>`;
+  const rolesBlock = `<div class="panel cfg">
+      <h3>🎭 ${bi(`Rôles pour ${n} joueur${n > 1 ? 's' : ''}`, `${n} பேருக்கு பாத்திரங்கள்`)}</h3>
+      ${seg('auto', [[1, `🤖 ${bi('Auto', 'தானியங்கி')}`], [0, `✋ ${bi('Manuel', 'கைமுறை')}`]])}
+      <div class="steps">${step('under')}${step('white')}</div>
+      <div class="civ">😇 ${bi(`Civils : ${Math.max(0, v.good)}`, `நல்லவர்கள்: ${Math.max(0, v.good)}`)}</div>
+      ${v.ok ? `<div class="okmsg">✅ ${bi('Configuration valide', 'அமைப்பு சரி')}</div>` : `<div class="warn">⚠️ ${bi(v.fr, v.ta)}</div>`}
+      <h3>⏱️ ${bi('Chronomètres', 'நேரம்')}</h3>
+      <div class="timers">
+        <span class="lab">${bi('🎤 Indice', 'குறிப்பு')}</span>${seg('clue', TIMES.clue.map(x => [x, tlabel(x)]))}
+        <span class="lab">${bi('🗣️ Débat', 'விவாதம்')}</span>${seg('talk', TIMES.talk.map(x => [x, tlabel(x)]))}
+        <span class="lab">${bi('🗳️ Vote', 'வாக்கு')}</span>${seg('vote', TIMES.vote.map(x => [x, tlabel(x)]))}
+      </div>
+      <h3>🏆 ${bi('Victoire des imposteurs', 'கள்ளர்களின் வெற்றி')}</h3>
+      ${seg('win', [['parity', bi('À égalité avec les civils', 'நல்லவர்களுக்குச் சமமாக')], ['last', bi('Quand il reste 1 civil', '1 நல்லவர் மட்டும் மீதி')]])}
+      ${seg('wwin', [['solo', bi('👻 trouve le mot : il gagne seul', '👻 தனியாக வெற்றி')], ['team', bi('👻 trouve le mot : les imposteurs gagnent', '👻 கள்ளர்கள் அனைவரும் வெற்றி')]])}
+      <div class="btns" style="margin-top:6px;justify-content:flex-start"><button class="gold" data-a="start" ${v.ok ? '' : 'disabled'}>▶ ${bi('Lancer la partie', 'விளையாட்டைத் தொடங்கு')}</button>${tv ? `<button class="ghost" data-a="rules">📖 ${bi('Règles', 'விதிகள்')}</button>` : ''}</div>
+      ${tv ? `<p class="dim" style="font-size:14px">${bi('👑 Le premier joueur connecté peut aussi régler depuis son téléphone.', '👑 முதலில் சேர்ந்தவர் தன் போனிலிருந்தும் அமைக்கலாம்.')}</p>` : ''}
+    </div>`;
+  return tv ? `<div class="col">${themesBlock}</div><div class="col">${rolesBlock}</div>` : `${themesBlock}${rolesBlock}`;
+}
+
+/* ================================================================
+   ÉCRAN JOUEUR (téléphone)
+   ================================================================ */
+async function startPlayer(code){
+  code = code.toUpperCase();
+  PHONE = true; document.body.classList.add('phone');
+  const myId = store.get('kallan-id') || uid(); store.set('kallan-id', myId);
+  let name = store.get('kallan-name') || '', av = store.get('kallan-av') || '';
+  LANG = store.get('kallan-lang') || 'both';
+  let send = null, key = null, st = null, status = 'form', err = '', errTa = '', link = null, waitT, toastT, retryT;
+  let open = false, peek = false, sel = null, lastKey = '', lastPhase = '', lastSpoken = '';
+  const kp = await genKP(), myPub = await pubOf(kp);
+  let rchain = Promise.resolve(), wchain = Promise.resolve(), hostPubSeen = null, lastPn = 0;
+
+  function toast(t){
+    clearTimeout(toastT); document.querySelector('.toast')?.remove();
+    const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = t; document.body.append(d);
+    toastT = setTimeout(() => d.remove(), 2500);
+  }
+  const join = () => { if (send) send({t:'join', id:myId, name, av, pub:myPub}) };
+  function connect(){
+    if (link) link.end();
+    if (status !== 'lost') status = 'connecting';
+    key = null; render();
+    clearTimeout(waitT);
+    waitT = setTimeout(() => { if (!st || status === 'connecting'){ if (link) link.end(); link = null; status = 'error'; err = 'Aucune partie avec le code ' + code + '. Vérifiez le code sur la télé.'; errTa = 'இந்தக் குறியீட்டில் விளையாட்டு இல்லை. டிவியில் பாருங்கள்.'; render() } }, 10000);
+    link = makeClient(code, onRaw, s => { send = s; join() },
+      () => { if (status === 'in'){ status = 'lost'; render(); clearTimeout(retryT); retryT = setTimeout(connect, 2500) } });
+    store.set('kallan-code', code);
+  }
+  function onRaw(m){
+    if (!m) return;
+    if (m.t === 'hello'){ if (m.pub === hostPubSeen && key) return; hostPubSeen = m.pub; lastPn = 0; rchain = rchain.then(async () => { key = await deriveKey(kp, m.pub) }); return }
+    if (m.t === 'who'){ join(); return }
+    if (m.x){ rchain = rchain.then(async () => { if (!key) return; try { onMsg(await unseal(key, m.x)) } catch(e){} }); return }
+    if (!kp) onMsg(m);               // appareil sans chiffrement disponible
+  }
+  function onMsg(m){
+    if (m.t === 'refused'){ if (link) link.end(); link = null; status = 'error'; err = m.why; errTa = m.ta || ''; render(); return }
+    if (m.t !== 'state') return;
+    if (m.pn <= lastPn) return;          // doublon (deux relais) ou message en retard
+    lastPn = m.pn;
+    clearTimeout(retryT);
+    const prev = st; st = m; status = 'in';
+    if (!prev || prev.phase !== m.phase){
+      if (m.phase === 'reveal'){ open = false; sel = null }
+      if (m.phase === 'vote') sel = null;
+      if (m.phase === 'clues' || m.phase === 'vote') buzz([80]);
+    }
+    if (prev && prev.seq !== m.seq) sel = m.phase === 'vote' && prev.phase === 'vote' ? null : sel;
+    if (m.phase === 'clues' && m.order[m.turn] === m.me && (!prev || prev.turn !== m.turn || prev.phase !== 'clues')) buzz([200,80,200]);
+    if (m.phase === 'elim' && m.elim && m.elim.id === m.me && (!prev || prev.phase !== 'elim')) buzz([400]);
+    render();
+  }
+  const buzz = p => { try { navigator.vibrate && navigator.vibrate(p) } catch(e){} };
+  const tell = (t, extra={}) => {
+    if (!send) return;
+    const msg = {t, s:st && st.seq, ...extra};
+    wchain = wchain.then(async () => send(key ? await seal(key, msg) : msg)).catch(() => {});
+  };
+  /* Consigne vocale : automatique en mode « tamoul à l'oreille », sinon avec le bouton 🔊 */
+  function instr(id, auto){
+    const ph = PHRASES[id]; if (!ph) return;
+    if (auto){ if (LANG !== 'tav' || lastSpoken === id + (st && st.seq)) return; lastSpoken = id + (st && st.seq) }
+    if (LANG === 'fr') speakParts([[ph[0], 'fr']], true); else sayTa(ph[1]);
+  }
+  const listenBtn = id => `<button class="ghost" data-listen="${id}" style="min-height:44px;font-size:17px">🔊 ${bi('Écouter la consigne', 'அறிவுரையைக் கேள்')}</button>`;
+
+  function myWordCard(){
+    const w = st.word;
+    const back = st.white
+      ? `<span class="lbl">${bi('Tu es', 'நீ தான்')}</span><span class="e">👻</span><span class="fr">Mister White</span><span class="ta">மிஸ்டர் வைட்</span><span class="ro">${bi('Tu n\'as pas de mot : écoute et devine le mot des autres !', 'உனக்கு சொல் இல்லை: கேட்டு மற்றவர்களின் சொல்லைக் கண்டுபிடி!')}</span>
+         <span class="say"><button class="big" data-listen="white">🔊 ${bi('Écouter (tout bas)', 'மெதுவாகக் கேள்')}</button></span>`
+      : `<span class="lbl">${bi('Ton mot', 'உன் சொல்')}</span><span class="e">${w.e}</span><span class="fr">${esc(w.fr)}</span><span class="ta">${esc(w.ta)}</span><span class="ro">« ${esc(w.ro)} »</span>
+         <span class="say"><button class="big" data-say="ta">🔊 ${bi('Écouter', 'கேள்')}</button><button data-say="fr">🔈 FR</button></span>`;
+    return `<div class="flipcard ${open ? 'open' : ''} ${st.white ? 'white-card' : ''}" role="button" tabindex="0" id="fc"><div class="in">
+      <div class="f"><span class="e">🤫</span><span class="t">${bi('Touche pour voir ton mot', 'உன் சொல்லைப் பார்க்க தொடு')}</span><span class="t" style="font-size:18px">${bi('Cache ton écran !', 'திரையை மறை!')}</span></div>
+      <div class="b">${back}</div></div></div>`;
+  }
+  const langPicker = () => `<div class="langs">${[['both','🇫🇷 + தமிழ்','Les deux'],['fr','🇫🇷 Français','Écrit'],['ta','தமிழ்','படிக்க'],['tav','🔊 தமிழ்','கேட்க (à l\'oreille)']].map(([k,l,s]) => `<button data-lang="${k}" class="${LANG === k ? 'on' : ''}">${l}<small>${s}</small></button>`).join('')}</div>`;
+
+  function render(){
+    if (status === 'form' || status === 'error'){
+      sky('lobby');
+      $app.innerHTML = `<div class="screen ph"><div class="top">${logo()}<button class="ghost" data-listen="join" style="min-height:40px;padding:4px 12px">🔊</button></div><main>
+        ${status === 'error' ? `<p class="err">${bi(esc(err), esc(errTa))}</p>` : ''}
+        <div class="big" style="font-size:24px">🌐 ${bi('Ma langue', 'என் மொழி')}</div>
+        ${langPicker()}
+        <div class="big" style="font-size:24px">${bi('Choisis ton animal', 'உன் விலங்கைத் தேர்ந்தெடு')}</div>
+        <div class="avpick">${AVATARS.map(a => `<button type="button" data-av="${a.e}" class="${av === a.e ? 'on' : ''}" aria-label="${a.fr}">${a.e}</button>`).join('')}</div>
+        <input class="name" id="n" maxlength="14" placeholder="Prénom (facultatif) · பெயர்" value="${esc(name)}" autocomplete="off">
+        <div class="act"><button class="gold" id="go" ${av ? '' : 'disabled'}>▶ ${bi('Jouer', 'விளையாடு')}</button></div>
+        <p class="hint">${bi('Partie', 'விளையாட்டு')} <b>${esc(code)}</b></p></main></div>`;
+      bindCommon();
+      $app.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { unlockPlayer(); av = b.dataset.av; store.set('kallan-av', av); SFX.click(); name = $app.querySelector('#n').value; render() });
+      $app.querySelector('#go').onclick = () => {
+        unlockPlayer(); audio();
+        name = $app.querySelector('#n').value.trim().slice(0,14); store.set('kallan-name', name);
+        if (!av) return; connect();
+      };
+      return;
+    }
+    if (status === 'connecting'){
+      $app.innerHTML = `<div class="screen ph"><main><div class="big float">${av || '⏳'}</div><p class="hint">${bi('Connexion à la partie…', 'இணைக்கிறது…')}</p></main></div>`; return;
+    }
+    if (status === 'lost' && !st){
+      $app.innerHTML = `<div class="screen ph"><main><div class="big">📡 ${bi('Reconnexion…', 'மீண்டும் இணைக்கிறது…')}</div><div class="act"><button class="gold" id="re">🔁 ${bi('Réessayer', 'மீண்டும் முயற்சி')}</button></div></main></div>`;
+      $app.querySelector('#re').onclick = connect; return;
+    }
+    const me = st.players.find(p => p.id === st.me) || {};
+    const isChef = st.chef === st.me, ph = st.phase;
+    const key_ = ph + '|' + st.seq;
+    const still = key_ === lastKey; lastKey = key_;
+    const byId = id => st.players.find(p => p.id === id);
+    const top = `<div class="top">${logo(true)}<div class="topbtns"><button data-a="lang" title="Langue">🌐</button><div class="me">${isChef ? '👑' : ''}<span>${esc(me.name||'')}</span><div class="av" style="--c:${me.color}">${me.av||''}</div></div></div></div>`;
+    const peekBtn = st.word || st.white ? `<button class="ghost" id="pk">👁️ ${bi('Revoir mon mot', 'என் சொல்லை மீண்டும் பார்')}</button>` : '';
+    const chefBtn = (fr, ta, a='next', cls='ghost') => isChef ? `<button class="${cls}" data-a="${a}">${bi(fr, ta)}</button>` : '';
+    let body = '', auto = null;
+
+    if (ph === 'lobby'){
+      sky('lobby');
+      if (isChef){
+        body = `<div class="big enter">👑 ${bi('Tu es le chef de partie', 'நீ தான் தலைவர்')}</div>
+          <div style="width:100%;display:flex;flex-direction:column;gap:12px">${configHTML(st.set, st.n, st.custom, false)}</div>`;
+      } else {
+        const ch = byId(st.chef);
+        body = `<div class="av float enter" style="--s:140px;--c:${me.color}">${me.av}</div>
+          <div class="big">✅ ${bi('Tu es dans la partie !', 'நீ சேர்ந்துவிட்டாய்!')}</div>
+          <p class="hint">${bi(`Regarde la télé. ${ch ? esc(ch.name) + ' 👑' : 'Le chef'} va lancer la partie.`, `டிவியைப் பாருங்கள். ${ch ? esc(ch.name) + ' 👑' : 'தலைவர்'} விளையாட்டைத் தொடங்குவார்.`)}</p>${listenBtn('wait')}`;
+        auto = 'wait';
+      }
+    }
+    else if (ph === 'reveal'){
+      sky('night');
+      body = `${myWordCard()}
+        <div class="act">${me.seen ? `<p class="hint">✅ ${bi('Attends les autres…', 'மற்றவர்களுக்காக காத்திரு…')}</p>`
+          : `<button class="gold" data-a="seen" ${open ? '' : 'disabled'}>👍 ${bi('J\'ai compris', 'புரிந்தது')}</button>`}
+          ${!open ? listenBtn('reveal') : ''}${chefBtn('⏭ Tout le monde a vu', 'எல்லோரும் பார்த்தார்கள்')}</div>`;
+      auto = 'reveal';
+    }
+    else if (!me.alive && ph !== 'end' && !(ph === 'elim' && st.elim && st.elim.id === st.me) && !((ph === 'guess' || ph === 'guessres') && st.elim.id === st.me)){
+      sky('night');
+      body = `<div class="av enter" style="--s:120px;--c:${me.color};filter:grayscale(1)">${me.av}</div>
+        <div class="big">👻 ${bi('Tu es éliminé', 'நீ வெளியே')}</div>
+        <p class="hint">${bi('Tu peux regarder, mais tu ne parles plus et tu ne votes plus. Chut !', 'நீ பார்க்கலாம், ஆனால் பேசவோ வாக்களிக்கவோ முடியாது. உஷ்!')}</p>
+        ${me.role ? `<div class="chip">${ROLES[me.role].e} ${bi(ROLES[me.role].fr, ROLES[me.role].ta)}</div>` : ''}
+        <div class="act">${listenBtn('dead')}${chefBtn('⏭ Suivant', 'அடுத்து')}</div>`;
+      auto = 'dead';
+    }
+    else if (ph === 'clues'){
+      sky('day');
+      const cur = byId(st.order[st.turn]), mine = cur && cur.id === st.me;
+      body = mine
+        ? `<div class="av enter" style="--s:130px;--c:${me.color};animation:talk .8s infinite">${me.av}</div>
+           <div class="big">🎤 ${bi('À toi !', 'உன் முறை!')}</div>
+           <p class="hint">${bi('Dis un indice à voix haute sur ton mot, sans le dire.', 'உன் சொல்லைச் சொல்லாமல், ஒரு குறிப்பை சத்தமாகச் சொல்.')}</p>
+           ${bar()}<div class="act"><button class="gold" data-a="done">✅ ${bi('J\'ai fini', 'முடிந்தது')}</button>${peekBtn}</div>`
+        : `<div class="av enter" style="--s:110px;--c:${cur ? cur.color : '#fff'}">${cur ? cur.av : ''}</div>
+           <div class="big">👂 ${bi(`Écoute ${esc(cur ? cur.name : '')}`, `${esc(cur ? cur.name : '')} சொல்வதைக் கேள்`)}</div>
+           ${bar()}<div class="act">${peekBtn}${chefBtn('⏭ Passer ce joueur', 'இவரைத் தவிர்')}</div>`;
+      if (mine) auto = 'myturn';
+    }
+    else if (ph === 'talk'){
+      sky('day');
+      body = `<div class="big enter">🗣️ ${bi('Discutez !', 'விவாதியுங்கள்!')}</div>
+        <p class="hint">${bi('Qui a un mot différent ? Accusez, défendez-vous !', 'யாருக்கு வேறு சொல்? குற்றம் சாட்டுங்கள், உங்களைக் காப்பாற்றுங்கள்!')}</p>
+        ${ring('150px', 'heart')}
+        <div class="act">${peekBtn}${isChef ? `<button class="ghost" data-a="more">➕ 30 s</button><button class="gold" data-a="next">🗳️ ${bi('Voter maintenant', 'இப்போதே வாக்களி')}</button>` : ''}</div>`;
+      auto = 'talk';
+    }
+    else if (ph === 'vote'){
+      sky('dusk');
+      const cands = st.cands.filter(id => id !== st.me).map(byId);
+      body = st.myVote
+        ? `<div class="big enter">🗳️ ${bi('A voté !', 'வாக்களித்தாய்!')}</div>
+           <div class="av enter" style="--s:110px;--c:${byId(st.myVote).color}">${byId(st.myVote).av}</div>
+           <p class="hint">${bi('Attends les autres…', 'மற்றவர்களுக்காக காத்திரு…')}</p>${bar()}${chefBtn('⏭ Dépouiller', 'எண்ணு')}`
+        : `<div class="big enter">🗳️ ${st.tie ? bi('Égalité ! Revote', 'சமநிலை! மீண்டும் வாக்களி') : bi('Qui est l\'imposteur ?', 'யார் அந்த கள்ளன்?')}</div>${bar()}
+           <div class="vgrid">${cands.map(p => `<button data-sel="${p.id}" class="${sel === p.id ? 'on' : ''}"><div class="av" style="--c:${p.color}">${p.av}</div>${esc(p.name)}</button>`).join('')}</div>
+           <div class="act"><button class="gold" data-a="vote" ${sel ? '' : 'disabled'}>✅ ${bi('Valider mon vote', 'என் வாக்கை உறுதி செய்')}</button>${listenBtn('vote')}</div>`;
+      if (!st.myVote) auto = 'vote';
+    }
+    else if (ph === 'elim'){
+      sky('dusk');
+      const p = byId(st.elim.id), r = ROLES[st.elim.role], mine = p.id === st.me;
+      body = `<div class="big enter">${mine ? '😱 ' + bi('Tu es éliminé !', 'நீ வெளியே!') : bi(`${esc(p.name)} est éliminé`, `${esc(p.name)} வெளியே!`)}</div>
+        <div class="reveal"><div class="rcard" style="width:200px"><div class="front">${p.av}</div><div class="backf"><span class="e">${r.e}</span><span class="r" style="font-size:26px">${r.fr}</span><span class="ta" style="font-size:18px">${r.ta}</span></div></div></div>
+        <div class="act">${chefBtn('⏭ Continuer', 'தொடர்')}</div>`;
+    }
+    else if (ph === 'guess' || ph === 'guessres'){
+      sky('night');
+      const mine = st.elim.id === st.me;
+      if (mine && ph === 'guess' && st.opts){
+        body = `<div class="big enter">👻 ${bi('Dernière chance !', 'கடைசி வாய்ப்பு!')}</div>
+          <p class="hint">${bi('Touche le mot des civils. Si tu trouves, tu gagnes !', 'நல்லவர்களின் சொல்லைத் தொடு. சரியென்றால் நீ வெற்றி!')}</p>${bar()}
+          <div class="guessopts" style="grid-template-columns:repeat(2,1fr);width:100%">${st.opts.map((w,i) => `<button class="gopt" data-g="${i}"><span class="e">${w.e}</span>${esc(w.fr)}<span class="ta">${esc(w.ta)}</span></button>`).join('')}</div>${listenBtn('guess')}`;
+        auto = 'guess';
+      } else if (ph === 'guess'){
+        body = `<div class="big enter float">👻 ${bi('Mister White cherche le mot…', 'மிஸ்டர் வைட் சொல்லைத் தேடுகிறார்…')}</div>${bar()}`;
+      } else {
+        body = `<div class="big enter">${st.guess.ok ? '🎯 ' + bi('Trouvé !', 'கண்டுபிடித்தார்!') : '❌ ' + bi('Raté !', 'தவறு!')}</div>
+          ${st.guess.w ? wordCard(st.guess.w) : `<p class="hint">${bi('Pas de réponse', 'பதில் இல்லை')}</p>`}<div class="act">${chefBtn('⏭ Continuer', 'தொடர்')}</div>`;
+      }
+    }
+    else if (ph === 'end'){
+      sky('win');
+      const won = me.won;
+      const t = st.winner === 'good' ? ['Les civils gagnent !', 'நல்லவர்கள் வெற்றி!'] : st.winner === 'white' ? ['Mister White gagne !', 'மிஸ்டர் வைட் வெற்றி!'] : ['Les imposteurs gagnent !', 'கள்ளர்கள் வெற்றி!'];
+      body = `<div class="big enter" style="font-size:54px">${won ? '🏆' : '😅'}</div>
+        <div class="big">${won ? bi('Gagné !', 'வெற்றி!') : bi('Perdu !', 'தோல்வி!')}</div>
+        <p class="hint">${bi(t[0], t[1])}</p>
+        ${me.role ? `<div class="chip" style="font-size:20px">${ROLES[me.role].e} ${bi(ROLES[me.role].fr, ROLES[me.role].ta)}</div>` : ''}
+        <div class="words">${wordCard(st.pair.civ, '😇')}${st.players.some(p => p.role === 'under') ? wordCard(st.pair.und, '🕵️') : ''}</div>
+        <div class="chip" style="font-size:22px">⭐ ${me.score} ${me.gain ? `(+${me.gain})` : ''}</div>
+        <div class="act">${isChef ? `<button class="gold" data-a="again">🔁 ${bi('Rejouer', 'மீண்டும் விளையாடு')}</button><button class="ghost" data-a="settings">⚙️ ${bi('Changer les réglages', 'அமைப்புகளை மாற்று')}</button>` : `<p class="hint">${bi('Le chef 👑 peut relancer une partie.', 'தலைவர் 👑 மீண்டும் தொடங்கலாம்.')}</p>`}</div>`;
+      if (lastPhase !== 'end'){ setTimeout(confetti, 200); auto = won ? 'win' : 'lose' }
+    }
+    lastPhase = ph;
+    const banner = status === 'lost' ? `<div class="banner">📡 ${bi('Reconnexion en cours…', 'மீண்டும் இணைக்கிறது…')}</div>` : '';
+    $app.innerHTML = `${banner}<div class="screen ph ${still ? 'still' : ''}">${top}<main>${body}</main><p class="lock center">🔒 ${bi('Connexion chiffrée', 'பாதுகாப்பான இணைப்பு')}</p></div>${peek ? `<div class="peek" id="pkx">${myWordCard().replace('flipcard ', 'flipcard open ')}</div>` : ''}${modalLang ? `<div class="modal"><div class="panel" style="display:flex;flex-direction:column;gap:12px;align-items:center">${langPicker()}<button class="gold" data-a="closelang">👍 OK</button></div></div>` : ''}`;
+    setTimer(st.left > 0 ? st.left : 0, st.total);
+    st.left = TIMER.end ? TIMER.end - Date.now() : 0;   // évite de repartir de zéro au prochain affichage
+    onSecond = s => { if (s <= 5 && s > 0 && ((ph === 'clues' && st.order[st.turn] === st.me) || (ph === 'vote' && !st.myVote))) buzz([30]) };
+    if (auto && !still) instr(auto, true);
+
+    const fc = $app.querySelector('#fc');
+    if (fc) fc.onclick = e => { if (e.target.closest('[data-say],[data-listen]')) return; open = !open; SFX.click(); if (open && st.white) buzz([100,60,100,60,300]); render() };
+    $app.querySelectorAll('[data-say]').forEach(b => b.onclick = e => { e.stopPropagation(); const w = st.word; if (!w) return; if (b.dataset.say === 'ta') sayTa(w.ta); else speakParts([[w.fr, 'fr']], true) });
+    const pk = $app.querySelector('#pk'); if (pk) pk.onclick = () => { peek = true; render() };
+    const pkx = $app.querySelector('#pkx'); if (pkx) pkx.onclick = e => { if (e.target.closest('[data-say],[data-listen]')) return; peek = false; render() };
+    $app.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { sel = b.dataset.sel; SFX.click(); render() });
+    $app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { tell('guess', {i:+b.dataset.g}) });
+    bindCommon();
+    $app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      const a = b.dataset.a;
+      if (a === 'lang'){ modalLang = true; render(); return }
+      if (a === 'closelang'){ modalLang = false; render(); return }
+      if (a === 'set') tell('set', {k:b.dataset.k, v:b.dataset.v});
+      else if (a === 'vote'){ if (sel){ tell('vote', {id:sel}); SFX.ballot(); buzz([60]) } }
+      else tell(a);
+    });
+  }
+  let modalLang = false;
+  function bindCommon(){
+    $app.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { LANG = b.dataset.lang; store.set('kallan-lang', LANG); SFX.click(); unlockPlayer(); render() });
+    $app.querySelectorAll('[data-listen]').forEach(b => b.onclick = e => { e.stopPropagation(); unlockPlayer(); instr(b.dataset.listen, false) });
+  }
+  // Reconnexion automatique si ce téléphone était déjà dans cette partie
+  if (av && store.get('kallan-code') === code) connect(); else render();
+}
+
+/* ================================================================
+   ACCUEIL + RÈGLES
+   ================================================================ */
+function showRules(backFn){
+  sky('lobby');
+  const li = (fr, ta) => `<li>${fr}<span class="ta">${ta}</span></li>`;
+  $app.innerHTML = `<div class="screen home">${logo()}<div class="panel rules"><h2 style="margin-bottom:6px">${bi('Les règles', 'விதிகள்')}</h2><ol>
+    ${li('Chacun reçoit un mot secret sur son téléphone : image, français, tamoul, prononciation et 🔊 pour l\'écouter.', 'ஒவ்வொருவருக்கும் போனில் ஒரு ரகசிய சொல்: படம், பிரெஞ்சு, தமிழ், உச்சரிப்பு, 🔊 கேட்க.')}
+    ${li('😇 Les civils ont tous le même mot. 🕵️ L\'Undercover a un mot proche, mais il ne le sait pas ! 👻 Mister White n\'a aucun mot.', '😇 நல்லவர்களுக்கு ஒரே சொல். 🕵️ அண்டர்கவருக்கு கொஞ்சம் வேறு சொல், ஆனால் அவருக்கே தெரியாது! 👻 மிஸ்டர் வைட்டுக்கு சொல் இல்லை.')}
+    ${li('☀️ Chacun son tour, dites un indice sur votre mot à voix haute, en tamoul ou en français, sans dire le mot.', '☀️ ஒவ்வொருவராக, சொல்லைச் சொல்லாமல், தமிழிலோ பிரெஞ்சிலோ ஒரு குறிப்பு சொல்லுங்கள்.')}
+    ${li('🗣️ Discutez, puis 🗳️ votez en secret sur le téléphone pour éliminer un suspect.', '🗣️ விவாதியுங்கள், பிறகு 🗳️ போனில் ரகசியமாக வாக்களியுங்கள்.')}
+    ${li('👻 Mister White éliminé ? Il peut encore gagner s\'il trouve le mot des civils !', '👻 மிஸ்டர் வைட் வெளியேறினால், நல்லவர்களின் சொல்லைக் கண்டுபிடித்தால் அவர் வெற்றி!')}
+    ${li('🏆 Les civils gagnent quand tous les imposteurs sont éliminés. Les imposteurs gagnent s\'ils sont aussi nombreux que les civils (réglable).', '🏆 எல்லா கள்ளர்களும் வெளியேறினால் நல்லவர்கள் வெற்றி. கள்ளர்கள் நல்லவர்களுக்குச் சமமானால் கள்ளர்கள் வெற்றி.')}
+    </ol></div><button class="gold" id="b">👍 ${bi('Compris', 'புரிந்தது')}</button></div>`;
+  $app.querySelector('#b').onclick = backFn;
+}
+function home(){
+  sky('lobby');
+  const saved = store.json('kallan-host', null), resumable = saved && Date.now() - saved.t < 6*3600e3 && saved.S && saved.S.phase !== 'lobby';
+  $app.innerHTML = `<div class="screen home">
+    <h1 class="enter">${logo()}</h1>
+    <p class="sub">${bi('Qui est l\'imposteur ?', 'யார் அந்த கள்ளன்?')}</p>
+    <div class="roles"><span class="chip">😇 ${bi('Civils', 'நல்லவர்கள்')}</span><span class="chip">🕵️ Undercover</span><span class="chip">👻 Mister White</span></div>
+    ${resumable ? `<button class="teal" id="resume">📺 ${bi(`Revenir à l'écran TV (partie ${esc(saved.code)})`, `டிவி திரைக்குத் திரும்பு (${esc(saved.code)})`)}</button>` : ''}
+    <button class="gold" id="tv">📺 ${bi('Créer une partie sur la télé', 'டிவியில் விளையாட்டை உருவாக்கு')}</button>
+    <p class="dim" style="max-width:520px;font-size:16px">${bi('À ouvrir sur l\'ordinateur ou le téléphone qui est partagé sur la télé. Cet appareil sert d\'écran : les joueurs jouent avec leur propre téléphone.', 'டிவியில் பகிரப்படும் கணினி அல்லது போனில் திறக்கவும். விளையாடுபவர்கள் தங்கள் சொந்த போனைப் பயன்படுத்துவார்கள்.')}</p>
+    <form id="j" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:460px">
+      <input id="c" maxlength="4" placeholder="Code · குறியீடு" autocomplete="off" autocapitalize="characters" style="flex:1 1 180px;text-transform:uppercase">
+      <button class="teal" type="submit">📱 ${bi('Rejoindre', 'சேர்')}</button>
+    </form>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="r">📖 ${bi('Les règles', 'விதிகள்')}</button><a class="ghost" href="mots.html" style="color:#fff;text-decoration:none;padding:12px 20px;border-radius:99px;background:rgba(255,255,255,.14);font-weight:700">🔤 ${bi('Tous les mots', 'எல்லா சொற்களும்')}</a></div>
+  </div>`;
+  $app.querySelector('#tv').onclick = () => { audio(); startHost() };
+  const rs = $app.querySelector('#resume'); if (rs) rs.onclick = () => { audio(); startHost(saved.code) };
+  $app.querySelector('#r').onclick = () => showRules(home);
+  $app.querySelector('#j').onsubmit = e => {
+    e.preventDefault(); const c = $app.querySelector('#c').value.trim().toUpperCase();
+    if (c.length !== 4) return;
+    history.replaceState(null, '', '?p=' + c + (LOCAL ? '&local' : '')); startPlayer(c);
+  };
+}
+
+if (!LOCAL && typeof mqtt === 'undefined'){
+  $app.innerHTML = `<div class="screen home">${logo()}<p>${bi('La bibliothèque réseau n\'a pas pu se charger. Vérifiez Internet puis rechargez.', 'இணையத்தைச் சரிபார்த்து மீண்டும் ஏற்றுங்கள்.')}</p></div>`;
+} else if (!BASE_THEMES.length){
+  $app.innerHTML = `<div class="screen home">${logo()}<p>Fichier des mots introuvable (words.js).</p></div>`;
+} else if (params.get('p')) startPlayer(params.get('p'));
+else if (params.get('tv')) startHost(params.get('tv').toUpperCase());
+else home();
+}

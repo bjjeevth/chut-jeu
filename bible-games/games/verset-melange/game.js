@@ -8,7 +8,8 @@
    qui ont un texte tamoul (texte et droits à vérifier).
    ===================================================================== */
 (function(){
-const BFG = window.BFG, esc = BFG.esc, VS = () => window.BFG_VERSETS || [];
+const BFG = window.BFG, esc = BFG.esc, VS = () => window.BFG_VERSETS || [], LIB = () => window.BFGC || null;
+const CATS = () => window.BFG_VERSET_CATS || {};
 const MAXTRY = 3;
 function chunks(text, size){
   const w = text.split(/\s+/).filter(Boolean);
@@ -19,6 +20,7 @@ function chunks(text, size){
 }
 function intro(ctx){
   const G = ctx.G, v = G.list[G.i];
+  if (LIB() && v.id){ const set = ctx.set; LIB().seen('verset-melange' + (set.level === 'mix' ? '' : ':' + set.level) + (set.cat && set.cat !== 'all' ? ':' + set.cat : ''), v.id) }
   G.v = v; G.parts = {fr:chunks(v.fr, ctx.set.size)}; if (v.ta) G.parts.ta = chunks(v.ta, ctx.set.size);
   G.shuf = {}; G.st = {}; G.first = null; G.sub = 'intro'; G.key = 'v' + G.i + 'intro'; G.ticking = false; G.closing = false; G.mood = 'quiz';
   ctx.resetGains(); ctx.timer(3); ctx.sfx('round'); ctx.push();
@@ -41,6 +43,7 @@ const allDone = ctx => { const on = ctx.online(); return on.length > 0 && on.eve
 BFG.registerGame({
   id:'verset-melange',
   settings:[
+    {k:'cat', label:'Thème', get opts(){ return [{v:'all', l:'Tous les versets'}, ...Object.entries(CATS()).map(([v, l]) => ({v, l}))] }},
     {k:'level', label:'Longueur des versets', opts:[{v:'mix', l:'Progressive'}, {v:1, l:'Courts (enfants)'}, {v:2, l:'Moyens'}, {v:3, l:'Longs (adultes)'}]},
     {k:'size', label:'Morceaux', opts:[{v:'gros', l:'Gros morceaux (facile)'}, {v:'moyen', l:'Moyens'}, {v:'mots', l:'Mot par mot (difficile)'}]},
     {k:'count', label:'Nombre de versets', opts:[3, 5, 8, 10].map(v => ({v, l:String(v)}))},
@@ -48,10 +51,13 @@ BFG.registerGame({
     {k:'base', label:'Points par verset', opts:[50, 100, 200].map(v => ({v, l:String(v)}))},
     {k:'auto', label:'Enchaînement', opts:[{v:'on', l:'Automatique'}, {v:'off', l:'Bouton Suivant'}]}
   ],
-  defaults:{level:'mix', size:'moyen', count:5, time:60, base:100, auto:'on'},
+  defaults:{cat:'all', level:'mix', size:'moyen', count:5, time:60, base:100, auto:'on'},
   start(ctx){
-    const set = ctx.set; let pool = VS().filter(v => set.level === 'mix' || v.l === +set.level);
-    if (pool.length < set.count) pool = pool.concat(BFG.shuffle(VS().filter(v => !pool.includes(v))));
+    const set = ctx.set;
+    let all = VS().filter(v => !set.cat || set.cat === 'all' || v.cat === set.cat); if (all.length < set.count) all = VS();
+    let pool = all.filter(v => set.level === 'mix' || v.l === +set.level);
+    if (pool.length < set.count) pool = pool.concat(BFG.shuffle(all.filter(v => !pool.includes(v))));
+    else if (LIB()) pool = LIB().fresh('verset-melange' + (set.level === 'mix' ? '' : ':' + set.level) + (set.cat && set.cat !== 'all' ? ':' + set.cat : ''), pool, +set.count);
     let list = BFG.shuffle(pool).slice(0, +set.count); if (set.level === 'mix') list.sort((a, b) => a.l - b.l);
     ctx.G = {list, i:0}; intro(ctx);
   },
@@ -85,7 +91,7 @@ BFG.registerGame({
   },
   tv(ctx){
     const G = ctx.G, v = G.v, M = ctx.mode, players = ctx.players();
-    const head = `<div class="row center"><span class="chip">📜 Verset ${G.i + 1} / ${G.list.length}</span><span class="chip">📖 ${esc(v.ref.fr)}${M === 'mix' && v.ref.ta ? ' · ' + esc(v.ref.ta) : ''}</span>${M === 'mix' && v.ta ? '<span class="chip warn">⚠️ texte tamoul et droits à vérifier</span>' : ''}</div>`;
+    const head = `<div class="row center"><span class="chip">📜 Verset ${G.i + 1} / ${G.list.length}</span><span class="chip">📖 ${esc(v.ref.fr)}${M === 'mix' && v.ref.ta ? ' · ' + esc(v.ref.ta) : ''}</span>${M === 'mix' && v.ta && !(LIB() && LIB().status(v) === 'ok') ? '<span class="chip warn">⚠️ texte tamoul et droits à vérifier</span>' : ''}</div>`;
     if (G.sub === 'intro') return `${head}<div class="big enter" style="font-size:clamp(60px,9vw,150px)">📜🧩</div><div class="big">Verset ${G.i + 1}</div><p class="rules">Sur votre téléphone, remettez les morceaux dans l'ordre puis validez. 3 essais.</p>${BFG.ring('clamp(80px,9vw,140px)')}`;
     const blanks = G.parts.fr.map(w => `<span class="blank">${'＿'.repeat(Math.min(6, Math.max(2, Math.round(w.length / 3))))}</span>`).join(' ');
     if (G.sub === 'ask') return `${head}<div class="qbox verse">${blanks}</div>

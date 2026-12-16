@@ -3,10 +3,10 @@
    4 indices apparaissent un par un, du plus difficile au plus facile.
    Répondre au 1er indice = 100 % des points, 2e = 75 %, 3e = 50 %, 4e = 30 %
    (+ bonus de rapidité). Portrait du personnage à la révélation.
-   Moteur commun : shared/rounds.js. Contenu : content/personnages.js.
+   Moteur commun : shared/rounds.js. Contenu : content/personnages*.js.
    ===================================================================== */
 (function(){
-const BFG = window.BFG, esc = BFG.esc, PS = () => window.BFG_PERSONNAGES || [];
+const BFG = window.BFG, esc = BFG.esc, PS = () => window.BFG_PERSONNAGES || [], LIB = () => window.BFGC || null;
 const MULT = [1, .75, .5, .3];
 BFG.makeRoundGame({
   id:'qui-suis-je', icon:'🕵️', unit:'Personnage', kind:'opts',
@@ -14,12 +14,13 @@ BFG.makeRoundGame({
   settings:[{k:'testament', label:'Personnages', opts:[{v:'all', l:'Toute la Bible'}, {v:'AT', l:'Ancien Testament'}, {v:'NT', l:'Nouveau Testament'}]}],
   defaults:{testament:'all', time:40, count:10},
   times:[30,40,60],
-  items: set => PS().filter(x => set.testament === 'all' || x.t === set.testament).map(x => ({...x, level:x.l})),
-  prepare(src){
+  items: set => { const all = PS().filter(x => set.testament === 'all' || x.t === set.testament).map(x => ({...x, level:x.l})); return LIB() ? LIB().pool('qui-suis-je', all, set) : all },
+  prepare(src, set){
+    if (LIB()) LIB().played('qui-suis-je', set, src.id);
     const others = BFG.shuffle(PS().filter(x => x.id !== src.id && x.t === src.t)).slice(0, 3);
     const list = BFG.shuffle([src, ...others]);
-    return {src, level:src.l, clues:src.c, portrait:src.e, opts:list.map(x => x.n), correct:list.indexOf(src),
-      expl:{fr:'Je suis ' + src.n.fr + '.', ta:'நான் ' + src.n.ta + '.'}, ref:src.ref};
+    return {src, level:src.l, clues:src.c, portrait:src.e, opts:list.map(x => x.n), correct:list.findIndex(x => x.id === src.id),
+      expl:{fr:'Je suis ' + src.n.fr + '.', ta:'நான் ' + src.n.ta + '.'}, ref:src.ref, check: LIB() ? LIB().check(src) : null};
   },
   stageAt: () => [0, .25, .5, .75], mult:MULT,
   tvPrompt(ctx, q, G, stage, open){

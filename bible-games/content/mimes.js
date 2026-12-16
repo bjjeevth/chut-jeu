@@ -15,7 +15,7 @@ window.BFG_MIMES = [
   A('🎺', 'Souffler dans une trompette', 'எக்காளம் ஊதுதல்', 'Ekkāḷam ūtutal', 'Josué 6.20'),
   A('🐑', 'Garder des moutons', 'ஆடுகளை மேய்த்தல்', 'Āṭukaḷai mēyttal', '1 Samuel 16.11'),
   A('🌳', 'Grimper dans un arbre', 'மரத்தில் ஏறுதல்', 'Marattil ēṟutal', 'Luc 19.4'),
-  A('🙏', 'Prier à genoux', 'முழங்காற்படியிட்டு ஜெபித்தல்', 'Muḻaṅkāṟpaṭiyiṭṭu jepittal', 'Daniel 6.11'),
+  A('🙏', 'Prier à genoux', 'முழங்காற்படியிட்டு ஜெபித்தல்', 'Muḻaṅkāṟpaṭiyiṭṭu jepittal', 'Daniel 6'),
   A('🍞', 'Partager du pain', 'அப்பத்தைப் பகிர்தல்', 'Appattaip pakirtal', 'Luc 22.19'),
   A('🌾', 'Ramasser des épis dans un champ', 'வயலில் கதிர் பொறுக்குதல்', 'Vayalil katir poṟukkutal', 'Ruth 2.2'),
   A('😴', 'Dormir dans une barque pendant la tempête', 'புயலில் படகில் தூங்குதல்', 'Puyalil paṭakil tūṅkutal', 'Marc 4.38'),

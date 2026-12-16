@@ -20,14 +20,14 @@ chargé ni modifié. Les briques techniques éprouvées (relais MQTT, minuteur, 
 | Organisateur qui quitte : partie en pause et sauvegardée, téléphones prévenus, reprise par « Reprendre la salle » ; ou « Fermer le salon pour tout le monde » | Terminé, testé |
 | Salon ouvert (QR + code), jusqu'à 30 joueurs, arrivées en cours, annonces, déconnexion / reconnexion avec place et points gardés, départ volontaire, panneau 👥 | Terminé, testé jusqu'à 20 téléphones simulés |
 | Équipes 0/2/3/4, minuteur synchronisé, pause, scores, ex aequo, podium, historique | Terminé, testé |
-| **1 Bible Quiz** | Terminé, testé |
-| **2 Bible Emoji** (40 énigmes, indice à mi-temps à 60 %) | Terminé, testé |
-| **3 Qui suis-je ?** (20 personnages, 4 indices 100/75/50/30 %) | Terminé, testé |
-| **4 Mime biblique** (carte secrète sur le téléphone du mime, passer, 6 propositions, équipes) | Terminé, testé |
-| **5 Bible Mystère** (20 scènes originales en émojis, 16 tuiles + flou) | Terminé, testé |
-| **6 Verset mélangé** (23 versets LSG 1910, toucher ou glisser, 3 essais, puzzle tamoul pour 8 versets) | Terminé, testé |
-| **7 Vrai ou Faux** (32 affirmations, mode Rafale avec bonus de série) | Terminé, testé |
-| **8 Escape Game** « Le rouleau perdu » (6 portes, −30 s par erreur, 3 indices, lettres secrètes réparties) | Terminé, testé |
+| **1 Bible Quiz** (323 questions, 6 niveaux, 16 thèmes) | Terminé, testé |
+| **2 Bible Emoji** (184 énigmes : histoires, personnages, lieux, objets, livres ; indice à mi-temps à 60 %) | Terminé, testé |
+| **3 Qui suis-je ?** (103 personnages, 4 indices 100/75/50/30 %) | Terminé, testé |
+| **4 Mime biblique** (164 cartes sur 3 niveaux + personnages et histoires ; carte secrète sur le téléphone du mime, passer, 6 propositions, équipes) | Terminé, testé |
+| **5 Bible Mystère** (110 scènes originales en émojis, 16 tuiles + flou) | Terminé, testé |
+| **6 Verset mélangé** (124 versets LSG 1910, 6 thèmes, toucher ou glisser, 3 essais, puzzle tamoul pour 109 versets) | Terminé, testé |
+| **7 Vrai ou Faux** (215 affirmations, 6 sujets, mode Rafale avec bonus de série) | Terminé, testé |
+| **8 Escape Game** (5 scénarios de 6 ou 7 étapes, −30 s par erreur, 3 indices en deux temps, lettres et renseignements secrets répartis) | Terminé, testé |
 | Mode soirée familiale (jeux au choix et dans l'ordre, une langue, scores cumulés, classement entre jeux, finale x2, podium général) | Terminé, testé |
 | Double relais HiveMQ + EMQX | Code en place ; **pas testé sur Internet depuis ici** |
 
@@ -48,11 +48,18 @@ bible-games/
 ├── games/
 │   ├── registry.js         les 8 cartes de jeux
 │   └── <jeu>/              game.js (règles + écrans TV et téléphone) et index.html (page directe)
-├── content/
-│   ├── questions.js        56 questions du quiz
-│   ├── stories.js          40 histoires (Emoji, Mystère, Mime)   ├── emoji.js / mysteres.js
-│   ├── personnages.js      20 personnages (Qui suis-je, Mime)    ├── vraifaux.js / mimes.js
-│   ├── versets.js          23 versets LSG 1910                   └── escape.js (scénario)
+├── content/                contenus des jeux (voir ../BIBLE_FAMILY_CONTENTS.md)
+│   ├── _lib.js             outils de contenu : noms tamouls, prononciation, références, statuts, anti-répétition
+│   ├── questions*.js       323 questions du quiz, 6 niveaux
+│   ├── stories*.js         144 histoires communes (Emoji, Mystère, Mime)
+│   ├── emoji*.js           184 énigmes                           ├── mysteres*.js  110 scènes
+│   ├── personnages*.js     103 personnages (Qui suis-je, Mime)   ├── mimes*.js     164 cartes
+│   ├── vraifaux*.js        215 affirmations                      ├── escape*.js    5 scénarios
+│   ├── versets.js          124 versets Louis Segond 1910
+│   └── validation.js       statut de relecture du tamoul, contenu par contenu
+├── tools/
+│   ├── check-content.js    contrôle automatique de tous les contenus (node tools/check-content.js)
+│   └── versification.json  nombre de versets par chapitre (pour vérifier les références)
 └── tests/
     ├── multi.test.js       Bible Quiz : 1 TV + 6 téléphones, 2 équipes
     └── games.test.js       les 8 jeux + socle (langue, HOME, organisateur absent, soirée, 20 téléphones)
@@ -74,17 +81,22 @@ bible-games/
 2. Passer sa carte à `status:'ok'` dans `games/registry.js`.
 3. Ajouter la balise `<script>` dans `index.html` et une page `games/<id>/index.html` (copier celle du quiz).
 
-### Ajouter ou corriger une question
+### Ajouter ou corriger un contenu
 
-Dans `content/questions.js` : une question = un objet. **La première proposition de `opts` est la bonne réponse**
-(le jeu mélange l'ordre). Chaque question doit avoir une référence précise. Quand une personne qui maîtrise le tamoul a
-relu une question, mettre `check:{ta:'ok'}` : le badge « tamoul à vérifier » disparaît alors pour cette question.
+Tout est décrit dans [`BIBLE_FAMILY_CONTENTS.md`](../BIBLE_FAMILY_CONTENTS.md). En résumé : chaque fichier de
+`content/` commence par un mode d'emploi ; on ajoute une ligne **à la fin** du dernier fichier de la série
+(par exemple `Q(niveau, 'thèmes', question, question en tamoul, [4 propositions, la bonne en premier], explication, …)`),
+puis on lance `node tools/check-content.js`, qui signale doublons, références inexistantes, traductions manquantes
+et données mal formées. Aucun fichier du moteur n'est à modifier.
+
+Le tamoul rédigé par Claude porte le statut « Traduit automatiquement ». Quand une personne qui maîtrise le tamoul a
+relu un contenu, elle note son identifiant dans `content/validation.js` : le badge d'avertissement disparaît alors.
 
 ### Contenu biblique et droits
 
 - Références françaises : Louis Segond 1910 (domaine public). Seules de très courtes citations sont utilisées.
 - Les traductions et prononciations tamoules ont été rédigées par Claude et **n'ont pas été validées**.
-- Verset mélangé : texte français cité d'après la Louis Segond 1910, à confronter à une édition imprimée ; les 8 versets tamouls suivent la version tamoule traditionnelle de mémoire : **texte et droits à vérifier**.
+- Verset mélangé : 124 versets dont le texte français a été comparé mot à mot à la Louis Segond 1910 (contrôle automatique) ; 109 ont aussi un texte tamoul repris de la Bible tamoule « Old Version » : **statut « À relire », droits à confirmer**.
 - Scènes de Bible Mystère et émojis : compositions originales (émojis du système).
 - Musique et sons : synthétisés dans le navigateur, aucune œuvre protégée.
 

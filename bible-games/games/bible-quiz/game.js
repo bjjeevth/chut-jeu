@@ -21,7 +21,9 @@ const TYPES = {
   direct: {e:'✏️', fr:'Réponse directe', ta:'நேரடி பதில்'}
 };
 const CLUE_MULT = [1, .7, .4];
-const lv = {1:{fr:'Facile', ta:'எளிது'}, 2:{fr:'Moyen', ta:'நடுத்தரம்'}, 3:{fr:'Difficile', ta:'கடினம்'}};
+// 6 niveaux (content/questions-2.js remet les 56 premières questions sur cette échelle).
+const lv = {1:{fr:'Débutant', ta:'தொடக்கம்'}, 2:{fr:'Facile', ta:'எளிது'}, 3:{fr:'Intermédiaire', ta:'நடுத்தரம்'}, 4:{fr:'Avancé', ta:'மேம்பட்டது'}, 5:{fr:'Expert', ta:'நிபுணர்'}, 6:{fr:'Challenge', ta:'சவால்'}};
+const LIB = () => window.BFGC || null;
 
 let hostCtx = null;   // contexte de la TV (pour faire apparaître les indices au fil du temps)
 setInterval(() => {
@@ -40,6 +42,8 @@ function pickQuestions(set){
   const all = C().questions.filter(q => !set.types.length || set.types.includes(q.type));
   const byTheme = all.filter(q => !set.themes.length || q.themes.some(t => set.themes.includes(t)));
   let pool = byTheme.filter(q => set.level === 'mix' || q.level === +set.level);
+  // on évite de reposer les questions déjà jouées sur cet écran tant qu'il en reste assez de nouvelles
+  if (LIB() && pool.length >= set.count) pool = LIB().fresh('bible-quiz' + (set.level === 'mix' ? '' : ':' + set.level), pool, +set.count);
   if (pool.length < set.count){   // pas assez : on complète avec les niveaux voisins du même thème
     const more = BFG.shuffle(byTheme.filter(q => !pool.includes(q))).sort((a,b) => Math.abs(a.level - +set.level || 0) - Math.abs(b.level - +set.level || 0));
     pool = pool.concat(more.slice(0, set.count - pool.length));
@@ -51,7 +55,7 @@ function pickQuestions(set){
 function prepare(id){
   const src = C().questions.find(q => q.id === id); if (!src) return null;
   const q = {id:src.id, type:src.type, level:src.level, themes:src.themes, q:src.q, img:src.img || null, clues:src.clues || null,
-    expl:src.expl, ref:src.ref, check:src.check, answerText:src.answerText || null, accept:src.accept || null};
+    expl:src.expl, ref:src.ref, check: LIB() && src.check && src.check.ta !== 'ok' ? LIB().check(src) : src.check, answerText:src.answerText || null, accept:src.accept || null};
   if (src.opts){
     const order = BFG.shuffle(src.opts.map((o, i) => i));
     q.opts = order.map(i => src.opts[i]); q.correct = order.indexOf(0);
@@ -73,6 +77,7 @@ function intro(ctx){
   const G = ctx.G;
   G.q = prepare(G.list[G.i]);
   if (!G.q){ next(ctx); return }
+  if (LIB()) LIB().played('bible-quiz', ctx.set, G.q.id);
   G.bonus = G.i === G.bonusAt; G.sub = 'intro'; G.ans = {}; G.res = null; G.ticking = false; G.mood = 'quiz';
   G.key = 'q' + G.i + 'intro';
   ctx.resetGains();
@@ -132,7 +137,7 @@ function allAnswered(ctx){
 BFG.registerGame({
   id:'bible-quiz',
   settings:[
-    {k:'level', label:{fr:'Difficulté', ta:'கடினம்'}, opts:[{v:'mix', l:{fr:'Progressif', ta:'படிப்படியாக'}}, {v:1, l:lv[1]}, {v:2, l:lv[2]}, {v:3, l:lv[3]}]},
+    {k:'level', label:{fr:'Difficulté', ta:'கடினம்'}, opts:[{v:'mix', l:{fr:'Progressif', ta:'படிப்படியாக'}}, ...[1,2,3,4,5,6].map(v => ({v, l:lv[v]}))]},
     {k:'count', label:{fr:'Nombre de questions', ta:'கேள்விகளின் எண்ணிக்கை'}, opts:[5,10,15,20].map(v => ({v, l:{fr:String(v), ta:String(v)}}))},
     {k:'time', label:{fr:'Temps par question', ta:'ஒவ்வொரு கேள்விக்கும் நேரம்'}, opts:[15,20,30,45].map(v => ({v, l:{fr:v + ' s', ta:v + ' வி'}}))},
     {k:'themes', multi:true, label:{fr:'Thèmes', ta:'தலைப்புகள்'}, get opts(){ return C().themes.map(t => ({v:t.id, l:t})) }},
@@ -188,7 +193,7 @@ BFG.registerGame({
     const ty = TYPES[q.type];
     const head = `<div class="row center" style="width:100%"><span class="chip">${esc(BFG.UI.question.fr)} ${G.i + 1} / ${G.list.length}</span>
       <span class="chip">${ty.e} ${F(ty)}</span><span class="chip">⭐ ${F(lv[q.level])}</span>
-      ${q.check && q.check.ta !== 'ok' && M === 'mix' ? `<span class="chip warn">⚠️ ${esc(BFG.UI.toCheck.fr)}</span>` : ''}</div>`;
+      ${q.check && q.check.ta !== 'ok' && M === 'mix' ? `<span class="chip warn">${esc(LIB() && LIB().STATUS[q.check.ta] ? LIB().STATUS[q.check.ta].badge : '⚠️ ' + BFG.UI.toCheck.fr)}</span>` : ''}</div>`;
     if (G.sub === 'intro') return `${head}
       <div class="big enter" style="font-size:clamp(50px,8vw,140px)">${ty.e}</div>
       <div class="big enter">${esc(BFG.UI.question.fr)} ${G.i + 1}</div>

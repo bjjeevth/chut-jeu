@@ -969,7 +969,7 @@ function startPlayer(code){
   function quit(){
     if (send) send({t:'leave'});
     hasLeft = true; store.set('chut-left', code);
-    setTimeout(() => { if (link) link.end(); link = null; send = null }, 400);
+    { const old = link; setTimeout(() => { if (old) old.end(); if (link === old){ link = null; send = null } }, 400) }   // « Revenir » touché tout de suite : ne pas couper la nouvelle connexion
     clearTimeout(waitT); clearTimeout(retryT); status = 'left'; everIn = false; st = null; render();
   }
   function render(){

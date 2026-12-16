@@ -1202,7 +1202,7 @@ function startPlayer(code){
     flush();
     if (send) send({t:'leave'});
     store.set('pb-left', code);
-    setTimeout(() => { if (link) link.end(); link = null; send = null }, 400);
+    { const old = link; setTimeout(() => { if (old) old.end(); if (link === old){ link = null; send = null } }, 400) }   // « Revenir » touché tout de suite : ne pas couper la nouvelle connexion
     clearTimeout(waitT); status = 'left'; st = null; render();
   }
   function render(){

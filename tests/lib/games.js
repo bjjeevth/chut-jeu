@@ -56,14 +56,14 @@ G.chut = {
     await this.ready(tv, phones);
     for (;;){
       const S = await state(tv); if (S.phase !== 'playing') return S;
-      const next = S.players.filter(p => p.hand.length).sort((a, b) => a.hand[0] - b.hand[0])[0];
+      const next = S.players.filter(p => p.hand.length && phones.some(d => d.name === p.name)).sort((a, b) => a.hand[0] - b.hand[0])[0];   // seuls les téléphones présents jouent
       if (!next) return S;
       await this.playCard(tv, phones, next.name, next.hand[0]);
     }
   },
   async blunder(tv, phones){                          // la plus grosse carte d'abord : une vie perdue
     let S = await state(tv); if (S.phase === 'ready') S = await this.ready(tv, phones);
-    const worst = S.players.filter(p => p.hand.length).sort((a, b) => b.hand[0] - a.hand[0])[0];
+    const worst = S.players.filter(p => p.hand.length && phones.some(d => d.name === p.name)).sort((a, b) => b.hand[0] - a.hand[0])[0]; if (!worst) return S;
     await this.playCard(tv, phones, worst.name, worst.hand[0]);
     return state(tv);
   },
@@ -113,7 +113,7 @@ G.kallan = {
       await sleep(500);
     }
   },
-  async again(tv){ await tv.page.evaluate(() => { const b = document.querySelector('[data-a=again]') || document.querySelector('[data-a=lobby]'); b && b.click() }); return waitS(tv, S => S.phase === 'lobby' || S.phase === 'reveal', 'Kallan : nouvelle partie') }
+  async again(tv){ await tv.page.evaluate(() => { const b = document.querySelector('[data-a=settings]') || document.querySelector('[data-a=lobby]'); b && b.click() }); return waitS(tv, S => S.phase === 'lobby', 'Kallan : retour au salon (« Changer les réglages »)') }
 };
 
 /* ---------------- PETIT BAC ---------------- */

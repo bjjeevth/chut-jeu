@@ -25,6 +25,7 @@ const inGame = {chut:S => S.phase === 'ready', kallan:S => S.phase !== 'lobby', 
     const D = G[g], P = ID[g] + '-RES-', info = (fonction, scenario, attendu, joueurs = N) => ({jeu:D.label, fonction, scenario, attendu, joueurs});
     let tv = await h.device('tv'), phones = [], code = '';
     const one = name => state(tv).then(S => S.players.filter(p => p.name === name));
+    h.onFail = async id => { const S = await state(tv).catch(() => ({})); console.error('TV', S.phase, JSON.stringify((S.players || []).map(p => [p.name, isOn(p), !!p.left])), (await tv.txt()).replace(/\s+/g, ' ').slice(0, 500)); for (const d of phones.slice(0, 2)) console.error('TEL', d.name, (await d.txt()).replace(/\s+/g, ' ').slice(0, 300)); await h.shot(tv.page, 'ECHEC-' + id) };
     const ph = name => phones.find(d => d.name === name);
 
     await h.run(P + '01', info('Reconnexion', 'Téléphone rechargé dans le salon', 'le joueur retrouve sa place, pas de doublon'), async () => {
@@ -83,10 +84,8 @@ const inGame = {chut:S => S.phase === 'ready', kallan:S => S.phase !== 'lobby', 
     await h.run(P + '06', info('Perte temporaire du réseau', 'Un des deux relais tombe en panne en pleine partie ; partie jouée jusqu\'au bout sur l\'autre', 'la partie se termine normalement', 4), async () => {
       if (g === 'bible') return {skip:false, obtenu: await (async () => { const r = await D.play(h, tv, phones); assert(D.end(r.S), 'non terminée'); return 'partie terminée (ce test Bible utilise un seul relais local ; la bascule entre 2 relais est testée dans la soirée)' })()};
       const port = h.relays[0].port; await h.relays[0].stop();
-      const r = await D.play(h, tv, phones);
+      let r; try { r = await D.play(h, tv, phones) } finally { h.relays[0] = await h.relay(port); await sleep(4000) }   // le relais revient, même si le test échoue
       assert(D.end(r.S), 'partie non terminée : ' + r.S.phase);
-      h.relays[0] = await h.relay(port);                                     // le relais revient
-      await sleep(4000);
       return 'relais 1 coupé : partie terminée par le relais 2 (' + r.S.phase + '), puis relais 1 rétabli';
     });
     await h.run(P + '07', info('Départ volontaire', '« Quitter la partie » sur un téléphone, puis « Revenir »', 'statut « a quitté » distinct de « déconnecté », retour possible sans doublon', 4), async () => {

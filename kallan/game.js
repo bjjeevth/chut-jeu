@@ -1081,7 +1081,7 @@ async function startPlayer(code){
   function quit(){
     tell('leave');
     store.set('kallan-left', code);
-    setTimeout(() => { if (link) link.end(); link = null; send = null }, 500);
+    { const old = link; setTimeout(() => { if (old) old.end(); if (link === old){ link = null; send = null } }, 500) }   // « Revenir » touché tout de suite : ne pas couper la nouvelle connexion
     clearTimeout(waitT); clearTimeout(retryT); status = 'left'; st = null; render();
   }
   function render(){

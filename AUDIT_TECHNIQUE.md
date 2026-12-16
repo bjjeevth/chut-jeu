@@ -48,7 +48,7 @@ Aucun constat bloquant : dans la simulation, les 5 jeux vont au bout d'une parti
 
 | ID | Jeu | Constat |
 |---|---|---|
-| A-01 | Chut, Petit Bac, Kirukkal, Bible | **Les messages circulent en clair sur des relais publics.** Toute personne qui connaît (ou devine) le code de la partie peut s'abonner au canal et lire : les cartes de chaque joueur (Chut), le mot secret du dessinateur (Kirukkal), les réponses avant la relecture (Petit Bac), les bonnes réponses (Bible). Un abonnement générique (`chutjeu/v1/#`) permet même d'écouter toutes les parties en cours. Seul Kallan chiffre ses messages. |
+| A-01 | Chut, Petit Bac, Kirukkal, Bible | **Les messages circulent en clair sur des relais publics.** Toute personne qui connaît (ou devine) le code de la partie peut s'abonner au canal et lire : les cartes de chaque joueur (Chut), le mot secret du dessinateur (Kirukkal), les réponses de chacun avant la relecture (Petit Bac), les réponses données par les joueurs (Bible ; la bonne réponse, elle, n'est envoyée qu'à la révélation, vérifié par le test BFG-SEC-01). Un abonnement générique (`chutjeu/v1/#`) permet même d'écouter toutes les parties en cours. Seul Kallan chiffre ses messages. |
 | A-02 | Tous | **Usurpation d'un joueur possible.** L'identité d'un joueur est un identifiant aléatoire envoyé dans les messages. Quiconque écoute le relais peut le relire et jouer à la place du joueur. Dans Kallan, le premier message d'arrivée (avec l'identifiant) passe aussi en clair. |
 | A-03 | Tous | **Aucune garantie de service des relais.** HiveMQ et EMQX publics sont des services de démonstration : coupures, limites de débit ou de taille de message possibles sans préavis (une panne d'EMQX a déjà été vécue en test réel le 16/12). Le double relais réduit le risque, il ne le supprime pas. |
 
@@ -57,7 +57,7 @@ Aucun constat bloquant : dans la simulation, les 5 jeux vont au bout d'une parti
 | ID | Jeu | Constat |
 |---|---|---|
 | A-04 | Tous | Codes de partie de 4 lettres parmi 23 (279 841 possibilités) tirés avec `Math.random`. Suffisant contre le hasard, pas contre quelqu'un qui écoute le relais. |
-| A-05 | Chut, Bible, Kirukkal | Trafic qui croît comme le carré du nombre de joueurs : chaque action renvoie l'état à tous. Mesuré en simulation sur un relais pour une partie courte : Chut 30 joueurs = 6 390 messages et 13,9 Mo ; Kirukkal 30 joueurs = 6 751 messages et 12,3 Mo ; Bible Quiz 30 joueurs, 10 questions = 12 223 messages et 46,9 Mo. Les relais locaux l'encaissent ; un relais public peut limiter ou couper. C'est le premier risque pour une vraie partie à 20 ou 30. |
+| A-05 | Kallan, Bible, Chut, Kirukkal | Trafic qui croît comme le carré du nombre de joueurs : chaque action renvoie l'état à tous. Mesuré en simulation sur un relais pour une partie courte : Chut 30 joueurs = 6 390 messages et 13,9 Mo ; Kirukkal 30 joueurs = 6 751 messages et 12,3 Mo ; Bible Quiz 30 joueurs, 10 questions = 12 223 messages et 46,9 Mo. Le plus lourd est Kallan, parce que chaque état est chiffré séparément pour chaque joueur : 20 joueurs = 15 134 messages et 66 Mo, 30 joueurs = 39 877 messages et 246 Mo pour une seule partie. Les relais locaux l'encaissent ; un relais public peut limiter ou couper. C'est le premier risque pour une vraie partie à 20 ou 30. |
 | A-06 | Chut, Petit Bac | N'importe quel téléphone peut lancer la partie, passer à la suite ou rejouer. Pratique en famille, mais un joueur peut faire avancer la partie sans l'organisateur. |
 | A-07 | Chut | Un joueur connecté mais inactif bloque la phase « prêt » : l'exclusion automatique ne vise que les joueurs déconnectés depuis 2 minutes. L'organisateur doit le retirer à la main. |
 | A-08 | Tous les jeux | La télé ne peut pas être transférée sur un autre appareil en cours de partie : si l'appareil de la télé tombe en panne, la partie est perdue (la sauvegarde est sur cet appareil). La nouvelle soirée multijeux, elle, peut être récupérée depuis les téléphones. |
@@ -68,6 +68,7 @@ Aucun constat bloquant : dans la simulation, les 5 jeux vont au bout d'une parti
 
 | ID | Jeu | Constat |
 |---|---|---|
+| A-22 | Chut, Kallan, Petit Bac, Bible | Un joueur qui touchait « Quitter la partie » puis « Revenir » dans la demi-seconde perdait sa nouvelle connexion : la télé le voyait « déconnecté » alors que son téléphone affichait le jeu. Trouvé par les tests de résistance, corrigé dans cette PR. |
 | A-11 | Petit Bac | Le paramètre de test `?broker=` n'était pas limité à `localhost` (les 4 autres jeux le sont). Corrigé dans cette PR. |
 | A-12 | Bible | `?broker=` n'acceptait qu'un seul relais de test : impossible de tester la panne d'un relais. Corrigé dans cette PR. |
 | A-13 | Kirukkal | Pas de prise en compte du réglage système « réduire les animations », pas de bouton pour couper les effets sonores (seulement la voix). |

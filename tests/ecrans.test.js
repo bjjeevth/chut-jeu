@@ -45,7 +45,7 @@ async function checkScreen(h, page, id, tvScreen){
       if (stage === 'partie'){
         if (g === 'petitbac') await tv.page.evaluate(() => { window.__pb.S.duration = 180 });
         await D.start(tv, {rounds:1});
-        if (g === 'kirukkal'){ const S = await waitS(tv, S => S.phase === 'choose', 'choix du mot'); const d = phones.find(x => x.name === S.players.find(p => p.id === S.R.drawers[0]).name); await d.page.evaluate(() => document.querySelector('[data-a=choose]').click()) }
+        if (g === 'kirukkal'){ const S = await waitS(tv, S => S.phase === 'choose', 'choix du mot'); const d = phones.find(x => x.name === S.players.find(p => p.id === S.R.drawers[0]).name); await until(() => d.page.evaluate(() => { const b = document.querySelector('[data-a=choose]'); if (b) b.click(); return !!b }), 'mot choisi', 15000) }
         await waitS(tv, inGame[g], 'partie en cours', 30000);
         if (g === 'kirukkal') await tv.page.evaluate(() => { const b = document.querySelector('[data-a=pause]'); b && b.click() });
         if (g === 'bible') await tv.page.evaluate(() => { const b = document.querySelector('header [data-a=pause]'); b && b.click() });

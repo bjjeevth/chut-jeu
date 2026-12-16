@@ -115,7 +115,7 @@ grid.innerHTML = GAMES.map((g, i) => `
   <a class="card" href="${esc(g.url)}" data-id="${g.id}" style="--g:${g.g};--glow:${g.glow};--i:${i}">
     ${g.id === last ? '<span class="flag">Dernier joué</span>' : ''}
     <div class="art" aria-hidden="true"><span class="s s1">${g.s[0]}</span><span class="e">${g.e}</span><span class="s s2">${g.s[1]}</span></div>
-    <div class="name">${esc(g.name)}${g.sub ? `<small>${esc(g.sub)}</small>` : ''}</div>
+    <div class="name">${esc(g.name).replace(' !', '&nbsp;!')}${g.sub ? `<small>${esc(g.sub)}</small>` : ''}</div>
     <div class="desc">${esc(g.desc)}</div>
     <div class="tags">${g.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
   </a>`).join('');

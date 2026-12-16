@@ -136,7 +136,7 @@ BFG.startPlayer = function(code){
   function quit(){
     send && send({t:'leave'});
     BFG.store.set('bfg-left', code);
-    setTimeout(() => { if (link) link.end(); link = null; send = null }, 400);
+    { const old = link; setTimeout(() => { if (old) old.end(); if (link === old){ link = null; send = null } }, 400) }   // « Revenir » touché tout de suite : ne pas couper la nouvelle connexion
     clearTimeout(waitT); status = 'left'; st = null; render();
   }
   function render(){

@@ -1,0 +1,10 @@
+{
+ "CHU-RES-07": "A-22 : fermeture différée limitée à l'ancienne connexion.",
+ "KAL-RES-08": "A-22 : fermeture différée limitée à l'ancienne connexion.",
+ "PBA-RES-08": "A-22 : fermeture différée limitée à l'ancienne connexion.",
+ "SOI-U-17": "Placement en équipe corrigé (test strict du numéro d'équipe).",
+ "SOI-16": "Pastille de soirée déplacée : elle ne recouvre plus le bouton « Lancer la partie ».",
+ "SOI-18": "Retour au classement de la soirée après un jeu biblique.",
+ "KAL-CH-20": "Robot de test corrigé (il était trop lent) ; aucun changement dans le jeu.",
+ "KAL-CH-30": "Robot de test corrigé (il était trop lent) ; aucun changement dans le jeu."
+}

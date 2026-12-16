@@ -1,0 +1,17 @@
+[0.0 min] CHUT ! : salle FQXT ouverte, 5 joueurs
+[0.1 min] KALLAN ! : salle SDQV ouverte, 5 joueurs
+[0.2 min] PETIT BAC : salle SSRA ouverte, 5 joueurs
+[0.4 min] KIRUKKAL : salle QNQD ouverte, 5 joueurs
+[0.7 min] BIBLE FAMILY : salle PGFG ouverte, 5 joueurs
+[1.0 min] CHUT ! partie 1 réussie en 15 s, mémoire télé 14 Mo
+[1.4 min] KALLAN ! partie 1 réussie en 29 s, mémoire télé 18 Mo
+[1.6 min] PETIT BAC partie 1 réussie en 12 s, mémoire télé 17 Mo
+[2.0 min] KIRUKKAL partie 1 réussie en 20 s, mémoire télé 18 Mo
+[2.4 min] BIBLE FAMILY partie 1 réussie en 25 s, mémoire télé 17 Mo
+[2.8 min] CHUT ! partie 2 réussie en 23 s (incident : offline), mémoire télé 14 Mo
+[3.1 min] KALLAN ! partie 2 réussie en 21 s (incident : tv), mémoire télé 18 Mo
+[3.3 min] PETIT BAC partie 2 réussie en 12 s (incident : reload), mémoire télé 17 Mo
+[3.7 min] KIRUKKAL partie 2 réussie en 21 s (incident : offline), mémoire télé 18 Mo
+[4.2 min] BIBLE FAMILY partie 2 réussie en 30 s (incident : tv), mémoire télé 17 Mo
+[4.4 min] CHUT ! partie 3 réussie en 15 s, mémoire télé 14 Mo
+[5.1 min] KALLAN ! partie 3 réussie en 40 s, mémoire télé 18 Mo

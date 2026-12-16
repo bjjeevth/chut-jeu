@@ -19,3 +19,12 @@ Chaque joueur reçoit un mot secret sur son téléphone (image + français + tam
 - Thèmes : Maison & famille, Cuisine, Animaux, Bible, Délirant, Fêtes & loisirs, Métiers, Mélange.
 - Ajouter des mots : modifier `kallan/words.js` (une ligne = deux mots proches).
 - Test sur un seul ordinateur : `kallan/?local` dans plusieurs onglets (ajouter `&fast` pour des minuteurs de 4 s).
+
+---
+
+# Petit Bac
+
+Le jeu du baccalauréat (petit bac) : une lettre tirée au sort, des catégories, un chronomètre. La télé affiche la partie, chaque joueur écrit sur son téléphone.
+
+- Adresse : `/petit-bac/` (par exemple https://bjjeevth.github.io/chut-jeu/petit-bac/).
+- Test sur un seul ordinateur : ajouter `?local` et ouvrir plusieurs onglets.

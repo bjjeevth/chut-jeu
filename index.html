@@ -115,6 +115,7 @@ h1,h2,h3{margin:0;line-height:1.05}
 .fan .card:first-child{margin-left:0}
 .fan .card.deal{animation:deal .5s cubic-bezier(.2,1.3,.4,1) backwards}
 .seat small{display:block;font-size:.7em;font-weight:500;color:var(--dim)}
+.seats.many{gap:8px}.seats.many .seat{padding:6px 12px;gap:8px;font-size:clamp(14px,1.2vw,20px);border-radius:18px}.seats.many .fan .card{--w:clamp(16px,1.5vw,26px)}
 .hint{text-align:center;font-size:clamp(18px,1.8vw,28px);color:var(--lemon);font-weight:600;min-height:1.4em;margin-bottom:6px}
 .shh{animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
@@ -237,11 +238,12 @@ h1,h2,h3{margin:0;line-height:1.05}
    ================================================================ */
 const PREFIX = 'chut-jeu-cartes-';            // canal local (mode test ?local)
 const LIVES = 3;
-const LEVELS = {2:12, 3:10, 4:8, 5:7, 6:6, 7:6, 8:5};
-const MAX_PLAYERS = 8;
+// Nombre de niveaux selon le nombre de joueurs (le paquet n'a que 100 cartes)
+const LEVELS = {2:12, 3:10, 4:8, 5:7, 6:6, 7:6, 8:5, 9:5, 10:5, 11:4, 12:4, 13:4, 14:4, 15:4};
+const MAX_PLAYERS = 15;
 const COUNTDOWN = 3000;                        // suspense avant chaque manche (ms)
 const AUTO_NEXT = 6000;                        // délai du passage automatique (ms)
-const COLORS = ['#ffe14d','#7ee0ff','#ff9f5a','#b8f27a','#f7a8ff','#ffffff','#ffb3c1','#9fb4ff'];
+const COLORS = ['#ffe14d','#7ee0ff','#ff9f5a','#b8f27a','#f7a8ff','#ffffff','#ffb3c1','#9fb4ff','#6ff0c4','#ffc98a','#d4b8ff','#c9f27a','#ff8fb1','#a8f0ff','#fff3a8'];
 const params = new URLSearchParams(location.search);
 const LOCAL = params.has('local');             // test sur un seul ordinateur (onglets)
 
@@ -637,7 +639,7 @@ function startHost(saved){
       let p = byId(String(m.id || '').slice(0,20));
       if (!p){
         if (S.phase !== 'lobby'){ c.send({t:'refused', why:'Une partie est en cours. Attendez la fin pour rejoindre.'}); return }
-        if (S.players.length >= MAX_PLAYERS){ c.send({t:'refused', why:'La table est pleine (8 joueurs maximum).'}); return }
+        if (S.players.length >= MAX_PLAYERS){ c.send({t:'refused', why:'La table est pleine (' + MAX_PLAYERS + ' joueurs maximum).'}); return }
         const used = S.players.map(x => x.color);
         p = {id:String(m.id || uid()).slice(0,20), name, color:COLORS.find(x => !used.includes(x)) || COLORS[0], hand:[], ready:false};
         S.players.push(p); Snd.play('join');
@@ -715,7 +717,7 @@ function startHost(saved){
           <div class="who">
             <h2>${S.players.length ? plural(S.players.length, 'joueur') + ' à table' : 'En attente des joueurs…'}</h2>
             <div class="plist">${list}</div>
-            <p class="dim" style="font-size:20px">${netOk ? "De 2 à 8 joueurs. Chacun rejoint avec son propre téléphone, pas avec l'appareil qui diffuse sur la télé." : esc(netErr || 'Connexion au serveur de jeu…')}</p>
+            <p class="dim" style="font-size:20px">${netOk ? "De 2 à 15 joueurs. Chacun rejoint avec son propre téléphone, pas avec l'appareil qui diffuse sur la télé." : esc(netErr || 'Connexion au serveur de jeu…')}</p>
             <div class="tvbtns" style="justify-content:flex-start"><button id="go" ${S.players.length < 2 ? 'disabled' : ''}>Lancer la partie</button>
             <button class="alt" id="rules">Règles</button></div>
             ${CAN_WAKE ? '' : '<p class="note">Cet appareil ne peut pas bloquer la mise en veille : désactive-la dans ses réglages pendant la partie.</p>'}
@@ -768,7 +770,7 @@ function startHost(saved){
       <div class="table">
         <div class="felt ${shake ? 'shake' : ''}"><div class="pile">${pileCards || '<div class="emptypile">La pile est vide.<br>Qui commence ?</div>'}</div>${hist}${banner}${cd}</div>
         <div><div class="hint ${S.phase === 'playing' ? 'shh' : ''}" style="${phase(2400)}">${hint}</div>
-        <div class="seats">${seats}</div></div>
+        <div class="seats ${S.players.length > 8 ? 'many' : ''}">${seats}</div></div>
       </div></div>`;
     S.newCard = false; fx.ready = nowReady;
     const ck = finished ? S.phase + S.level : '';
@@ -951,7 +953,7 @@ function showRules(backFn){
       <li>Ensemble, posez <b>toutes</b> les cartes sur la pile, de la plus petite à la plus grande.</li>
       <li>Interdit de parler, de faire des signes ou de montrer son téléphone. Seul le temps qui passe vous guide.</li>
       <li>Une carte posée trop tôt ? L'équipe perd une vie et les cartes plus petites sont défaussées.</li>
-      <li>Vous avez <b>3 vies</b> pour la partie. Réussissez tous les niveaux pour gagner (12 niveaux à 2, 10 à 3, 8 à 4…).</li>
+      <li>Vous avez <b>3 vies</b> pour la partie. Réussissez tous les niveaux pour gagner : 12 niveaux à 2 joueurs, 10 à 3, 8 à 4, 5 de 8 à 10 joueurs, 4 de 11 à 15.</li>
     </ol></div><button id="b">Compris</button></div>`;
   $app.querySelector('#b').onclick = backFn;
 }

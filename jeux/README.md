@@ -8,3 +8,13 @@ Page `jeux/index.html` : https://bjjeevth.github.io/chut-jeu/jeux/
 - Un jeu dont le dossier n'est pas encore publié (réponse 404) est affiché « Bientôt » au lieu d'ouvrir une page d'erreur.
 - Télé : flèches du clavier ou de la télécommande + Entrée. Le dernier jeu lancé est marqué « Dernier joué ».
 - Ajouter un jeu : une ligne de plus dans la liste `GAMES` en haut du script.
+
+## Présence des joueurs (commune aux 5 jeux)
+
+Fichier `presence.js`, copié à l'identique dans chaque jeu (`presence.js` à la racine pour Chut !, `kallan/`, `petit-bac/`, `kirukkal/`, `bible-games/shared/`) : aucun jeu n'en importe un autre. Après modification, recopier le fichier partout.
+
+- Salon ouvert jusqu'à 30 joueurs, sans nombre à annoncer ; l'organisateur démarre quand il veut.
+- Un joueur déconnecté reste affiché (grisé, 📶) avec ses données ; il retrouve sa place en revenant.
+- Annonces animées sur la télé et sur les téléphones : arrivée, perte de connexion (après 4 s), retour, départ.
+- Bouton « Quitter la partie » (avec confirmation) sur chaque téléphone ; statut « a quitté » distinct de « déconnecté ».
+- Bouton 👥 sur la télé : connectés / déconnectés / partis, « Relancer » (fait vibrer le téléphone), « Retirer » (dans le salon), « Terminer la partie ».

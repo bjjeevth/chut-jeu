@@ -50,7 +50,9 @@ BFG.startPlayer = function(code){
     if (m.t === 'refused'){ link && link.end(); link = null; status = 'error'; err = m.why; render(); return }
     if (m.t === 'kicked'){ link && link.end(); link = null; status = 'error'; err = BFG.UI.kicked; render(); return }
     if (m.t === 'who'){ hello(); return }
-    if (m.t !== 'state') return;
+    if (m.t === 'news'){ if (status === 'in') BFG.Presence.toast(m.txt); return }
+    if (m.t === 'nudge'){ BFG.Presence.nudged(); return }
+    if (m.t !== 'state' || status === 'left') return;
     const prev = st; st = m; status = 'in'; clearTimeout(waitT);
     const vk = m.view && m.view.key;
     if (!prev || (prev.view && prev.view.key) !== vk || prev.phase !== m.phase){ for (const k in local) delete local[k]; BFG.buzz([60]) }
@@ -116,8 +118,15 @@ BFG.startPlayer = function(code){
     else try { body = g.phone(st.view, P) } catch(e){ console.error(e); body = `<p class="err">${esc(e.message)}</p>` }
     return `<div class="screen ph">${top()}<main>${body}${st.timer.paused ? `<div class="chip">⏸ ${esc(T('paused'))}</div>` : ''}${ctlbar()}</main></div>`;
   }
+  function quit(){
+    send && send({t:'leave'});
+    BFG.store.set('bfg-left', code);
+    setTimeout(() => { if (link) link.end(); link = null; send = null }, 400);
+    clearTimeout(waitT); status = 'left'; st = null; render();
+  }
   function render(){
     let html;
+    if (status === 'left'){ lastKey = ''; BFG.Presence.leftScreen($app, () => { BFG.store.del('bfg-left'); connect() }); return }
     if (status === 'form' || status === 'error') html = form();
     else if (status === 'connecting') html = waiting(`⏳<br>${BFG.bi({fr:'Connexion à la partie ' + code + '…', ta:'இணைக்கிறது…'})}`);
     else if (status === 'lost' && !st) html = waiting(`📡<br>${esc(T('lost'))}`);
@@ -126,7 +135,9 @@ BFG.startPlayer = function(code){
     const key = status + (st ? st.phase + (st.view ? st.view.key + '|' + (st.view.sub || '') : '') : '');
     const still = key === lastKey; lastKey = key;
     const active = document.activeElement && document.activeElement.id, val = active && document.getElementById(active) && document.getElementById(active).value;
+    if (status === 'in' || status === 'lost') html = html.replace(/<\/main><\/div>$/, BFG.Presence.quitButton() + '</main></div>');
     $app.innerHTML = html; $app.classList.toggle('still', still);
+    BFG.Presence.bindQuit($app, quit);
     if (active && document.getElementById(active)){ const el = document.getElementById(active); el.value = val; el.focus() }
     const g = st && BFG.GAMES[st.gameId];
     if (status === 'in' && st.phase === 'play' && g && g.phoneBind && st.view) g.phoneBind($app, P);
@@ -147,6 +158,7 @@ BFG.startPlayer = function(code){
     else if (a === 'ctl'){ send && send({t:'ctl', a:b.dataset.c}) }
   });
 
+  if (BFG.store.get('bfg-left') === code) status = 'left';
   if (status === 'connecting') connect(); else render();
   window.__bfgPlayer = P;
 };

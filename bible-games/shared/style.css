@@ -91,6 +91,8 @@ input[type=range]{padding:0;background:none;accent-color:var(--gold)}
 .pl{display:flex;flex-direction:column;align-items:center;gap:4px;width:calc(var(--s,72px) + 30px);text-align:center;position:relative;transition:opacity .4s}
 .pl .nm{font-weight:700;font-size:16px;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .pl.off{opacity:.4}
+.tv .pl.off .nm::after{content:' 📶'}
+.tv .pls.many{gap:8px 2px}.tv .pls.many .pl{--s:clamp(40px,3.4vw,64px)}
 .pl .badge{position:absolute;top:-6px;right:2px;font-size:22px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
 .pl .tm{position:absolute;top:-8px;left:2px;font-size:20px}
 .pl.ok .av{box-shadow:0 0 0 5px var(--mint),0 4px 0 rgba(0,0,0,.25)}
@@ -296,6 +298,7 @@ table.hist td,table.hist th{padding:8px;border-bottom:1px solid rgba(255,255,255
   .expl{font-size:14px}.board .r{font-size:14px;padding:3px 10px}.joinbox{padding:10px}.qr{width:110px}.code{font-size:40px}
   .podium .s1 .block{height:90px}.podium .s2 .block{height:66px}.podium .s3 .block{height:48px}
 }
+@media (max-width:1000px){.tv .gobar{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));justify-content:center;z-index:50}.tv .gobar button{box-shadow:0 10px 30px rgba(0,0,0,.45)}.tv .gobar .ghost{background:#2b1a63}.tv .setup{padding-bottom:90px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 body.calm *{animation-duration:.01s!important}
 

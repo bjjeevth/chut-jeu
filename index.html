@@ -146,6 +146,12 @@ h1,h2,h3{margin:0;line-height:1.05}
 .others{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:15px}
 .others span{background:var(--bg2);border-radius:999px;padding:4px 12px}
 .others span.ready{box-shadow:inset 0 0 0 2px var(--lemon)}
+.others span.off{opacity:.5}
+.pchip.off,.seat.off{opacity:.45;filter:grayscale(.7)}
+.plist.many{gap:8px}.plist.many .pchip{font-size:clamp(14px,1.3vw,20px);padding:4px 12px 4px 4px;gap:6px}.plist.many .dot{width:28px;height:28px;font-size:15px}
+.gobar{position:sticky;bottom:10px;z-index:5}
+.plbtn{display:flex!important;align-items:center;width:auto!important;padding:0 12px!important;gap:4px;font-size:20px}.plbtn b{font-size:18px}
+.seats.huge{gap:6px}.seats.huge .seat{padding:4px 10px;font-size:clamp(12px,1vw,17px)}.seats.huge .fan{display:none}
 .okbadge{width:110px;height:110px;border-radius:50%;background:var(--lemon);color:var(--ink);display:grid;place-items:center;animation:popin .5s cubic-bezier(.2,1.5,.4,1)}
 .okbadge svg{width:56px;height:56px}
 .phcd{font-size:120px;font-weight:700;color:var(--lemon);line-height:1;animation:cd 1s ease-out}
@@ -231,6 +237,7 @@ h1,h2,h3{margin:0;line-height:1.05}
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+<script src="presence.js"></script>
 <script>
 {
 /* ================================================================
@@ -239,11 +246,14 @@ h1,h2,h3{margin:0;line-height:1.05}
 const PREFIX = 'chut-jeu-cartes-';            // canal local (mode test ?local)
 const LIVES = 3;
 // Nombre de niveaux selon le nombre de joueurs (le paquet n'a que 100 cartes)
+// De 2 à 15 joueurs : inchangé. Au-delà, autant de niveaux que le paquet le permet (25 joueurs × 4 cartes = 100).
 const LEVELS = {2:12, 3:10, 4:8, 5:7, 6:6, 7:6, 8:5, 9:5, 10:5, 11:4, 12:4, 13:4, 14:4, 15:4};
-const MAX_PLAYERS = 15;
+for (let n = 16; n <= 33; n++) LEVELS[n] = n <= 25 ? 4 : 3;
+const MAX_PLAYERS = 30;
 const COUNTDOWN = 3000;                        // suspense avant chaque manche (ms)
 const AUTO_NEXT = 6000;                        // délai du passage automatique (ms)
-const COLORS = ['#ffe14d','#7ee0ff','#ff9f5a','#b8f27a','#f7a8ff','#ffffff','#ffb3c1','#9fb4ff','#6ff0c4','#ffc98a','#d4b8ff','#c9f27a','#ff8fb1','#a8f0ff','#fff3a8'];
+const COLORS = ['#ffe14d','#7ee0ff','#ff9f5a','#b8f27a','#f7a8ff','#ffffff','#ffb3c1','#9fb4ff','#6ff0c4','#ffc98a','#d4b8ff','#c9f27a','#ff8fb1','#a8f0ff','#fff3a8',
+  '#ffd0a8','#b0ffd8','#e0c8ff','#ffe0f0','#c8e8ff','#f0ff90','#ffb070','#90e8ff','#d8ffb0','#ffc0e0','#b8c8ff','#fff0c0','#a0ffc0','#ffa0a0','#e8e8ff'];
 const params = new URLSearchParams(location.search);
 const LOCAL = params.has('local');             // test sur un seul ordinateur (onglets)
 
@@ -573,8 +583,9 @@ function startHost(saved){
   }
   function startGame(){
     if (S.phase !== 'lobby') return;
+    if (S.players.filter(p => p.connected).length < 2) return;
+    S.players.filter(p => !p.connected).forEach(p => { clearTimeout(p.lostT); Presence.event('late', p.name) });
     S.players = S.players.filter(p => p.connected);
-    if (S.players.length < 2) return;
     S.maxLevel = LEVELS[S.players.length] || 5;
     S.lives = LIVES; S.level = 1; S.gid = uid(); deal(); push();
   }
@@ -637,16 +648,19 @@ function startHost(saved){
     if (m.t === 'join'){
       const name = String(m.name || '').trim().slice(0,14) || 'Joueur';
       let p = byId(String(m.id || '').slice(0,20));
+      let ev = null;
       if (!p){
         if (S.phase !== 'lobby'){ c.send({t:'refused', why:'Une partie est en cours. Attendez la fin pour rejoindre.'}); return }
         if (S.players.length >= MAX_PLAYERS){ c.send({t:'refused', why:'La table est pleine (' + MAX_PLAYERS + ' joueurs maximum).'}); return }
         const used = S.players.map(x => x.color);
-        p = {id:String(m.id || uid()).slice(0,20), name, color:COLORS.find(x => !used.includes(x)) || COLORS[0], hand:[], ready:false};
-        S.players.push(p); Snd.play('join');
-      }
+        p = {id:String(m.id || uid()).slice(0,20), name, color:COLORS.find(x => !used.includes(x)) || COLORS[S.players.length % COLORS.length], hand:[], ready:false};
+        S.players.push(p); Snd.play('join'); ev = 'join';
+      } else if (!p.connected && (p.lostShown || p.left)) ev = 'back';
       if (p.conn && p.conn !== c) conns.delete(p.conn.id);
+      clearTimeout(p.lostT); p.lostShown = false; p.left = false; p.offAt = 0;
       p.name = name; p.connected = true; p.conn = c; p.cid = c.id;
       conns.set(c.id, p.id);
+      if (ev) news(ev, p);
       if (S.phase === 'ready') checkReady(); else push();
       return;
     }
@@ -657,6 +671,45 @@ function startHost(saved){
     else if (m.t === 'next') nextLevel(m.lv);
     else if (m.t === 'again') backToLobby();
     else if (m.t === 'sync') push();
+    else if (m.t === 'leave') leave(p);
+  }
+  /* --- Présence : annonces, départs volontaires, panneau de l'organisateur --- */
+  function news(kind, p){
+    Presence.event(kind, p.name);
+    const txt = Presence.plain(kind, p.name);
+    for (const o of S.players) if (o !== p && o.connected && o.conn) o.conn.send({t:'news', txt});
+    Presence.refresh();
+  }
+  function leave(p){
+    clearTimeout(p.lostT);
+    if (p.conn) conns.delete(p.conn.id);
+    p.connected = false; p.conn = null; p.left = true; p.offAt = Date.now();
+    if (S.phase === 'lobby') S.players = S.players.filter(x => x !== p);
+    news('left', p);
+    if (S.phase === 'ready') checkReady(); else push();
+  }
+  function kick(id){
+    const p = byId(id); if (!p || S.phase !== 'lobby') return;
+    clearTimeout(p.lostT);
+    if (p.conn){ p.conn.send({t:'refused', why:'L\'organisateur t\'a retiré de la partie.'}); conns.delete(p.conn.id) }
+    S.players = S.players.filter(x => x !== p); news('kick', p); push();
+  }
+  function endGame(){
+    if (S.phase === 'lobby') return;
+    clearTimeout(T.auto); clearTimeout(T.cd);
+    S.phase = 'won'; backToLobby();
+  }
+  function openPlayers(){
+    Presence.openPanel({
+      note: S.phase === 'lobby' ? 'Le salon reste ouvert : les joueurs arrivent quand ils veulent.'
+        : 'Partie en cours : un joueur déconnecté garde ses cartes et retrouve sa place en revenant.',
+      players: () => S.players.map(p => ({id:p.id, name:p.name, color:p.color, status: p.left ? 'left' : p.connected ? 'on' : 'off', since:p.offAt,
+        info: S.phase === 'lobby' ? 'dans le salon' : plural(p.hand.length, 'carte')})),
+      canKick: () => S.phase === 'lobby',
+      onKick: kick,
+      onNudge: id => { const p = byId(id); if (p && p.conn) p.conn.send({t:'nudge'}) },
+      actions: S.phase === 'lobby' ? [] : [{label:'Terminer la partie', confirm:'Vraiment terminer ?', cls:'danger', run:endGame}]
+    });
   }
   function onOpen(c){
     // Après une reprise de partie : on reconnaît le téléphone à son identifiant de connexion.
@@ -666,23 +719,25 @@ function startHost(saved){
   function onClose(c){
     const p = byId(conns.get(c.id)); conns.delete(c.id);
     if (p && p.conn === c){
-      p.connected = false; p.conn = null;
-      if (S.phase === 'lobby') S.players = S.players.filter(x => x !== p);
+      // Déconnexion temporaire : le joueur garde sa place (salon compris) et ses cartes.
+      p.connected = false; p.conn = null; p.offAt = Date.now();
+      clearTimeout(p.lostT);
+      p.lostT = setTimeout(() => { if (!p.connected && !p.left && S.players.includes(p)){ p.lostShown = true; news('lost', p) } }, 4000);
       if (S.phase === 'ready') checkReady(); else push();
     }
   }
 
   function push(){
     S.seq++;
-    const pub = S.players.map(p => ({name:p.name, color:p.color, count:p.hand.length, ready:p.ready, on:!!p.connected}));
+    const pub = S.players.map(p => ({name:p.name, color:p.color, count:p.hand.length, ready:p.ready, on:!!p.connected, left:!!p.left}));
     const top = S.pile.length ? S.pile[S.pile.length-1].n : null, now = Date.now();
     for (const p of S.players){
       if (!p.connected || !p.conn) continue;
       p.conn.send({t:'state', gid:S.gid, seq:S.seq, phase:S.phase, level:S.level, maxLevel:S.maxLevel, lives:S.lives, top, left:cardsLeft(),
         cd:S.phase === 'countdown' ? Math.max(0, S.cdEnd - now) : 0, auto:S.phase === 'levelWon' && S.autoEnd ? Math.max(0, S.autoEnd - now) : 0,
-        hand:p.hand, ready:p.ready, name:p.name, color:p.color, players:pub, event:S.event, total:S.players.length});
+        hand:p.hand, ready:p.ready, name:p.name, color:p.color, players:pub, event:S.event, total:S.players.filter(o => o.connected).length});
     }
-    if (S.phase !== 'lobby') store.set(SAVE_KEY, JSON.stringify({code, t:now, S:{...S, newCard:false, players:S.players.map(({conn, ...q}) => q)}}));
+    if (S.phase !== 'lobby') store.set(SAVE_KEY, JSON.stringify({code, t:now, S:{...S, newCard:false, players:S.players.map(({conn, lostT, ...q}) => q)}}));
     render();
   }
 
@@ -692,7 +747,8 @@ function startHost(saved){
     const ctl = `<div class="ctl">
       <button class="ico ${SET.music ? 'on' : 'off'}" id="mus" aria-label="Musique ${SET.music ? 'activée' : 'coupée'}" title="Musique">${MUS_SVG}</button>
       <button class="ico" id="set" aria-label="Réglages" title="Réglages">${GEAR_SVG}</button>
-      <button class="ico" id="fs" aria-label="Plein écran" title="Plein écran">${FS_SVG}</button></div>`;
+      <button class="ico" id="fs" aria-label="Plein écran" title="Plein écran">${FS_SVG}</button>
+      <button class="ico plbtn pr-open" id="pls" aria-label="Joueurs" title="Joueurs : connectés, déconnectés, partis">👥<b>${S.players.filter(p => p.connected).length}</b></button></div>`;
     const finished = S.phase === 'levelWon' || S.phase === 'won';
     const prog = `<div class="prog" aria-hidden="true">${Array.from({length:S.maxLevel}, (_,i) => `<i class="${i < S.level-1 || (i === S.level-1 && finished) ? 'done' : i === S.level-1 ? 'cur' : ''}"></i>`).join('')}</div>`;
     const head = `<header>${logo()}<div class="stat">${S.phase === 'lobby' ? '' :
@@ -702,11 +758,14 @@ function startHost(saved){
       $app.querySelector('#mus').onclick = () => { SET.music = !SET.music; saveSet(); render() };
       $app.querySelector('#set').onclick = () => openSettings(true, render);
       $app.querySelector('#fs').onclick = fullscreen;
+      $app.querySelector('#pls').onclick = openPlayers;
+      Presence.refresh();
     };
 
     if (S.phase === 'lobby'){
       const qr = qrcode(0,'M'); qr.addData(joinUrl()); qr.make();
-      const list = S.players.map(p => `<span class="pchip ${fresh('l'+p.id) ? 'pop' : ''}"><span class="dot" style="background:${p.color}">${esc(p.name[0]).toUpperCase()}</span>${esc(p.name)}</span>`).join('');
+      const list = S.players.map(p => `<span class="pchip ${fresh('l'+p.id) ? 'pop' : ''} ${p.connected ? '' : 'off'}" title="${p.connected ? '' : 'déconnecté'}"><span class="dot" style="background:${p.color}">${esc(p.name[0]).toUpperCase()}</span>${esc(p.name)}${p.connected ? '' : ' <small>📶</small>'}</span>`).join('');
+      const nOn = S.players.filter(p => p.connected).length, nOff = S.players.length - nOn;
       $app.innerHTML = `<div class="screen tv">${head}
         <div class="lobby">
           <div class="joinbox" style="${phase(5000)}">
@@ -715,10 +774,10 @@ function startHost(saved){
               <div class="code">${code}</div><div class="url"></div></div>
           </div>
           <div class="who">
-            <h2>${S.players.length ? plural(S.players.length, 'joueur') + ' à table' : 'En attente des joueurs…'}</h2>
-            <div class="plist">${list}</div>
-            <p class="dim" style="font-size:20px">${netOk ? "De 2 à 15 joueurs. Chacun rejoint avec son propre téléphone, pas avec l'appareil qui diffuse sur la télé." : esc(netErr || 'Connexion au serveur de jeu…')}</p>
-            <div class="tvbtns" style="justify-content:flex-start"><button id="go" ${S.players.length < 2 ? 'disabled' : ''}>Lancer la partie</button>
+            <h2>${S.players.length ? plural(nOn, 'joueur') + ' à table' + (nOff ? ` <span class="dim" style="font-size:.6em">· ${nOff} en reconnexion</span>` : '') : 'En attente des joueurs…'}</h2>
+            <div class="plist ${S.players.length > 12 ? 'many' : ''}">${list}</div>
+            <p class="dim" style="font-size:20px">${netOk ? (nOn < 2 ? "La partie attend ses joueurs. " : "Prêts ? Démarrez quand tout le monde est là. ") + "Dès 2 joueurs, sans limite fixe (jusqu'à " + MAX_PLAYERS + "). Chacun rejoint avec son propre téléphone, pas avec l'appareil qui diffuse sur la télé." : esc(netErr || 'Connexion au serveur de jeu…')}</p>
+            <div class="tvbtns gobar" style="justify-content:flex-start"><button id="go" ${nOn < 2 ? 'disabled' : ''}>Démarrer la partie</button>
             <button class="alt" id="rules">Règles</button></div>
             ${CAN_WAKE ? '' : '<p class="note">Cet appareil ne peut pas bloquer la mise en veille : désactive-la dans ses réglages pendant la partie.</p>'}
           </div>
@@ -760,7 +819,7 @@ function startHost(saved){
     const nowReady = new Set(S.players.filter(p => S.phase === 'ready' && p.ready).map(p => p.id));
     const seats = S.players.map((p,si) => `<div class="seat ${nowReady.has(p.id) ? 'ready' : ''} ${nowReady.has(p.id) && !fx.ready.has(p.id) ? 'pop' : ''} ${p.connected ? '' : 'off'}" style="${nowReady.has(p.id) && fx.ready.has(p.id) ? phase(2000) : ''}">
         <span class="dot" style="background:${p.color}">${esc(p.name[0]).toUpperCase()}</span>
-        <span>${esc(p.name)}<small>${!p.connected ? 'déconnecté' : S.phase === 'ready' ? (p.ready || !p.hand.length ? 'prêt' : 'se concentre…') : plural(p.hand.length, 'carte')}</small></span>
+        <span>${esc(p.name)}<small>${p.left ? 'a quitté' : !p.connected ? 'déconnecté' : S.phase === 'ready' ? (p.ready || !p.hand.length ? 'prêt' : 'se concentre…') : plural(p.hand.length, 'carte')}</small></span>
         <div class="fan">${p.hand.map((_,i) => back(newDeal ? 'deal' : '', newDeal ? `style="animation-delay:${.5 + si*.12 + i*.07}s"` : '')).join('')}</div></div>`).join('');
     if (newDeal) fx.dealt = dealKey;
     const left = cardsLeft();
@@ -770,7 +829,7 @@ function startHost(saved){
       <div class="table">
         <div class="felt ${shake ? 'shake' : ''}"><div class="pile">${pileCards || '<div class="emptypile">La pile est vide.<br>Qui commence ?</div>'}</div>${hist}${banner}${cd}</div>
         <div><div class="hint ${S.phase === 'playing' ? 'shh' : ''}" style="${phase(2400)}">${hint}</div>
-        <div class="seats ${S.players.length > 8 ? 'many' : ''}">${seats}</div></div>
+        <div class="seats ${S.players.length > 8 ? 'many' : ''} ${S.players.length > 16 ? 'huge' : ''}">${seats}</div></div>
       </div></div>`;
     S.newCard = false; fx.ready = nowReady;
     const ck = finished ? S.phase + S.level : '';
@@ -810,6 +869,7 @@ function startHost(saved){
 function startPlayer(code){
   code = code.toUpperCase().replace(/[^A-Z]/g, '').slice(0,4);
   const myId = store.get('chut-id') || uid(); store.set('chut-id', myId);
+  let hasLeft = store.get('chut-left') === code;
   let name = store.get('chut-name') || '';
   let send = null, st = null, status = 'form', err = '', link = null, waitT = null, retryT = null, everIn = false;
   let lastLives = null, lastGid = '', lastSeq = 0, prevHand = [], brk = false, cheer = '', viewKey = '', cdT = null, pending = null;
@@ -832,7 +892,9 @@ function startPlayer(code){
     if (!m || typeof m !== 'object') return;
     if (m.t === 'refused'){ if (link) link.end(); link = null; clearTimeout(waitT); status = 'error'; err = m.why; render(); return }
     if (m.t === 'who'){ if (send) send({t:'join', id:myId, name}); return }
-    if (m.t !== 'state') return;
+    if (m.t === 'news'){ if (status === 'in') Presence.toast(m.txt); return }
+    if (m.t === 'nudge'){ Presence.nudged(); return }
+    if (m.t !== 'state' || status === 'left') return;
     if (m.gid === lastGid && m.seq <= lastSeq) return;            // message en double ou arrivé en retard
     lastGid = m.gid; lastSeq = m.seq;
     if (lastLives !== null && m.lives < lastLives && m.phase !== 'lobby'){
@@ -858,8 +920,18 @@ function startPlayer(code){
     setTimeout(() => { if (pending === k && st && st.hand[0] === k){ send({t:'play', k}) } }, 2500);   // renvoi si le message s'est perdu
   }
 
+  function quit(){
+    if (send) send({t:'leave'});
+    hasLeft = true; store.set('chut-left', code);
+    setTimeout(() => { if (link) link.end(); link = null; send = null }, 400);
+    clearTimeout(waitT); clearTimeout(retryT); status = 'left'; everIn = false; st = null; render();
+  }
   function render(){
     clearInterval(cdT);
+    if (status === 'left'){
+      Presence.leftScreen($app, () => { hasLeft = false; store.del('chut-left'); connect() });
+      return;
+    }
     if (status === 'form' || status === 'error'){
       $app.innerHTML = `<div class="screen ph"><form class="joinform" id="f">
         <h1 class="logo" style="font-size:64px;justify-content:center">${LOGO_SVG}Chut !</h1>
@@ -881,7 +953,7 @@ function startPlayer(code){
       $app.querySelector('#re').onclick = connect; return;
     }
     const others = st.players.filter(p => p.name !== st.name || p.color !== st.color)
-      .map(p => `<span class="${st.phase === 'ready' && p.ready ? 'ready' : ''}">${esc(p.name)} · ${st.phase === 'lobby' ? '✓' : p.count}</span>`).join('');
+      .map(p => `<span class="${st.phase === 'ready' && p.ready ? 'ready' : ''} ${p.on ? '' : 'off'}">${esc(p.name)} · ${p.left ? 'parti' : !p.on ? '📶' : st.phase === 'lobby' ? '✓' : p.count}</span>`).join('');
     const last = st.lives === 1 && ['ready','countdown','playing'].includes(st.phase);
     const head = `<header><span class="me"><span class="dot" style="background:${st.color}">${esc(st.name[0]).toUpperCase()}</span>${esc(st.name)}</span>
       <span class="right">${st.phase === 'lobby' ? `<span class="dim">Table ${esc(code)}</span>` : `<span class="dim">Niv. ${st.level}/${st.maxLevel}</span>${hearts(st.lives, brk)}`}
@@ -915,7 +987,8 @@ function startPlayer(code){
     const key = st.phase + st.level + (st.ready ? 'r' : '');
     const enter = key !== viewKey; viewKey = key;
     const top = st.phase === 'lobby' ? '' : `<div class="top"><span class="dim">Sur la pile</span>${st.top ? card(st.top) : '<span>rien encore</span>'}</div>`;
-    $app.innerHTML = `<div class="screen ph ${last ? 'last' : ''}">${head}${top}<div class="zone ${enter ? 'enter' : ''}">${zone}</div><div class="others">${others}</div></div>`;
+    $app.innerHTML = `<div class="screen ph ${last ? 'last' : ''}">${head}${top}<div class="zone ${enter ? 'enter' : ''}">${zone}</div><div class="others">${others}</div>${Presence.quitButton()}</div>`;
+    Presence.bindQuit($app, quit);
     brk = false;
     const r = $app.querySelector('#ready'); if (r) r.style.cssText = phase(2200);
     const ck = (st.phase === 'levelWon' || st.phase === 'won') ? st.phase + st.level : '';
@@ -935,9 +1008,9 @@ function startPlayer(code){
       if (String(n) !== el.textContent){ const c = el.cloneNode(); c.textContent = n; el.replaceWith(c) }
     }, 100);
   }
-  if (name) connect(); else render();
+  if (hasLeft){ status = 'left'; render() } else if (name) connect(); else render();
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible' || status === 'form' || status === 'error') return;
+    if (document.visibilityState !== 'visible' || status === 'form' || status === 'error' || status === 'left') return;
     if (status === 'lost') connect(); else if (send) send({t:'join', id:myId, name});
   });
 }

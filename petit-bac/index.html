@@ -69,6 +69,10 @@ h1,h2,h3{margin:0;line-height:1.05}
 .pchip{display:inline-flex;align-items:center;gap:10px;background:var(--bg2);border-radius:999px;padding:5px 6px 5px 5px;font-size:clamp(17px,1.6vw,23px);font-weight:700}
 .pchip .av{width:1.9em;height:1.9em}
 .pchip.off{opacity:.45}
+.pchip.off>span:not(.av)::after{content:' 📶'}
+.plist.many{gap:6px}.plist.many .pchip{font-size:clamp(14px,1.2vw,19px)}
+.gobar{position:sticky;bottom:10px;z-index:5}
+.ic.plbtn{width:auto;padding:0 12px;white-space:nowrap;font-size:19px}
 .pchip .x{padding:0;width:32px;height:32px;min-height:0;font-size:16px;background:var(--bg3);color:var(--dim)}
 .pchip .x:hover{background:var(--red);color:#fff}
 .pchip>span:not(.av){padding-right:8px}
@@ -297,6 +301,7 @@ h1,h2,h3{margin:0;line-height:1.05}
 }
 @media(max-height:560px) and (orientation:landscape){.round{grid-template-columns:auto minmax(0,1fr)}.clockbox{width:58vh;margin:0}.clockbox .tile{--s:24vh}.round h2{font-size:17px!important}.clockbox .sec{font-size:24px}}
 @media(orientation:portrait) and (max-width:900px){.tv .catlist{grid-template-columns:repeat(2,minmax(0,1fr))}.srow{grid-template-columns:1.6em 1.9em minmax(0,1fr) 3.2em 3em;gap:8px;padding:0 12px 0 8px}.boardhead{grid-template-columns:1.6em 1.9em minmax(0,1fr) 3.2em 3em;gap:8px;padding:0 12px 0 18px}.step{width:30vw}}
+@media(max-width:900px){.tv .gobar{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));justify-content:center!important;z-index:50}.tv .gobar #go{box-shadow:0 10px 30px rgba(0,0,0,.45)}.tv .lobby{padding-bottom:90px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -306,15 +311,17 @@ h1,h2,h3{margin:0;line-height:1.05}
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+<script src="presence.js"></script>
 <script>
 {
 /* ================================================================
    RÉGLAGES DU JEU
    ================================================================ */
 const PREFIX = 'petitbac-jeu-';
-const MIN_PLAYERS = 2, MAX_PLAYERS = 15;
-const COLORS = ['#ffd23f','#7ee0ff','#ff8c42','#3ddc97','#f7a8ff','#ffffff','#ff9fb3','#9fb4ff','#c8f26b','#ffb86b','#b9a3ff','#6bf2e0','#ffe08a','#a3f7bf','#ff7aa8'];
-const AVATARS = ['🦊','🐼','🐸','🦁','🐯','🐵','🐨','🐷','🐙','🦄','🐢','🐧','🦉','🐝','🐳','🐞','🦖','🐰'];
+const MIN_PLAYERS = 2, MAX_PLAYERS = 30;
+const COLORS = ['#ffd23f','#7ee0ff','#ff8c42','#3ddc97','#f7a8ff','#ffffff','#ff9fb3','#9fb4ff','#c8f26b','#ffb86b','#b9a3ff','#6bf2e0','#ffe08a','#a3f7bf','#ff7aa8',
+  '#ffd0a8','#b0ffd8','#e0c8ff','#ffe0f0','#c8e8ff','#f0ff90','#ffb070','#90e8ff','#d8ffb0','#ffc0e0','#b8c8ff','#fff0c0','#a0ffc0','#ffa0a0','#e8e8ff'];
+const AVATARS = ['🦊','🐼','🐸','🦁','🐯','🐵','🐨','🐷','🐙','🦄','🐢','🐧','🦉','🐝','🐳','🐞','🦖','🐰','🐻','🦒','🐮','🐔','🦋','🐬','🦀','🐌','🦜','🐿️','🦔','🐺'];
 const ALL_CATS = ['Prénom','Pays','Ville','Animal','Métier','Aliment','Objet','Marque','Célébrité','Sport','Film ou série','Personnage fictif','Végétal','Vêtement','Moyen de transport','Instrument de musique','Partie du corps','Livre','Personnage biblique','Objet biblique'];
 const PRESETS = {
   classique:{label:'Classique', cats:ALL_CATS.slice(0,5)},
@@ -617,7 +624,7 @@ function startHost(saved){
 
   function save(){
     try {
-      const players = S.players.map(({conn, ...p}) => ({...p, connected:false}));
+      const players = S.players.map(({conn, lostT, ...p}) => ({...p, connected:false}));
       store.set('pb-host', JSON.stringify({code, at:Date.now(), S:{...S, players, rows:null}}));
     } catch(e){}
   }
@@ -629,6 +636,8 @@ function startHost(saved){
 
   /* ----- déroulement ----- */
   function startGame(){
+    if (online().length < MIN_PLAYERS) return;
+    S.players.filter(p => !p.connected).forEach(p => { clearTimeout(p.lostT); Presence.event('late', p.name) });
     S.players = S.players.filter(p => p.connected);
     if (S.players.length < MIN_PLAYERS || S.cats.length < 3 || S.letters.length < 1) return;
     S.players.forEach(p => { p.score = 0; p.prev = 0; p.roundPts = 0; p.det = []; p.late = false });
@@ -703,18 +712,23 @@ function startHost(saved){
     if (!m || typeof m !== 'object') return;
     if (m.t === 'join'){
       const name = String(m.name||'').trim().slice(0,14) || 'Joueur';
-      let p = byId(String(m.id||''));
+      let p = byId(String(m.id||'')), ev = null;
       if (!p){
-        if (S.players.length >= MAX_PLAYERS){ c.send({t:'refused', why:'La partie est complète (15 joueurs maximum).'}); return }
+        if (S.players.length >= MAX_PLAYERS){ c.send({t:'refused', why:'La partie est complète (' + MAX_PLAYERS + ' joueurs maximum).'}); return }
         const usedC = S.players.map(x => x.color), usedA = S.players.map(x => x.av);
         const av = AVATARS.includes(m.av) && !usedA.includes(m.av) ? m.av : AVATARS.find(a => !usedA.includes(a)) || AVATARS[0];
-        p = {id:String(m.id||uid()), name, av, color:COLORS.find(x => !usedC.includes(x)) || COLORS[0], score:0, prev:0, roundPts:0,
+        p = {id:String(m.id||uid()), name, av, color:COLORS.find(x => !usedC.includes(x)) || COLORS[S.players.length % COLORS.length], score:0, prev:0, roundPts:0,
              ans:S.phase === 'lobby' ? [] : S.cats.map(() => ''), det:S.cats.map(() => 0), late:S.phase !== 'lobby'};
-        S.players.push(p); SFX.join();
+        S.players.push(p); SFX.join(); ev = 'join';
         if (p.late) tvToast(p.av + ' ' + name + ' rejoint la partie en cours');
-      } else if (AVATARS.includes(m.av) && m.av !== p.av && !S.players.some(x => x !== p && x.av === m.av)) p.av = m.av;
+      } else {
+        if (AVATARS.includes(m.av) && m.av !== p.av && !S.players.some(x => x !== p && x.av === m.av)) p.av = m.av;
+        if (!p.connected && (p.lostShown || p.left)) ev = 'back';
+      }
+      clearTimeout(p.lostT); p.lostShown = false; p.left = false; p.offAt = 0;
       p.name = name; p.connected = true; p.conn = c;
       conns.set(c.id, p.id);
+      if (ev) news(ev, p);
       push(); return;
     }
     const p = byId(conns.get(c.id)); if (!p){ c.send({t:'who'}); return }
@@ -728,12 +742,42 @@ function startHost(saved){
     else if (m.t === 'start' && S.phase === 'lobby') startGame();
     else if (m.t === 'next' && k){ if (S.phase === 'review') nextCat(); else if (S.phase === 'scores') afterScores() }
     else if (m.t === 'again' && S.phase === 'final') startGame();
+    else if (m.t === 'leave') leave(p);
+  }
+  /* ----- présence : annonces, départs volontaires, panneau de l'organisateur ----- */
+  function news(kind, p){
+    Presence.event(kind, p.name);
+    const txt = Presence.plain(kind, p.name);
+    for (const o of S.players) if (o !== p && o.connected && o.conn) o.conn.send({t:'news', txt});
+    Presence.refresh();
+  }
+  function leave(p){
+    clearTimeout(p.lostT);
+    if (p.conn) conns.delete(p.conn.id);
+    p.connected = false; p.conn = null; p.left = true; p.offAt = Date.now();
+    if (S.phase === 'lobby') S.players = S.players.filter(x => x !== p);
+    news('left', p); push();
+  }
+  function openPlayers(){
+    const inGame = S.phase !== 'lobby';
+    Presence.openPanel({
+      note: inGame ? 'Partie en cours : un joueur déconnecté garde ses réponses et ses points, et retrouve sa place en revenant.'
+        : 'Le salon reste ouvert : les joueurs arrivent quand ils veulent.',
+      players: () => S.players.map(p => ({id:p.id, name:p.name, av:p.av, color:p.color, status: p.left ? 'left' : p.connected ? 'on' : 'off', since:p.offAt,
+        info: inGame ? (p.score || 0) + ' pts' : 'dans le salon'})),
+      canKick: () => !inGame,
+      onKick: id => { const p = byId(id); if (p){ clearTimeout(p.lostT); kick(p); news('kick', p) } },
+      onNudge: id => { const p = byId(id); if (p && p.conn) p.conn.send({t:'nudge'}) },
+      actions: inGame ? [{label:'Terminer la partie', confirm:'Vraiment terminer ?', cls:'danger', run:backToLobby}] : []
+    });
   }
   function onClose(c){
     const p = byId(conns.get(c.id)); conns.delete(c.id);
     if (p && p.conn === c){
-      p.connected = false;
-      if (S.phase === 'lobby') S.players = S.players.filter(x => x !== p);
+      // Déconnexion temporaire : le joueur garde sa place (salon compris), ses réponses et ses points.
+      p.connected = false; p.offAt = Date.now();
+      clearTimeout(p.lostT);
+      p.lostT = setTimeout(() => { if (!p.connected && !p.left && S.players.includes(p)){ p.lostShown = true; news('lost', p) } }, 4000);
       push();
     }
   }
@@ -741,7 +785,7 @@ function startHost(saved){
   function push(){
     const now = Date.now();
     S.rows = S.phase === 'review' ? scoreCat(S, S.rc) : null;
-    const board = S.players.map(p => ({name:p.name, av:p.av, color:p.color, score:p.score || 0, plus:p.roundPts || 0, on:!!p.connected}));
+    const board = S.players.map(p => ({name:p.name, av:p.av, color:p.color, score:p.score || 0, plus:p.roundPts || 0, on:!!p.connected, left:!!p.left}));
     S.players.forEach((p, i) => {
       if (!p.connected || !p.conn) return;
       p.conn.send({t:'state', k:key(), phase:S.phase, round:S.round, rounds:S.rounds, cats:S.cats, letter:S.letter,
@@ -750,7 +794,7 @@ function startHost(saved){
         rows:S.rows && S.rows.map(r => ({...r, my:(S.votes[r.i] || {})[p.id] || null})),
         board, total:online().length, ptsUnique:S.ptsUnique, ptsDup:S.ptsDup});
     });
-    save(); render();
+    save(); render(); Presence.refresh();
   }
   // resynchronise le chronomètre des téléphones toutes les 3 s
   setInterval(() => {
@@ -767,7 +811,8 @@ function startHost(saved){
       <button class="ic ${Music.on ? '' : 'off'}" id="mus" aria-label="Musique ${Music.on ? 'activée' : 'coupée'}" title="Musique">${MUS_SVG}</button>
       <input type="range" id="vol" min="0" max="1" step="0.05" value="${Music.vol}" aria-label="Volume de la musique" title="Volume de la musique">
       <button class="ic ${sfxOn ? '' : 'off'}" id="sfx" aria-label="Effets sonores ${sfxOn ? 'activés' : 'coupés'}" title="Effets sonores">🔔</button>
-      <button class="ic" id="fs" aria-label="Plein écran" title="Plein écran">${FS_SVG}</button></div></div></header>`;
+      <button class="ic" id="fs" aria-label="Plein écran" title="Plein écran">${FS_SVG}</button>
+      <button class="ic pr-open plbtn" id="pls" aria-label="Joueurs" title="Joueurs : connectés, déconnectés, partis">👥 ${online().length}</button></div></div></header>`;
   }
   const roundTag = () => `<span>Manche ${S.round} <span class="dim">/ ${S.rounds}</span></span><span class="dim">👥 ${online().length}</span>`;
   function wire(){
@@ -775,6 +820,7 @@ function startHost(saved){
     on('mus', () => { Music.toggle(); rerender() });
     on('sfx', () => { const off = store.get('pb-sfx') !== 'off'; store.set('pb-sfx', off ? 'off' : 'on'); ac(); sfxBus.gain.value = off ? 0 : .8; rerender() });
     on('fs', fullscreen);
+    on('pls', openPlayers);
     const v = $app.querySelector('#vol'); if (v) v.oninput = () => Music.volume(+v.value);
   }
   function rerender(){ if (S.phase === 'draw') return patchHeader(); fx.key = ''; fx.noFx = true; render(); fx.noFx = false }
@@ -821,7 +867,7 @@ function startHost(saved){
         <div class="opt"><span>Réponse contestée</span>${seg('ct', ['vote','zero'], S.contest, v => v === 'vote' ? 'Le vote décide' : '0 point d\'office')}</div>
         <p class="note">Réponse vide ou qui ne commence pas par la bonne lettre : 0 point. ${S.contest === 'vote' ? 'Une réponse est refusée si plus de joueurs la refusent que l\'acceptent. En cas d\'égalité, l\'animateur tranche sur la télé.' : 'Dès qu\'un joueur refuse une réponse, elle vaut 0 point.'}</p>`;
     }
-    const ok = S.players.length >= MIN_PLAYERS && S.cats.length >= 3 && S.letters.length >= 1;
+    const ok = online().length >= MIN_PLAYERS && S.cats.length >= 3 && S.letters.length >= 1;
     $app.innerHTML = `<div class="screen tv">${header()}
       <div class="lobby">
         <div>
@@ -831,15 +877,15 @@ function startHost(saved){
               <div class="bigcode">${code}</div><div class="url"></div></div>
           </div>
           <div class="who">
-            <h2>${S.players.length ? plural(S.players.length, 'joueur') + ' prêt' + (S.players.length > 1 ? 's' : '') + ' à écrire' : 'En attente des joueurs…'}</h2>
-            <div class="plist">${list}</div>
-            <p class="dim" style="font-size:18px">${netOk ? 'De 2 à 15 joueurs, chacun avec son propre téléphone. L\'appareil qui affiche la télé n\'a pas besoin de jouer.' : esc(netErr || 'Connexion au serveur de jeu…')}</p>
+            <h2>${S.players.length ? plural(online().length, 'joueur') + ' prêt' + (online().length > 1 ? 's' : '') + ' à écrire' + (S.players.length > online().length ? ` <span class="dim" style="font-size:.6em">· ${S.players.length - online().length} en reconnexion</span>` : '') : 'En attente des joueurs…'}</h2>
+            <div class="plist ${S.players.length > 12 ? 'many' : ''}">${list}</div>
+            <p class="dim" style="font-size:18px">${netOk ? 'La partie attend ses joueurs : dès 2, sans limite fixe (jusqu\'à ' + MAX_PLAYERS + '), chacun avec son propre téléphone. L\'appareil qui affiche la télé n\'a pas besoin de jouer.' : esc(netErr || 'Connexion au serveur de jeu…')}</p>
           </div>
         </div>
         <div class="settings">
           <div class="tabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${fx.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
           ${body}
-          <div class="tvbtns" style="justify-content:flex-start;margin-top:4px"><button id="go" ${ok ? '' : 'disabled'}>Démarrer la partie</button>
+          <div class="tvbtns gobar" style="justify-content:flex-start;margin-top:4px"><button id="go" ${ok ? '' : 'disabled'}>Démarrer la partie</button>
           <button class="alt" id="rules">Règles</button></div>
         </div>
       </div></div>`;
@@ -1093,8 +1139,10 @@ function startPlayer(code){
     if (m.t === 'refused'){ if (link) link.end(); link = null; status = 'error'; err = m.why; render(); return }
     if (m.t === 'kicked'){ if (link) link.end(); link = null; status = 'error'; err = 'L\'animateur t\'a retiré de la partie.'; render(); return }
     if (m.t === 'who'){ if (send) send({t:'join', id:myId, name, av}); return }
+    if (m.t === 'news'){ if (status === 'in') Presence.toast(m.txt); return }
+    if (m.t === 'nudge'){ Presence.nudged(); return }
     if (m.t === 'sync'){ if (st && st.phase === 'play' && m.k === st.k) deadline = performance.now() + m.remaining; return }
-    if (m.t === 'state'){
+    if (m.t === 'state' && status !== 'left'){
       const prev = st;
       if (prev && prev.phase === 'play' && m.phase !== 'play'){ flush(); lockInputs() }
       if (m.phase === 'play') deadline = performance.now() + m.remaining;
@@ -1107,10 +1155,18 @@ function startPlayer(code){
   const act = t => () => { if (send) send({t, k:st && st.k}) };
   function lockInputs(){ locked = true; inputs().forEach(x => x.disabled = true); const s = $app.querySelector('#stop'); if (s) s.disabled = true; clearInterval(clockIv) }
 
+  function quit(){
+    flush();
+    if (send) send({t:'leave'});
+    store.set('pb-left', code);
+    setTimeout(() => { if (link) link.end(); link = null; send = null }, 400);
+    clearTimeout(waitT); status = 'left'; st = null; render();
+  }
   function render(){
     const k = status + ':' + (st ? st.k : '');
     if (status === 'in' && st.phase === 'play' && k === viewKey) return;
     viewKey = k; clearInterval(clockIv); clearInterval(spinIv); document.querySelector('.modal')?.remove();
+    if (status === 'left'){ Presence.leftScreen($app, () => { store.del('pb-left'); connect() }); return }
     if (status === 'form' || status === 'error'){
       $app.innerHTML = `<div class="screen ph"><form class="joinform" id="f">
         <h1 style="font-size:48px">${word('PETIT BAC')}</h1>
@@ -1152,7 +1208,8 @@ function startPlayer(code){
       const all = st.cats.map((c, i) => `<label class="fld"><span>${i+1}. ${esc(c)}<em></em><i></i></span><input data-i="${i}" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="${i < st.cats.length-1 ? 'next' : 'done'}" maxlength="40" placeholder="${esc(st.letter)}…"></label>`).join('');
       $app.innerHTML = `<div class="screen ph"><div class="ptop" id="ptop"><div class="tile y">${st.letter}</div><div class="mid"><small id="cnt"></small><div class="tbar"><i id="bar"></i></div></div><b id="sec"></b></div>
         <form class="fields" id="fields" onsubmit="return false">${all}</form>
-        <button class="big stopbtn" id="stop">STOP !</button></div>`;
+        <button class="big stopbtn" id="stop">STOP !</button>${Presence.quitButton()}</div>`;
+      Presence.bindQuit($app, quit);
       inputs().forEach((x, i) => {
         x.value = (st.mine && st.mine[i]) || draft[i] || '';
         x.oninput = () => {
@@ -1193,7 +1250,8 @@ function startPlayer(code){
       if (ck && ck !== cheer && rank <= 3) confetti(rank === 1 ? 110 : 50);
       cheer = ck;
     }
-    $app.innerHTML = `<div class="screen ph">${head}<div class="zone">${zone}</div></div>`;
+    $app.innerHTML = `<div class="screen ph">${head}<div class="zone">${zone}</div>${Presence.quitButton()}</div>`;
+    Presence.bindQuit($app, quit);
     on('start', act('start')); on('next', act('next')); on('again', act('again'));
     $app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { if (!send) return; send({t:'vote', i:+b.dataset.v, v:b.dataset.val || null, k:st.k}); b.parentNode.querySelectorAll('button').forEach(x => x.disabled = true) });
     if (st.phase === 'draw'){
@@ -1233,8 +1291,8 @@ function startPlayer(code){
     $app.querySelector('#ptop').classList.toggle('warn', sec <= 10);
     if (left <= 0){ flush(); lockInputs(); toast('Temps écoulé !') }
   }
-  if (name) connect(); else render();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (status === 'lost') connect(); else if (send) send({t:'join', id:myId, name, av}) });
+  if (store.get('pb-left') === code){ status = 'left'; render() } else if (name) connect(); else render();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || status === 'left') return; if (status === 'lost') connect(); else if (send) send({t:'join', id:myId, name, av}) });
 }
 
 /* ================================================================

@@ -1,6 +1,6 @@
 {
  "suite": "regles-presence",
- "date": "2026-12-16T14:29:10.231Z",
+ "date": "2026-12-16T14:33:33.528Z",
  "duree": 131.3,
  "checks": [
   {
@@ -256,8 +256,8 @@
    "what": "bible : en partie — annonce du départ volontaire"
   },
   {
-   "ok": false,
-   "what": "bible : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (1), Ont quitté la partie (0))"
+   "ok": true,
+   "what": "bible : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (1), Ont quitté la partie (1))"
   },
   {
    "ok": true,

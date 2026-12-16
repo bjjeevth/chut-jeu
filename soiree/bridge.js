@@ -75,8 +75,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 function css(){
   const s = document.createElement('style');
   s.textContent = `
-.sr-pill{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:8950;display:flex;align-items:center;gap:10px;background:#1d0f45;color:#fff;border:2px solid #ffc93c;border-radius:18px;padding:8px 10px 8px 16px;font:700 clamp(13px,1.05vw,18px)/1.2 system-ui,sans-serif;box-shadow:0 8px 26px rgba(0,0,0,.45)}
+.sr-pill{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));white-space:nowrap;z-index:8950;display:flex;align-items:center;gap:10px;background:#1d0f45;color:#fff;border:2px solid #ffc93c;border-radius:14px;padding:3px 4px 3px 12px;font:700 clamp(12px,1vw,16px)/1.15 system-ui,sans-serif;box-shadow:0 8px 26px rgba(0,0,0,.45)}
 .sr-pill small{display:block;font-weight:500;opacity:.8}
+.sr-pill button{padding:7px 12px!important;border-radius:10px!important}
 .sr-pill button,.sr-box button{border:0;border-radius:12px;padding:10px 16px;font:800 clamp(13px,1.05vw,18px) system-ui,sans-serif;cursor:pointer;background:#ffc93c;color:#1d0f45}
 .sr-pill.ready button{animation:srPulse 1.2s ease-in-out infinite}
 @keyframes srPulse{50%{transform:scale(1.07);box-shadow:0 0 0 8px rgba(255,201,60,.25)}}
@@ -149,12 +150,24 @@ function tv(C){
     if (left) return;
     pill.classList.toggle('ready', !!latched);
     pill.innerHTML = `<span>🎉 Soirée · jeu ${E.idx + 1}/${E.program.length}<small>${latched ? 'Partie terminée : résultat prêt' : C.esc(meta.name) + ' en cours'}</small></span><button data-sr="end">🏁 Classement</button>`;
+    place();
   }
   pill.addEventListener('click', e => { if (e.target.closest('[data-sr=end]')) askEnd() });
+  /* La pastille se range à droite des boutons HOME / Terminer (ou au-dessus si l'écran est étroit) :
+     elle ne doit jamais recouvrir un bouton du jeu. */
+  function place(){
+    const d = [...document.querySelectorAll('.pr-dock')].find(x => !x.hidden && x.offsetWidth);
+    if (!d){ pill.style.left = pill.style.bottom = ''; return }
+    const r = d.getBoundingClientRect(), w = pill.offsetWidth;
+    if (r.right + 10 + w <= innerWidth - 8){ pill.style.left = (r.right + 10) + 'px'; pill.style.bottom = Math.max(0, innerHeight - r.bottom) + 'px' }
+    else { pill.style.left = r.left + 'px'; pill.style.bottom = (innerHeight - r.top + 8) + 'px' }
+  }
+  addEventListener('resize', place);
   draw();
 
   const iv = setInterval(() => {
     if (left) return;
+    place();
     const h = host();
     if (!h){ if (tries < 20 && Date.now() - lastTry > 3000 && CREATE[key]()){ tries++; lastTry = Date.now() } return }   // un seul clic à la fois : certaines salles se créent en différé
     if (!E.room || E.room.code !== h.code){ E.room = {code:h.code}; net.bump() }
@@ -190,7 +203,7 @@ function tv(C){
     net.bump();                                         // les téléphones reviennent à la soirée
     // Le salon du jeu est fermé proprement (les téléphones encore dessus voient « salon fermé »).
     try {
-      if (window.__bfgHost) window.__bfgHost.closeRoom();
+      if (window.__bfgHost){ if (window.BFG) BFG.homeUrl = () => C.hubTv(E.code); window.__bfgHost.closeRoom() }   // Bible revient seul à « l'accueil » : on lui donne la soirée comme accueil
       else { const b = $('[data-pr-dend]'); if (b){ b.click(); const y = $('.pr-confirm [data-yes]'); if (y) y.click() } }
     } catch(e){}
     ['chut-host', 'kallan-host', 'pb-host', 'kirukkal-jeu-hote', 'bfg-host'].forEach(del);

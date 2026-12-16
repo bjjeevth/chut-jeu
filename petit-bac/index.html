@@ -336,7 +336,7 @@ const CAT_COLORS = ['#ffd23f','#7ee0ff','#ff8c42','#3ddc97','#f7a8ff','#ff9fb3',
 const params = new URLSearchParams(location.search);
 const LOCAL = params.has('local');
 // Relais de test (développement uniquement) : ?broker=ws://localhost:PORT
-const TEST_BROKER = (params.get('broker') || '').split(',').every(u => /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w\/-]*)?$/.test(u)) ? params.get('broker') || '' : '';
+const TEST_BROKER = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (params.get('broker') || '').split(',').every(u => /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w\/-]*)?$/.test(u)) ? params.get('broker') || '' : '';
 const BROKERS = TEST_BROKER ? TEST_BROKER.split(',') : ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'petitbacjeu/v2/';
 const extraQs = () => (LOCAL ? '&local' : '') + (TEST_BROKER ? '&broker=' + encodeURIComponent(TEST_BROKER) : '');
 

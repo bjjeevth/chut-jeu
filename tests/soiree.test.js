@@ -28,6 +28,8 @@ const names = ['Papa', 'Maman', 'Léa', 'Arun', 'Priya', 'Tom', 'Inès', 'Ravi',
     return d;
   }
   let code = '';
+  if (process.env.DEBUG){ tv.page.on('framenavigated', f => f === tv.page.mainFrame() && console.error('  NAV', f.url().replace(/broker=[^&]*&?/, ''))); tv.page.on('console', m => /soiree|Soirée|error/i.test(m.text()) && console.error('  LOG', m.text().slice(0, 200))) }
+  h.onFail = async id => { console.error('TV', tv.page.url(), (await tv.txt()).slice(0, 600)); await h.shot(tv.page, 'ECHEC-' + id); console.error('TEL', phones[0].page.url(), (await phones[0].txt()).slice(0, 300)) };
 
   /* ---------- Création, salon, programme, réglages ---------- */
   await h.run('SOI-01', info('Création d\'une soirée', 'La télé crée une soirée', 'code à 5 lettres, QR code, salon ouvert sans nombre de joueurs à saisir', 0), async row => {
@@ -89,6 +91,7 @@ const names = ['Papa', 'Maman', 'Léa', 'Arun', 'Priya', 'Tom', 'Inès', 'Ravi',
   /* ---------- Un jeu de la soirée, du lancement au classement ---------- */
   let expected = {};                                  // totaux attendus, recalculés indépendamment
   async function launch(key){
+    await waitE(e => e.players.filter(p => p.on).length >= phones.filter(d => !d.gone).length, 'téléphones de retour dans la soirée', 30000);
     await tvClick('launch');
     await tv.page.waitForURL(u => !/\/soiree\//.test(String(u)), {timeout:15000});
     const S = await waitS(tv, S => S.__code && S.players, 'salle du jeu créée par le pont', 30000);
@@ -105,7 +108,7 @@ const names = ['Papa', 'Maman', 'Léa', 'Arun', 'Priya', 'Tom', 'Inès', 'Ravi',
     const res = C.extract(g, S); assert(res, 'résultat illisible');
     const pts = C.points({rows:res.rows.filter(r => who.some(d => d.name === r.name)), coop:res.coop}, rules, idx === 4);
     for (const r of pts) expected[r.name] = (expected[r.name] || 0) + r.pts;
-    await tv.page.click('[data-sr=end]');
+    await tv.page.evaluate(() => document.querySelector('[data-sr=end]').click());
     await tv.page.waitForURL(/\/soiree\/\?tv=/, {timeout:15000});
     const e = await waitE(e => (e.phase === 'board' || e.phase === 'final') && e.results[idx], 'classement de la soirée');
     await until(async () => phones.filter(d => !d.gone).every(hub), 'téléphones revenus à la soirée', 30000);

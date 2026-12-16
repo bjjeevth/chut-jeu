@@ -14,7 +14,7 @@ Posez toutes les cartes (1 à 100) dans l'ordre croissant, sans parler. L'équip
 
 - Un seul fichier `index.html`, hébergé sur GitHub Pages.
 - La télé est l'arbitre : elle garde les cartes, les vies et les niveaux, et envoie à chaque téléphone uniquement ses propres cartes.
-- Les messages passent par un relais MQTT public (`wss://broker.emqx.io:8084/mqtt`), ce qui marche même si les appareils ne sont pas sur le même Wi-Fi.
+- Les messages passent par deux relais MQTT publics en parallèle (HiveMQ et EMQX), ce qui marche même si les appareils ne sont pas sur le même Wi-Fi et même si l'un des deux relais tombe. Ils circulent en clair sur ces relais : voir `AUDIT_TECHNIQUE.md` pour les limites.
 - Si la page de la télé est rechargée, « Reprendre la partie » restaure la partie et les téléphones se reconnectent seuls.
 - Musique et effets sonores générés dans le navigateur (aucun fichier audio), réglables dans « Réglages ».
 
@@ -43,3 +43,22 @@ Le jeu du baccalauréat (petit bac) : une lettre tirée au sort, des catégories
 
 - Adresse : `/petit-bac/` (par exemple https://bjjeevth.github.io/chut-jeu/petit-bac/).
 - Test sur un seul ordinateur : ajouter `?local` et ouvrir plusieurs onglets.
+
+---
+
+# Soirée de jeux
+
+Enchaîner plusieurs jeux dans une même soirée, avec un seul salon, un seul QR code et un classement cumulé : dossier [`soiree/`](soiree/), https://bjjeevth.github.io/chut-jeu/soiree/
+
+- Mode d'emploi, barème des points et limites : [`SOIREE_DE_JEUX.md`](SOIREE_DE_JEUX.md).
+- Chaque jeu reste jouable seul, à la même adresse qu'avant.
+
+---
+
+# Qualité et tests
+
+- [`AUDIT_TECHNIQUE.md`](AUDIT_TECHNIQUE.md) : architecture réelle, constats et limites de sécurité des relais publics.
+- [`PLAN_CORRECTIONS.md`](PLAN_CORRECTIONS.md) : anomalies classées et état des corrections.
+- [`RAPPORT_TESTS.md`](RAPPORT_TESTS.md) et [`GRILLE_RECETTE.md`](GRILLE_RECETTE.md) : résultats des tests automatisés (simulations) et grille de recette à remplir en test réel.
+- [`tests/`](tests/) : la campagne de tests rejouable (`cd tests && npm install && npm test`).
+- [`CHANGELOG.md`](CHANGELOG.md) : journal des changements.

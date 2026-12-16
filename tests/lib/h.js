@@ -11,7 +11,7 @@
    pas de relais publics, pas de Wi-Fi.
    ===================================================================== */
 const path = require('path'), fs = require('fs'), http = require('http'), net = require('net');
-const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(ROOT, 'tests/results'), SHOTS = path.join(ROOT, 'tests/shots');
+const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(ROOT, 'tests/results'), SHOTS = path.join(ROOT, 'tests/preuves');
 fs.mkdirSync(OUT, {recursive:true}); fs.mkdirSync(SHOTS, {recursive:true});
 const find = p => { for (const d of [path.join(ROOT, 'tests/node_modules'), ...(process.env.NODE_PATH || '').split(path.delimiter), '/home/user/tdeps/node_modules']) if (d && fs.existsSync(path.join(d, p))) return path.join(d, p); throw new Error('Dépendance introuvable : ' + p + ' (lancer « npm install » dans tests/)') };
 const {chromium, devices} = require('playwright');
@@ -75,14 +75,14 @@ async function start(suite, opt = {}){
       row.obtenu = typeof r === 'string' ? r : (r && r.obtenu) || row.obtenu || 'conforme';
       row.statut = r && r.notrun ? 'non exécuté' : r && r.skip ? 'non applicable' : r && r.ok === false ? 'échoué' : 'réussi';
       if (r && r.anomalie) row.anomalie = r.anomalie;
-    } catch(e){ row.statut = 'échoué'; row.obtenu = row.obtenu || 'erreur'; row.anomalie = String(e && e.message || e).split('\n')[0].slice(0, 300) }
+    } catch(e){ if (process.env.DEBUG){ console.error(e.stack); if (api.onFail) await api.onFail(id).catch(() => {}); if (process.env.DEBUG === 'stop'){ row.statut = 'échoué'; process.exit(3) } } row.statut = 'échoué'; row.obtenu = row.obtenu || 'erreur'; row.anomalie = String(e && e.message || e).split('\n')[0].slice(0, 300) }
     row.duree = Math.round((Date.now() - t0) / 100) / 10;
     console.log(`${row.statut === 'réussi' ? 'OK  ' : row.statut === 'échoué' ? 'FAIL' : 'N/A '} ${id} [${row.duree}s] ${info.scenario}${row.joueurs !== '' ? ' (' + row.joueurs + ' j.)' : ''} → ${row.obtenu}${row.anomalie ? ' !! ' + row.anomalie : ''}`);
     save();
     return row;
   }
   const save = () => fs.writeFileSync(path.join(OUT, suite + '.json'), JSON.stringify({suite, date:new Date().toISOString(), nature:'simulation locale (Chromium + relais MQTT local)', rows}, null, 1));
-  const shot = async (page, name) => { const f = path.join(SHOTS, name + '.png'); await page.screenshot({path:f}).catch(() => {}); return 'tests/shots/' + name + '.png' };
+  const shot = async (page, name) => { const f = path.join(SHOTS, name + '.jpg'); await page.screenshot({path:f, type:'jpeg', quality:55}).catch(() => {}); return 'tests/preuves/' + name + '.jpg' };
   async function done(){
     save(); await browser.close().catch(() => {}); srv.close(); for (const r of relays) await r.stop().catch(() => {});
     const ko = rows.filter(r => r.statut === 'échoué').length, ok = rows.filter(r => r.statut === 'réussi').length;
@@ -92,7 +92,8 @@ async function start(suite, opt = {}){
   /* Appareil « pirate » : un client MQTT qui n'est pas un joueur et publie ce qu'il veut. */
   function rogue(){ const mqtt = require(find('mqtt')); const c = mqtt.connect(relays[relays.length - 1].url); let n = 0; return {pub:(topic, f, d) => new Promise(r => c.publish(topic, typeof d === 'string' && d.startsWith('RAW:') ? d.slice(4) : JSON.stringify({f, i:'r' + (++n), d}), {qos:1}, r)), end:() => c.end(true), ready:new Promise(r => c.on('connect', r))} }
   const B = 'http://localhost:' + web;
-  return {B, web, relays, relay, rogue, one, both, q1:'broker=' + encodeURIComponent(one), q2:'broker=' + encodeURIComponent(both), device, run, done, shot, errors, browser, rows, save};
+  const api = {};
+  return Object.assign(api, {B, web, relays, relay, rogue, one, both, q1:'broker=' + encodeURIComponent(one), q2:'broker=' + encodeURIComponent(both), device, run, done, shot, errors, browser, rows, save});
 }
 function assert(c, msg){ if (!c) throw new Error(msg) }
 async function until(fn, what, ms = 20000, step = 150){

@@ -1,0 +1,33 @@
+{
+ "suite": "charge-kallan_N2030",
+ "date": "2026-12-16T14:43:37.902Z",
+ "nature": "simulation locale (Chromium + relais MQTT local)",
+ "rows": [
+  {
+   "id": "KAL-CH-20",
+   "jeu": "KALLAN !",
+   "fonction": "Charge",
+   "scenario": "Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon",
+   "joueurs": 20,
+   "attendu": "20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript",
+   "obtenu": "20/20 connectés en 8.0 s ; partie terminée (gagnant : good) ; scores max 2 ; 15134 messages, 67589 Ko sur le relais 1",
+   "statut": "réussi",
+   "duree": 265.6,
+   "anomalie": "",
+   "preuve": "tests/shots/KAL-CH-20-salon.png"
+  },
+  {
+   "id": "KAL-CH-30",
+   "jeu": "KALLAN !",
+   "fonction": "Charge",
+   "scenario": "Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon",
+   "joueurs": 30,
+   "attendu": "30 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript",
+   "obtenu": "30/30 connectés en 13.4 s ; partie terminée (gagnant : white) ; scores max 6 ; 39877 messages, 251495 Ko sur le relais 1",
+   "statut": "réussi",
+   "duree": 334,
+   "anomalie": "",
+   "preuve": "tests/shots/KAL-CH-30-salon.png"
+  }
+ ]
+}

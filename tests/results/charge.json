@@ -14,7 +14,7 @@
    "statut": "réussi",
    "duree": 15.8,
    "anomalie": "",
-   "preuve": "tests/shots/CHU-CH-02-salon.png"
+   "preuve": "tests/preuves/CHU-CH-02-salon.jpg"
   },
   {
    "id": "CHU-CH-05",
@@ -27,7 +27,7 @@
    "statut": "réussi",
    "duree": 17.5,
    "anomalie": "",
-   "preuve": "tests/shots/CHU-CH-05-salon.png"
+   "preuve": "tests/preuves/CHU-CH-05-salon.jpg"
   },
   {
    "id": "CHU-CH-10",
@@ -40,7 +40,7 @@
    "statut": "réussi",
    "duree": 19.2,
    "anomalie": "",
-   "preuve": "tests/shots/CHU-CH-10-salon.png"
+   "preuve": "tests/preuves/CHU-CH-10-salon.jpg"
   },
   {
    "id": "CHU-CH-20",
@@ -53,7 +53,7 @@
    "statut": "réussi",
    "duree": 26.5,
    "anomalie": "",
-   "preuve": "tests/shots/CHU-CH-20-salon.png"
+   "preuve": "tests/preuves/CHU-CH-20-salon.jpg"
   },
   {
    "id": "CHU-CH-30",
@@ -66,7 +66,7 @@
    "statut": "réussi",
    "duree": 35.7,
    "anomalie": "",
-   "preuve": "tests/shots/CHU-CH-30-salon.png"
+   "preuve": "tests/preuves/CHU-CH-30-salon.jpg"
   },
   {
    "id": "KAL-CH-02",
@@ -92,7 +92,7 @@
    "statut": "réussi",
    "duree": 18.5,
    "anomalie": "",
-   "preuve": "tests/shots/KAL-CH-05-salon.png"
+   "preuve": "tests/preuves/KAL-CH-05-salon.jpg"
   },
   {
    "id": "KAL-CH-10",
@@ -105,7 +105,7 @@
    "statut": "réussi",
    "duree": 104.7,
    "anomalie": "",
-   "preuve": "tests/shots/KAL-CH-10-salon.png"
+   "preuve": "tests/preuves/KAL-CH-10-salon.jpg"
   },
   {
    "id": "KAL-CH-20",
@@ -118,7 +118,7 @@
    "statut": "échoué",
    "duree": 251.2,
    "anomalie": "Kallan : partie non terminée (phase talk)",
-   "preuve": "tests/shots/KAL-CH-20-salon.png"
+   "preuve": "tests/preuves/KAL-CH-20-salon.jpg"
   },
   {
    "id": "KAL-CH-30",
@@ -131,7 +131,7 @@
    "statut": "échoué",
    "duree": 258.8,
    "anomalie": "Kallan : partie non terminée (phase clues)",
-   "preuve": "tests/shots/KAL-CH-30-salon.png"
+   "preuve": "tests/preuves/KAL-CH-30-salon.jpg"
   },
   {
    "id": "PBA-CH-02",
@@ -144,7 +144,7 @@
    "statut": "réussi",
    "duree": 12.9,
    "anomalie": "",
-   "preuve": "tests/shots/PBA-CH-02-salon.png"
+   "preuve": "tests/preuves/PBA-CH-02-salon.jpg"
   },
   {
    "id": "PBA-CH-05",
@@ -157,7 +157,7 @@
    "statut": "réussi",
    "duree": 13.4,
    "anomalie": "",
-   "preuve": "tests/shots/PBA-CH-05-salon.png"
+   "preuve": "tests/preuves/PBA-CH-05-salon.jpg"
   },
   {
    "id": "PBA-CH-10",
@@ -170,7 +170,7 @@
    "statut": "réussi",
    "duree": 14.8,
    "anomalie": "",
-   "preuve": "tests/shots/PBA-CH-10-salon.png"
+   "preuve": "tests/preuves/PBA-CH-10-salon.jpg"
   },
   {
    "id": "PBA-CH-20",
@@ -183,7 +183,7 @@
    "statut": "réussi",
    "duree": 18.3,
    "anomalie": "",
-   "preuve": "tests/shots/PBA-CH-20-salon.png"
+   "preuve": "tests/preuves/PBA-CH-20-salon.jpg"
   },
   {
    "id": "PBA-CH-30",
@@ -196,7 +196,7 @@
    "statut": "réussi",
    "duree": 21.7,
    "anomalie": "",
-   "preuve": "tests/shots/PBA-CH-30-salon.png"
+   "preuve": "tests/preuves/PBA-CH-30-salon.jpg"
   },
   {
    "id": "KIR-CH-02",
@@ -209,7 +209,7 @@
    "statut": "réussi",
    "duree": 11.1,
    "anomalie": "",
-   "preuve": "tests/shots/KIR-CH-02-salon.png"
+   "preuve": "tests/preuves/KIR-CH-02-salon.jpg"
   },
   {
    "id": "KIR-CH-05",
@@ -222,7 +222,7 @@
    "statut": "réussi",
    "duree": 25.1,
    "anomalie": "",
-   "preuve": "tests/shots/KIR-CH-05-salon.png"
+   "preuve": "tests/preuves/KIR-CH-05-salon.jpg"
   },
   {
    "id": "KIR-CH-10",
@@ -235,7 +235,7 @@
    "statut": "réussi",
    "duree": 48.7,
    "anomalie": "",
-   "preuve": "tests/shots/KIR-CH-10-salon.png"
+   "preuve": "tests/preuves/KIR-CH-10-salon.jpg"
   },
   {
    "id": "KIR-CH-20",
@@ -248,7 +248,7 @@
    "statut": "réussi",
    "duree": 101.9,
    "anomalie": "",
-   "preuve": "tests/shots/KIR-CH-20-salon.png"
+   "preuve": "tests/preuves/KIR-CH-20-salon.jpg"
   },
   {
    "id": "KIR-CH-30",
@@ -261,7 +261,7 @@
    "statut": "réussi",
    "duree": 159.2,
    "anomalie": "",
-   "preuve": "tests/shots/KIR-CH-30-salon.png"
+   "preuve": "tests/preuves/KIR-CH-30-salon.jpg"
   },
   {
    "id": "BFG-CH-02",
@@ -274,7 +274,7 @@
    "statut": "réussi",
    "duree": 26.4,
    "anomalie": "",
-   "preuve": "tests/shots/BFG-CH-02-salon.png"
+   "preuve": "tests/preuves/BFG-CH-02-salon.jpg"
   },
   {
    "id": "BFG-CH-05",
@@ -287,7 +287,7 @@
    "statut": "réussi",
    "duree": 29,
    "anomalie": "",
-   "preuve": "tests/shots/BFG-CH-05-salon.png"
+   "preuve": "tests/preuves/BFG-CH-05-salon.jpg"
   },
   {
    "id": "BFG-CH-10",
@@ -300,7 +300,7 @@
    "statut": "réussi",
    "duree": 30.7,
    "anomalie": "",
-   "preuve": "tests/shots/BFG-CH-10-salon.png"
+   "preuve": "tests/preuves/BFG-CH-10-salon.jpg"
   },
   {
    "id": "BFG-CH-20",
@@ -313,7 +313,7 @@
    "statut": "réussi",
    "duree": 42.3,
    "anomalie": "",
-   "preuve": "tests/shots/BFG-CH-20-salon.png"
+   "preuve": "tests/preuves/BFG-CH-20-salon.jpg"
   },
   {
    "id": "BFG-CH-30",
@@ -326,7 +326,7 @@
    "statut": "réussi",
    "duree": 62.9,
    "anomalie": "",
-   "preuve": "tests/shots/BFG-CH-30-salon.png"
+   "preuve": "tests/preuves/BFG-CH-30-salon.jpg"
   },
   {
    "id": "CHU-CH-31",

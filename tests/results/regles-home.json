@@ -1,0 +1,199 @@
+{
+ "suite": "regles-home",
+ "date": "2026-12-16T14:23:52.521Z",
+ "duree": 86.3,
+ "checks": [
+  {
+   "ok": true,
+   "what": "chut : télé — boutons « 🏠 HOME » et « ⏹ Terminer la partie » visibles"
+  },
+  {
+   "ok": true,
+   "what": "chut : téléphone — bouton « 🏠 HOME » présent"
+  },
+  {
+   "ok": true,
+   "what": "chut : téléphone — HOME demande confirmation"
+  },
+  {
+   "ok": true,
+   "what": "chut : téléphone — HOME ouvre la page d'accueil des jeux (/jeux/)"
+  },
+  {
+   "ok": true,
+   "what": "chut : télé — le départ par HOME est annoncé"
+  },
+  {
+   "ok": true,
+   "what": "chut : télé — « Terminer la partie » demande confirmation"
+  },
+  {
+   "ok": true,
+   "what": "chut : télé — écran « Partie terminée »"
+  },
+  {
+   "ok": true,
+   "what": "chut : téléphones — « Le salon a été fermé par l'organisateur »"
+  },
+  {
+   "ok": true,
+   "what": "chut : la télé reste fermée après un rechargement de téléphone"
+  },
+  {
+   "ok": true,
+   "what": "chut : un nouveau téléphone ne peut plus entrer dans le salon fermé"
+  },
+  {
+   "ok": true,
+   "what": "chut : télé — « Revenir à l'accueil » ouvre la page des jeux"
+  },
+  {
+   "ok": true,
+   "what": "chut : aucune erreur JavaScript ()"
+  },
+  {
+   "ok": true,
+   "what": "kallan : télé — boutons « 🏠 HOME » et « ⏹ Terminer la partie » visibles"
+  },
+  {
+   "ok": true,
+   "what": "kallan : téléphone — bouton « 🏠 HOME » présent"
+  },
+  {
+   "ok": true,
+   "what": "kallan : téléphone — HOME demande confirmation"
+  },
+  {
+   "ok": true,
+   "what": "kallan : téléphone — HOME ouvre la page d'accueil des jeux (/jeux/)"
+  },
+  {
+   "ok": true,
+   "what": "kallan : télé — le départ par HOME est annoncé"
+  },
+  {
+   "ok": true,
+   "what": "kallan : télé — « Terminer la partie » demande confirmation"
+  },
+  {
+   "ok": true,
+   "what": "kallan : télé — écran « Partie terminée »"
+  },
+  {
+   "ok": true,
+   "what": "kallan : téléphones — « Le salon a été fermé par l'organisateur »"
+  },
+  {
+   "ok": true,
+   "what": "kallan : la télé reste fermée après un rechargement de téléphone"
+  },
+  {
+   "ok": true,
+   "what": "kallan : un nouveau téléphone ne peut plus entrer dans le salon fermé"
+  },
+  {
+   "ok": true,
+   "what": "kallan : télé — « Revenir à l'accueil » ouvre la page des jeux"
+  },
+  {
+   "ok": true,
+   "what": "kallan : aucune erreur JavaScript ()"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : télé — boutons « 🏠 HOME » et « ⏹ Terminer la partie » visibles"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : téléphone — bouton « 🏠 HOME » présent"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : téléphone — HOME demande confirmation"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : téléphone — HOME ouvre la page d'accueil des jeux (/jeux/)"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : télé — le départ par HOME est annoncé"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : télé — « Terminer la partie » demande confirmation"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : télé — écran « Partie terminée »"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : téléphones — « Le salon a été fermé par l'organisateur »"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : la télé reste fermée après un rechargement de téléphone"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : un nouveau téléphone ne peut plus entrer dans le salon fermé"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : télé — « Revenir à l'accueil » ouvre la page des jeux"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : aucune erreur JavaScript ()"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : télé — boutons « 🏠 HOME » et « ⏹ Terminer la partie » visibles"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : téléphone — bouton « 🏠 HOME » présent"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : téléphone — HOME demande confirmation"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : téléphone — HOME ouvre la page d'accueil des jeux (/jeux/)"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : télé — le départ par HOME est annoncé"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : télé — « Terminer la partie » demande confirmation"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : télé — écran « Partie terminée »"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : téléphones — « Le salon a été fermé par l'organisateur »"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : la télé reste fermée après un rechargement de téléphone"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : un nouveau téléphone ne peut plus entrer dans le salon fermé"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : télé — « Revenir à l'accueil » ouvre la page des jeux"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : aucune erreur JavaScript ()"
+  }
+ ]
+}

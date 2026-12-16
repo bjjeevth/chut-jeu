@@ -1,0 +1,43 @@
+{
+ "suite": "regles-petitbac",
+ "date": "2026-12-16T14:14:32.010Z",
+ "duree": 62.5,
+ "checks": [
+  {
+   "ok": true,
+   "what": "Petit Bac : la télé crée une partie via un vrai relais MQTT local (code DCYP)"
+  },
+  {
+   "ok": true,
+   "what": "Petit Bac : QR code affiché"
+  },
+  {
+   "ok": true,
+   "what": "Petit Bac : 3 joueurs (3 navigateurs séparés) visibles sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "Petit Bac : lettre E tirée, 8 catégories sur chaque téléphone"
+  },
+  {
+   "ok": true,
+   "what": "Petit Bac : STOP d'un joueur arrête la manche sur les autres téléphones"
+  },
+  {
+   "ok": true,
+   "what": "Petit Bac : scores corrects (doublon = 5, unique = 10, vide = 0) attendus {\"Papa\":75,\"Léa\":75,\"Arun\":70}"
+  },
+  {
+   "ok": true,
+   "what": "Petit Bac : aucun « undefined/NaN » sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "Petit Bac : « Reprendre la partie » après rechargement de la télé"
+  },
+  {
+   "ok": true,
+   "what": "Petit Bac : aucune erreur JavaScript ()"
+  }
+ ]
+}

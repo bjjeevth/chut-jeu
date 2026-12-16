@@ -312,6 +312,7 @@ h1,h2,h3{margin:0;line-height:1.05}
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="presence.js" data-home="../jeux/"></script>
+<script src="../soiree/bridge.js" data-game="petitbac"></script>
 <script>
 {
 /* ================================================================
@@ -1132,6 +1133,7 @@ function startHost(saved){
   }
   render();
   window.__pb = {S, decide};   // utile aux tests automatiques
+  window.__game = {id:'petitbac', code, state:() => S};   // lu par la soirée multijeux (soiree/bridge.js)
 }
 
 /* ================================================================

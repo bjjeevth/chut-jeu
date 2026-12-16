@@ -1,0 +1,47 @@
+{
+ "suite": "regles-kallan",
+ "date": "2026-12-16T14:13:29.316Z",
+ "duree": 22,
+ "checks": [
+  {
+   "ok": true,
+   "what": "Kallan ! : la télé crée une partie (code UGEA)"
+  },
+  {
+   "ok": true,
+   "what": "Kallan ! : QR code affiché"
+  },
+  {
+   "ok": true,
+   "what": "Kallan ! : 4 joueurs visibles sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "Kallan ! : bouton Lancer actif avec 4 joueurs"
+  },
+  {
+   "ok": true,
+   "what": "Kallan ! : chaque téléphone reçoit sa carte secrète"
+  },
+  {
+   "ok": true,
+   "what": "Kallan ! : au moins un joueur a une carte différente (imposteur/blanc)"
+  },
+  {
+   "ok": true,
+   "what": "Kallan ! : partie menée jusqu'au vote et à une élimination"
+  },
+  {
+   "ok": true,
+   "what": "Kallan ! : aucun « undefined/NaN » sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "Kallan ! : télé rechargée → la partie en cours est reprise automatiquement"
+  },
+  {
+   "ok": true,
+   "what": "Kallan ! : aucune erreur JavaScript ()"
+  }
+ ]
+}

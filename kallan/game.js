@@ -113,7 +113,10 @@ requestAnimationFrame(tick);
 
 /* ---------- Réseau (relais MQTT public, ou BroadcastChannel en mode local) ---------- */
 /* Deux relais publics en parallèle : si l'un tombe, l'autre continue (messages dédoublonnés) */
-const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'kallanjeu/v2/';
+// Relais de test (développement uniquement, page servie en local) : ?broker=ws://localhost:PORT
+const TEST_BROKER = (() => { const b = params.get('broker') || ''; return b && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && b.split(',').every(u => /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w\/-]*)?$/.test(u)) ? b : '' })();
+const BQ = TEST_BROKER ? '&broker=' + encodeURIComponent(TEST_BROKER) : '';
+const BROKERS = TEST_BROKER ? TEST_BROKER.split(',') : ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'kallanjeu/v2/';
 function relays(sub, onMsg, onUp){
   const cls = BROKERS.map(u => {
     const cl = mqtt.connect(u, {reconnectPeriod:3000, connectTimeout:10000});
@@ -355,7 +358,7 @@ function choosePair(set, custom, recent){
 async function startHost(resumeCode){
   const saved = resumeCode ? store.json('kallan-host', null) : null;
   const code = resumeCode || Array.from({length:4}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
-  history.replaceState(null, '', '?tv=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : ''));
+  history.replaceState(null, '', '?tv=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : '') + BQ);
   const DEFAULT_SET = {lang:'bi', themes:['maison'], surprise:false, diff:'moyen', auto:true, under:1, white:0, clue:30, talk:90, vote:30, win:'parity', wwin:'solo'};
   let S = {
     phase:'lobby', seq:0, round:0, players:[], set:{...DEFAULT_SET, ...store.json('kallan-set', {})},
@@ -368,12 +371,13 @@ async function startHost(resumeCode){
   const conns = new Map();
   const waiters = new Set();          // téléphones arrivés pendant la partie (annoncés une seule fois)
   let closed = false;                 // salon fermé par « Terminer la partie »
+  window.__game = {id:'kallan', code, state:() => S};   // lu par la soirée multijeux (soiree/bridge.js) et les tests
   const hostKP = await genKP(), hostPub = await pubOf(hostKP);
   let netOk = false, netErr = '', voiceOn = store.get('kallan-voice') !== '0', lastKey = '', modal = null, firstRender = true;
   let custom = store.json('kallan-custom', []), recent = store.json('kallan-recent', []), hist = store.json('kallan-history', []);
   const needTap = !!saved;
 
-  const joinUrl = () => location.origin + location.pathname + '?p=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : '') + (S.set.lang === 'fr' ? '&fr' : '');
+  const joinUrl = () => location.origin + location.pathname + '?p=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : '') + (S.set.lang === 'fr' ? '&fr' : '') + BQ;
   const byId = id => S.players.find(p => p.id === id);
   const alive = () => S.players.filter(p => p.alive);
   const chef = () => S.players.find(p => p.connected) || null;

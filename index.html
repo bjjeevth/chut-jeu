@@ -238,6 +238,7 @@ h1,h2,h3{margin:0;line-height:1.05}
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="presence.js" data-home="jeux/"></script>
+<script src="soiree/bridge.js" data-game="chut"></script>
 <script>
 {
 /* ================================================================
@@ -482,7 +483,10 @@ function openSettings(isTv, after){
    La télé est l'arbitre : elle garde les cartes, les vies et les niveaux.
    ================================================================ */
 // Deux relais publics utilisés en même temps : si l'un est lent ou en panne, l'autre prend le relais.
-const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'chutjeu/v1/';
+// Relais de test (développement uniquement, page servie en local) : ?broker=ws://localhost:PORT
+const TEST_BROKER = (() => { const b = params.get('broker') || ''; return b && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && b.split(',').every(u => /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w\/-]*)?$/.test(u)) ? b : '' })();
+const BQ = TEST_BROKER ? '&broker=' + encodeURIComponent(TEST_BROKER) : '';
+const BROKERS = TEST_BROKER ? TEST_BROKER.split(',') : ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'chutjeu/v1/';
 function relays(sub, onMsg, onUp){
   const cls = BROKERS.map(u => {
     const cl = mqtt.connect(u, {reconnectPeriod:3000, connectTimeout:10000});
@@ -569,12 +573,13 @@ function startHost(saved){
   const conns = new Map();   // identifiant de connexion -> identifiant du joueur
   const T = {cd:null, auto:null, tick:null};
   window.__chutHost = () => S;       // pour les tests automatisés
+  window.__game = {id:'chut', code, state:() => S};   // lu par la soirée multijeux (soiree/bridge.js)
   const GRACE = 120000;               // délai avant de pouvoir retirer un joueur absent (2 minutes)
   const waiters = new Set();          // téléphones arrivés pendant la partie (annoncés une seule fois)
   let closed = false;                 // salon fermé par « Terminer la partie »
   let netOk = false, netErr = '';
 
-  const joinUrl = () => location.origin + location.pathname + '?p=' + code + (LOCAL ? '&local' : '');
+  const joinUrl = () => location.origin + location.pathname + '?p=' + code + (LOCAL ? '&local' : '') + BQ;
   const byId = id => S.players.find(p => p.id === id);
   const cardsLeft = () => S.players.reduce((a,p) => a + p.hand.length, 0);
 

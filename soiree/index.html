@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d0f45">
+<title>Soirée de jeux</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎉</text></svg>">
+<style>
+:root{--bg:#1d0f45;--bg2:#2c1763;--card:rgba(255,255,255,.09);--gold:#ffc93c;--coral:#ff5d73;--sky:#7ee0ff;--mint:#3ee08f;--ink:#1d0f45;--dim:#c9bfe6}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(1200px 700px at 15% -10%,#4a2a9a 0,transparent 60%),radial-gradient(900px 600px at 100% 110%,#7a1f6b 0,transparent 55%),var(--bg);background-attachment:fixed;color:#fff;font:clamp(16px,1.25vw,22px)/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+button,input{font:inherit}
+button{border:0;border-radius:999px;padding:.6em 1.2em;font-weight:800;cursor:pointer;background:rgba(255,255,255,.16);color:#fff;transition:transform .12s}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.gold{background:var(--gold);color:var(--ink)}button.coral{background:var(--coral)}button.sky{background:var(--sky);color:var(--ink)}button.white{background:#fff;color:var(--ink)}
+button.big{font-size:1.25em;padding:.7em 1.5em}
+button.sm{font-size:.8em;padding:.4em .8em}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.1}
+.dim{color:var(--dim)}
+.wrap{min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));gap:clamp(10px,1.4vh,20px)}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header.top .logo{font-size:clamp(22px,2.2vw,40px);font-weight:900;letter-spacing:.01em;margin-right:auto}
+header.top .logo b{color:var(--gold)}
+.pillbtn{background:#fff;color:var(--ink);border-radius:14px;padding:.45em .9em;font-size:clamp(14px,1.1vw,18px)}
+.net{font-size:.75em;padding:.3em .8em;border-radius:99px;background:rgba(255,255,255,.12)}
+.net.bad{background:var(--coral)}
+.panel{background:var(--card);border-radius:28px;padding:clamp(14px,1.6vw,28px);backdrop-filter:blur(3px)}
+.grid2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(12px,1.6vw,26px);flex:1;min-height:0}
+@media (max-width:980px),(orientation:portrait){.grid2{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:clamp(10px,1.4vh,18px);min-width:0}
+/* Accueil */
+.home{align-items:center;justify-content:center;text-align:center}
+.home h1{font-size:clamp(40px,7vw,110px);font-weight:900}
+.home h1 b{color:var(--gold)}
+.home p{max-width:760px;margin:0}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+input.txt{border:0;border-radius:18px;padding:.6em .9em;background:#fff;color:var(--ink);font-weight:800;min-width:0}
+input.code{text-transform:uppercase;letter-spacing:.25em;text-align:center;width:9.5em}
+.float{animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(3deg)}}
+/* Salon */
+.joinbox{display:flex;gap:clamp(12px,1.6vw,26px);align-items:center;background:#fff;color:var(--ink);border-radius:26px;padding:clamp(12px,1.4vw,22px)}
+.joinbox .qr{width:clamp(110px,15vw,250px);flex:none}
+.joinbox .qr svg{display:block;width:100%;height:auto}
+.joinbox .code{font-size:clamp(38px,5.2vw,96px);font-weight:900;letter-spacing:.12em;line-height:1}
+.joinbox .url{font-size:.7em;word-break:break-all;color:#5b4a86}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border-radius:999px;padding:.25em .8em .25em .3em;font-weight:700;border:3px solid transparent;cursor:default;max-width:100%}
+.chip .av{width:1.7em;height:1.7em;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.05em;flex:none}
+.chip.off{opacity:.5}.chip.left{opacity:.4;text-decoration:line-through}
+.chip.pop{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
+.chip button{padding:0 .4em;background:transparent;font-size:.9em;opacity:.7}
+.chips.many .chip{font-size:.8em}
+@keyframes pop{0%{transform:scale(.3);opacity:0}}
+.prog{display:flex;flex-direction:column;gap:8px}
+.pg{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:18px;padding:.45em .7em}
+.pg .n{width:1.8em;height:1.8em;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-weight:900;flex:none}
+.pg .e{font-size:1.5em}
+.pg .nm{flex:1;min-width:0;font-weight:800}.pg .nm small{display:block;font-weight:500;color:var(--dim)}
+.pg button{padding:.25em .6em;border-radius:12px}
+.pg.done{opacity:.55}.pg.cur{outline:3px solid var(--gold)}
+.add{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:8px}
+.add button{border-radius:16px;padding:.5em;display:flex;align-items:center;gap:8px;text-align:left;font-size:.85em;background:rgba(255,255,255,.1)}
+.add button span{font-size:1.5em}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:.35em .9em;font-size:.85em}
+.seg button.on{background:var(--sky);color:var(--ink)}
+.set{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.set label{font-weight:800}
+.set .txt{width:11em;padding:.35em .7em;font-size:.85em}
+.set .txt.n{width:4em}
+/* Annonce du jeu */
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(10px,2vh,24px)}
+.stage .emo{font-size:clamp(80px,14vw,220px);line-height:1}
+.stage h2{font-size:clamp(34px,5.5vw,96px);font-weight:900}
+.anim .emo{animation:drop .8s cubic-bezier(.2,1.4,.4,1) both}
+.anim h2{animation:rise .6s .25s both}
+@keyframes drop{0%{transform:translateY(-60vh) rotate(-30deg);opacity:0}}
+@keyframes rise{0%{transform:translateY(30px);opacity:0}}
+/* Classement */
+.board{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rk{display:grid;grid-template-columns:2.4em 2em minmax(0,1fr) auto auto;align-items:center;gap:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:.3em .8em;position:relative;overflow:hidden}
+.rk .bar{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,201,60,.34),rgba(255,201,60,.08));transform-origin:left;transform:scaleX(var(--w,0));z-index:0}
+.anim .rk .bar{animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms)}
+.anim .rk{animation:rise .45s both;animation-delay:calc(var(--i)*70ms)}
+@keyframes grow{0%{transform:scaleX(0)}}
+.rk>*{position:relative;z-index:1}
+.rk .pos{font-weight:900;font-size:1.15em;text-align:center}
+.rk .av{width:1.8em;height:1.8em;border-radius:50%;background:#fff;display:grid;place-items:center}
+.rk .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .gain{font-weight:800;color:var(--mint);font-size:.85em}
+.rk .pts{font-weight:900;font-size:1.2em;color:var(--gold);min-width:2.6em;text-align:right}
+.rk.me{outline:3px solid var(--sky)}.rk.off .nm{opacity:.6}
+.rk.r1 .pos{color:var(--gold)}
+.board.two{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+@media (max-width:760px){.board.two{grid-template-columns:1fr}}
+.board.dense .rk{font-size:.82em}
+.teams{display:flex;gap:10px;flex-wrap:wrap}
+.teams div{flex:1 1 8em;border-radius:18px;padding:.5em .8em;background:rgba(255,255,255,.1);border-left:10px solid var(--c);font-weight:800}
+.teams div b{font-size:1.3em;color:var(--gold)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,1.6vw,26px);min-height:clamp(180px,34vh,380px)}
+.step{display:flex;flex-direction:column;align-items:center;gap:6px;width:clamp(90px,17vw,270px);text-align:center}
+.step .av{font-size:clamp(34px,5vw,84px);background:#fff;border-radius:50%;width:1.5em;height:1.5em;display:grid;place-items:center}
+.step .nm{font-weight:900;font-size:clamp(15px,1.7vw,30px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step .blk{width:100%;border-radius:18px 18px 0 0;background:linear-gradient(#ffd96b,#ffb300);color:var(--ink);font-weight:900;font-size:clamp(20px,2.6vw,46px);display:grid;place-items:center}
+.step.s1 .blk{height:clamp(90px,19vh,210px)}.step.s2 .blk{height:clamp(64px,13vh,150px);background:linear-gradient(#e8eef5,#b9c4d1)}.step.s3 .blk{height:clamp(44px,9vh,110px);background:linear-gradient(#f0b98a,#c97c3f)}
+.anim .step{animation:up .9s cubic-bezier(.2,1.2,.4,1) both}.anim .step.s3{animation-delay:.3s}.anim .step.s2{animation-delay:1.1s}.anim .step.s1{animation-delay:2s}
+@keyframes up{0%{transform:translateY(60vh);opacity:0}}
+table.det{border-collapse:collapse;width:100%;font-size:.78em}
+table.det th,table.det td{padding:.25em .4em;text-align:center;border-bottom:1px solid rgba(255,255,255,.12)}
+table.det td:first-child,table.det th:first-child{text-align:left;font-weight:700}
+.scroll{overflow:auto;min-height:0}
+.pausebar{background:var(--gold);color:var(--ink);border-radius:18px;padding:.5em 1em;font-weight:900;text-align:center}
+.toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:50;background:#fff;color:var(--ink);border-radius:999px;padding:.5em 1.2em;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:pop .4s both;max-width:92vw;text-align:center}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(10,4,20,.75);display:grid;place-items:center;padding:14px}
+.ov .box{background:#fff;color:var(--ink);border-radius:26px;padding:22px;width:min(94vw,520px);text-align:center}
+.ov .box h2{font-size:1.4em;margin-bottom:8px}
+.ov .box .row{margin-top:16px}
+.ov .box button{background:#e4dbef;color:var(--ink)}.ov .box button.gold{background:var(--gold)}.ov .box button.coral{background:var(--coral);color:#fff}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+/* Téléphone */
+.ph{max-width:560px;margin:0 auto;width:100%}
+.ph .hero{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.ph .hero .big{font-size:64px;line-height:1}
+.avpick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.avpick button{padding:0;aspect-ratio:1;font-size:26px;border-radius:16px;background:rgba(255,255,255,.12)}
+.avpick button.on{background:#fff;outline:3px solid var(--gold)}
+.mybox{display:flex;justify-content:space-around;gap:10px;text-align:center}
+.mybox b{display:block;font-size:2.2em;color:var(--gold);line-height:1}
+.err{color:#ffb3c1;min-height:1.3em;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+body.calm *{animation-duration:.01s!important;animation-delay:0s!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+<script src="core.js?v=1"></script>
+<script>
+/* =====================================================================
+   SOIRÉE DE JEUX — page de la soirée (télé de l'organisateur et téléphones).
+     (rien)      accueil : créer, reprendre ou rejoindre une soirée
+     ?tv=CODE    écran de la télé (reprise après rechargement, ou récupération)
+     ?j=CODE     téléphone d'un joueur
+   La télé est l'autorité : elle garde le programme, les joueurs et les points
+   (sauvegardés sur l'appareil, et recopiés sur chaque téléphone en secours).
+   Voir SOIREE_DE_JEUX.md.
+   ===================================================================== */
+(function(){
+'use strict';
+const C = window.SoireeCore, $app = document.getElementById('app'), esc = C.esc, P = new URLSearchParams(location.search);
+const HOME = C.ROOT + 'jeux/';
+const prefs = C.store.json('soiree-prefs', {sound:true, calm:false});
+const savePrefs = () => { C.store.set('soiree-prefs', JSON.stringify(prefs)); document.body.classList.toggle('calm', !!prefs.calm) };
+document.body.classList.toggle('calm', !!prefs.calm);
+
+/* ---------- Petits effets : sons générés, confettis, messages ---------- */
+let actx = null;
+function beep(notes, type, vol){
+  if (!prefs.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume().catch(() => {});
+    let t = actx.currentTime + .02;
+    for (const [f, d] of notes){
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || .16, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .05); t += d * .8;
+    }
+  } catch(e){}
+}
+const SFX = {
+  join: () => beep([[660,.12],[880,.18]]), click: () => beep([[520,.07]], 'sine', .1), start: () => beep([[392,.14],[523,.14],[659,.14],[784,.3]]),
+  board: () => beep([[523,.1],[587,.1],[659,.1],[784,.25]], 'sine'), win: () => beep([[523,.16],[659,.16],[784,.16],[1047,.5],[784,.16],[1047,.6]], 'triangle', .2),
+  leave: () => beep([[440,.12],[330,.2]], 'sine', .1)
+};
+function confetti(n){
+  if (prefs.calm || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div'); box.className = 'confetti';
+  const cols = ['#ffc93c','#ff5d73','#7ee0ff','#3ee08f','#ffffff','#f7a8ff'];
+  for (let i = 0; i < n; i++){ const p = document.createElement('i'); p.style.cssText = `left:${Math.random()*100}%;background:${cols[i % cols.length]};--dx:${(Math.random()-.5)*300}px;--r:${Math.random()*900-450}deg;animation-delay:${Math.random()*.8}s;animation-duration:${2.2+Math.random()*1.8}s`; box.append(p) }
+  document.body.append(box); setTimeout(() => box.remove(), 5200);
+}
+function toast(t){ document.querySelector('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3400) }
+function confirmBox(title, text, yes, onYes, no, cls){
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = `<div class="box" role="alertdialog"><h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row"><button data-no>${esc(no || 'Annuler')}</button><button class="${cls || 'coral'}" data-yes>${esc(yes)}</button></div></div>`;
+  ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-no]')) ov.remove(); else if (e.target.closest('[data-yes]')){ ov.remove(); onYes() } });
+  document.body.append(ov);
+}
+let wake = null;
+async function keepAwake(){ try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wake){ wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null) } } catch(e){} }
+document.addEventListener('visibilitychange', keepAwake);
+const gname = g => C.GAMES[g] ? C.GAMES[g].name : g;
+const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+
+/* ---------- Morceaux d'affichage communs à la télé et au téléphone ---------- */
+function boardHTML(E, opt = {}){
+  const st = C.standings(E), max = Math.max(1, ...st.map(r => r.total)), last = opt.gainIdx != null ? E.results[opt.gainIdx] : null;
+  const rows = (opt.limit ? st.slice(0, opt.limit) : st).map((r, i) => {
+    const g = last && last.rows.find(x => x.id === r.id);
+    return `<div class="rk r${r.rank} ${r.id === opt.me ? 'me' : ''} ${r.on || r.left ? '' : 'off'}" style="--w:${(r.total / max).toFixed(3)};--i:${i}"><i class="bar"></i>
+      <span class="pos">${r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : r.rank}</span><span class="av">${esc(r.av)}</span>
+      <span class="nm">${E.teams && r.team != null ? C.TEAMS[r.team].e + ' ' : ''}${esc(r.name)}${r.left ? ' · parti' : ''}</span>
+      <span class="gain">${g ? '+' + g.pts : ''}</span><span class="pts">${r.total}</span></div>`;
+  }).join('');
+  return `<div class="board ${st.length > 8 && !opt.limit ? 'two' : ''} ${st.length > 16 ? 'dense' : ''}">${rows || '<p class="dim">Aucun joueur pour le moment.</p>'}</div>`;
+}
+function teamsHTML(E){
+  const t = C.teamStandings(E); if (!t.length) return '';
+  return `<div class="teams">${t.map(x => `<div style="--c:${x.c}">${x.rank === 1 ? '🏆 ' : ''}${x.e} Équipe ${x.name}<br><b>${x.avg}</b> <span class="dim">pts par joueur · ${plural(x.n, 'joueur')}</span></div>`).join('')}</div>`;
+}
+function programHTML(E, edit){
+  if (!E.program.length) return '<p class="dim">Aucun jeu au programme : ajoutez-en ci-dessous.</p>';
+  return `<div class="prog">${E.program.map((it, i) => {
+    const g = C.GAMES[it.g], r = E.results[i], cur = i === E.idx && E.phase !== 'lobby' && E.phase !== 'final';
+    return `<div class="pg ${r ? 'done' : ''} ${cur ? 'cur' : ''}"><span class="n">${i + 1}</span><span class="e">${g.e}</span>
+      <span class="nm">${esc(g.name)}${g.bible ? ' <span class="dim" style="font-weight:500">· Bible</span>' : ''}<small>${esc(g.format)}${r ? (r.skipped ? ' · passé' : ' · terminé') : ''}</small></span>
+      ${edit ? `<button data-a="up" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Monter">▲</button><button data-a="down" data-i="${i}" ${i < E.program.length - 1 ? '' : 'disabled'} aria-label="Descendre">▼</button><button data-a="del" data-i="${i}" aria-label="Retirer">✕</button>` : ''}</div>`;
+  }).join('')}</div>`;
+}
+
+/* =====================================================================
+   TÉLÉ (organisateur)
+   ===================================================================== */
+function startTv(E, recovered){
+  history.replaceState(null, '', '?tv=' + E.code + C.BQ);
+  keepAwake();
+  let netOk = false, viewKey = '', lastHtml = '', seenP = new Set(E.players.map(p => p.id)), showRules = false, showDetail = false, cheered = '';
+  const net = C.makeHost(E, {
+    change: render, ready: () => { netOk = true; render() }, error: () => { netOk = false; render() },
+    event(kind, p){
+      if (kind === 'join'){ SFX.join(); toast('👋 ' + p.name + ' a rejoint la soirée !') }
+      else if (kind === 'back') toast('🔌 ' + p.name + ' est de retour !');
+      else if (kind === 'lost') toast('📶 ' + p.name + ' a perdu la connexion. Sa place et ses points sont gardés.');
+      else if (kind === 'left'){ SFX.leave(); toast('🚪 ' + p.name + ' a quitté la soirée.') }
+    }
+  });
+  C.saveHost(E);
+  window.__soiree = {E, net};                       // pour les tests automatiques
+  if (recovered) setTimeout(() => toast('✅ Soirée récupérée depuis un téléphone.'), 300);
+  const online = () => E.players.filter(p => p.on && !p.left);
+  const joinUrl = () => C.hubPhone(E.code);
+  const qr = () => { const q = qrcode(0, 'M'); q.addData(joinUrl()); q.make(); return q.createSvgTag({cellSize:5, margin:0, scalable:true}) };
+  const cur = () => E.program[E.idx];
+
+  function header(){
+    return `<header class="top"><span class="logo">🎉 Soirée <b>de jeux</b></span>
+      ${E.phase !== 'lobby' && E.phase !== 'closed' ? `<span class="net">Code <b>${E.code}</b> · 👥 ${online().length}</span>` : ''}
+      <span class="net ${netOk ? '' : 'bad'}">${netOk ? '🟢 En ligne' : '🔴 Connexion…'}</span>
+      <button class="pillbtn" data-a="sound" title="Sons">${prefs.sound ? '🔊' : '🔇'}</button>
+      <button class="pillbtn" data-a="calm" title="Animations">${prefs.calm ? '🚫✨' : '✨'}</button>
+      <button class="pillbtn" data-a="home">🏠 HOME</button></header>`;
+  }
+  function viewLobby(){
+    const many = E.players.length > 14;
+    const chips = E.players.map(p => { const nu = !seenP.has(p.id); seenP.add(p.id);
+      return `<span class="chip ${nu ? 'pop' : ''} ${p.left ? 'left' : p.on ? '' : 'off'}" ${E.teams && p.team != null ? `style="border-color:${C.TEAMS[p.team].c}"` : ''} data-a="team" data-id="${p.id}" title="${p.on ? '' : 'déconnecté'}"><span class="av">${esc(p.av)}</span>${esc(p.name)}<button data-a="kick" data-id="${p.id}" aria-label="Retirer ${esc(p.name)}">✕</button></span>` }).join('');
+    const avail = Object.entries(C.GAMES).map(([id, g]) => `<button data-a="add" data-g="${id}"><span>${g.e}</span>${esc(g.name)}</button>`).join('');
+    const sc = C.SCALES, r = E.rules, mins = E.program.reduce((s, it) => s + C.GAMES[it.g].minutes, 0);
+    const ok = E.program.length >= 1 && online().length >= 2;
+    return `<div class="grid2">
+      <div class="col">
+        <div class="joinbox"><div class="qr">${qr()}</div><div><div style="font-weight:700">Scannez pour entrer dans la soirée, ou tapez le code</div><div class="code">${E.code}</div><div class="url">${esc(joinUrl())}</div></div></div>
+        <div class="panel col" style="flex:1"><h3>${E.players.length ? '👥 ' + plural(online().length, 'joueur') + ' dans la soirée' : '👥 En attente des joueurs…'}</h3>
+          <div class="chips ${many ? 'many' : ''}">${chips}</div>
+          <p class="dim" style="margin:0;font-size:.8em">Le salon reste ouvert : chacun arrive quand il veut, même après le début (jusqu'à ${C.MAX_PLAYERS} joueurs).${E.teams ? ' Touchez un joueur pour le changer d\'équipe.' : ''}</p></div>
+      </div>
+      <div class="col">
+        <div class="panel col"><h3>🗓️ Programme de la soirée ${E.program.length ? `<span class="dim" style="font-size:.7em;font-weight:500">· environ ${mins} min</span>` : ''}</h3>
+          ${programHTML(E, true)}
+          <div class="add">${avail}</div>
+          <p class="dim" style="margin:0;font-size:.8em">Durée, nombre de manches et options se règlent dans le salon de chaque jeu, au moment où il s'ouvre.</p></div>
+        <div class="panel col">
+          <div class="set"><label>🌐 Langue</label><div class="seg"><button class="${E.lang === 'fr' ? 'on' : ''}" data-a="lang" data-v="fr">Français uniquement</button><button class="${E.lang === 'bi' ? 'on' : ''}" data-a="lang" data-v="bi">Bilingue français / tamoul</button></div></div>
+          <div class="set"><label>🤝 Équipes</label><div class="seg">${[0,2,3,4].map(n => `<button class="${E.teams === n ? 'on' : ''}" data-a="teams" data-v="${n}">${n ? n + ' équipes' : 'Chacun pour soi'}</button>`).join('')}</div></div>
+          <div class="set"><label>⭐ Points</label><div class="seg">${Object.entries(sc).map(([k, s]) => `<button class="${r.preset === k ? 'on' : ''}" data-a="preset" data-v="${k}">${s.label}</button>`).join('')}<button class="${showRules ? 'on' : ''}" data-a="rules">Régler…</button></div></div>
+          ${showRules ? `<div class="set"><label for="sc">Points par rang</label><input class="txt" id="sc" value="${r.scale.join(', ')}" inputmode="numeric"><label for="rs">Participation</label><input class="txt n" id="rs" value="${r.rest}" inputmode="numeric"><button class="sm ${r.finalDouble ? 'gold' : ''}" data-a="double">${r.finalDouble ? '✓ ' : ''}Dernier jeu x2</button><button class="sm sky" data-a="saverules">Appliquer</button></div>` : ''}
+          <p class="dim" style="margin:0;font-size:.8em">Après chaque jeu, le rang obtenu donne des points de soirée : ${r.scale.join(' · ')}${r.rest ? `, puis ${r.rest} de participation` : ''}. Ex æquo : mêmes points. Chut ! (coopératif) : mêmes points pour tous selon les niveaux réussis.</p>
+        </div>
+        <div class="row" style="justify-content:flex-end"><button class="gold big" data-a="start" ${ok ? '' : 'disabled'}>▶ Démarrer la soirée</button></div>
+        ${ok ? '' : `<p class="dim" style="margin:0;text-align:right;font-size:.8em">${E.program.length ? 'Il faut au moins 2 joueurs connectés.' : 'Ajoutez au moins un jeu au programme.'}</p>`}
+      </div></div>`;
+  }
+  function viewReady(){
+    const g = C.GAMES[cur().g], n = online().length;
+    return `<div class="stage"><div class="dim" style="font-weight:800;font-size:1.3em">Jeu ${E.idx + 1} sur ${E.program.length}</div><div class="emo">${g.e}</div><h2>${esc(g.name)}</h2>
+      <div style="font-size:1.3em">${esc(g.format)}${g.bible ? ' · Bible Family Games' : ''}</div>
+      ${n < g.min ? `<div class="pausebar">Il faut au moins ${g.min} joueurs connectés pour ce jeu (${n} pour l'instant).</div>` : `<p class="dim" style="margin:0">Les ${n} téléphones vont s'ouvrir tout seuls sur le jeu. Gardez-les en main !</p>`}
+      <div class="row"><button class="gold big" data-a="launch">▶ Lancer ${esc(g.name)}</button><button data-a="skip">⏭ Passer ce jeu</button><button data-a="pause">⏸ Pause</button></div></div>`;
+  }
+  function viewGame(){
+    const g = C.GAMES[cur().g];
+    return `<div class="stage"><div class="emo">${g.e}</div><h2>${esc(g.name)} est en cours</h2><p class="dim" style="margin:0">Jeu ${E.idx + 1} sur ${E.program.length}. Revenez au jeu pour le continuer : les joueurs y sont toujours.</p>
+      <div class="row"><button class="gold big" data-a="resume">↩ Revenir au jeu</button><button data-a="skip">⏭ Abandonner ce jeu (sans points)</button></div></div>`;
+  }
+  function detailHTML(){
+    const st = C.standings(E);
+    return `<div class="scroll"><table class="det"><tr><th>Joueur</th>${E.program.map((it, i) => `<th title="${esc(gname(it.g))}">${C.GAMES[it.g].e}<br>${i + 1}</th>`).join('')}<th>Total</th></tr>
+      ${st.map(r => `<tr><td>${esc(r.av)} ${esc(r.name)}</td>${r.per.map(v => `<td>${v == null ? '–' : v}</td>`).join('')}<td><b>${r.total}</b></td></tr>`).join('')}</table></div>`;
+  }
+  function viewBoard(){
+    const last = E.results[E.idx], g = C.GAMES[cur().g], nx = E.program[E.idx + 1];
+    const info = !last ? '' : last.skipped ? 'Jeu passé : aucun point distribué.' : last.coop ? `Défi collectif : ${last.coop.cleared} niveau${last.coop.cleared > 1 ? 'x' : ''} réussi${last.coop.cleared > 1 ? 's' : ''} sur ${last.coop.max}. Mêmes points pour tous les participants.`
+      : `Points gagnés selon le classement de ${g.name}.`;
+    return `<div class="col" style="flex:1;min-height:0"><h2 style="font-size:clamp(26px,3.4vw,60px)">📊 Classement après le jeu ${E.idx + 1} / ${E.program.length} <span class="dim" style="font-size:.5em">${g.e} ${esc(g.name)}</span></h2>
+      <p class="dim" style="margin:0">${esc(info)}${last && last.unknown && last.unknown.length ? ' Hors soirée (non comptés) : ' + esc(last.unknown.join(', ')) + '.' : ''}</p>
+      ${teamsHTML(E)}
+      <div class="scroll" style="flex:1">${showDetail ? detailHTML() : boardHTML(E, {gainIdx:E.idx})}</div>
+      <div class="row" style="justify-content:flex-end"><button class="sm" data-a="detail">${showDetail ? '📊 Classement' : '🧮 Détail par jeu'}</button><button data-a="pause">⏸ Pause</button><button class="coral" data-a="finish">⏹ Terminer la soirée</button>
+        ${nx ? `<button class="gold big" data-a="next">▶ Jeu suivant : ${C.GAMES[nx.g].e} ${esc(gname(nx.g))}</button>` : `<button class="gold big" data-a="final">🏆 Podium final</button>`}</div></div>`;
+  }
+  function viewFinal(){
+    const st = C.standings(E), by = k => st.filter(r => r.rank === k);
+    const top = [st[0], st[1], st[2]];
+    const step = (r, cls) => r ? `<div class="step ${cls}"><div class="av">${esc(r.av)}</div><div class="nm">${esc(r.name)}</div><div class="blk">${r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : '🥉'} ${r.total}</div></div>` : `<div class="step ${cls}"></div>`;
+    const tie = by(1).length > 1 ? `<div class="pausebar">Égalité parfaite en tête : ${by(1).map(r => esc(r.name)).join(' et ')} gagnent ensemble !</div>` : '';
+    return `<div class="col" style="flex:1;min-height:0"><h2 style="font-size:clamp(28px,3.8vw,68px);text-align:center">🏆 Podium de la soirée</h2>${tie}
+      <div class="podium">${step(top[1], 's2')}${step(top[0], 's1')}${step(top[2], 's3')}</div>
+      ${teamsHTML(E)}
+      <div class="scroll" style="flex:1">${showDetail ? detailHTML() : boardHTML(E)}</div>
+      <div class="row" style="justify-content:flex-end"><button class="sm" data-a="detail">${showDetail ? '📊 Classement' : '🧮 Détail par jeu'}</button><button class="sky" data-a="again">🔁 Nouvelle soirée avec les mêmes joueurs</button><button class="coral" data-a="close">⏹ Fermer la soirée</button></div></div>`;
+  }
+  function viewClosed(){
+    return `<div class="stage"><div class="emo">🏁</div><h2>Soirée terminée</h2><p class="dim" style="margin:0">Le salon est fermé pour tous les joueurs. Merci d'avoir joué !</p>
+      <div class="row"><button class="white big" data-a="gohome">🏠 Revenir à l'accueil</button><button class="gold big" data-a="new">✨ Nouvelle soirée</button></div></div>`;
+  }
+  function render(){
+    const key = E.phase + ':' + E.idx + ':' + (E.paused ? 'p' : '') + (showDetail ? 'd' : '');
+    const body = E.paused && E.phase !== 'closed' ? `<div class="stage"><div class="emo">⏸</div><h2>Soirée en pause</h2><p class="dim" style="margin:0">Les joueurs et les points sont gardés. Vous pouvez même fermer cette page : « Reprendre la soirée » la retrouvera.</p>
+        <div class="row"><button class="gold big" data-a="unpause">▶ Reprendre</button></div><div style="width:min(92vw,900px)">${boardHTML(E, {limit:5})}</div></div>`
+      : E.phase === 'lobby' ? viewLobby() : E.phase === 'ready' ? viewReady() : E.phase === 'game' ? viewGame() : E.phase === 'board' ? viewBoard() : E.phase === 'final' ? viewFinal() : viewClosed();
+    const html = header() + body;
+    if (html === lastHtml) return;
+    // On ne remplace pas la page pendant que l'organisateur tape dans un champ.
+    const ae = document.activeElement; if (ae && ae.tagName === 'INPUT' && $app.contains(ae) && key === viewKey) return;
+    lastHtml = html;
+    $app.innerHTML = `<div class="wrap ${key !== viewKey ? 'anim' : ''}">${html}</div>`;
+    if (key !== viewKey){
+      viewKey = key;
+      if (E.phase === 'board' && !E.paused) SFX.board();
+      if (E.phase === 'final' && cheered !== 'f' + E.rev0){ cheered = 'f' + E.rev0; SFX.win(); setTimeout(() => confetti(160), 2100); setTimeout(() => confetti(120), 3600) }
+    }
+  }
+  function goto(phase){ E.phase = phase; E.paused = false; showDetail = false; net.bump() }
+  function launch(){
+    const g = C.GAMES[cur().g];
+    if (online().length < g.min){ toast('Il faut au moins ' + g.min + ' joueurs connectés pour ' + g.name + '.'); return }
+    E.phase = 'game'; E.room = null; SFX.start(); net.bump();
+    setTimeout(() => { net.end(); location.href = C.tvUrl(E) }, 700);
+  }
+  function nextGame(){ if (E.idx < E.program.length - 1){ E.idx++; goto('ready') } else goto('final') }
+  $app.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+    const a = b.dataset.a, i = +b.dataset.i;
+    if (a === 'sound'){ prefs.sound = !prefs.sound; savePrefs(); lastHtml = ''; render(); SFX.click(); return }
+    if (a === 'calm'){ prefs.calm = !prefs.calm; savePrefs(); lastHtml = ''; render(); return }
+    if (a === 'home'){
+      if (E.phase === 'closed' || (E.phase === 'lobby' && !E.players.length)){ location.href = HOME; return }
+      confirmBox('Revenir à l\'accueil des jeux ?', 'La soirée est gardée en mémoire : vous pourrez la retrouver avec « Reprendre la soirée ». Pour la fermer pour tout le monde, utilisez « Terminer la soirée ».', 'Revenir à l\'accueil', () => { E.paused = E.phase !== 'lobby'; net.bump(); setTimeout(() => location.href = HOME, 500) }, 'Rester', 'gold'); return;
+    }
+    if (a === 'gohome'){ location.href = HOME; return }
+    if (a === 'new'){ location.href = location.pathname + (C.BQ ? '?' + C.BQ.slice(1) : ''); return }
+    SFX.click();
+    if (E.phase === 'lobby'){
+      if (a === 'add' && E.program.length < 12 && C.GAMES[b.dataset.g]){ E.program.push({g:b.dataset.g}); net.bump() }
+      else if (a === 'del'){ E.program.splice(i, 1); net.bump() }
+      else if (a === 'up' && i > 0){ [E.program[i - 1], E.program[i]] = [E.program[i], E.program[i - 1]]; net.bump() }
+      else if (a === 'down' && i < E.program.length - 1){ [E.program[i + 1], E.program[i]] = [E.program[i], E.program[i + 1]]; net.bump() }
+      else if (a === 'lang'){ E.lang = b.dataset.v === 'bi' ? 'bi' : 'fr'; net.bump() }
+      else if (a === 'teams'){ E.teams = +b.dataset.v || 0; E.players.forEach(p => p.team = null); C.fixTeams(E); net.bump() }
+      else if (a === 'preset'){ const s = C.SCALES[b.dataset.v]; E.rules = C.cleanRules({preset:b.dataset.v, scale:s.scale, rest:s.rest, finalDouble:E.rules.finalDouble}); net.bump() }
+      else if (a === 'rules'){ showRules = !showRules; lastHtml = ''; render() }
+      else if (a === 'double'){ E.rules.finalDouble = !E.rules.finalDouble; net.bump() }
+      else if (a === 'saverules'){
+        const scale = ($app.querySelector('#sc').value.match(/\d+/g) || []).map(Number);
+        E.rules = C.cleanRules({preset:'perso', scale, rest:+$app.querySelector('#rs').value, finalDouble:E.rules.finalDouble});
+        document.activeElement && document.activeElement.blur(); net.bump(); toast('Barème enregistré : ' + E.rules.scale.join(' · '));
+      }
+      else if (a === 'kick'){ e.stopPropagation(); const p = E.players.find(x => x.id === b.dataset.id); if (!p) return;
+        confirmBox('Retirer ' + p.name + ' de la soirée ?', 'Il pourra revenir en scannant de nouveau le QR code.', 'Retirer', () => { E.players = E.players.filter(x => x !== p); net.send(p.id, {t:'refused', why:'L\'organisateur t\'a retiré de la soirée.'}); net.bump() }) }
+      else if (a === 'team' && E.teams){ const p = E.players.find(x => x.id === b.dataset.id); if (p){ p.team = ((p.team || 0) + 1) % E.teams; net.bump() } }
+      else if (a === 'start' && E.program.length && online().length >= 2){ E.idx = 0; E.results = []; E.started = Date.now(); SFX.start(); goto('ready') }
+      return;
+    }
+    if (a === 'pause'){ E.paused = true; net.bump() }
+    else if (a === 'unpause'){ E.paused = false; net.bump() }
+    else if (a === 'detail'){ showDetail = !showDetail; render() }
+    else if (a === 'launch' && E.phase === 'ready') launch();
+    else if (a === 'resume' && E.phase === 'game'){ net.end(); location.href = C.tvUrl(E, E.room && E.room.code) }
+    else if (a === 'skip' && (E.phase === 'ready' || E.phase === 'game'))
+      confirmBox('Passer ' + gname(cur().g) + ' ?', 'Ce jeu ne donnera aucun point de soirée.', 'Passer ce jeu', () => { C.skip(E, E.idx); E.room = null; goto(E.idx >= E.program.length - 1 ? 'final' : 'board') });
+    else if (a === 'next' && E.phase === 'board') nextGame();
+    else if (a === 'final' && E.phase === 'board') goto('final');
+    else if (a === 'finish' && E.phase === 'board') confirmBox('Terminer la soirée maintenant ?', 'Le podium final sera affiché avec les points actuels. Les jeux restants ne seront pas joués.', 'Afficher le podium', () => goto('final'), 'Continuer la soirée');
+    else if (a === 'again' && E.phase === 'final'){ E.phase = 'lobby'; E.idx = -1; E.results = []; E.room = null; E.rev0 = E.rev; E.players = E.players.filter(p => !p.left); net.bump() }
+    else if (a === 'close' && E.phase === 'final')
+      confirmBox('Fermer la soirée ?', 'Tous les téléphones afficheront « La soirée est terminée ». Le classement ne sera plus récupérable.', '⏹ Fermer la soirée', () => {
+        E.phase = 'closed'; E.rev++; net.all({t:'closed'}); net.all({t:'st', E}); C.store.del(C.SAVE_KEY); render() });
+  });
+  render();
+}
+
+/* =====================================================================
+   TÉLÉPHONE (joueur)
+   ===================================================================== */
+function startPhone(code){
+  code = String(code).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
+  history.replaceState(null, '', '?j=' + code + C.BQ);
+  const sid = C.store.get('soiree-id') || C.uid(12); C.store.set('soiree-id', sid);
+  let name = C.store.get('soiree-name') || '', av = C.store.get('soiree-av') || C.AVATARS[Math.floor(Math.random() * C.AVATARS.length)];
+  let status = name && C.store.get('soiree-code') === code ? 'connecting' : 'form', err = '', E = null, cl = null, lost = false, lastHtml = '', viewKey = '', waitT = null;
+  if (C.store.get('soiree-left') === code) status = 'left';
+  const meP = () => E && E.players.find(p => p.id === sid);
+  function connect(){
+    if (cl) cl.end();
+    status = 'connecting'; err = ''; lost = false; render();
+    clearTimeout(waitT);
+    waitT = setTimeout(() => { if (status === 'connecting'){ status = 'form'; err = 'Aucune soirée trouvée avec le code ' + code + '. Vérifie le code affiché sur la télé (la télé doit être allumée sur la soirée).'; if (cl) cl.end(); cl = null; render() } }, 12000);
+    cl = C.makeClient(code, sid, {
+      state(e){ E = e; if (status === 'connecting' || status === 'in'){ if (meP()){ status = 'in'; clearTimeout(waitT); C.store.set('soiree-code', code); C.store.set('soiree-name', meP().name) } } route(); render() },
+      refused(why){ status = 'form'; err = why; clearTimeout(waitT); C.store.del('soiree-code'); if (cl) cl.end(); cl = null; render() },
+      closed(){ status = 'closed'; C.store.del('soiree-code'); render() },
+      lost(){ lost = true; render() }, back(){ lost = false; render() }
+    });
+    cl.hello(name, av);
+  }
+  /* Quand un jeu est lancé, le téléphone s'y rend tout seul (une fois par salle). */
+  function route(){
+    const me = meP();
+    if (status !== 'in' || !E || E.phase !== 'game' || !E.room || !me || me.left) return;
+    const k = 'soiree-sent', tag = E.idx + ':' + E.room.code;
+    let done = null; try { done = sessionStorage.getItem(k) } catch(e){}
+    if (done === tag) return;                       // déjà envoyé : s'il est revenu, on lui laisse un bouton
+    try { sessionStorage.setItem(k, tag) } catch(e){}
+    go();
+  }
+  function go(){ if (cl) cl.end(); location.href = C.phoneUrl(E) }
+  function quit(){ if (cl){ cl.leave(); setTimeout(() => { cl && cl.end(); cl = null }, 500) } C.store.set('soiree-left', code); status = 'left'; render() }
+  function render(){
+    let h = '', key = status + ':' + (E ? E.phase + E.idx + (E.paused ? 'p' : '') : '');
+    const top = `<header class="top"><span class="logo">🎉 Soirée <b>de jeux</b></span>${status === 'in' && meP() ? `<span class="net">${esc(meP().av)} ${esc(meP().name)}</span>` : ''}</header>`;
+    if (status === 'form'){
+      h = `<form class="panel col" id="f"><div class="hero"><div class="big float">🎉</div><h2>Rejoindre la soirée ${esc(code)}</h2></div>
+        <input class="txt" id="n" maxlength="14" placeholder="Ton prénom" autocomplete="given-name" required value="${esc(name)}">
+        <div class="avpick">${C.AVATARS.map(a => `<button type="button" class="${a === av ? 'on' : ''}" data-av="${a}">${a}</button>`).join('')}</div>
+        <p class="err">${esc(err)}</p><button class="gold big" type="submit">Entrer dans la soirée</button></form>`;
+    } else if (status === 'left'){
+      h = `<div class="panel hero"><div class="big">👋</div><h2>Tu as quitté la soirée</h2><p class="dim">Tes points sont gardés. Tu peux revenir quand tu veux.</p><button class="gold big" data-a="rejoin">Revenir dans la soirée</button><button class="white" data-a="home">🏠 HOME</button></div>`;
+    } else if (status === 'closed'){
+      h = `<div class="panel hero"><div class="big">🏁</div><h2>La soirée est terminée</h2><p class="dim">Merci d'avoir joué !</p><button class="white big" data-a="home">🏠 Revenir à l'accueil</button></div>`;
+    } else if (status === 'connecting' || !E || !meP()){
+      h = `<div class="panel hero"><div class="big float">🎉</div><h2>Connexion à la soirée ${esc(code)}…</h2></div>`;
+    } else {
+      const me = meP(), st = C.standings(E), mine = st.find(r => r.id === sid), g = E.program[E.idx] && C.GAMES[E.program[E.idx].g];
+      const my = `<div class="panel mybox"><div><b>${mine ? mine.total : 0}</b>points</div><div><b>${mine && (mine.total || E.results.length) ? mine.rank + (mine.rank === 1 ? 'er' : 'e') : '–'}</b>sur ${st.length}</div>${E.teams && me.team != null ? `<div><b>${C.TEAMS[me.team].e}</b>Équipe ${C.TEAMS[me.team].name}</div>` : ''}</div>`;
+      const warn = (lost ? '<div class="pausebar">📶 Connexion à la télé perdue… reconnexion automatique.</div>' : '') + (E.paused ? '<div class="pausebar">⏸ Soirée en pause</div>' : '');
+      if (E.phase === 'lobby')
+        h = `${warn}<div class="panel hero"><div class="big float">${esc(me.av)}</div><h2>Bienvenue ${esc(me.name)} !</h2><p class="dim">Tu es dans la soirée. Regarde la télé : l'organisateur prépare le programme.</p></div>
+          <div class="panel col"><h3>🗓️ Programme</h3>${programHTML(E)}<p class="dim" style="margin:0">${plural(E.players.filter(p => !p.left).length, 'joueur')} · ${E.lang === 'bi' ? 'bilingue français / tamoul' : 'en français'}</p></div>`;
+      else if (E.phase === 'ready')
+        h = `${warn}<div class="panel hero ${key !== viewKey ? 'anim' : ''}"><div class="dim">Jeu ${E.idx + 1} sur ${E.program.length}</div><div class="big emo">${g.e}</div><h2>${esc(g.name)}</h2><p class="dim">${esc(g.format)}. Garde ton téléphone en main : le jeu va s'ouvrir tout seul.</p></div>${my}`;
+      else if (E.phase === 'game')
+        h = `${warn}<div class="panel hero"><div class="big float">${g.e}</div><h2>${esc(g.name)}</h2>${E.room ? `<p class="dim">Le jeu est en cours sur la télé.</p><button class="gold big" data-a="go">▶ Rejoindre le jeu</button>` : '<p class="dim">Le jeu se prépare sur la télé…</p>'}</div>${my}`;
+      else if (E.phase === 'board' || E.phase === 'final'){
+        const last = E.results[E.idx], gain = last && last.rows.find(x => x.id === sid);
+        h = `${warn}<div class="panel hero ${key !== viewKey ? 'anim' : ''}"><div class="big">${E.phase === 'final' ? (mine && mine.rank === 1 ? '🏆' : '🎉') : '📊'}</div><h2>${E.phase === 'final' ? (mine && mine.rank === 1 ? 'Tu gagnes la soirée !' : 'Soirée terminée !') : 'Classement de la soirée'}</h2>
+          ${gain && E.phase === 'board' ? `<p style="margin:0;font-weight:800;color:var(--mint)">+${gain.pts} point${gain.pts > 1 ? 's' : ''} avec ${esc(g.name)}</p>` : last && !last.skipped && E.phase === 'board' && !gain ? '<p class="dim" style="margin:0">Tu n\'as pas participé à ce jeu : pas de points cette fois.</p>' : ''}</div>${my}
+          <div class="panel">${boardHTML(E, {me:sid, gainIdx:E.phase === 'board' ? E.idx : null})}</div>`;
+      }
+      h += `<div class="row"><button class="sm" data-a="quit">🚪 Quitter la soirée</button><button class="sm" data-a="hm">🏠 HOME</button></div>`;
+    }
+    const html = top + h;
+    if (html === lastHtml) return;
+    const ae = document.activeElement; if (ae && ae.tagName === 'INPUT' && status === 'form' && lastHtml && !err) return;
+    lastHtml = html;
+    if (key !== viewKey){
+      if (E && status === 'in' && E.phase === 'final'){ const m = C.standings(E).find(r => r.id === sid); if (m && m.rank === 1){ confetti(90); SFX.win() } }
+      else if (E && status === 'in' && E.phase === 'board') SFX.board();
+    }
+    viewKey = key;
+    $app.innerHTML = `<div class="wrap ph">${html}</div>`;
+    const f = $app.querySelector('#f');
+    if (f) f.onsubmit = e => { e.preventDefault(); name = $app.querySelector('#n').value.replace(/\s+/g, ' ').trim().slice(0, 14); if (!name) return;
+      C.store.set('soiree-name', name); C.store.set('soiree-av', av); C.store.del('soiree-left'); SFX.click(); keepAwake(); connect() };
+  }
+  $app.addEventListener('click', e => {
+    const v = e.target.closest('[data-av]');
+    if (v){ av = v.dataset.av; name = ($app.querySelector('#n') || {}).value || name; lastHtml = ''; render(); return }
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'home'){ location.href = HOME }
+    else if (a === 'rejoin'){ C.store.del('soiree-left'); connect() }
+    else if (a === 'go' && E && E.room) go();
+    else if (a === 'quit') confirmBox('Quitter la soirée ?', 'Tes points sont gardés et tu pourras revenir plus tard.', 'Quitter', quit, 'Rester');
+    else if (a === 'hm') confirmBox('Voulez-vous vraiment quitter la soirée et revenir à l\'accueil ?', 'Les autres joueurs seront prévenus.', 'Quitter et revenir à l\'accueil', () => { quit(); setTimeout(() => location.href = HOME, 600) }, 'Continuer la soirée', 'gold');
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cl && status === 'in') cl.send({t:'get'}) });
+  if (status === 'connecting') connect(); else render();
+}
+
+/* =====================================================================
+   ACCUEIL DE LA SOIRÉE
+   ===================================================================== */
+function home(msg){
+  const saved = C.loadHost();
+  const live = saved && saved.phase !== 'closed' && (saved.players.length || saved.program.length);
+  $app.innerHTML = `<div class="wrap home"><div style="font-size:clamp(60px,10vw,150px);line-height:1" class="float">🎉</div><h1>Soirée <b>de jeux</b></h1>
+    <p>Enchaînez plusieurs jeux avec les mêmes joueurs et un classement général. La télé affiche la soirée, chacun joue avec son téléphone : un seul QR code pour toute la soirée.</p>
+    ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
+    <div class="row">${live ? `<button class="gold big" id="resume">↩ Reprendre la soirée ${esc(saved.code)}</button>` : ''}<button class="${live ? 'white' : 'gold'} big" id="create">📺 Créer une soirée sur cet écran</button></div>
+    <p class="dim" style="font-size:.8em">À ouvrir sur l'ordinateur ou le téléphone affiché sur la télé.</p>
+    <form class="row" id="j"><input class="txt code" id="c" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Code de la soirée"><button class="sky" type="submit">📱 Rejoindre</button><button type="button" id="rec" title="La télé a perdu la soirée ? Récupérez-la depuis les téléphones.">🛟 Récupérer sur cette télé</button></form>
+    <div class="row"><a href="${HOME}"><button class="pillbtn" type="button">🏠 HOME</button></a></div></div>`;
+  const codeIn = () => $app.querySelector('#c').value.toUpperCase().replace(/[^A-Z]/g, '');
+  $app.querySelector('#create').onclick = () => {
+    const go = () => { C.store.del(C.SAVE_KEY); startTv(C.newState(C.newCode())) };
+    live ? confirmBox('Créer une nouvelle soirée ?', 'La soirée ' + saved.code + ' enregistrée sur cet écran sera remplacée.', 'Nouvelle soirée', go, 'Annuler', 'gold') : go();
+  };
+  if (live) $app.querySelector('#resume').onclick = () => startTv(saved);
+  $app.querySelector('#j').onsubmit = e => { e.preventDefault(); const c = codeIn(); if (c.length === 5) startPhone(c) };
+  $app.querySelector('#rec').onclick = () => { const c = codeIn(); if (c.length === 5) recoverTv(c); else toast('Tapez d\'abord le code de la soirée (5 lettres).') };
+}
+async function recoverTv(code){
+  $app.innerHTML = `<div class="wrap home"><div style="font-size:90px" class="float">🛟</div><h2>Recherche de la soirée ${esc(code)} auprès des téléphones…</h2><p class="dim">Gardez au moins un téléphone de la soirée allumé sur la page de la soirée ou du jeu.</p></div>`;
+  const E = await C.recover(code, 7000);
+  if (!E){ home('Aucun téléphone n\'a répondu pour la soirée ' + code + '. Vérifiez le code et qu\'un téléphone de la soirée est bien ouvert.'); return }
+  E.players.forEach(p => p.on = false); E.rev += 2; E.t = Date.now();
+  if (E.phase === 'game'){ E.phase = 'ready'; E.room = null }        // la salle du jeu a disparu avec l'ancienne télé : on relance ce jeu
+  startTv(E, true);
+}
+
+if (typeof mqtt === 'undefined' || typeof qrcode === 'undefined'){
+  $app.innerHTML = `<div class="wrap home"><h1>Soirée <b>de jeux</b></h1><p>La bibliothèque réseau n'a pas pu se charger. Vérifiez Internet puis rechargez la page.</p><a href="${HOME}"><button class="pillbtn">🏠 HOME</button></a></div>`;
+} else if (P.get('j')) startPhone(P.get('j'));
+else if (P.get('tv')){
+  const code = P.get('tv').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5), E = C.loadHost(code);
+  if (E && E.phase !== 'closed') startTv(E); else if (code.length === 5) recoverTv(code); else home();
+}
+else home();
+})();
+</script>
+</body>
+</html>

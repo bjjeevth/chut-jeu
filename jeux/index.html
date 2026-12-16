@@ -33,7 +33,8 @@ h1 .w:nth-child(2){animation-delay:.15s}h1 .w:nth-child(3){animation-delay:.3s}h
 .sub{margin-top:8px;color:var(--dim);font-size:clamp(17px,1.7vw,26px)}
 
 .grid{width:min(1680px,100%);display:grid;gap:clamp(12px,1.6vw,26px);grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
-@media (min-aspect-ratio:3/2) and (min-width:1100px){.grid{grid-template-columns:repeat(5,1fr)}}
+@media (min-aspect-ratio:3/2) and (min-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}.card{min-height:0}.art{min-height:0}}
+@media (min-aspect-ratio:3/2) and (min-width:1700px){.grid{grid-template-columns:repeat(6,1fr)}}
 .card{position:relative;border:0;cursor:pointer;text-align:left;color:#fff;font:inherit;text-decoration:none;border-radius:clamp(20px,2vw,32px);padding:clamp(16px,1.6vw,26px);
   display:flex;flex-direction:column;gap:10px;min-height:clamp(260px,52vh,560px);background:var(--g);box-shadow:0 14px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);
   transform:translateY(24px) scale(.96);opacity:0;animation:in .6s cubic-bezier(.2,.9,.3,1.3) forwards;animation-delay:calc(var(--i)*90ms);
@@ -93,15 +94,17 @@ h1 .w:nth-child(2){animation-delay:.15s}h1 .w:nth-child(3){animation-delay:.3s}h
    url est relative à cette page (dossier jeux/). */
 const GAMES = [
   {id:'chut', url:'../', name:'Chut !', e:'🤫', s:['🃏','💯'], g:'linear-gradient(150deg,#7b2ff7,#c13584 60%,#ff8a3d)', glow:'#ff7ac6',
-   desc:'Posez les cartes de 1 à 100 dans l’ordre… sans dire un mot.', tags:['👥 2 à 15','🤝 Coopératif','🇫🇷 Français']},
+   desc:'Posez les cartes de 1 à 100 dans l’ordre… sans dire un mot.', tags:['👥 2 à 30','🤝 Coopératif','🇫🇷 Français']},
   {id:'kallan', url:'../kallan/', name:'Kallan !', sub:'கள்ளன்', e:'🕵️', s:['🌙','🗳️'], g:'linear-gradient(150deg,#1d0f45,#3f2b96 55%,#a044ff)', glow:'#a98bff',
-   desc:'Un mot secret, un imposteur caché. Qui ment ?', tags:['👥 3 à 16','🎭 Rôles cachés','🇫🇷 + தமிழ்']},
+   desc:'Un mot secret, un imposteur caché. Qui ment ?', tags:['👥 3 à 30','🎭 Rôles cachés','🇫🇷 + தமிழ்']},
   {id:'petit-bac', url:'../petit-bac/', name:'Petit Bac', e:'🔤', s:['⏱️','✍️'], g:'linear-gradient(150deg,#0f4c81,#1c7ed6 55%,#22b8cf)', glow:'#74e4ff',
-   desc:'Une lettre, des catégories, un chrono. Le premier qui crie STOP !', tags:['👥 2 à 15','⚡ Rapidité','🇫🇷 Français']},
+   desc:'Une lettre, des catégories, un chrono. Le premier qui crie STOP !', tags:['👥 2 à 30','⚡ Rapidité','🇫🇷 Français']},
   {id:'kirukkal', url:'../kirukkal/', name:'Kirukkal !', sub:'கிறுக்கல்', e:'🎨', s:['✏️','💡'], g:'linear-gradient(150deg,#ff5f6d,#ff9a3c 55%,#ffc93c)', glow:'#ffd27a',
-   desc:'Un joueur dessine sur son téléphone, les autres devinent.', tags:['👥 2 et +','🖍️ Dessin','🇫🇷 + தமிழ்']},
+   desc:'Un joueur dessine sur son téléphone, les autres devinent.', tags:['👥 2 à 30','🖍️ Dessin','🇫🇷 + தமிழ்']},
   {id:'bible-games', url:'../bible-games/', name:'Bible Family Games', sub:'வேதாகம விளையாட்டுகள்', e:'📖', s:['✨','🏆'], g:'linear-gradient(150deg,#0b6e4f,#12a37a 55%,#f6c945)', glow:'#9ff0c8',
-   desc:'Quiz et défis bibliques à jouer en équipes.', tags:['👥 jusqu’à 16','🙏 Bible','🇫🇷 + தமிழ்']},
+   desc:'Quiz et défis bibliques à jouer en équipes.', tags:['👥 jusqu’à 30','🙏 Bible','🇫🇷 + தமிழ்']},
+  {id:'soiree', url:'../soiree/', name:'Soirée de jeux', e:'🎉', s:['🏆','🎲'], g:'linear-gradient(150deg,#b5179e,#f72585 50%,#ffb703)', glow:'#ffd6f3',
+   desc:'Enchaînez plusieurs jeux : mêmes joueurs, un seul QR code, un classement général.', tags:['👥 2 à 30','🏆 Classement général','🎮 Tous les jeux']},
 ];
 
 const grid = document.getElementById('grid');

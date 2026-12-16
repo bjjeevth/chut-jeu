@@ -1,0 +1,47 @@
+{
+ "suite": "regles-midgame",
+ "date": "2026-12-16T14:30:31.062Z",
+ "duree": 80.7,
+ "checks": [
+  {
+   "ok": true,
+   "what": "chut : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie"
+  },
+  {
+   "ok": true,
+   "what": "chut : un joueur qui ferme sa page reste visible sur la TV"
+  },
+  {
+   "ok": true,
+   "what": "kallan : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie"
+  },
+  {
+   "ok": true,
+   "what": "kallan : un joueur qui ferme sa page reste visible sur la TV"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : un joueur qui ferme sa page reste visible sur la TV"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : un joueur qui ferme sa page reste visible sur la TV"
+  },
+  {
+   "ok": true,
+   "what": "bible : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie"
+  },
+  {
+   "ok": true,
+   "what": "bible : un joueur qui ferme sa page reste visible sur la TV"
+  }
+ ]
+}

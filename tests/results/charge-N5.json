@@ -1,0 +1,72 @@
+{
+ "suite": "charge-N5",
+ "date": "2026-12-16T13:51:29.721Z",
+ "nature": "simulation locale (Chromium + relais MQTT local)",
+ "rows": [
+  {
+   "id": "CHU-CH-05",
+   "jeu": "CHUT !",
+   "fonction": "Charge",
+   "scenario": "Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon",
+   "joueurs": 5,
+   "attendu": "5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript",
+   "obtenu": "5/5 connectés en 1.6 s ; partie terminée (niveau 1 réussi, fin « lost » au niveau 3) ; scores max 0 ; 277 messages, 128 Ko sur le relais 1",
+   "statut": "réussi",
+   "duree": 17.3,
+   "anomalie": "",
+   "preuve": "tests/shots/CHU-CH-05-salon.png"
+  },
+  {
+   "id": "KAL-CH-05",
+   "jeu": "KALLAN !",
+   "fonction": "Charge",
+   "scenario": "Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon",
+   "joueurs": 5,
+   "attendu": "5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript",
+   "obtenu": "5/5 connectés en 2.4 s ; partie terminée (gagnant : good) ; scores max 2 ; 385 messages, 519 Ko sur le relais 1",
+   "statut": "réussi",
+   "duree": 43.2,
+   "anomalie": "",
+   "preuve": "tests/shots/KAL-CH-05-salon.png"
+  },
+  {
+   "id": "PBA-CH-05",
+   "jeu": "PETIT BAC",
+   "fonction": "Charge",
+   "scenario": "Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon",
+   "joueurs": 5,
+   "attendu": "5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript",
+   "obtenu": "erreur",
+   "statut": "échoué",
+   "duree": 38.7,
+   "anomalie": "page.click: Timeout 30000ms exceeded.",
+   "preuve": "tests/shots/PBA-CH-05-salon.png"
+  },
+  {
+   "id": "KIR-CH-05",
+   "jeu": "KIRUKKAL",
+   "fonction": "Charge",
+   "scenario": "Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon",
+   "joueurs": 5,
+   "attendu": "5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript",
+   "obtenu": "5/5 connectés en 3.2 s ; partie terminée (0 dessins) ; scores max 0 ; 350 messages, 179 Ko sur le relais 1",
+   "statut": "réussi",
+   "duree": 84.2,
+   "anomalie": "",
+   "preuve": "tests/shots/KIR-CH-05-salon.png"
+  },
+  {
+   "id": "BFG-CH-05",
+   "jeu": "BIBLE FAMILY",
+   "fonction": "Charge",
+   "scenario": "Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon",
+   "joueurs": 5,
+   "attendu": "5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript",
+   "obtenu": "5/5 connectés en 2.0 s ; partie terminée (10 questions) ; scores max 725 ; 759 messages, 998 Ko sur le relais 1",
+   "statut": "réussi",
+   "duree": 25.3,
+   "anomalie": "",
+   "preuve": "tests/shots/BFG-CH-05-salon.png"
+  }
+ ]
+}

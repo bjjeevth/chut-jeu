@@ -1,0 +1,55 @@
+{
+ "suite": "regles-kirukkal",
+ "date": "2026-12-16T14:14:51.384Z",
+ "duree": 19.1,
+ "checks": [
+  {
+   "ok": true,
+   "what": "Kirukkal ! : la télé crée une partie (code BHCK)"
+  },
+  {
+   "ok": true,
+   "what": "Kirukkal ! : QR code affiché"
+  },
+  {
+   "ok": true,
+   "what": "Kirukkal ! : 3 joueurs visibles sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "Kirukkal ! : un dessinateur reçoit le choix de mots (Arun)"
+  },
+  {
+   "ok": true,
+   "what": "Kirukkal ! : les autres téléphones ne voient pas les mots proposés"
+  },
+  {
+   "ok": true,
+   "what": "Kirukkal ! : le dessinateur voit son mot (« Lampe à huile »)"
+  },
+  {
+   "ok": true,
+   "what": "Kirukkal ! : le mot n'apparaît pas sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "Kirukkal ! : le dessin du téléphone apparaît sur la télé (5460 pixels)"
+  },
+  {
+   "ok": true,
+   "what": "Kirukkal ! : bonne réponse → points pour celui qui devine et pour le dessinateur ; la mauvaise réponse ne rapporte rien"
+  },
+  {
+   "ok": true,
+   "what": "Kirukkal ! : aucun « undefined/NaN » sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "Kirukkal ! : télé rechargée → partie reprise"
+  },
+  {
+   "ok": true,
+   "what": "Kirukkal ! : aucune erreur JavaScript ()"
+  }
+ ]
+}

@@ -329,6 +329,7 @@ canvas.board{display:block;background:#fff;border-radius:18px;aspect-ratio:4/3;b
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="words.js"></script>
 <script src="presence.js" data-home="../jeux/"></script>
+<script src="../soiree/bridge.js" data-game="kirukkal"></script>
 <script>
 {
 /* =================================================================
@@ -500,7 +501,10 @@ requestAnimationFrame(tick);
    Sujets : <code>/h = vers la télé · <code>/p/<joueur> = privé · <code>/a = à tous (dessin) */
 // Deux relais publics utilisés en même temps : si l'un est lent ou en panne, l'autre prend le relais.
 // Chaque message porte un numéro unique : celui qui arrive en second est ignoré.
-const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'kirukkaljeu/v1/';
+// Relais de test (développement uniquement, page servie en local) : ?broker=ws://localhost:PORT
+const TEST_BROKER = (() => { const b = params.get('broker') || ''; return b && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && b.split(',').every(u => /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w\/-]*)?$/.test(u)) ? b : '' })();
+const BQ = TEST_BROKER ? '&broker=' + encodeURIComponent(TEST_BROKER) : '';
+const BROKERS = TEST_BROKER ? TEST_BROKER.split(',') : ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'kirukkaljeu/v1/';
 function dedup(){ const seen = new Set(), q = []; return k => { if (seen.has(k)) return false; seen.add(k); q.push(k); if (q.length > 3000) seen.delete(q.shift()); return true } }
 function relays(subs, onMsg, onUp, onDown){
   const cls = BROKERS.map(u => {
@@ -716,11 +720,12 @@ function startHost(resume){
   }
   S.settings = {...DEFAULTS, ...S.settings};
   if (LOCAL) window.__kirukkal = () => S;   // mode test : état lisible depuis la console
+  window.__game = {id:'kirukkal', code:S.code, state:() => S};   // lu par la soirée multijeux (soiree/bridge.js)
   if (S.R) BOARDS = S.R.strokes;
   const UI = {cfg:false, pts:false, qr:false};
   let net = null, netOk = LOCAL, netErr = '';
   const code = S.code;
-  const joinUrl = () => location.origin + location.pathname + '?c=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : '') + (sett().lang === 'fr' ? '&fr' : '');
+  const joinUrl = () => location.origin + location.pathname + '?c=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : '') + (sett().lang === 'fr' ? '&fr' : '') + BQ;
   const P = id => S.players.find(p => p.id === id);
   const online = () => S.players.filter(p => p.on);
   const left = () => S.paused ? S.left : Math.max(0, S.end - Date.now());

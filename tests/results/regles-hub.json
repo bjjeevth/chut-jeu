@@ -1,0 +1,115 @@
+{
+ "suite": "regles-hub",
+ "date": "2026-12-16T14:12:48.046Z",
+ "duree": 27.2,
+ "checks": [
+  {
+   "ok": true,
+   "what": "Accueil tv : pas de débordement horizontal"
+  },
+  {
+   "ok": true,
+   "what": "Accueil tv : aucune erreur JS"
+  },
+  {
+   "ok": true,
+   "what": "Accueil tel-paysage : pas de débordement horizontal"
+  },
+  {
+   "ok": true,
+   "what": "Accueil tel-paysage : aucune erreur JS"
+  },
+  {
+   "ok": true,
+   "what": "Accueil tel-portrait : pas de débordement horizontal"
+  },
+  {
+   "ok": true,
+   "what": "Accueil tel-portrait : aucune erreur JS"
+  },
+  {
+   "ok": true,
+   "what": "Accueil tv-portrait : pas de débordement horizontal"
+  },
+  {
+   "ok": true,
+   "what": "Accueil tv-portrait : aucune erreur JS"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : la carte chut ouvre /"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : retour arrière depuis chut → accueil propre"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : chut marqué « Dernier joué »"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : la carte kallan ouvre /kallan/"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : retour arrière depuis kallan → accueil propre"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : kallan marqué « Dernier joué »"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : la carte petit-bac ouvre /petit-bac/"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : retour arrière depuis petit-bac → accueil propre"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : petit-bac marqué « Dernier joué »"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : la carte kirukkal ouvre /kirukkal/"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : retour arrière depuis kirukkal → accueil propre"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : kirukkal marqué « Dernier joué »"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : la carte bible-games ouvre /bible-games/"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : retour arrière depuis bible-games → accueil propre"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : bible-games marqué « Dernier joué »"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : la carte soiree ouvre /soiree/"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : retour arrière depuis soiree → accueil propre"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : soiree marqué « Dernier joué »"
+  },
+  {
+   "ok": true,
+   "what": "Accueil : flèches du clavier / télécommande (soiree → bible-games)"
+  }
+ ]
+}

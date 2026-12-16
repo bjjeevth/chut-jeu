@@ -1,6 +1,6 @@
 {
  "suite": "securite",
- "date": "2026-12-16T15:28:53.662Z",
+ "date": "2026-12-16T17:51:05.002Z",
  "nature": "simulation locale (Chromium + relais MQTT local)",
  "rows": [
   {
@@ -103,7 +103,7 @@
    "attendu": "une réponse ne compte qu'une fois ; une réponse tardive est ignorée",
    "obtenu": "au plus un vote par joueur (3 votes au dernier tour) ; rien ne bouge après la fin",
    "statut": "réussi",
-   "duree": 25.3,
+   "duree": 24.4,
    "anomalie": "",
    "preuve": ""
   },
@@ -116,7 +116,7 @@
    "attendu": "chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun",
    "obtenu": "la réponse de J01 n'est envoyée à aucun autre téléphone avant la correction (1 envoi(s) vers la télé, lisible(s) en clair sur le relais)",
    "statut": "réussi",
-   "duree": 8.2,
+   "duree": 8.3,
    "anomalie": "",
    "preuve": ""
   },
@@ -166,10 +166,10 @@
    "scenario": "Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ?",
    "joueurs": 4,
    "attendu": "chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun",
-   "obtenu": "le mot « Tigre » n'est envoyé qu'au dessinateur ; il circule en clair sur son sujet privé du relais",
-   "statut": "réussi",
-   "duree": 1.2,
-   "anomalie": "",
+   "obtenu": "erreur",
+   "statut": "échoué",
+   "duree": 0.3,
+   "anomalie": "page.evaluate: TypeError: Cannot read properties of null (reading 'click')",
    "preuve": ""
   },
   {
@@ -205,10 +205,10 @@
    "scenario": "Même réponse envoyée plusieurs fois ; réponse envoyée après la fin",
    "joueurs": 4,
    "attendu": "une réponse ne compte qu'une fois ; une réponse tardive est ignorée",
-   "obtenu": "bonne réponse rejouée 5 fois : 95 points une seule fois ; réponse après la fin du dessin ignorée",
-   "statut": "réussi",
-   "duree": 2.3,
-   "anomalie": "",
+   "obtenu": "erreur",
+   "statut": "échoué",
+   "duree": 0,
+   "anomalie": "Cannot read properties of null (reading 'fr')",
    "preuve": ""
   },
   {
@@ -233,7 +233,7 @@
    "attendu": "aucun secret (cartes, mots, rôles, réponses) visible sur la télé",
    "obtenu": "bonne réponse non marquée avant la révélation",
    "statut": "réussi",
-   "duree": 0.3,
+   "duree": 0.2,
    "anomalie": "",
    "preuve": "tests/preuves/BFG-SEC-02-tv.jpg"
   },

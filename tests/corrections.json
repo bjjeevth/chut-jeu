@@ -1,10 +1,16 @@
 {
- "CHU-RES-07": "A-22 : fermeture différée limitée à l'ancienne connexion.",
- "KAL-RES-08": "A-22 : fermeture différée limitée à l'ancienne connexion.",
- "PBA-RES-08": "A-22 : fermeture différée limitée à l'ancienne connexion.",
+ "CHU-RES-07": "Conséquence de l'échec de CHU-RES-06 dans la même salle ; rejoué avec succès.",
+ "KAL-RES-08": "A-22 (joueur revenu vu « déconnecté ») corrigé dans le jeu, et robot corrigé (« Rejouer » relance directement une partie dans Kallan).",
+ "PBA-RES-08": "Cause probable : A-22 (joueur revenu vu « déconnecté »), corrigé dans le jeu ; rejoué avec succès.",
  "SOI-U-17": "Placement en équipe corrigé (test strict du numéro d'équipe).",
  "SOI-16": "Pastille de soirée déplacée : elle ne recouvre plus le bouton « Lancer la partie ».",
  "SOI-18": "Retour au classement de la soirée après un jeu biblique.",
  "KAL-CH-20": "Robot de test corrigé (il était trop lent) ; aucun changement dans le jeu.",
- "KAL-CH-30": "Robot de test corrigé (il était trop lent) ; aucun changement dans le jeu."
+ "KAL-CH-30": "Robot de test corrigé (il était trop lent) ; aucun changement dans le jeu.",
+ "KIR-SEC-01": "Robot de test corrigé (clic avant l'affichage du bouton) ; aucun changement dans le jeu.",
+ "KIR-SEC-04": "Robot de test corrigé (conséquence de KIR-SEC-01) ; aucun changement dans le jeu.",
+ "CHU-RES-06": "Robot de test corrigé (il voulait faire jouer un téléphone fermé) ; aucun changement dans le jeu.",
+ "CHU-RES-08": "Conséquence de l'échec de CHU-RES-06 dans la même salle ; rejoué avec succès.",
+ "KAL-RES-09": "Conséquence de KAL-RES-08 ; rejoué avec succès.",
+ "PBA-RES-09": "Conséquence de PBA-RES-08 ; rejoué avec succès."
 }

@@ -1,0 +1,59 @@
+{
+ "suite": "securite-kirukkal",
+ "date": "2026-12-16T18:16:40.542Z",
+ "nature": "simulation locale (Chromium + relais MQTT local)",
+ "rows": [
+  {
+   "id": "KIR-SEC-01",
+   "jeu": "KIRUKKAL",
+   "fonction": "Confidentialité",
+   "scenario": "Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ?",
+   "joueurs": 4,
+   "attendu": "chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun",
+   "obtenu": "le mot « Sac à main » n'est envoyé qu'au dessinateur ; il circule en clair sur son sujet privé du relais",
+   "statut": "réussi",
+   "duree": 1.2,
+   "anomalie": "",
+   "preuve": ""
+  },
+  {
+   "id": "KIR-SEC-02",
+   "jeu": "KIRUKKAL",
+   "fonction": "Confidentialité",
+   "scenario": "Écran de la télé pendant la partie",
+   "joueurs": 4,
+   "attendu": "aucun secret (cartes, mots, rôles, réponses) visible sur la télé",
+   "obtenu": "mot à deviner absent de la télé",
+   "statut": "réussi",
+   "duree": 0.2,
+   "anomalie": "",
+   "preuve": "tests/preuves/KIR-SEC-02-tv.jpg"
+  },
+  {
+   "id": "KIR-SEC-03",
+   "jeu": "KIRUKKAL",
+   "fonction": "Contrôle des messages",
+   "scenario": "Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML",
+   "joueurs": 4,
+   "attendu": "la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété",
+   "obtenu": "télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours)",
+   "statut": "réussi",
+   "duree": 2.6,
+   "anomalie": "",
+   "preuve": ""
+  },
+  {
+   "id": "KIR-SEC-04",
+   "jeu": "KIRUKKAL",
+   "fonction": "Réponses multiples et tardives",
+   "scenario": "Même réponse envoyée plusieurs fois ; réponse envoyée après la fin",
+   "joueurs": 4,
+   "attendu": "une réponse ne compte qu'une fois ; une réponse tardive est ignorée",
+   "obtenu": "bonne réponse rejouée 5 fois : 95 points une seule fois ; réponse après la fin du dessin ignorée",
+   "statut": "réussi",
+   "duree": 2.3,
+   "anomalie": "",
+   "preuve": ""
+  }
+ ]
+}

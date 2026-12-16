@@ -63,7 +63,7 @@ const parse = b => { try { return JSON.parse(b) } catch(e){ return null } };
       if (g === 'kirukkal'){
         S = await waitS(tv, S => S.phase === 'choose' && S.R, 'choix');
         const dn = S.players.find(p => p.id === S.R.drawers[0]).name;
-        await phones.find(d => d.name === dn).page.evaluate(() => document.querySelector('[data-a=choose]').click());
+        { const dp = phones.find(d => d.name === dn).page; await until(() => dp.evaluate(() => { const b = document.querySelector('[data-a=choose]'); if (b) b.click(); return !!b }), 'mot choisi', 15000) }
         S = await waitS(tv, S => S.phase === 'draw' && S.R.word, 'dessin'); await sleep(900);
         const w = S.R.word.fr[0]; secret = w;
         const leaks = toPhone().filter(m => m.body.includes('"' + w + '"') || m.body.includes(S.R.word.key)).filter(m => !m.topic.endsWith('/p/' + S.R.drawers[0]));

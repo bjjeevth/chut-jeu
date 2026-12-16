@@ -63,7 +63,7 @@ Généré par \`tests/report.js\` à partir des résultats enregistrés dans \`t
 `;
 for (const [k, label, cmd] of SUITES){ const l = rows.filter(r => r.suite === k); R += `| ${label} | \`${cmd}\` | ${l.length ? sum(l) : 'non exécutée'} |\n` }
 const ck = checks.flatMap(c => c.checks);
-R += `| Règles des jeux et brique de présence (${checks.length} scripts) | \`node run.js regles\` | ${ck.filter(c => c.ok).length} vérifications réussies, ${ck.filter(c => !c.ok).length} échouées |\n`;
+R += `| Règles des jeux, présence, tests propres à Kirukkal et à Bible (${checks.length} scripts) | \`node run.js regles kirukkal-niveaux bible bible-quiz\` | ${ck.filter(c => c.ok).length} vérifications réussies, ${ck.filter(c => !c.ok).length} échouées |\n`;
 R += `\nTotal des tests identifiés : **${sum(rows)}** (${rows.length} tests), plus ${ck.length} vérifications de règles.\n\n`;
 R += `### Par jeu\n\n| Jeu | Réussis | Échoués | Non applicables | Non exécutés |\n|---|---|---|---|---|\n`;
 for (const j of [...new Set(rows.map(r => norm(r.jeu)))]){ const l = rows.filter(r => norm(r.jeu) === j); R += `| ${j} | ${count(l, 'réussi')} | ${count(l, 'échoué')} | ${count(l, 'non applicable')} | ${count(l, 'non exécuté')} |\n` }
@@ -78,7 +78,7 @@ for (const [k, label] of SUITES){
   R += `\n### ${label}\n\n| ID | Jeu | Scénario | Joueurs | Résultat attendu | Résultat obtenu | Statut | Durée | Anomalie | Preuve |\n|---|---|---|---|---|---|---|---|---|---|\n`;
   for (const r of l) R += `| ${r.id} | ${esc(r.jeu)} | ${esc(r.scenario)} | ${r.joueurs} | ${esc(r.attendu)} | ${esc(r.obtenu)} | ${icon(r.statut)} | ${r.duree} s | ${esc(r.anomalie) || (r.avant ? esc(r.avant) : '')} | ${proof(r.preuve)} |\n`;
 }
-R += `\n### Règles des jeux et brique de présence\n\nScripts repris des livraisons précédentes (\`tests/regles/\`). Chaque ligne est une vérification réellement exécutée.\n`;
+R += `\n### Règles des jeux et brique de présence\n\nScripts repris des livraisons précédentes (\`tests/regles/\`) et tests propres à Kirukkal (\`kirukkal/tests/\`) et à Bible Family Games (\`bible-games/tests/\`), écrits par les fils de ces jeux. Chaque ligne est une vérification réellement exécutée.\n`;
 for (const c of checks){
   R += `\n<details><summary><b>${c.suite}</b> : ${c.checks.filter(x => x.ok).length} / ${c.checks.length} réussies (${c.duree} s, ${day(c.date)})</summary>\n\n`;
   R += c.checks.map(x => `- ${x.ok ? '✅' : '❌'} ${esc(x.what)}`).join('\n') + '\n\n</details>\n';

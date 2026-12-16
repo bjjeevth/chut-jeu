@@ -1,6 +1,6 @@
 {
  "suite": "ecrans",
- "date": "2026-12-16T15:35:09.484Z",
+ "date": "2026-12-16T18:10:25.680Z",
  "nature": "simulation locale (Chromium + relais MQTT local)",
  "rows": [
   {
@@ -12,7 +12,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 0.9,
+   "duree": 0.8,
    "anomalie": "",
    "preuve": "tests/preuves/CHU-ECR-TV-1920-salon.jpg"
   },
@@ -38,7 +38,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 142 px",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/CHU-ECR-TV-PORT-salon.jpg"
   },
@@ -51,7 +51,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 77 px",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/CHU-ECR-TV-PAYS-salon.jpg"
   },
@@ -77,7 +77,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/CHU-ECR-TEL-iphone-salon.jpg"
   },
@@ -90,7 +90,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 10 px",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/CHU-ECR-TEL-small-salon.jpg"
   },
@@ -103,7 +103,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 28 px",
    "statut": "réussi",
-   "duree": 0.9,
+   "duree": 0.8,
    "anomalie": "",
    "preuve": "tests/preuves/CHU-ECR-TEL-landscape-salon.jpg"
   },
@@ -116,7 +116,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/CHU-ECR-TEL-tablet-salon.jpg"
   },
@@ -129,7 +129,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/CHU-ECR-TV-1920-partie.jpg"
   },
@@ -142,7 +142,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 12 px",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/CHU-ECR-TV-1366-partie.jpg"
   },
@@ -337,7 +337,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 149 px",
    "statut": "réussi",
-   "duree": 0.9,
+   "duree": 0.8,
    "anomalie": "",
    "preuve": "tests/preuves/KAL-ECR-TEL-landscape-salon.jpg"
   },
@@ -350,7 +350,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 1,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/KAL-ECR-TEL-tablet-salon.jpg"
   },
@@ -389,7 +389,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 0.7,
+   "duree": 0.8,
    "anomalie": "",
    "preuve": "tests/preuves/KAL-ECR-TV-PORT-partie.jpg"
   },
@@ -415,7 +415,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.7,
    "anomalie": "",
    "preuve": "tests/preuves/KAL-ECR-TEL-phone-partie.jpg"
   },
@@ -428,7 +428,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 91 px",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.7,
    "anomalie": "",
    "preuve": "tests/preuves/KAL-ECR-TEL-iphone-partie.jpg"
   },
@@ -480,7 +480,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — 19 texte(s) de télé sous 1,6 % de la hauteur",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/PBA-ECR-TV-1920-salon.jpg"
   },
@@ -545,7 +545,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/PBA-ECR-TEL-iphone-salon.jpg"
   },
@@ -558,7 +558,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 38 px",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/PBA-ECR-TEL-small-salon.jpg"
   },
@@ -571,7 +571,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 91 px",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/PBA-ECR-TEL-landscape-salon.jpg"
   },
@@ -649,7 +649,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 342 px",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/PBA-ECR-TEL-phone-partie.jpg"
   },
@@ -662,7 +662,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 517 px",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/PBA-ECR-TEL-iphone-partie.jpg"
   },
@@ -792,7 +792,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 1,
+   "duree": 1.1,
    "anomalie": "",
    "preuve": "tests/preuves/KIR-ECR-TEL-small-salon.jpg"
   },
@@ -818,7 +818,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 1.1,
+   "duree": 1.3,
    "anomalie": "",
    "preuve": "tests/preuves/KIR-ECR-TEL-tablet-salon.jpg"
   },
@@ -844,7 +844,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 1,
+   "duree": 1.1,
    "anomalie": "",
    "preuve": "tests/preuves/KIR-ECR-TV-1366-partie.jpg"
   },
@@ -855,7 +855,7 @@
    "scenario": "Écran télé, partie, TV diffusée depuis un téléphone en portrait",
    "joueurs": 8,
    "attendu": "aucun débordement horizontal, boutons atteignables",
-   "obtenu": "sans débordement, boutons atteignables — défilement vertical 185 px",
+   "obtenu": "sans débordement, boutons atteignables — défilement vertical 138 px",
    "statut": "réussi",
    "duree": 1,
    "anomalie": "",
@@ -870,7 +870,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 0.9,
+   "duree": 1.1,
    "anomalie": "",
    "preuve": "tests/preuves/KIR-ECR-TV-PAYS-partie.jpg"
   },
@@ -883,7 +883,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 1,
+   "duree": 1.1,
    "anomalie": "",
    "preuve": "tests/preuves/KIR-ECR-TEL-phone-partie.jpg"
   },
@@ -896,7 +896,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 1,
+   "duree": 1.1,
    "anomalie": "",
    "preuve": "tests/preuves/KIR-ECR-TEL-iphone-partie.jpg"
   },
@@ -909,7 +909,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 1.3,
+   "duree": 1.2,
    "anomalie": "",
    "preuve": "tests/preuves/KIR-ECR-TEL-small-partie.jpg"
   },
@@ -922,7 +922,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 1,
+   "duree": 1.1,
    "anomalie": "",
    "preuve": "tests/preuves/KIR-ECR-TEL-landscape-partie.jpg"
   },
@@ -935,7 +935,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 1,
+   "duree": 1.1,
    "anomalie": "",
    "preuve": "tests/preuves/KIR-ECR-TEL-tablet-partie.jpg"
   },
@@ -1000,7 +1000,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 1,
    "anomalie": "",
    "preuve": "tests/preuves/BFG-ECR-TEL-phone-salon.jpg"
   },
@@ -1013,7 +1013,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/BFG-ECR-TEL-iphone-salon.jpg"
   },
@@ -1026,7 +1026,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 0.9,
+   "duree": 1,
    "anomalie": "",
    "preuve": "tests/preuves/BFG-ECR-TEL-small-salon.jpg"
   },
@@ -1078,7 +1078,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/BFG-ECR-TV-1366-partie.jpg"
   },
@@ -1091,7 +1091,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 33 px",
    "statut": "réussi",
-   "duree": 0.9,
+   "duree": 0.8,
    "anomalie": "",
    "preuve": "tests/preuves/BFG-ECR-TV-PORT-partie.jpg"
   },
@@ -1104,7 +1104,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 0.9,
+   "duree": 0.8,
    "anomalie": "",
    "preuve": "tests/preuves/BFG-ECR-TV-PAYS-partie.jpg"
   },
@@ -1130,7 +1130,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 69 px",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/BFG-ECR-TEL-iphone-partie.jpg"
   },
@@ -1141,7 +1141,7 @@
    "scenario": "Téléphone joueur, partie, petit téléphone 320 × 568",
    "joueurs": 8,
    "attendu": "aucun débordement horizontal, boutons atteignables",
-   "obtenu": "sans débordement, boutons atteignables — défilement vertical 211 px",
+   "obtenu": "sans débordement, boutons atteignables — défilement vertical 236 px",
    "statut": "réussi",
    "duree": 0.9,
    "anomalie": "",
@@ -1154,7 +1154,7 @@
    "scenario": "Téléphone joueur, partie, téléphone paysage 915 × 412",
    "joueurs": 8,
    "attendu": "aucun débordement horizontal, boutons atteignables",
-   "obtenu": "sans débordement, boutons atteignables — défilement vertical 296 px",
+   "obtenu": "sans débordement, boutons atteignables — défilement vertical 321 px",
    "statut": "réussi",
    "duree": 0.8,
    "anomalie": "",
@@ -1221,7 +1221,7 @@
    "attendu": "les 5 jeux et la soirée visibles, aucun débordement",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 183 px",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.7,
    "anomalie": "",
    "preuve": "tests/preuves/ACC-ECR-PAYS.jpg"
   },
@@ -1234,7 +1234,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 211 px ; 20 texte(s) de télé sous 1,6 % de la hauteur",
    "statut": "réussi",
-   "duree": 1,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-ECR-TV-1920-salon.jpg"
   },
@@ -1247,7 +1247,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 313 px",
    "statut": "réussi",
-   "duree": 1,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-ECR-TV-1366-salon.jpg"
   },
@@ -1273,7 +1273,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 906 px",
    "statut": "réussi",
-   "duree": 0.9,
+   "duree": 0.8,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-ECR-TV-PAYS-salon.jpg"
   },
@@ -1286,7 +1286,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27",
    "statut": "réussi",
-   "duree": 0.9,
+   "duree": 1,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-ECR-TEL-phone-salon.jpg"
   },
@@ -1312,7 +1312,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 373 px ; petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27",
    "statut": "réussi",
-   "duree": 0.9,
+   "duree": 1.1,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-ECR-TEL-landscape-salon.jpg"
   },
@@ -1338,7 +1338,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.7,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-ECR-TV-1920-annonce.jpg"
   },
@@ -1403,7 +1403,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27",
    "statut": "réussi",
-   "duree": 0.7,
+   "duree": 0.8,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-ECR-TEL-small-annonce.jpg"
   },
@@ -1455,7 +1455,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables",
    "statut": "réussi",
-   "duree": 0.7,
+   "duree": 0.8,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-ECR-TV-1366-classement.jpg"
   },
@@ -1468,7 +1468,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 220 px",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.7,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-ECR-TV-PORT-classement.jpg"
   },
@@ -1533,7 +1533,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27",
    "statut": "réussi",
-   "duree": 0.7,
+   "duree": 0.8,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-ECR-TEL-tablet-classement.jpg"
   },
@@ -1572,7 +1572,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 477 px",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.7,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-ECR-TV-PORT-podium.jpg"
   },
@@ -1585,7 +1585,7 @@
    "attendu": "aucun débordement horizontal, boutons atteignables",
    "obtenu": "sans débordement, boutons atteignables — défilement vertical 327 px",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.7,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-ECR-TV-PAYS-podium.jpg"
   },

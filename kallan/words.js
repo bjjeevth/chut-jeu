@@ -1,6 +1,8 @@
 /* Mots du jeu Kallan !
    Chaque mot : "français|தமிழ்|prononciation|emoji". Chaque ligne : deux mots proches (A / B).
-   Pour ajouter une paire, copiez une ligne existante dans le bon thème. */
+   Pour ajouter une paire, copiez une ligne existante dans le bon thème.
+   Une ligne qui commence par « ! » est une paire DIFFICILE (mots très proches).
+   Les paires FACILES sont fabriquées par le jeu en mélangeant deux mots de paires différentes du même thème. */
 window.KALLAN_THEMES = [
   {id:'maison', e:'🏠', fr:'Maison & famille', ta:'வீடு & குடும்பம்', pairs:[
     'Télé|டிவி|tivi|📺 / Téléphone|போன்|phone|📱',
@@ -16,7 +18,10 @@ window.KALLAN_THEMES = [
     'Grand-mère|பாட்டி|paatti|👵 / Grand-père|தாத்தா|thaathaa|👴',
     'Bébé|குழந்தை|kuzhanthai|👶 / Nounours|பொம்மை|bommai|🧸',
     'Brosse à dents|பல் பிரஷ்|pal brush|🪥 / Peigne|சீப்பு|seeppu|🪮',
-    'Fenêtre|ஜன்னல்|jannal|🪟 / Porte|கதவு|kathavu|🚪'
+    'Fenêtre|ஜன்னல்|jannal|🪟 / Porte|கதவு|kathavu|🚪',
+    '!Fourchette|முள் கரண்டி|mul karandi|🍴 / Cuillère|கரண்டி|karandi|🥄',
+    '!Oreiller|தலையணை|thalaiyanai|🛏️ / Couverture|போர்வை|porvai|🧣',
+    '!Chaise|நாற்காலி|naarkaali|🪑 / Tabouret|ஸ்டூல்|stool|🪑'
   ]},
   {id:'cuisine', e:'🍛', fr:'Cuisine', ta:'சமையல்', pairs:[
     'Dosa|தோசை|dosai|🫓 / Idli|இட்லி|idli|🍘',
@@ -32,7 +37,10 @@ window.KALLAN_THEMES = [
     'Œuf|முட்டை|muttai|🥚 / Poulet|கோழிக்கறி|kozhikkari|🍗',
     'Noix de coco|தேங்காய்|thengaai|🥥 / Ananas|அன்னாசி|annaasi|🍍',
     'Carotte|கேரட்|carrot|🥕 / Pomme de terre|உருளைக்கிழங்கு|urulaikkizhangu|🥔',
-    'Bonbon|மிட்டாய்|mittaai|🍬 / Chocolat|சாக்லேட்|chocolate|🍫'
+    'Bonbon|மிட்டாய்|mittaai|🍬 / Chocolat|சாக்லேட்|chocolate|🍫',
+    '!Dosa|தோசை|dosai|🫓 / Uttapam|ஊத்தப்பம்|oothappam|🥞',
+    '!Sambar|சாம்பார்|saambaar|🍲 / Rasam|ரசம்|rasam|🥣',
+    '!Payasam|பாயசம்|paayasam|🍮 / Kesari|கேசரி|kesari|🍯'
   ]},
   {id:'animaux', e:'🐘', fr:'Animaux', ta:'விலங்குகள்', pairs:[
     'Chat|பூனை|poonai|🐱 / Chien|நாய்|naai|🐶',
@@ -48,7 +56,10 @@ window.KALLAN_THEMES = [
     'Cheval|குதிரை|kuthirai|🐴 / Âne|கழுதை|kazhuthai|🫏',
     'Souris|எலி|eli|🐭 / Lapin|முயல்|muyal|🐰',
     'Tortue|ஆமை|aamai|🐢 / Escargot|நத்தை|naththai|🐌',
-    'Abeille|தேனீ|thenee|🐝 / Papillon|பட்டாம்பூச்சி|pattaampoochi|🦋'
+    'Abeille|தேனீ|thenee|🐝 / Papillon|பட்டாம்பூச்சி|pattaampoochi|🦋',
+    '!Loup|ஓநாய்|onaai|🐺 / Renard|நரி|nari|🦊',
+    '!Abeille|தேனீ|thenee|🐝 / Guêpe|குளவி|kulavi|🐝',
+    '!Grenouille|தவளை|thavalai|🐸 / Crapaud|தேரை|therai|🐸'
   ]},
   {id:'bible', e:'✝️', fr:'Bible', ta:'வேதாகமம்', pairs:[
     'Noé|நோவா|Novaa|🚢 / Moïse|மோசே|Mose|🪄',
@@ -65,7 +76,11 @@ window.KALLAN_THEMES = [
     'Abraham|ஆபிரகாம்|Aabirahaam|⭐ / Isaac|ஈசாக்கு|Eesaakku|🐏',
     'Mer Rouge|செங்கடல்|sengadal|🌊 / Jourdain|யோர்தான் நதி|Yorthaan nathi|🏞️',
     'Berger|மேய்ப்பன்|meyppan|🐑 / Brebis|ஆடு|aadu|🐏',
-    'Noël|கிறிஸ்துமஸ்|Christmas|🎄 / Pâques|ஈஸ்டர்|Easter|🥚'
+    'Noël|கிறிஸ்துமஸ்|Christmas|🎄 / Pâques|ஈஸ்டர்|Easter|🥚',
+    '!Marie|மரியாள்|Mariyaal|👩 / Marthe|மார்த்தாள்|Maarththaal|🧹',
+    '!Caïn|காயீன்|Kaayeen|🌾 / Abel|ஆபேல்|Aabel|🐑',
+    '!Élie|எலியா|Eliyaa|🔥 / Élisée|எலிசா|Elisaa|🧥',
+    '!Jacob|யாக்கோபு|Yaakkobu|🪜 / Ésaü|ஏசா|Esaa|🍲'
   ]},
   {id:'delire', e:'🤪', fr:'Délirant', ta:'கலாட்டா', pairs:[
     'Licorne|யூனிகார்ன்|unicorn|🦄 / Dragon|டிராகன்|dragon|🐉',
@@ -81,7 +96,8 @@ window.KALLAN_THEMES = [
     'Super-héros|சூப்பர் ஹீரோ|super hero|🦸 / Méchant|வில்லன்|villain|🦹',
     'Chauve|மொட்டை|mottai|👨‍🦲 / Perruque|விக்|wig|💇',
     'Belle-mère|மாமியார்|maamiyaar|👵 / Belle-fille|மருமகள்|marumagal|👰',
-    'Crotte de nez|மூக்குச்சளி|mookkuchali|👃 / Cérumen|காதுக் குறும்பி|kaathu kurumbi|👂'
+    'Crotte de nez|மூக்குச்சளி|mookkuchali|👃 / Cérumen|காதுக் குறும்பி|kaathu kurumbi|👂',
+    '!Fantôme|பேய்|pei|👻 / Esprit|ஆவி|aavi|🌫️'
   ]},
   {id:'fetes', e:'🎉', fr:'Fêtes & loisirs', ta:'விழா & பொழுதுபோக்கு', pairs:[
     'Mariage|கல்யாணம்|kalyaanam|💍 / Anniversaire|பிறந்தநாள்|piranthanaal|🎂',
@@ -96,7 +112,8 @@ window.KALLAN_THEMES = [
     'Avion|விமானம்|vimaanam|✈️ / Hélicoptère|ஹெலிகாப்டர்|helicopter|🚁',
     'Cartes à jouer|சீட்டு|seettu|🃏 / Dés|தாயக்கட்டை|thaayakkattai|🎲',
     'Photo|போட்டோ|photo|📸 / Vidéo|வீடியோ|video|🎥',
-    'Guitare|கிட்டார்|guitar|🎸 / Tambour|மேளம்|melam|🥁'
+    'Guitare|கிட்டார்|guitar|🎸 / Tambour|மேளம்|melam|🥁',
+    '!Noël|கிறிஸ்துமஸ்|Christmas|🎄 / Nouvel An|புத்தாண்டு|puththaandu|🎆'
   ]},
   {id:'metiers', e:'👷', fr:'Métiers', ta:'தொழில்கள்', pairs:[
     'Docteur|டாக்டர்|doctor|🩺 / Infirmière|நர்ஸ்|nurse|💉',
@@ -109,6 +126,67 @@ window.KALLAN_THEMES = [
     'Chauffeur|டிரைவர்|driver|🚕 / Mécanicien|மெக்கானிக்|mechanic|🔧',
     'Roi|ராஜா|raajaa|🤴 / Reine|ராணி|raani|👸',
     'Chanteur|பாடகர்|paadagar|🎤 / Acteur|நடிகர்|nadigar|🎬',
-    'Facteur|தபால்காரர்|thabaalkaarar|📮 / Livreur|டெலிவரி பையன்|delivery paiyan|🛵'
+    'Facteur|தபால்காரர்|thabaalkaarar|📮 / Livreur|டெலிவரி பையன்|delivery paiyan|🛵',
+    '!Docteur|டாக்டர்|doctor|🩺 / Dentiste|பல் டாக்டர்|pal doctor|🦷'
+  ]},
+  {id:'films', e:'🎬', fr:'Films & célébrités', ta:'சினிமா & பிரபலங்கள்', pairs:[
+    'Rajinikanth|ரஜினிகாந்த்|Rajinikaanth|🕶️ / Kamal Haasan|கமல்ஹாசன்|Kamalhaasan|🎭',
+    'Vijay|விஜய்|Vijay|🕺 / Ajith|அஜித்|Ajith|🏍️',
+    'Ilaiyaraaja|இளையராஜா|Ilaiyaraajaa|🎹 / A. R. Rahman|ஏ. ஆர். ரஹ்மான்|A. R. Rahmaan|🎼',
+    'Titanic|டைட்டானிக்|Titanic|🚢 / Avatar|அவதார்|Avatar|🌿',
+    'Harry Potter|ஹாரி பாட்டர்|Harry Potter|🧙 / Le Seigneur des anneaux|லார்ட் ஆஃப் தி ரிங்ஸ்|Lord of the Rings|💍',
+    'Superman|சூப்பர்மேன்|Superman|🦸 / Batman|பேட்மேன்|Batman|🦇',
+    'Spider-Man|ஸ்பைடர்மேன்|Spider-Man|🕷️ / Iron Man|அயர்ன் மேன்|Iron Man|🤖',
+    'Mickey|மிக்கி மவுஸ்|Mickey Mouse|🐭 / Donald|டொனால்ட் டக்|Donald Duck|🦆',
+    'Le Roi Lion|லயன் கிங்|Lion King|🦁 / Le Livre de la jungle|ஜங்கிள் புக்|Jungle Book|🐻',
+    'Messi|மெஸ்ஸி|Messi|⚽ / Ronaldo|ரொனால்டோ|Ronaldo|⚽',
+    'Mbappé|எம்பாப்பே|Mbappé|🏃 / Zidane|ஜிடேன்|Zidane|🏆',
+    'Dhoni|தோனி|Dhoni|🏏 / Virat Kohli|விராட் கோலி|Virat Kohli|🏏',
+    '!Tom|டாம்|Tom|🐱 / Jerry|ஜெர்ரி|Jerry|🐭',
+    '!Astérix|ஆஸ்டெரிக்ஸ்|Asterix|🪖 / Obélix|ஒபெலிக்ஸ்|Obelix|🗿'
+  ]},
+  {id:'tamoul', e:'🪔', fr:'Culture tamoule', ta:'தமிழ் கலாச்சாரம்', pairs:[
+    'Kolam|கோலம்|kolam|🌸 / Henné|மருதாணி|maruthaani|🖐️',
+    'Pongal|பொங்கல்|Pongal|🍲 / Deepavali|தீபாவளி|Theepaavali|🪔',
+    'Veena|வீணை|veenai|🎻 / Mridangam|மிருதங்கம்|mirudhangam|🥁',
+    'Saree|சேலை|selai|👗 / Veshti|வேட்டி|vetti|🧣',
+    'Jallikattu|ஜல்லிக்கட்டு|jallikattu|🐂 / Silambam|சிலம்பம்|silambam|🥢',
+    'Bharatanatyam|பரதநாட்டியம்|bharathanaattiyam|💃 / Kuthu|குத்து டான்ஸ்|kuthu dance|🕺',
+    'Jasmin|மல்லிகைப்பூ|mallikaippoo|🌼 / Rose|ரோஜா|roja|🌹',
+    'Murukku|முறுக்கு|murukku|🥨 / Laddu|லட்டு|laddu|🟡',
+    'Feuille de bananier|வாழை இலை|vaazhai ilai|🍃 / Assiette|தட்டு|thattu|🍽️',
+    'Cocotier|தென்னை மரம்|thennai maram|🌴 / Palmier|பனை மரம்|panai maram|🌴',
+    'Pottu|பொட்டு|pottu|🔴 / Kajal|மை|mai|👁️',
+    'Auto-rickshaw|ஆட்டோ|auto|🛺 / Bus|பஸ்|bus|🚌',
+    '!Idiyappam|இடியாப்பம்|idiyaappam|🍜 / Puttu|புட்டு|puttu|🍚',
+    '!Thali|தாலி|thaali|📿 / Bracelets|வளையல்|valaiyal|💍'
+  ]},
+  {id:'couples', e:'💞', fr:'Couples & relations', ta:'காதல் & உறவுகள்', pairs:[
+    'Fiançailles|நிச்சயதார்த்தம்|nichayathaartham|💍 / Mariage|கல்யாணம்|kalyaanam|💒',
+    'Mari|கணவன்|kanavan|🤵 / Femme|மனைவி|manaivi|👰',
+    'Bisou|முத்தம்|muththam|😘 / Câlin|கட்டிப்பிடி|kattippidi|🤗',
+    'Dispute|சண்டை|sandai|😤 / Colère|கோபம்|kobam|😠',
+    'Lune de miel|தேனிலவு|thenilavu|🌙 / Voyage|பயணம்|payanam|🧳',
+    'Fleurs|பூக்கள்|pookkal|💐 / Chocolats|சாக்லேட்|chocolate|🍫',
+    'Oncle|மாமா|maamaa|👨 / Tante|அத்தை|aththai|👩',
+    'Saint-Valentin|காதலர் தினம்|kaathalar thinam|💘 / Anniversaire de mariage|திருமண நாள்|thirumana naal|💑',
+    'Lettre d\'amour|காதல் கடிதம்|kaathal kaditham|💌 / Message|மெசேஜ்|message|💬',
+    'Belle-mère|மாமியார்|maamiyaar|👵 / Gendre|மருமகன்|marumagan|🤵',
+    '!Grand frère|அண்ணன்|annan|👦 / Petit frère|தம்பி|thambi|🧒',
+    '!Grande sœur|அக்கா|akkaa|👧 / Petite sœur|தங்கை|thangai|👧'
+  ]},
+  {id:'enfants', e:'🧸', fr:'Enfants', ta:'குழந்தைகள்', pairs:[
+    'Ballon|பந்து|panthu|⚽ / Toupie|பம்பரம்|bambaram|🪀',
+    'Toboggan|சறுக்கு|sarukku|🛝 / Balançoire|ஊஞ்சல்|oonjal|🎠',
+    'Crayon|பென்சில்|pencil|✏️ / Gomme|அழிப்பான்|azhippaan|🧽',
+    'Dessin animé|கார்ட்டூன்|cartoon|📺 / Jeu vidéo|வீடியோ கேம்|video game|🎮',
+    'Cerf-volant|பட்டம்|pattam|🪁 / Ballon gonflable|பலூன்|baloon|🎈',
+    'Bonbon|மிட்டாய்|mittaai|🍬 / Sucette|லாலிபாப்|lollipop|🍭',
+    'Dinosaure|டைனோசர்|dinosaur|🦕 / Dragon|டிராகன்|dragon|🐉',
+    'Cache-cache|கண்ணாமூச்சி|kannaamoochi|🙈 / Corde à sauter|கயிறு தாண்டுதல்|kayiru thaanduthal|🪢',
+    'Lego|லெகோ|Lego|🧱 / Puzzle|புதிர்|puthir|🧩',
+    'École|பள்ளிக்கூடம்|pallikkoodam|🏫 / Parc|பூங்கா|poongaa|🏞️',
+    'Cartable|புத்தகப் பை|puththaga pai|🎒 / Cahier|நோட்டுப் புத்தகம்|nottu puththagam|📓',
+    '!Doudou|பொம்மை|bommai|🧸 / Poupée|பாவை|paavai|🪆'
   ]}
 ];

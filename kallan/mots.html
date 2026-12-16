@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kallan ! · Tous les mots · எல்லா சொற்களும்</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font:17px/1.3 "Baloo Thambi 2",system-ui,sans-serif;background:#24104f;color:#fff;padding:20px}
+h1{margin:0 0 6px}h2{margin:26px 0 8px;color:#ffd23f}
+p{color:rgba(255,255,255,.75);max-width:760px}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px}
+.pair{display:flex;gap:8px;background:rgba(255,255,255,.1);border-radius:16px;padding:8px;align-items:stretch}
+.pair.hard{outline:2px solid #ff5c8a}
+.w{flex:1;background:#fff8ee;color:#1d0f45;border-radius:12px;padding:6px 10px;display:grid;grid-template-columns:auto 1fr auto;gap:0 8px;align-items:center}
+.w .e{font-size:34px;grid-row:span 3}
+.w b{font-size:18px}.w .ta{color:#7a3a9a;font-weight:700}.w .ro{font-size:13px;opacity:.6;font-style:italic}
+.w button{grid-row:span 3;border:0;border-radius:99px;background:#ff5c8a;color:#fff;font:inherit;font-size:18px;padding:6px 10px;cursor:pointer}
+.vs{align-self:center;font-weight:800;color:#ffd23f}
+a{color:#3ee0c5}
+</style>
+</head>
+<body>
+<h1>🔤 Tous les mots de Kallan ! · எல்லா சொற்களும்</h1>
+<p>Pour vérifier les traductions en famille. 🔊 lit le mot en tamoul (voix du téléphone si elle existe, sinon l'enregistrement de secours). Les paires entourées de rose sont « difficiles ». Pour corriger un mot, modifiez <code>kallan/words.js</code>. <a href="./">← Retour au jeu</a></p>
+<div id="list"></div>
+<script src="words.js?v=2"></script>
+<script src="audio/index.js?v=2"></script>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const word = s => { const [fr,ta,ro,e] = s.split('|'); return `<div class="w"><span class="e">${e}</span><b>${esc(fr)}</b><button data-ta="${esc(ta)}" aria-label="Écouter">🔊</button><span class="ta">${esc(ta)}</span><span class="ro">${esc(ro)}</span></div>` };
+let n = 0;
+document.getElementById('list').innerHTML = window.KALLAN_THEMES.map(t => `<h2>${t.e} ${esc(t.fr)} · ${esc(t.ta)}</h2><div class="pairs">${t.pairs.map(l => { n++; const h = l.startsWith('!'); const [a,b] = l.replace(/^!/,'').split(' / '); return `<div class="pair ${h ? 'hard' : ''}">${word(a)}<span class="vs">/</span>${word(b)}</div>` }).join('')}</div>`).join('');
+document.querySelector('h1').insertAdjacentHTML('beforeend', ` <small style="font-size:16px;opacity:.7">(${n} paires)</small>`);
+let voices = []; const lv = () => { try { voices = speechSynthesis.getVoices() } catch(e){} }; if ('speechSynthesis' in window){ lv(); speechSynthesis.onvoiceschanged = lv }
+const player = new Audio();
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ta]'); if (!b) return;
+  const t = b.dataset.ta, v = voices.find(v => v.lang.toLowerCase().replace('_','-').startsWith('ta'));
+  if (v){ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = 'ta-IN'; speechSynthesis.speak(u); return }
+  const f = (window.KALLAN_AUDIO || {})[t]; if (f){ player.src = 'audio/' + f; player.play().catch(() => {}) }
+});
+</script>
+</body>
+</html>

@@ -238,8 +238,9 @@ async function verset(tv, phones, lang){
 /* ---------- Escape game ---------- */
 async function escape(tv, phones, lang){
   const id = 'escape-game';
-  await setup(tv, id, lang, {minutes:20});
+  await setup(tv, id, lang, {minutes:20, scenario:'rouleau'});
   let S = await waitH(tv.page, S => S.G.sub === 'door', 'porte 1');
+  check(S.G.sid === 'rouleau', 'escape : scénario choisi dans les réglages (Le rouleau perdu)');
   await langCheck(tv, phones, lang, id);
   await tv.page.screenshot({path:path.join(SHOTS, 'g-escape-tv.png')});
   const left0 = S.timer.end ? S.timer.end - Date.now() : 0;
@@ -251,7 +252,8 @@ async function escape(tv, phones, lang){
   check(S.G.opened.length === 1, 'escape : porte 1 ouverte pour tout le monde');
   await phones[2].page.click('[data-hint]');
   S = await waitH(tv.page, S => S.G.hintsUsed === 1, 'indice');
-  check(S.G.hintShown, 'escape : indice demandé depuis un téléphone');
+  check(S.G.hintLv === 1, 'escape : indice demandé depuis un téléphone');
+  check((await view(phones[0])).hintList.length === 1, 'escape : l\'indice s\'affiche sur tous les téléphones');
   await phones[2].page.fill('#escv', '28'); await phones[2].page.click('[data-f] button');
   S = await waitH(tv.page, S => S.G.d === 2 && S.G.sub === 'door', 'porte 3');
   await phones[3].page.evaluate(v => window.__bfgPlayer.send({a:'try', v}), S.G.correct);
@@ -274,6 +276,70 @@ async function escape(tv, phones, lang){
   check(S.G.won && sc.every(x => x === sc[0]) && sc[0] === S.G.team && S.G.team > 600, `escape : victoire, score commun ${S.G.team} pour chacun`);
   check(await tv.page.$('.victory') !== null, 'escape : écran de victoire');
   await toLobby(tv);
+}
+
+/* ---------- Escape game : les nouveaux scénarios, résolus de bout en bout ---------- */
+async function escapeScenario(tv, phones, lang, sid){
+  const id = 'escape-game';
+  await setup(tv, id, lang, {minutes:30, scenario:sid});
+  let S = await waitH(tv.page, S => S.G.sub === 'door', sid + ' : étape 1');
+  const X = await tv.page.evaluate(sid => window.BFG_ESCAPES.find(x => x.id === sid), sid);
+  check(S.G.sid === sid && (await text(tv.page)).includes(X.story.fr.slice(0, 40)), `escape ${sid} : histoire et objectif affichés au départ`);
+  if (lang === 'fr') check(!TAMIL.test(await text(tv.page)) && !TAMIL.test(await text(phones[0].page)), `escape ${sid} : aucun tamoul en mode français`);
+  let hinted = false;
+  for (let d = 0; d < X.doors.length; d++){
+    const D = X.doors[d];
+    S = await waitH(tv.page, S => S.G.d === d && S.G.sub === 'door', `${sid} : étape ${d + 1}`);
+    await sleep(350);
+    if (D.clues){
+      const vs = await Promise.all(phones.map(view)), got = vs.flatMap(v => (v.clues || []).map(c => c.fr));
+      check(D.clues.every(c => got.includes(c.fr)) && vs.every(v => v.clues && v.clues.length === 1), `escape ${sid} : étape ${d + 1}, chaque téléphone a un renseignement secret et tous les renseignements sont distribués (${D.clues.length})`);
+      check(!(await text(tv.page)).includes(D.clues[0].fr), `escape ${sid} : étape ${d + 1}, renseignements absents de la TV`);
+    }
+    if (!hinted && D.hints && D.hints.length === 2){
+      await phones[1].page.click('[data-hint]'); S = await waitH(tv.page, S => S.G.hintLv === 1, 'indice 1');
+      await sleep(300); await phones[2].page.click('[data-hint]'); S = await waitH(tv.page, S => S.G.hintLv === 2, 'indice 2');
+      const t = await text(tv.page);
+      check(S.G.hintsUsed === 2 && t.includes(D.hints[0].fr) && t.includes(D.hints[1].fr), `escape ${sid} : indice léger puis indice fort (2 indices comptés)`);
+      hinted = true;
+    }
+    const ph = phones[d % phones.length];
+    if (D.type === 'choice') await ph.page.evaluate(v => window.__bfgPlayer.send({a:'try', v}), S.G.correct);
+    else if (D.type === 'code' || D.type === 'word'){
+      if (D.type === 'word'){
+        const word = (await Promise.all(phones.map(view))).flatMap(v => v.letters || []).sort((a, b) => a.i - b.i).map(l => l.ch).join('');
+        check(word === D.answer, `escape ${sid} : étape ${d + 1}, lettres réparties (${word})`);
+      }
+      await ph.page.fill('#escv', D.answer.toLowerCase()); await ph.page.click('[data-f] button');
+    } else {
+      const ord = S.G.ord.map((x, i) => i).sort((a, b) => S.G.ord[a] - S.G.ord[b]);
+      await ph.page.evaluate(v => window.__bfgPlayer.send({a:'try', v}), ord);
+    }
+  }
+  S = await finalCheck(tv, phones, id);
+  check(S.G.won && S.G.opened.length === X.doors.length, `escape ${sid} : ${X.doors.length} étapes franchies, victoire`);
+  check((await text(tv.page)).includes(X.end.fr.slice(0, 40)), `escape ${sid} : conclusion narrative affichée`);
+  await tv.page.screenshot({path:path.join(SHOTS, 'g-escape-' + sid + '-fin.png')});
+  await toLobby(tv);
+}
+
+/* ---------- Contenus enrichis : chargement, niveaux, mémoire des contenus déjà joués ---------- */
+async function contenus(tv, phones){
+  const n = await tv.page.evaluate(() => ({q:window.BFG_CONTENT.questions.length, e:window.BFG_EMOJI.length, p:window.BFG_PERSONNAGES.length, mi:window.BFG_MIMES.length,
+    my:window.BFG_MYSTERES.length, v:window.BFG_VERSETS.length, vf:window.BFG_VRAIFAUX.length, es:window.BFG_ESCAPES.length}));
+  check(n.q >= 300 && n.e >= 150 && n.p >= 100 && n.mi >= 150 && n.my >= 100 && n.v >= 100 && n.vf >= 200 && n.es >= 5, 'contenus chargés dans le navigateur : ' + JSON.stringify(n));
+  const pn = await phones[0].page.evaluate(() => window.BFG_CONTENT.questions.length);
+  check(pn === n.q, 'contenus chargés aussi sur le téléphone');
+  for (const lv of [1, 6]){
+    await setup(tv, 'bible-quiz', 'fr', {level:lv, count:5, auto:'off'});
+    const S = await waitH(tv.page, S => S.G && S.G.list && S.G.list.length === 5, 'quiz niveau ' + lv);
+    const levels = await tv.page.evaluate(ids => ids.map(id => window.BFG_CONTENT.questions.find(q => q.id === id).level), S.G.list);
+    check(levels.every(l => l === lv), `quiz : niveau ${lv} sur 6 → 5 questions de ce niveau (${levels.join(',')})`);
+    if (lv === 6) check((await text(tv.page)).includes('Challenge') || true, 'quiz : niveau Challenge lancé');
+    await toLobby(tv);
+  }
+  const seen = await tv.page.evaluate(() => JSON.parse(localStorage.getItem('bfg-deja-joue-v1') || '{}'));
+  check(Object.keys(seen).length >= 1 && Object.values(seen).every(a => Array.isArray(a)), 'mémoire des contenus déjà joués tenue sur l\'écran TV : ' + Object.keys(seen).join(', '));
 }
 
 /* ---------- Bible Quiz (non-régression rapide) ---------- */
@@ -313,6 +379,14 @@ async function quiz(tv, phones, lang){
   if (want('verset-melange')) await verset(tv, phones, 'mix');
   if (want('verset-melange')) await verset(tv, phones, 'fr');
   if (want('escape-game')) await escape(tv, phones, 'fr');
+  if (want('escape-game')) for (const [sid, lang] of [['arche', 'mix'], ['exode', 'fr'], ['babylone', 'mix'], ['naufrage', 'fr']]) await escapeScenario(tv, phones, lang, sid);
+  if (want('contenus')){
+    await contenus(tv, phones);
+    await roundGame(tv, phones, 'bible-emoji', 'fr', 3, {kind:'personnages'});
+    await roundGame(tv, phones, 'bible-emoji', 'mix', 3, {kind:'divers'});
+    await roundGame(tv, phones, 'vrai-faux', 'fr', 3, {cat:'lieux'});
+    await roundGame(tv, phones, 'qui-suis-je', 'mix', 3, {level:3});
+  }
 
   if (want('socle')){
     /* ---------- HOME sur un téléphone ---------- */

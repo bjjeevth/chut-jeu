@@ -9,12 +9,16 @@
    ===================================================================== */
 (function(){
 const BFG = window.BFG, esc = BFG.esc;
-const ST = () => window.BFG_STORIES || {}, PS = () => window.BFG_PERSONNAGES || [], MI = () => window.BFG_MIMES || [];
+const ST = () => window.BFG_STORIES || {}, PS = () => window.BFG_PERSONNAGES || [], MI = () => window.BFG_MIMES || [], LIB = () => window.BFGC || null;
+/* Paquet de cartes : « actions et scènes » (content/mimes*.js, niveaux 1 à 3), personnages et histoires.
+   facile = cartes de niveau 1 ; actions = toutes les cartes de mimes*.js ; tout = tout ; difficile = niveau 3 + personnages + histoires. */
 function deck(kind){
-  const act = MI().map((m, i) => ({id:'a' + i, cat:'act', e:m.e, w:m.w, ref:m.ref}));
+  const all = MI().map((m, i) => ({id:m.id || 'a' + i, cat:'act', l:m.l || 1, e:m.e, w:m.w, ref:m.ref, st:m.st}));
+  if (kind === 'actions') return all;
+  const easy = all.filter(c => c.l === 1), act = kind === 'facile' ? (easy.length >= 12 ? easy : all) : kind === 'difficile' ? all.filter(c => c.l === 3) : all;
   const per = PS().map(p => ({id:'p' + p.id, cat:'per', e:p.e, w:p.n, ref:p.ref}));
   const his = Object.entries(ST()).map(([k, s]) => ({id:'h' + k, cat:'his', e:((window.BFG_EMOJI || []).find(x => x.s === k) || {e:'📖'}).e, w:s.n, ref:s.ref}));
-  return kind === 'facile' ? act : kind === 'difficile' ? per.concat(his) : act.concat(per, his);
+  return kind === 'facile' ? act : act.concat(per, his);
 }
 const CAT = {act:'Action', per:'Personnage', his:'Histoire'};
 function eligible(ctx){
@@ -37,7 +41,10 @@ function newCard(ctx){
   const G = ctx.G;
   let pool = G.deck.filter(c => !G.used.includes(c.id));
   if (!pool.length){ G.used = []; pool = G.deck.slice() }
+  // d'abord les cartes jamais jouées sur cet écran (mémoire du navigateur)
+  if (LIB()) pool = LIB().fresh('mime-biblique:' + (ctx.set.cards || 'tout'), pool, 1);
   const card = BFG.pick(pool); G.used.push(card.id);
+  if (LIB()) LIB().seen('mime-biblique:' + (ctx.set.cards || 'tout'), card.id);
   const same = BFG.shuffle(G.deck.filter(c => c.cat === card.cat && c.id !== card.id)).slice(0, 5);
   const opts = BFG.shuffle([card, ...same]);
   G.card = card; G.opts = opts.map(c => c.w); G.correct = opts.indexOf(card); G.ans = {};
@@ -74,7 +81,7 @@ const allIn = ctx => { const el = eligible(ctx); return el.length > 0 && el.ever
 BFG.registerGame({
   id:'mime-biblique',
   settings:[
-    {k:'cards', label:'Cartes', opts:[{v:'facile', l:'Faciles : actions (enfants)'}, {v:'tout', l:'Tout mélangé'}, {v:'difficile', l:'Difficiles : personnages et histoires'}]},
+    {k:'cards', label:'Cartes', opts:[{v:'facile', l:'Faciles : gestes simples (enfants)'}, {v:'actions', l:'Actions et scènes (tous niveaux)'}, {v:'tout', l:'Tout mélangé'}, {v:'difficile', l:'Difficiles : scènes, personnages, histoires'}]},
     {k:'turns', label:'Nombre de tours', opts:[{v:'all', l:'Chacun mime une fois'}, {v:6, l:'6'}, {v:10, l:'10'}, {v:16, l:'16'}]},
     {k:'time', label:'Temps pour mimer', opts:[45, 60, 90].map(v => ({v, l:v + ' s'}))},
     {k:'pass', label:'Cartes passées par tour', opts:[{v:0, l:'Aucune'}, {v:1, l:'1'}, {v:2, l:'2'}]}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f2e">
+<title>Devine-moi ! · Jeux en famille</title>
+<link rel="stylesheet" href="../commun/famille.css">
+<style>
+/* Devine-moi ! : annonce du joueur, carte du mot, mot caché, ardoise de dessin */
+.dm-annonce,.dm-cache,.dm-centre,.dm-revele{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:clamp(6px,1.6cqh,20px);text-align:center}
+.dm-manche{font-size:clamp(18px,min(4cqh,2.2cqw),36px);font-weight:800;background:rgba(255,255,255,.12);border-radius:999px;padding:.15em 1em}
+.dm-joueur{font-size:clamp(40px,min(14cqh,8cqw),150px);font-weight:800;line-height:1;color:var(--c);text-shadow:0 6px 30px rgba(0,0,0,.4);animation:fx-pop .6s cubic-bezier(.2,1.4,.4,1)}
+.dm-equipe{font-size:clamp(18px,min(3.6cqh,2cqw),32px);opacity:.85;font-weight:700}
+.dm-yeux{font-size:clamp(17px,min(3.4cqh,1.9cqw),30px);font-weight:800;background:rgba(255,93,115,.18);border:2px solid rgba(255,93,115,.55);border-radius:18px;padding:.35em .9em}
+.dm-yeux .ta{font-size:.8em;font-weight:600}.dm-yeux .tr,.dm-consigne .tr,.dm-defi .tr{font-size:.7em;font-style:italic;opacity:.8;font-weight:500}
+.dm-consigne{font-size:clamp(16px,min(3.2cqh,1.8cqw),28px);max-width:min(1100px,96%);font-weight:700}
+.dm-consigne .ta{color:var(--or);font-weight:600;font-size:.88em}
+.dm-carte{background:linear-gradient(160deg,#fff,#eef1ff);color:var(--encre);border-radius:28px;padding:clamp(10px,2.2cqh,28px) clamp(16px,3cqw,48px);box-shadow:0 20px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1cqh,12px);max-width:min(1000px,96%);max-height:100%;animation:fx-entre .45s cubic-bezier(.2,1.3,.4,1)}
+.dm-carte .pastille{background:#e3e6ff;color:var(--encre)}
+.dm-badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dm-picto{font-size:clamp(48px,min(18cqh,11cqw),180px);line-height:1.05}
+.dm-mot .fx-bi .fr{font-size:clamp(28px,min(8cqh,5cqw),88px);font-weight:800;line-height:1.05;color:var(--encre)}
+.dm-mot .fx-bi .ta{font-size:clamp(22px,min(6cqh,3.6cqw),62px);color:#b5179e}
+.dm-mot .fx-bi .tr{font-size:clamp(16px,min(3.4cqh,2cqw),32px);color:#555}
+.dm-mot .fx-bi .ecoute button{background:#e3e6ff;color:var(--encre)}
+.dm-interdits{background:#ffe3e8;border:3px solid #ff5d73;border-radius:18px;padding:.3em .9em;width:100%}
+.dm-interdits .t{font-weight:800;color:#d62845;font-size:clamp(15px,min(2.8cqh,1.6cqw),26px)}
+.dm-interdits ul{list-style:none;margin:0;padding:0;display:flex;gap:clamp(8px,2cqw,30px);justify-content:center;flex-wrap:wrap}
+.dm-interdits li{display:flex;flex-direction:column;font-size:clamp(17px,min(3.6cqh,2cqw),34px);line-height:1.15}
+.dm-interdits li b{text-decoration:line-through;text-decoration-color:#ff5d73;text-decoration-thickness:3px}
+.dm-interdits .ta{font-size:.78em;color:#b5179e}.dm-interdits .tr{font-size:.6em;font-style:italic;color:#666}
+.dm-defi{display:flex;align-items:center;gap:.5em;text-align:left;background:linear-gradient(135deg,#ffd447,#ff9f1c);color:var(--encre);border-radius:18px;padding:.3em .9em;font-size:clamp(17px,min(3.6cqh,2cqw),34px);font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.dm-defi .em{font-size:1.8em}.dm-defi .ta{font-size:.78em;font-weight:600}.dm-defi .tr{color:#4a3500}
+.dm-chut{font-size:clamp(60px,min(22cqh,13cqw),220px);line-height:1;animation:fx-flotte 3s ease-in-out infinite}
+.dm-titre{font-size:clamp(28px,min(7cqh,4cqw),70px);font-weight:800}
+.dm-cache.joue .dm-chut{animation:fx-pouls 1s ease-in-out infinite alternate}
+.dm-ardoise{width:100%;height:100%;display:flex;gap:clamp(8px,1cqw,16px)}
+.dm-toile{flex:1;min-width:0;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 14px 40px rgba(0,0,0,.45);touch-action:none}
+.dm-toile canvas{display:block;touch-action:none;cursor:crosshair}
+.dm-ardoise.fige .dm-toile{outline:4px solid var(--menthe)}
+.dm-outils{flex:none;display:grid;grid-template-columns:repeat(3,auto);gap:clamp(5px,1cqh,10px);align-content:center;justify-content:center}
+.dm-outils button{width:clamp(38px,min(9cqh,4.4cqw),64px);height:auto;aspect-ratio:1;min-height:0;min-width:0;padding:0;border-radius:50%;font-size:clamp(18px,min(4cqh,2.2cqw),30px);display:grid;place-items:center;background:rgba(255,255,255,.14);box-shadow:none}
+.dm-outils .pastel{background:var(--c);border:3px solid rgba(255,255,255,.4)}
+.dm-outils .taille i{display:block;width:var(--d);height:var(--d);border-radius:50%;background:#fff}
+.dm-outils .on{outline:4px solid var(--or);outline-offset:2px;transform:scale(1.08)}
+.dm-outils .sep{grid-column:1/-1;height:2px;background:rgba(255,255,255,.15);border-radius:2px}
+.dm-revele{flex-direction:row;gap:clamp(12px,2.4cqw,40px)}
+.dm-droite{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.4cqh,16px);max-height:100%;min-width:0}
+.dm-dessin{margin:0;flex:0 1 46%;max-height:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
+.dm-dessin img{max-width:100%;max-height:calc(100cqh - 40px);border-radius:18px;background:#fff;box-shadow:0 14px 40px rgba(0,0,0,.45);object-fit:contain}
+.dm-dessin figcaption{font-weight:700;opacity:.85}
+.dm-revele.avec-dessin .dm-carte{min-width:min(440px,42cqw)}
+.dm-revele.avec-dessin .dm-picto{font-size:clamp(36px,min(12cqh,7cqw),120px)}
+.dm-res{font-size:clamp(17px,min(3.4cqh,1.9cqw),30px);font-weight:800;border-radius:18px;padding:.3em .9em;animation:fx-pop .4s}
+.dm-res.ok{background:rgba(62,224,143,.18);border:2px solid rgba(62,224,143,.6)}
+.dm-res.ko{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2)}
+@media (max-aspect-ratio:1/1){
+  .dm-revele{flex-direction:column}.dm-dessin{flex:0 1 30%}.dm-dessin img{max-height:24cqh}.dm-dessin figcaption{display:none}
+  .dm-revele.avec-dessin .dm-carte{min-width:0;padding:8px 14px}.dm-revele.avec-dessin .dm-picto{font-size:min(9cqh,60px)}
+  .dm-ardoise{flex-direction:column}.dm-outils{grid-template-columns:repeat(8,auto)}.dm-outils .sep{display:none}
+}
+@media (max-height:560px) and (orientation:landscape){.dm-annonce .dm-manche{display:none}.dm-joueur{font-size:34px}}
+</style>
+</head>
+<body>
+<div id="app"><noscript><p style="padding:40px;font-size:24px">Ce jeu a besoin de JavaScript. Activez-le dans les réglages du navigateur.</p></noscript></div>
+<script>if (!window.Promise || !window.fetch || !window.CSS || !CSS.supports('display', 'grid')) document.getElementById('app').innerHTML = '<p style="padding:40px;font-size:26px">Ce navigateur est trop ancien pour ce jeu. Utilisez une version récente de Chrome, Edge, Firefox ou Safari.</p>';</script>
+<script src="../commun/famille.js"></script>
+<script src="mots.js"></script>
+<script src="contenus.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

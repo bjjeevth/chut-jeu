@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f2e">
+<meta name="description" content="Cinq jeux à jouer en famille sur un seul écran (télé ou ordinateur), sans téléphone : Logo Mystère, Blind Test, Le Grand Quiz, Devine-moi ! et Œil de Lynx.">
+<title>Jeux en famille · Un seul écran</title>
+<link rel="stylesheet" href="commun/famille.css">
+<style>
+/* PAGE 2 — accueil des jeux « un seul écran ».
+   Cette page ne fait que présenter les 5 jeux et y conduire ; elle n'est chargée par aucun jeu de la page 1. */
+main{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.4vh,30px);padding:clamp(16px,3vh,40px) clamp(14px,3vw,48px) 28px}
+header{text-align:center}
+h1{font-size:clamp(36px,5.6vw,88px);line-height:1;font-weight:800;text-shadow:0 6px 30px rgba(0,0,0,.35)}
+h1 .w{display:inline-block;animation:p2-saut 2.6s ease-in-out infinite}
+h1 .w:nth-child(2){animation-delay:.15s}h1 .w:nth-child(3){animation-delay:.3s}
+@keyframes p2-saut{0%,70%,100%{transform:none}80%{transform:translateY(-10px) rotate(-3deg)}90%{transform:translateY(2px)}}
+.sous{margin-top:8px;color:var(--dim);font-size:clamp(17px,1.7vw,26px)}
+
+/* Choix Page 1 / Page 2 (même présentation que sur la page 1) */
+.pages{display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);max-width:100%}
+.pages a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:6px clamp(14px,2vw,30px);border-radius:999px;color:#fff;text-decoration:none;font-weight:800;font-size:clamp(15px,1.3vw,22px);line-height:1.05;text-align:center;transition:background .2s,transform .15s}
+.pages a small{font-size:.66em;font-weight:700;opacity:.75}
+.pages a:hover{background:rgba(255,255,255,.14)}
+.pages a.ici{background:#fff;color:#1d0f45;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.pages a:focus-visible{outline:5px solid var(--or);outline-offset:3px}
+
+.grille{width:min(1680px,100%);display:grid;gap:clamp(12px,1.6vw,26px);grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+@media (min-aspect-ratio:3/2) and (min-width:1100px){.grille{grid-template-columns:repeat(5,1fr)}}
+.carte{position:relative;color:#fff;text-decoration:none;border-radius:clamp(20px,2vw,32px);padding:clamp(16px,1.6vw,26px);display:flex;flex-direction:column;gap:10px;
+  min-height:clamp(280px,54vh,580px);background:var(--g);box-shadow:0 14px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);overflow:hidden;
+  transform:translateY(24px) scale(.96);opacity:0;animation:p2-entre .6s cubic-bezier(.2,.9,.3,1.3) forwards;animation-delay:calc(var(--i)*90ms);
+  transition:transform .25s cubic-bezier(.2,.9,.3,1.4),box-shadow .25s;outline:none}
+@keyframes p2-entre{to{transform:none;opacity:1}}
+.carte::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s;pointer-events:none}
+.carte:hover,.carte:focus-visible{transform:translateY(-8px) scale(1.035);box-shadow:0 22px 60px rgba(0,0,0,.45),0 0 0 5px var(--or),0 0 40px var(--lueur)}
+.carte:hover::after,.carte:focus-visible::after{transform:translateX(120%)}
+.carte:active{transform:scale(.98)}
+.art{flex:1;display:grid;place-items:center;min-height:90px;position:relative}
+.art .e{font-size:clamp(70px,7.5vw,130px);line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));animation:p2-flotte 4s ease-in-out infinite;animation-delay:calc(var(--i)*-.7s)}
+.art .s{position:absolute;font-size:clamp(26px,2.4vw,42px);opacity:.9;animation:p2-flotte 5s ease-in-out infinite}
+.art .s1{left:8%;top:10%;animation-delay:-1s}.art .s2{right:8%;bottom:12%;animation-delay:-2.5s}
+@keyframes p2-flotte{50%{transform:translateY(-10px) rotate(4deg)}}
+.nom{font-size:clamp(26px,2.3vw,40px);font-weight:800;line-height:1}
+.nom small{display:block;font-size:.5em;font-weight:700;opacity:.85;margin-top:4px}
+.desc{font-size:clamp(16px,1.25vw,21px);line-height:1.25;opacity:.95}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:rgba(0,0,0,.25);border-radius:999px;padding:3px 11px;font-size:clamp(14px,1.05vw,18px);font-weight:700;white-space:nowrap}
+.jouer{align-self:flex-start;background:#fff;color:#1d0f45;border-radius:999px;padding:.25em 1em;font-weight:800;font-size:clamp(17px,1.4vw,24px);box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.badge{position:absolute;top:14px;right:14px;background:var(--or);color:#3b2600;font-weight:800;border-radius:999px;padding:2px 12px;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,.25);max-width:calc(100% - 28px)}
+.badge small{display:block;font-size:.8em;font-weight:700;opacity:.8;line-height:1}
+
+.comment{display:flex;gap:clamp(10px,2vw,34px);flex-wrap:wrap;justify-content:center;color:var(--dim);font-size:clamp(15px,1.35vw,22px)}
+.comment div{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border-radius:999px;padding:6px 16px 6px 8px}
+.comment b{display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;background:var(--or);color:#3b2600;font-weight:800;flex:none}
+.note{color:var(--dim);font-size:clamp(13px,1vw,17px);text-align:center;max-width:980px}
+.horsligne{display:inline-block;margin-top:6px;border-radius:999px;padding:2px 12px;background:rgba(255,255,255,.1);font-weight:700}
+.horsligne.ok{background:rgba(62,224,143,.2);color:#bfffe0}
+
+.go{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:var(--g);clip-path:circle(0 at var(--x) var(--y));transition:clip-path .55s cubic-bezier(.6,0,.3,1)}
+.go.on{clip-path:circle(150vmax at var(--x) var(--y))}
+.go span{font-size:28vmin;animation:p2-pop .6s .2s both}
+@keyframes p2-pop{from{transform:scale(.2) rotate(-20deg);opacity:0}}
+@media (max-width:700px){.carte{min-height:0;gap:6px}.art{min-height:0;padding:4px 0}.art .e{font-size:68px}.art .s{font-size:24px}.pages a{padding:6px 12px}}
+@media (max-height:560px) and (orientation:landscape){.grille{grid-template-columns:repeat(3,1fr)}.carte{min-height:0;gap:5px;padding:12px 14px}.art{min-height:0}.art .e{font-size:52px}.art .s{font-size:20px}
+  .nom{font-size:24px}.desc{font-size:14px}.tag{font-size:12px;padding:2px 8px}h1{font-size:34px}.sous{font-size:15px;margin-top:2px}.comment{display:none}.badge{font-size:12px;top:8px;right:8px}}
+.fx-lite .carte{animation:none;opacity:1;transform:none}
+.fx-lite h1 .w,.fx-lite .art .e,.fx-lite .art .s,.fx-lite .fx-fond i{animation:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.carte{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="fx-fond" aria-hidden="true"><i></i><i></i><i></i></div>
+<main>
+  <header>
+    <h1><span class="w">Jeux</span> <span class="w">en</span> <span class="w">famille</span></h1>
+    <p class="sous">📺 Un seul écran suffit : la télé ou l'ordinateur. Pas besoin de téléphone.</p>
+  </header>
+  <nav class="pages" aria-label="Choisir une page de jeux">
+    <a href="../jeux/" data-nav-item>📱 Jeux avec téléphones<small>Page 1</small></a>
+    <a href="./" class="ici" aria-current="page" data-nav-item>📺 Jeux en famille<small>Page 2 · un seul écran</small></a>
+  </nav>
+  <nav class="grille" id="grille" aria-label="Jeux en famille"></nav>
+  <div class="comment" aria-label="Comment jouer">
+    <div><b>1</b>Ouvrez cette page sur la télé ou l'ordinateur</div>
+    <div><b>2</b>Choisissez un jeu</div>
+    <div><b>3</b>Entrez les prénoms : les équipes se forment toutes seules</div>
+  </div>
+  <p class="note">Aucun compte, rien à installer. Se joue au clavier, à la télécommande, à la souris ou au doigt.<br>
+    <span class="horsligne" id="horsligne" hidden></span></p>
+</main>
+<script>
+/* Les 5 jeux de la page 2. Pour en ajouter un : un dossier de plus dans famille/ et une ligne ici. */
+const JEUX = [
+  {id:'logo-mystere', nom:'Logo Mystère', e:'🔍', s:['🏷️','❓'], g:'linear-gradient(150deg,#ff7a18,#ff3d77)', lueur:'#ffb36b',
+   desc:'Un logo flouté, zoomé ou caché se dévoile peu à peu. Qui reconnaîtra la marque en premier ?', tags:['🔔 Buzzer','🏷️ Marques','🇫🇷 Français']},
+  {id:'blind-test', nom:'Blind Test', e:'🎧', s:['🎵','🎤'], g:'linear-gradient(150deg,#8e2de2,#4a00e0)', lueur:'#c79bff',
+   desc:'Reconnaissez les musiques le plus vite possible… ou faites-les deviner en fredonnant !', tags:['🎵 Musique','🎤 Fredonner','🇫🇷 Français']},
+  {id:'grand-quiz', nom:'Le Grand Quiz', sub:'பெரிய வினாடி வினா', e:'🧠', s:['❓','🏆'], g:'linear-gradient(150deg,#0b8f7f,#2fd472)', lueur:'#8fffc4',
+   desc:'Trois niveaux de questions en français et en tamoul, puis une grande finale à points doublés.', tags:['❓ Quiz','🏆 Finale','🇫🇷 + தமிழ்']},
+  {id:'devine-moi', nom:'Devine-moi !', sub:'என்னைக் கண்டுபிடி!', e:'🎭', s:['🤫','🎨'], g:'linear-gradient(150deg,#f857a6,#ff5858)', lueur:'#ffa0c8',
+   desc:'Mimez, dessinez, faites deviner… sans prononcer les mots interdits !', tags:['🎭 Mime','🎨 Dessin','🇫🇷 + தமிழ்']},
+  {id:'oeil-de-lynx', nom:'Œil de Lynx', sub:'கழுகுக் கண்', e:'👁️', s:['🔍','⚡'], g:'linear-gradient(150deg,#00a8e8,#0055d4)', lueur:'#7fd8ff',
+   desc:'Images flash, différences, objet disparu : qui a le meilleur œil de la famille ?', tags:['👁️ Observation','⚡ Rapidité','🇫🇷 + தமிழ்']},
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const lire = k => { try { return JSON.parse(localStorage.getItem(k)) } catch(e){ return null } };
+try { if ((lire('famille-prefs') || {}).lite) document.documentElement.classList.add('fx-lite') } catch(e){}
+
+/* Badge « Partie en cours » : une partie sauvegardée depuis moins de 14 jours peut être reprise dans le jeu. */
+function enCours(id){
+  const s = lire('famille-partie-' + id);
+  return s && s.v === 1 && Date.now() - s.t < 14 * 864e5 ? s : null;
+}
+const grille = document.getElementById('grille');
+grille.innerHTML = JEUX.map((j, i) => {
+  const s = enCours(j.id);
+  return `<a class="carte" href="${j.id}/" data-id="${j.id}" data-nav-item style="--g:${j.g};--lueur:${j.lueur};--i:${i}">
+    ${s ? `<span class="badge">⏯ Partie en cours${s.resume ? `<small>${esc(s.resume)}</small>` : ''}</span>` : ''}
+    <div class="art" aria-hidden="true"><span class="s s1">${j.s[0]}</span><span class="e">${j.e}</span><span class="s s2">${j.s[1]}</span></div>
+    <div class="nom">${esc(j.nom).replace(' !', '&nbsp;!')}${j.sub ? `<small>${esc(j.sub)}</small>` : ''}</div>
+    <div class="desc">${esc(j.desc)}</div>
+    <div class="tags">${['👥 2 et +', ...j.tags].map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+    <span class="jouer">▶ ${s ? 'Reprendre ou rejouer' : 'Jouer'}</span>
+  </a>`;
+}).join('');
+
+/* Ouverture d'un jeu avec une petite transition (sautée si les animations sont réduites). */
+const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('fx-lite');
+grille.addEventListener('click', e => {
+  const c = e.target.closest('.carte'); if (!c || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  const j = JEUX.find(x => x.id === c.dataset.id), url = c.href;
+  try { localStorage.setItem('famille-dernier', j.id) } catch(err){}
+  if (reduit()) { location.href = url; return }
+  const r = c.getBoundingClientRect(), o = document.createElement('div');
+  o.className = 'go'; o.style.cssText = `--g:${j.g};--x:${r.left + r.width / 2}px;--y:${r.top + r.height / 2}px`;
+  o.innerHTML = `<span>${j.e}</span>`; document.body.append(o);
+  requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('on')));
+  setTimeout(() => { location.href = url }, 650);
+});
+addEventListener('pageshow', () => document.querySelectorAll('.go').forEach(o => o.remove()));
+
+/* Télécommande / clavier : les flèches vont vers l'élément le plus proche dans la direction, Entrée ouvre. */
+addEventListener('keydown', e => {
+  const dir = {ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1]}[e.key];
+  if (!dir) return;
+  e.preventDefault();
+  const items = [...document.querySelectorAll('[data-nav-item]')];
+  const ici = document.activeElement;
+  if (!items.includes(ici)){
+    const dernier = localStorage.getItem('famille-dernier');
+    (items.find(x => x.dataset.id === dernier) || items.find(x => x.dataset.id) || items[0]).focus();
+    return;
+  }
+  const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] };
+  const [x0, y0] = centre(ici);
+  let mieux = null, score = Infinity;
+  for (const el of items){
+    if (el === ici) continue;
+    const [x, y] = centre(el), dx = x - x0, dy = y - y0;
+    const avance = dx * dir[0] + dy * dir[1];
+    if (avance <= 4) continue;
+    const ecart = Math.abs(dir[0] ? dy : dx);
+    /* De gauche à droite : seulement sur la même rangée (pas de saut en diagonale vers une autre ligne). */
+    if (dir[0]){ const a = ici.getBoundingClientRect(), b = el.getBoundingClientRect(); if (b.bottom <= a.top || b.top >= a.bottom) continue }
+    const s = avance + ecart * 2.5;
+    if (s < score){ score = s; mieux = el }
+  }
+  if (mieux) mieux.focus();
+});
+
+/* Hors ligne : les fichiers des 5 jeux sont gardés sur l'appareil après la première visite. */
+const etat = document.getElementById('horsligne');
+if ('serviceWorker' in navigator && /^(https:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href) && !/[?&]nosw/.test(location.search)){
+  etat.hidden = false; etat.textContent = '⏳ Préparation du mode hors ligne…';
+  navigator.serviceWorker.register('sw.js', {scope:'./'}).catch(() => { etat.textContent = 'ℹ️ Mode hors ligne indisponible sur ce navigateur : gardez Internet pendant la partie.' });
+  navigator.serviceWorker.ready.then(() => { etat.classList.add('ok'); etat.textContent = '✅ Prêt : les jeux fonctionnent même sans Internet sur cet appareil.' });
+}
+</script>
+</body>
+</html>

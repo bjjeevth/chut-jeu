@@ -55,6 +55,11 @@ Enchaîner plusieurs jeux dans une même soirée, avec un seul salon, un seul QR
 
 ---
 
+# Jeux en famille (Page 2)
+
+Cinq jeux sur un seul écran, sans téléphone : Logo Mystère, Blind Test, Le Grand Quiz, Devine-moi ! et Œil de Lynx.
+Dossier [`famille/`](famille/), https://bjjeevth.github.io/chut-jeu/famille/ (après publication). Détails : [`famille/README.md`](famille/README.md).
+
 # Qualité et tests
 
 - [`AUDIT_TECHNIQUE.md`](AUDIT_TECHNIQUE.md) : architecture réelle, constats et limites de sécurité des relais publics.

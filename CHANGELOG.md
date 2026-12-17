@@ -2,6 +2,18 @@
 
 Les versions publiées sont celles fusionnées sur `main` (GitHub Pages). Une ligne « non fusionné » décrit une Pull Request en attente d'accord.
 
+## Non fusionné : Page 2 « Jeux en famille »
+
+Ajouts
+
+- **Page 2** (`famille/`) : cinq jeux à jouer sur un seul écran, sans téléphone, en équipes : Logo Mystère, Blind Test, Le Grand Quiz, Devine-moi ! et Œil de Lynx. Socle commun (joueurs, équipes automatiques, réglages, présentation, pause, correction des scores, sauvegarde et reprise, podium), fonctionnement hors ligne après la première visite. Documentation : `famille/README.md`, `famille/CONTENUS.md`.
+- Accueil commun (`jeux/`) : choix « 📱 Jeux avec téléphones (Page 1) / 📺 Jeux en famille (Page 2) ». Ajout seulement : aucune ligne existante modifiée.
+- Tests automatisés de la Page 2 : `famille/tests/` (simulations, voir `famille/tests/RAPPORT.md`).
+
+Sans changement
+
+- Aucun jeu de la Page 1 modifié. `kirukkal/words.js` est lu par un outil de la Page 2, pas modifié.
+
 ## Non fusionné : audit, tests de résistance et soirée multijeux
 
 Ajouts

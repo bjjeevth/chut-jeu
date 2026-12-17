@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f2e">
+<title>Le Grand Quiz · Jeux en famille</title>
+<link rel="stylesheet" href="../commun/famille.css">
+<style>
+/* Le Grand Quiz : question bilingue, choix A B C D, image mystère */
+.gq{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6cqh,22px);width:100%;height:100%;justify-content:center;justify-content:safe center}
+.gq-badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.gq-badges .niv{background:var(--or);color:var(--encre)}
+.gq-badges .piege{background:var(--corail);color:#fff}
+.gq-q{font-size:clamp(20px,min(4.4cqh,2.6cqw),46px);line-height:1.15;max-width:min(1500px,100%);padding:clamp(8px,1.4cqh,18px) clamp(14px,2cqw,30px);background:rgba(255,255,255,.07);border-radius:var(--rayon);animation:fx-entre .5s cubic-bezier(.2,1.3,.4,1)}
+.gq-q .ta{font-size:.82em}
+.gq-corps{display:flex;gap:clamp(12px,2cqw,32px);align-items:center;width:100%;justify-content:center}
+.gq-img{flex:none;width:min(36cqh,24cqw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff,#e9ecff);display:grid;place-items:center;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 6px rgba(255,255,255,.15)}
+.gq-img span{font-size:min(26cqh,17cqw);line-height:1;transition-property:transform,filter;transition-timing-function:cubic-bezier(.3,.6,.4,1)}
+.gq .fx-qcm{max-width:1500px}
+.gq .fx-qcm button{min-height:clamp(54px,12cqh,120px);font-size:clamp(17px,min(3.4cqh,1.9cqw),34px)}
+.gq-lecture{width:min(600px,80%);height:10px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+.gq-lecture i{display:block;height:100%;background:var(--ciel);width:0;transition-property:width;transition-timing-function:linear}
+.gq-expli{font-size:clamp(16px,min(3cqh,1.7cqw),28px);background:rgba(62,224,143,.16);border:2px solid rgba(62,224,143,.5);border-radius:18px;padding:.35em .9em;max-width:1400px;animation:fx-pop .4s}
+.gq-expli .ta{color:#bfffe0;font-weight:600}
+@media (max-aspect-ratio:1/1){.gq-corps{flex-direction:column}.gq-img{width:min(22cqh,44cqw)}
+  .gq .fx-qcm{grid-template-columns:1fr 1fr;gap:8px}.gq .fx-qcm button{min-height:clamp(48px,9cqh,110px);font-size:clamp(14px,min(2.6cqh,4.2cqw),30px);padding:.3em .5em;gap:.35em}
+  .gq-q{font-size:clamp(16px,min(3cqh,5cqw),40px)}}
+/* Téléphone en paysage (écran très bas) : tout tient sans défiler */
+@media (max-height:560px) and (orientation:landscape){
+  .gq-badges{display:none}
+  .gq-q{font-size:16px;padding:6px 12px}
+  .gq .fx-bi .ecoute button{min-height:30px;font-size:13px;padding:.2em .7em}
+  .gq{gap:6px}
+  .gq .fx-qcm{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.gq .fx-qcm.vf{grid-template-columns:1fr 1fr}
+  .gq .fx-qcm button{min-height:38px;font-size:14px;padding:.2em .5em;gap:.3em}
+  .gq-img{width:min(40cqh,18cqw)}.gq-img span{font-size:min(30cqh,13cqw)}
+}
+</style>
+</head>
+<body>
+<div id="app"><noscript><p style="padding:40px;font-size:24px">Ce jeu a besoin de JavaScript. Activez-le dans les réglages du navigateur.</p></noscript></div>
+<script>if (!window.Promise || !window.fetch || !window.CSS || !CSS.supports('display', 'grid')) document.getElementById('app').innerHTML = '<p style="padding:40px;font-size:26px">Ce navigateur est trop ancien pour ce jeu. Utilisez une version récente de Chrome, Edge, Firefox ou Safari.</p>';</script>
+<script src="../commun/famille.js"></script>
+<script src="questions.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

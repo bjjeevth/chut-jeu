@@ -1,0 +1,464 @@
+{
+ "date": "2026-12-17T12:46:45.372Z",
+ "ok": 65,
+ "ko": 0,
+ "resultats": [
+  {
+   "groupe": "Page 2",
+   "nom": "Accueil : 5 jeux, liens valides, aucune erreur",
+   "ok": true,
+   "detail": "logo-mystere/, blind-test/, grand-quiz/, devine-moi/, oeil-de-lynx/",
+   "ms": 1504
+  },
+  {
+   "groupe": "Page 2",
+   "nom": "Accueil : télécommande / clavier (flèches, Entrée)",
+   "ok": true,
+   "detail": "carte:logo-mystere → carte:blind-test → page:📱 Jeu → page:📺 Jeu → carte:grand-quiz → Entrée ouvre grand-quiz/",
+   "ms": 1738
+  },
+  {
+   "groupe": "Page 2",
+   "nom": "Accueil : badge « Partie en cours »",
+   "ok": true,
+   "detail": "⏯ Partie en coursFamille, question 2 sur 6",
+   "ms": 905
+  },
+  {
+   "groupe": "Page 1 (non-régression)",
+   "nom": "Choix Page 1 / Page 2 ajouté, jeux existants présents, aucune erreur",
+   "ok": true,
+   "detail": "6 jeux : chut, kallan, petit-bac, kirukkal, bible-games, soiree",
+   "ms": 1959
+  },
+  {
+   "groupe": "Page 1 (non-régression)",
+   "nom": "Flèches entre les jeux inchangées ; ↑ mène au choix de page",
+   "ok": true,
+   "detail": "chut → kallan → chut → ↑ choix:../famille/ → ← choix:./ → ↓ chut",
+   "ms": 1084
+  },
+  {
+   "groupe": "Page 1 (non-régression)",
+   "nom": "Fichiers existants : seul jeux/index.html modifié, par ajouts uniquement",
+   "ok": true,
+   "detail": "CHANGELOG.md +12/−0, README.md +5/−0, jeux/index.html +32/−0",
+   "ms": 49
+  },
+  {
+   "groupe": "Joueurs et équipes",
+   "nom": "Ajouter, modifier, supprimer des joueurs (doublon renommé)",
+   "ok": true,
+   "detail": "Zoé, Yanis B, Zoé 2",
+   "ms": 1752
+  },
+  {
+   "groupe": "Joueurs et équipes",
+   "nom": "Équipes automatiques et commandes, 2 joueurs",
+   "ok": true,
+   "detail": "auto 1/1 ; 2 : 1/1 ; mélange fait",
+   "ms": 468
+  },
+  {
+   "groupe": "Joueurs et équipes",
+   "nom": "Équipes automatiques et commandes, 5 joueurs",
+   "ok": true,
+   "detail": "auto 3/2 ; 2 : 3/2 ; 3 : 2/2/1 ; 4 : 2/1/1/1 ; mélange fait",
+   "ms": 534
+  },
+  {
+   "groupe": "Joueurs et équipes",
+   "nom": "Équipes automatiques et commandes, 8 joueurs",
+   "ok": true,
+   "detail": "auto 4/4 ; 2 : 4/4 ; 3 : 3/3/2 ; 4 : 2/2/2/2 ; mélange fait",
+   "ms": 532
+  },
+  {
+   "groupe": "Joueurs et équipes",
+   "nom": "Équipes automatiques et commandes, 12 joueurs",
+   "ok": true,
+   "detail": "auto 4/4/4 ; 2 : 6/6 ; 3 : 4/4/4 ; 4 : 3/3/3/3 ; mélange fait",
+   "ms": 534
+  },
+  {
+   "groupe": "Joueurs et équipes",
+   "nom": "Équipes automatiques et commandes, 16 joueurs",
+   "ok": true,
+   "detail": "auto 4/4/4/4 ; 2 : 8/8 ; 3 : 6/5/5 ; 4 : 4/4/4/4 ; mélange fait",
+   "ms": 566
+  },
+  {
+   "groupe": "Joueurs et équipes",
+   "nom": "Équipes automatiques et commandes, 20 joueurs",
+   "ok": true,
+   "detail": "auto 5/5/5/5 ; 2 : 10/10 ; 3 : 7/7/6 ; 4 : 5/5/5/5 ; mélange fait",
+   "ms": 582
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "blind-test, 2 joueurs",
+   "ok": true,
+   "detail": "2 équipes (1/1), 12 attributions de points, scores 1100 / 1000, 14 s, 69 actions",
+   "ms": 17929
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "blind-test, 5 joueurs",
+   "ok": true,
+   "detail": "2 équipes (3/2), 12 attributions de points, scores 700 / 1350, 15 s, 73 actions",
+   "ms": 19258
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "blind-test, 8 joueurs",
+   "ok": true,
+   "detail": "2 équipes (4/4), 10 attributions de points, scores 800 / 800, 14 s, 72 actions",
+   "ms": 18424
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "blind-test, 12 joueurs",
+   "ok": true,
+   "detail": "3 équipes (4/4/4), 13 attributions de points, scores 550 / 450 / 950, 21 s, 79 actions",
+   "ms": 24324
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "blind-test, 16 joueurs",
+   "ok": true,
+   "detail": "4 équipes (4/4/4/4), 14 attributions de points, scores 650 / 400 / 650 / 450, 22 s, 85 actions",
+   "ms": 25788
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "blind-test, 20 joueurs",
+   "ok": true,
+   "detail": "4 équipes (5/5/5/5), 12 attributions de points, scores 300 / 550 / 550 / 650, 17 s, 73 actions",
+   "ms": 20991
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "devine-moi, 2 joueurs",
+   "ok": true,
+   "detail": "2 équipes (1/1), 2 attributions de points, scores 150 / 150, 11 s, 55 actions",
+   "ms": 14596
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "devine-moi, 5 joueurs",
+   "ok": true,
+   "detail": "2 équipes (3/2), 6 attributions de points, scores 600 / 300, 11 s, 56 actions",
+   "ms": 15062
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "devine-moi, 8 joueurs",
+   "ok": true,
+   "detail": "2 équipes (4/4), 6 attributions de points, scores 150 / 800, 11 s, 56 actions",
+   "ms": 15179
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "devine-moi, 12 joueurs",
+   "ok": true,
+   "detail": "3 équipes (4/4/4), 8 attributions de points, scores 300 / 450 / 450, 16 s, 81 actions",
+   "ms": 19962
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "devine-moi, 16 joueurs",
+   "ok": true,
+   "detail": "4 équipes (4/4/4/4), 12 attributions de points, scores 650 / 600 / 300 / 350, 22 s, 108 actions",
+   "ms": 25348
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "devine-moi, 20 joueurs",
+   "ok": true,
+   "detail": "4 équipes (5/5/5/5), 11 attributions de points, scores 300 / 350 / 350 / 800, 21 s, 108 actions",
+   "ms": 25257
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "grand-quiz, 2 joueurs",
+   "ok": true,
+   "detail": "2 équipes (1/1), 5 attributions de points, scores 400 / 450, 9 s, 35 actions",
+   "ms": 13006
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "grand-quiz, 5 joueurs",
+   "ok": true,
+   "detail": "2 équipes (3/2), 5 attributions de points, scores 450 / 400, 11 s, 38 actions",
+   "ms": 14642
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "grand-quiz, 8 joueurs",
+   "ok": true,
+   "detail": "2 équipes (4/4), 6 attributions de points, scores 450 / 1025, 8 s, 29 actions",
+   "ms": 11556
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "grand-quiz, 12 joueurs",
+   "ok": true,
+   "detail": "3 équipes (4/4/4), 6 attributions de points, scores 275 / 250 / 800, 11 s, 43 actions",
+   "ms": 15078
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "grand-quiz, 16 joueurs",
+   "ok": true,
+   "detail": "4 équipes (4/4/4/4), 8 attributions de points, scores 300 / 300 / 350 / 250, 15 s, 62 actions",
+   "ms": 18779
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "grand-quiz, 20 joueurs",
+   "ok": true,
+   "detail": "4 équipes (5/5/5/5), 9 attributions de points, scores 0 / 450 / 550 / 625, 19 s, 69 actions",
+   "ms": 23223
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "logo-mystere, 2 joueurs",
+   "ok": true,
+   "detail": "2 équipes (1/1), 8 attributions de points, scores 900 / 0, 11 s, 46 actions",
+   "ms": 14656
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "logo-mystere, 5 joueurs",
+   "ok": true,
+   "detail": "2 équipes (3/2), 9 attributions de points, scores 575 / 500, 9 s, 41 actions",
+   "ms": 13326
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "logo-mystere, 8 joueurs",
+   "ok": true,
+   "detail": "2 équipes (4/4), 9 attributions de points, scores 425 / 450, 14 s, 54 actions",
+   "ms": 17708
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "logo-mystere, 12 joueurs",
+   "ok": true,
+   "detail": "3 équipes (4/4/4), 10 attributions de points, scores 450 / 300 / 375, 10 s, 44 actions",
+   "ms": 14085
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "logo-mystere, 16 joueurs",
+   "ok": true,
+   "detail": "4 équipes (4/4/4/4), 10 attributions de points, scores 250 / 300 / 500 / 125, 12 s, 46 actions",
+   "ms": 15954
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "logo-mystere, 20 joueurs",
+   "ok": true,
+   "detail": "4 équipes (5/5/5/5), 10 attributions de points, scores 275 / 425 / 0 / 250, 17 s, 65 actions",
+   "ms": 20787
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "oeil-de-lynx, 2 joueurs",
+   "ok": true,
+   "detail": "2 équipes (1/1), 3 attributions de points, scores 100 / 300, 62 s, 316 actions",
+   "ms": 65790
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "oeil-de-lynx, 5 joueurs",
+   "ok": true,
+   "detail": "2 équipes (3/2), 3 attributions de points, scores 350 / 150, 62 s, 311 actions",
+   "ms": 65650
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "oeil-de-lynx, 8 joueurs",
+   "ok": true,
+   "detail": "2 équipes (4/4), 1 attributions de points, scores 200 / 0, 63 s, 315 actions",
+   "ms": 67008
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "oeil-de-lynx, 12 joueurs",
+   "ok": true,
+   "detail": "3 équipes (4/4/4), 6 attributions de points, scores 0 / 525 / 475, 67 s, 328 actions",
+   "ms": 70988
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "oeil-de-lynx, 16 joueurs",
+   "ok": true,
+   "detail": "4 équipes (4/4/4/4), 7 attributions de points, scores 900 / 200 / 100 / 0, 68 s, 328 actions",
+   "ms": 71483
+  },
+  {
+   "groupe": "Parties complètes",
+   "nom": "oeil-de-lynx, 20 joueurs",
+   "ok": true,
+   "detail": "4 équipes (5/5/5/5), 9 attributions de points, scores 575 / 250 / 100 / 500, 70 s, 335 actions",
+   "ms": 73958
+  },
+  {
+   "groupe": "Pendant la partie",
+   "nom": "Pause (Échap) : chrono arrêté, puis reprise",
+   "ok": true,
+   "detail": "chrono 29 s figé pendant 2,6 s, puis 27 s après la reprise",
+   "ms": 8033
+  },
+  {
+   "groupe": "Pendant la partie",
+   "nom": "Correction des scores par l'organisateur (+50, puis annulation)",
+   "ok": true,
+   "detail": "équipe 2 : 0 → 50 (+50), +25 annulé → 50",
+   "ms": 2202
+  },
+  {
+   "groupe": "Pendant la partie",
+   "nom": "Sauvegarde : rechargement de la page puis reprise",
+   "ok": true,
+   "detail": "scores 0 / 50 et question 0 retrouvés",
+   "ms": 2835
+  },
+  {
+   "groupe": "Pendant la partie",
+   "nom": "Terminer, puis Rejouer (scores remis à zéro) et boutons de retour",
+   "ok": true,
+   "detail": "podium, Rejouer → 0 / 0, « Jeux en famille » → famille/, « Accueil principal » → jeux/",
+   "ms": 4900
+  },
+  {
+   "groupe": "Langues",
+   "nom": "grand-quiz : Français uniquement (aucun tamoul affiché)",
+   "ok": true,
+   "detail": "10 écrans observés, tamoul visible sur 0",
+   "ms": 10825
+  },
+  {
+   "groupe": "Langues",
+   "nom": "grand-quiz : Bilingue (tamoul présent, boutons en français)",
+   "ok": true,
+   "detail": "10 écrans observés, tamoul visible sur 10",
+   "ms": 11864
+  },
+  {
+   "groupe": "Langues",
+   "nom": "devine-moi : Français uniquement (aucun tamoul affiché)",
+   "ok": true,
+   "detail": "9 écrans observés, tamoul visible sur 0",
+   "ms": 11366
+  },
+  {
+   "groupe": "Langues",
+   "nom": "devine-moi : Bilingue (tamoul présent, boutons en français)",
+   "ok": true,
+   "detail": "9 écrans observés, tamoul visible sur 9",
+   "ms": 11586
+  },
+  {
+   "groupe": "Langues",
+   "nom": "oeil-de-lynx : Français uniquement (aucun tamoul affiché)",
+   "ok": true,
+   "detail": "10 écrans observés, tamoul visible sur 0",
+   "ms": 11546
+  },
+  {
+   "groupe": "Langues",
+   "nom": "oeil-de-lynx : Bilingue (tamoul présent, boutons en français)",
+   "ok": true,
+   "detail": "10 écrans observés, tamoul visible sur 7",
+   "ms": 11464
+  },
+  {
+   "groupe": "Contenus",
+   "nom": "Devine-moi : « Cacher le mot » fait disparaître le mot de l'écran",
+   "ok": true,
+   "detail": "« Vikram » / « விக்ரம் » absent de la page après « Cacher »",
+   "ms": 2278
+  },
+  {
+   "groupe": "Contenus",
+   "nom": "Blind Test : « Cacher le titre » (fredonnement) fait disparaître le titre",
+   "ok": true,
+   "detail": "« Il est cinq heures, Paris s'éveille » absent de la page après « Cacher »",
+   "ms": 2133
+  },
+  {
+   "groupe": "Contenus",
+   "nom": "Blind Test : « Mes extraits » (fichier ajouté, gardé après rechargement)",
+   "ok": true,
+   "detail": "Chanson test / Artiste Essai / perso / 0",
+   "ms": 2027
+  },
+  {
+   "groupe": "Contenus",
+   "nom": "Banques de contenus chargées",
+   "ok": true,
+   "detail": "logos 151, questions 167, mots 691, listes de mots interdits 148, mélodies 48, titres à fredonner 134",
+   "ms": 189
+  },
+  {
+   "groupe": "Écrans",
+   "nom": "logo-mystere : 6 tailles d'écran (rien ne déborde, boutons visibles)",
+   "ok": true,
+   "detail": "1920×1080, 1280×720, 1024×768, 768×1024, 390×844, 844×390 ; zone de jeu à faire défiler (premier écran du jeu) : 844×390 : 5 px à faire défiler",
+   "ms": 6097
+  },
+  {
+   "groupe": "Écrans",
+   "nom": "grand-quiz : 6 tailles d'écran (rien ne déborde, boutons visibles)",
+   "ok": true,
+   "detail": "1920×1080, 1280×720, 1024×768, 768×1024, 390×844, 844×390 ; tout tient sans défiler",
+   "ms": 6096
+  },
+  {
+   "groupe": "Écrans",
+   "nom": "devine-moi : 6 tailles d'écran (rien ne déborde, boutons visibles)",
+   "ok": true,
+   "detail": "1920×1080, 1280×720, 1024×768, 768×1024, 390×844, 844×390 ; zone de jeu à faire défiler (premier écran du jeu) : 844×390 : 42 px à faire défiler",
+   "ms": 6104
+  },
+  {
+   "groupe": "Écrans",
+   "nom": "oeil-de-lynx : 6 tailles d'écran (rien ne déborde, boutons visibles)",
+   "ok": true,
+   "detail": "1920×1080, 1280×720, 1024×768, 768×1024, 390×844, 844×390 ; zone de jeu à faire défiler (premier écran du jeu) : 844×390 : 39 px à faire défiler",
+   "ms": 6016
+  },
+  {
+   "groupe": "Écrans",
+   "nom": "blind-test : 6 tailles d'écran (rien ne déborde, boutons visibles)",
+   "ok": true,
+   "detail": "1920×1080, 1280×720, 1024×768, 768×1024, 390×844, 844×390 ; tout tient sans défiler",
+   "ms": 6024
+  },
+  {
+   "groupe": "Hors ligne",
+   "nom": "Après une première visite, la Page 2 et les 5 jeux s'ouvrent sans réseau",
+   "ok": true,
+   "detail": "✅ Prêt : les jeux fonctionnent même sans Internet sur cet appareil. — ouverts sans réseau : page 2, logo-mystere, grand-quiz, devine-moi, oeil-de-lynx, blind-test ; partie complète du Grand Quiz jouée hors ligne ; police locale chargée",
+   "ms": 7750
+  },
+  {
+   "groupe": "Hors ligne",
+   "nom": "Aucune requête vers un autre site pendant tous les tests",
+   "ok": true,
+   "detail": "aucune",
+   "ms": 0
+  },
+  {
+   "groupe": "Affichage",
+   "nom": "Animations réduites : réglage appliqué",
+   "ok": true,
+   "detail": "jeu et page 2 en animations réduites",
+   "ms": 212
+  }
+ ],
+ "erreurs": [],
+ "externes": []
+}

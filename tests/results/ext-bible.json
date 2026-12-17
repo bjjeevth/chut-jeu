@@ -1,0 +1,1719 @@
+{
+ "suite": "bible",
+ "date": "2026-12-16T17:59:58.829Z",
+ "duree": 458.9,
+ "checks": [
+  {
+   "ok": true,
+   "what": "salon créé : QPEE"
+  },
+  {
+   "ok": true,
+   "what": "salon TV entièrement en français"
+  },
+  {
+   "ok": true,
+   "what": "téléphone (salon) entièrement en français"
+  },
+  {
+   "ok": true,
+   "what": "bible-quiz : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "bible-quiz : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "bible-quiz : partie lancée en mode Français uniquement"
+  },
+  {
+   "ok": true,
+   "what": "bible-quiz : mode français → aucun texte tamoul (TV et téléphone)"
+  },
+  {
+   "ok": true,
+   "what": "bible-quiz : barre de navigation TV en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "bible-quiz : barre du téléphone en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "bible-quiz : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "bible-quiz : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "bible-quiz : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : partie lancée en mode Bilingue"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 1 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : mode bilingue → contenu tamoul affiché (TV et téléphone)"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : barre de navigation TV en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : barre du téléphone en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 1 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 1 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 2 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 2 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 2 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 3 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 3 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 3 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 4 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 4 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 4 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 5 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 5 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 5 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : scores finaux = somme des points de chaque manche"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : partie lancée en mode Français uniquement"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 1 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : mode français → aucun texte tamoul (TV et téléphone)"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : barre de navigation TV en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : barre du téléphone en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 1 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 1 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 2 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 2 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 2 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 3 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 3 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 3 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 4 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 4 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 4 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 5 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 5 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 5 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : scores finaux = somme des points de chaque manche"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : partie lancée en mode Bilingue"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere manche 1 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : mode bilingue → contenu tamoul affiché (TV et téléphone)"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : barre de navigation TV en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : barre du téléphone en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere manche 1 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere manche 1 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere manche 2 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere manche 2 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere manche 2 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere manche 3 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere manche 3 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere manche 3 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere manche 4 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere manche 4 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere manche 4 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere manche 5 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere manche 5 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere manche 5 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : scores finaux = somme des points de chaque manche"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : partie lancée en mode Français uniquement"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 1 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : mode français → aucun texte tamoul (TV et téléphone)"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : barre de navigation TV en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : barre du téléphone en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 1 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 1 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 2 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 2 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 2 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 3 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 3 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 3 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 4 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 4 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 4 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 5 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 5 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 5 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : scores finaux = somme des points de chaque manche"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : partie lancée en mode Bilingue"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 1 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : mode bilingue → contenu tamoul affiché (TV et téléphone)"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : barre de navigation TV en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : barre du téléphone en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 1 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 1 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 2 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 2 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 2 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 3 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 3 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 3 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 4 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 4 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 4 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 5 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 5 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 5 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 6 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 6 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 6 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 7 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 7 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 7 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 8 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 8 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 8 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 9 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 9 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 9 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 10 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 10 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 10 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : scores finaux = somme des points de chaque manche"
+  },
+  {
+   "ok": true,
+   "what": "mime-biblique : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "mime-biblique : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "mime-biblique : partie lancée en mode Bilingue"
+  },
+  {
+   "ok": true,
+   "what": "mime : chacun mime une fois (4 tours)"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 1 : seul le mime voit la carte"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 1 : la carte n'apparaît pas sur la TV"
+  },
+  {
+   "ok": true,
+   "what": "mime : « Passer » donne une nouvelle carte"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 1 : les devineurs ont 6 propositions, pas la carte"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 1 : 2 trouvent, mime +60, le mime ne peut pas voter"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 2 : seul le mime voit la carte"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 2 : la carte n'apparaît pas sur la TV"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 2 : les devineurs ont 6 propositions, pas la carte"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 2 : 2 trouvent, mime +60, le mime ne peut pas voter"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 3 : seul le mime voit la carte"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 3 : la carte n'apparaît pas sur la TV"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 3 : les devineurs ont 6 propositions, pas la carte"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 3 : 2 trouvent, mime +60, le mime ne peut pas voter"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 4 : seul le mime voit la carte"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 4 : la carte n'apparaît pas sur la TV"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 4 : les devineurs ont 6 propositions, pas la carte"
+  },
+  {
+   "ok": true,
+   "what": "mime tour 4 : 2 trouvent, mime +60, le mime ne peut pas voter"
+  },
+  {
+   "ok": true,
+   "what": "mime : tous les joueurs ont mimé"
+  },
+  {
+   "ok": true,
+   "what": "mime-biblique : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "mime-biblique : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "mime-biblique : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "verset-melange : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "verset-melange : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "verset-melange : partie lancée en mode Bilingue"
+  },
+  {
+   "ok": true,
+   "what": "verset bilingue : un joueur peut choisir le puzzle en tamoul"
+  },
+  {
+   "ok": true,
+   "what": "verset 1 : ordre faux refusé"
+  },
+  {
+   "ok": true,
+   "what": "verset 1 : touché-placé et 2e essai acceptés, le plus rapide a le bonus +20"
+  },
+  {
+   "ok": true,
+   "what": "verset 2 : ordre faux refusé"
+  },
+  {
+   "ok": true,
+   "what": "verset 2 : touché-placé et 2e essai acceptés, le plus rapide a le bonus +20"
+  },
+  {
+   "ok": true,
+   "what": "verset 3 : ordre faux refusé"
+  },
+  {
+   "ok": true,
+   "what": "verset 3 : touché-placé et 2e essai acceptés, le plus rapide a le bonus +20"
+  },
+  {
+   "ok": true,
+   "what": "verset-melange : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "verset-melange : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "verset-melange : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "verset-melange : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "verset-melange : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "verset-melange : partie lancée en mode Français uniquement"
+  },
+  {
+   "ok": true,
+   "what": "verset-melange : mode français → aucun texte tamoul (TV et téléphone)"
+  },
+  {
+   "ok": true,
+   "what": "verset-melange : barre de navigation TV en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "verset-melange : barre du téléphone en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "verset 1 : ordre faux refusé"
+  },
+  {
+   "ok": true,
+   "what": "verset 1 : touché-placé et 2e essai acceptés, le plus rapide a le bonus +20"
+  },
+  {
+   "ok": true,
+   "what": "verset 2 : ordre faux refusé"
+  },
+  {
+   "ok": true,
+   "what": "verset 2 : touché-placé et 2e essai acceptés, le plus rapide a le bonus +20"
+  },
+  {
+   "ok": true,
+   "what": "verset 3 : ordre faux refusé"
+  },
+  {
+   "ok": true,
+   "what": "verset 3 : touché-placé et 2e essai acceptés, le plus rapide a le bonus +20"
+  },
+  {
+   "ok": true,
+   "what": "verset-melange : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "verset-melange : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "verset-melange : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : partie lancée en mode Français uniquement"
+  },
+  {
+   "ok": true,
+   "what": "escape : scénario choisi dans les réglages (Le rouleau perdu)"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : mode français → aucun texte tamoul (TV et téléphone)"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : barre de navigation TV en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : barre du téléphone en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "escape : mauvaise réponse = −30 s"
+  },
+  {
+   "ok": true,
+   "what": "escape : porte 1 ouverte pour tout le monde"
+  },
+  {
+   "ok": true,
+   "what": "escape : indice demandé depuis un téléphone"
+  },
+  {
+   "ok": true,
+   "what": "escape : l'indice s'affiche sur tous les téléphones"
+  },
+  {
+   "ok": true,
+   "what": "escape : lettres secrètes réparties entre tous les téléphones (OUVRIRA)"
+  },
+  {
+   "ok": true,
+   "what": "escape : le mot secret n'est pas affiché sur la TV"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "escape : victoire, score commun 3312 pour chacun"
+  },
+  {
+   "ok": true,
+   "what": "escape : écran de victoire"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : partie lancée en mode Bilingue"
+  },
+  {
+   "ok": true,
+   "what": "escape arche : histoire et objectif affichés au départ"
+  },
+  {
+   "ok": true,
+   "what": "escape arche : indice léger puis indice fort (2 indices comptés)"
+  },
+  {
+   "ok": true,
+   "what": "escape arche : étape 2, chaque téléphone a un renseignement secret et tous les renseignements sont distribués (3)"
+  },
+  {
+   "ok": true,
+   "what": "escape arche : étape 2, renseignements absents de la TV"
+  },
+  {
+   "ok": true,
+   "what": "escape arche : étape 5, lettres réparties (COLOMBE)"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "escape arche : 6 étapes franchies, victoire"
+  },
+  {
+   "ok": true,
+   "what": "escape arche : conclusion narrative affichée"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : partie lancée en mode Français uniquement"
+  },
+  {
+   "ok": true,
+   "what": "escape exode : histoire et objectif affichés au départ"
+  },
+  {
+   "ok": true,
+   "what": "escape exode : aucun tamoul en mode français"
+  },
+  {
+   "ok": true,
+   "what": "escape exode : indice léger puis indice fort (2 indices comptés)"
+  },
+  {
+   "ok": true,
+   "what": "escape exode : étape 2, lettres réparties (SERPENT)"
+  },
+  {
+   "ok": true,
+   "what": "escape exode : étape 3, chaque téléphone a un renseignement secret et tous les renseignements sont distribués (2)"
+  },
+  {
+   "ok": true,
+   "what": "escape exode : étape 3, renseignements absents de la TV"
+  },
+  {
+   "ok": true,
+   "what": "escape exode : étape 7, lettres réparties (TAMBOURIN)"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "escape exode : 7 étapes franchies, victoire"
+  },
+  {
+   "ok": true,
+   "what": "escape exode : conclusion narrative affichée"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : partie lancée en mode Bilingue"
+  },
+  {
+   "ok": true,
+   "what": "escape babylone : histoire et objectif affichés au départ"
+  },
+  {
+   "ok": true,
+   "what": "escape babylone : indice léger puis indice fort (2 indices comptés)"
+  },
+  {
+   "ok": true,
+   "what": "escape babylone : étape 3, chaque téléphone a un renseignement secret et tous les renseignements sont distribués (4)"
+  },
+  {
+   "ok": true,
+   "what": "escape babylone : étape 3, renseignements absents de la TV"
+  },
+  {
+   "ok": true,
+   "what": "escape babylone : étape 4, lettres réparties (BALANCE)"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "escape babylone : 6 étapes franchies, victoire"
+  },
+  {
+   "ok": true,
+   "what": "escape babylone : conclusion narrative affichée"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : partie lancée en mode Français uniquement"
+  },
+  {
+   "ok": true,
+   "what": "escape naufrage : histoire et objectif affichés au départ"
+  },
+  {
+   "ok": true,
+   "what": "escape naufrage : aucun tamoul en mode français"
+  },
+  {
+   "ok": true,
+   "what": "escape naufrage : indice léger puis indice fort (2 indices comptés)"
+  },
+  {
+   "ok": true,
+   "what": "escape naufrage : étape 2, lettres réparties (EURAQUILON)"
+  },
+  {
+   "ok": true,
+   "what": "escape naufrage : étape 4, chaque téléphone a un renseignement secret et tous les renseignements sont distribués (2)"
+  },
+  {
+   "ok": true,
+   "what": "escape naufrage : étape 4, renseignements absents de la TV"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "escape-game : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "escape naufrage : 6 étapes franchies, victoire"
+  },
+  {
+   "ok": true,
+   "what": "escape naufrage : conclusion narrative affichée"
+  },
+  {
+   "ok": true,
+   "what": "contenus chargés dans le navigateur : {\"q\":323,\"e\":184,\"p\":103,\"mi\":164,\"my\":110,\"v\":124,\"vf\":215,\"es\":5}"
+  },
+  {
+   "ok": true,
+   "what": "contenus chargés aussi sur le téléphone"
+  },
+  {
+   "ok": true,
+   "what": "bible-quiz : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "bible-quiz : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "bible-quiz : partie lancée en mode Français uniquement"
+  },
+  {
+   "ok": true,
+   "what": "quiz : niveau 1 sur 6 → 5 questions de ce niveau (1,1,1,1,1)"
+  },
+  {
+   "ok": true,
+   "what": "bible-quiz : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "bible-quiz : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "bible-quiz : partie lancée en mode Français uniquement"
+  },
+  {
+   "ok": true,
+   "what": "quiz : niveau 6 sur 6 → 5 questions de ce niveau (6,6,6,6,6)"
+  },
+  {
+   "ok": true,
+   "what": "quiz : niveau Challenge lancé"
+  },
+  {
+   "ok": true,
+   "what": "mémoire des contenus déjà joués tenue sur l'écran TV : bible-quiz, bible-emoji, qui-suis-je, bible-mystere, vrai-faux, mime-biblique:tout, verset-melange, escape-game, bible-quiz:1, bible-quiz:6"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : partie lancée en mode Français uniquement"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 1 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : mode français → aucun texte tamoul (TV et téléphone)"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : barre de navigation TV en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : barre du téléphone en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 1 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 1 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 2 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 2 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 2 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 3 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 3 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 3 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 4 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 4 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 4 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 5 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 5 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 5 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : scores finaux = somme des points de chaque manche"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : partie lancée en mode Bilingue"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 1 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : mode bilingue → contenu tamoul affiché (TV et téléphone)"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : barre de navigation TV en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : barre du téléphone en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 1 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 1 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 2 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 2 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 2 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 3 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 3 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 3 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 4 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 4 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 4 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 5 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 5 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji manche 5 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "bible-emoji : scores finaux = somme des points de chaque manche"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : partie lancée en mode Français uniquement"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 1 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : mode français → aucun texte tamoul (TV et téléphone)"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : barre de navigation TV en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : barre du téléphone en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 1 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 1 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 2 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 2 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 2 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 3 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 3 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 3 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 4 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 4 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 4 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 5 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 5 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux manche 5 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : scores finaux = somme des points de chaque manche"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : partie lancée en mode Bilingue"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 1 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : mode bilingue → contenu tamoul affiché (TV et téléphone)"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : barre de navigation TV en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : barre du téléphone en français avec HOME"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 1 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 1 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 2 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 2 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 2 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 3 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 3 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 3 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 4 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 4 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 4 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 5 : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 5 : bonne, mauvaise, doublon et absence bien comptés"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je manche 5 : correction + explication envoyées aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : partie jouée jusqu'au classement final"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : podium affiché"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : les téléphones affichent le résultat final"
+  },
+  {
+   "ok": true,
+   "what": "qui-suis-je : scores finaux = somme des points de chaque manche"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : partie lancée en mode Français uniquement"
+  },
+  {
+   "ok": true,
+   "what": "HOME téléphone : question de confirmation exacte"
+  },
+  {
+   "ok": true,
+   "what": "HOME téléphone : boutons « Continuer la partie » / « Quitter et revenir à l'accueil »"
+  },
+  {
+   "ok": true,
+   "what": "HOME téléphone : « Continuer » garde le joueur dans la partie"
+  },
+  {
+   "ok": true,
+   "what": "HOME téléphone : retour à l'accueil général des jeux (jeux/)"
+  },
+  {
+   "ok": true,
+   "what": "un joueur parti ne casse pas la partie des autres"
+  },
+  {
+   "ok": true,
+   "what": "retour du joueur parti : il retrouve sa place (pas de doublon)"
+  },
+  {
+   "ok": true,
+   "what": "HOME TV : même confirmation"
+  },
+  {
+   "ok": true,
+   "what": "HOME TV : retour à l'accueil général des jeux"
+  },
+  {
+   "ok": true,
+   "what": "téléphones : « L'organisateur a quitté l'écran principal… partie en pause »"
+  },
+  {
+   "ok": true,
+   "what": "reprise de la salle : même code, partie en pause, tous les joueurs revenus"
+  },
+  {
+   "ok": true,
+   "what": "téléphones : retour automatique dans la partie après la reprise"
+  },
+  {
+   "ok": true,
+   "what": "bouton « Terminer la partie » visible sur la TV"
+  },
+  {
+   "ok": true,
+   "what": "Terminer → « Non, continuer » : la partie continue"
+  },
+  {
+   "ok": true,
+   "what": "Terminer la partie : salon fermé, les téléphones sont prévenus"
+  },
+  {
+   "ok": true,
+   "what": "salon fermé : plus de « Reprendre la salle »"
+  },
+  {
+   "ok": true,
+   "what": "soirée : impossible de lancer sans choisir la langue"
+  },
+  {
+   "ok": true,
+   "what": "soirée : salle ouverte, 1er jeu prêt, langue gardée"
+  },
+  {
+   "ok": true,
+   "what": "soirée : classement intermédiaire avec « Jeu suivant »"
+  },
+  {
+   "ok": true,
+   "what": "soirée : la langue reste celle de la soirée"
+  },
+  {
+   "ok": true,
+   "what": "soirée : la finale compte double (150 → +300), scores cumulés"
+  },
+  {
+   "ok": true,
+   "what": "soirée : podium général à la fin"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : partie lancée en mode Bilingue"
+  },
+  {
+   "ok": true,
+   "what": "TV sur téléphone portrait : pas de débordement horizontal"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "bible-mystere : partie lancée en mode Bilingue"
+  },
+  {
+   "ok": true,
+   "what": "TV sur téléphone paysage : pas de débordement horizontal"
+  },
+  {
+   "ok": true,
+   "what": "20 téléphones connectés dans le même salon"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : langue non choisie → Démarrer bloqué"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : écran de réglage TV entièrement en français (aucun tamoul)"
+  },
+  {
+   "ok": true,
+   "what": "vrai-faux : partie lancée en mode Français uniquement"
+  },
+  {
+   "ok": true,
+   "what": "20 réponses reçues et comptées (clôture automatique quand tout le monde a répondu)"
+  },
+  {
+   "ok": true,
+   "what": "4 équipes équilibrées : 5 / 5 / 5 / 5"
+  }
+ ]
+}

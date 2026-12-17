@@ -1,0 +1,98 @@
+{
+ "suite": "endurance",
+ "date": "2026-12-16T17:45:35.433Z",
+ "nature": "simulation locale (Chromium + relais MQTT local)",
+ "rows": [
+  {
+   "id": "CHU-END-01",
+   "jeu": "CHUT !",
+   "fonction": "Endurance",
+   "scenario": "Parties enchaînées dans la même salle pendant 120 min, avec incidents (téléphone rechargé, coupé 8 s, télé rechargée)",
+   "joueurs": 5,
+   "attendu": "toutes les parties vont au bout, aucun joueur perdu ni en double, aucune erreur JavaScript",
+   "obtenu": "68 parties réussies, 0 échouées, 34 incidents provoqués ; mémoire de la télé 14 → 14 Mo au plus haut",
+   "statut": "réussi",
+   "duree": 7201,
+   "anomalie": "",
+   "preuve": "tests/results/endurance.json"
+  },
+  {
+   "id": "KAL-END-01",
+   "jeu": "KALLAN !",
+   "fonction": "Endurance",
+   "scenario": "Parties enchaînées dans la même salle pendant 120 min, avec incidents (téléphone rechargé, coupé 8 s, télé rechargée)",
+   "joueurs": 5,
+   "attendu": "toutes les parties vont au bout, aucun joueur perdu ni en double, aucune erreur JavaScript",
+   "obtenu": "68 parties réussies, 0 échouées, 34 incidents provoqués ; mémoire de la télé 18 → 18 Mo au plus haut",
+   "statut": "réussi",
+   "duree": 7201,
+   "anomalie": "",
+   "preuve": "tests/results/endurance.json"
+  },
+  {
+   "id": "PBA-END-01",
+   "jeu": "PETIT BAC",
+   "fonction": "Endurance",
+   "scenario": "Parties enchaînées dans la même salle pendant 120 min, avec incidents (téléphone rechargé, coupé 8 s, télé rechargée)",
+   "joueurs": 5,
+   "attendu": "toutes les parties vont au bout, aucun joueur perdu ni en double, aucune erreur JavaScript",
+   "obtenu": "68 parties réussies, 0 échouées, 34 incidents provoqués ; mémoire de la télé 17 → 17 Mo au plus haut",
+   "statut": "réussi",
+   "duree": 7201,
+   "anomalie": "",
+   "preuve": "tests/results/endurance.json"
+  },
+  {
+   "id": "KIR-END-01",
+   "jeu": "KIRUKKAL",
+   "fonction": "Endurance",
+   "scenario": "Parties enchaînées dans la même salle pendant 120 min, avec incidents (téléphone rechargé, coupé 8 s, télé rechargée)",
+   "joueurs": 5,
+   "attendu": "toutes les parties vont au bout, aucun joueur perdu ni en double, aucune erreur JavaScript",
+   "obtenu": "68 parties réussies, 0 échouées, 34 incidents provoqués ; mémoire de la télé 18 → 18 Mo au plus haut",
+   "statut": "réussi",
+   "duree": 7201,
+   "anomalie": "",
+   "preuve": "tests/results/endurance.json"
+  },
+  {
+   "id": "BFG-END-01",
+   "jeu": "BIBLE FAMILY",
+   "fonction": "Endurance",
+   "scenario": "Parties enchaînées dans la même salle pendant 120 min, avec incidents (téléphone rechargé, coupé 8 s, télé rechargée)",
+   "joueurs": 5,
+   "attendu": "toutes les parties vont au bout, aucun joueur perdu ni en double, aucune erreur JavaScript",
+   "obtenu": "67 parties réussies, 0 échouées, 33 incidents provoqués ; mémoire de la télé 17 → 17 Mo au plus haut",
+   "statut": "réussi",
+   "duree": 7201,
+   "anomalie": "",
+   "preuve": "tests/results/endurance.json"
+  },
+  {
+   "id": "ALL-END-01",
+   "jeu": "TOUS",
+   "fonction": "Endurance",
+   "scenario": "Durée d'endurance réellement tenue (demandée : 120 min)",
+   "joueurs": 25,
+   "attendu": "120 minutes de jeu continu",
+   "obtenu": "120.0 minutes, 339 parties, 68 tours des 5 jeux ; 167254 messages et 111 Mo sur le relais 1",
+   "statut": "réussi",
+   "duree": 7201,
+   "anomalie": "",
+   "preuve": "tests/results/endurance.json"
+  },
+  {
+   "id": "ALL-END-02",
+   "jeu": "TOUS",
+   "fonction": "Endurance",
+   "scenario": "Erreurs JavaScript pendant toute la durée",
+   "joueurs": 25,
+   "attendu": "aucune",
+   "obtenu": "aucune",
+   "statut": "réussi",
+   "duree": 7201,
+   "anomalie": "",
+   "preuve": "tests/results/endurance.json"
+  }
+ ]
+}

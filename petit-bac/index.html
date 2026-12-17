@@ -312,6 +312,7 @@ h1,h2,h3{margin:0;line-height:1.05}
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="presence.js" data-home="../jeux/"></script>
+<script src="../soiree/bridge.js" data-game="petitbac"></script>
 <script>
 {
 /* ================================================================
@@ -335,7 +336,7 @@ const CAT_COLORS = ['#ffd23f','#7ee0ff','#ff8c42','#3ddc97','#f7a8ff','#ff9fb3',
 const params = new URLSearchParams(location.search);
 const LOCAL = params.has('local');
 // Relais de test (développement uniquement) : ?broker=ws://localhost:PORT
-const TEST_BROKER = (params.get('broker') || '').split(',').every(u => /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w\/-]*)?$/.test(u)) ? params.get('broker') || '' : '';
+const TEST_BROKER = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (params.get('broker') || '').split(',').every(u => /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w\/-]*)?$/.test(u)) ? params.get('broker') || '' : '';
 const BROKERS = TEST_BROKER ? TEST_BROKER.split(',') : ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'petitbacjeu/v2/';
 const extraQs = () => (LOCAL ? '&local' : '') + (TEST_BROKER ? '&broker=' + encodeURIComponent(TEST_BROKER) : '');
 
@@ -1132,6 +1133,7 @@ function startHost(saved){
   }
   render();
   window.__pb = {S, decide};   // utile aux tests automatiques
+  window.__game = {id:'petitbac', code, state:() => S};   // lu par la soirée multijeux (soiree/bridge.js)
 }
 
 /* ================================================================
@@ -1200,7 +1202,7 @@ function startPlayer(code){
     flush();
     if (send) send({t:'leave'});
     store.set('pb-left', code);
-    setTimeout(() => { if (link) link.end(); link = null; send = null }, 400);
+    { const old = link; setTimeout(() => { if (old) old.end(); if (link === old){ link = null; send = null } }, 400) }   // « Revenir » touché tout de suite : ne pas couper la nouvelle connexion
     clearTimeout(waitT); status = 'left'; st = null; render();
   }
   function render(){

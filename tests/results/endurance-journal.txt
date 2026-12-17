@@ -1,0 +1,344 @@
+[0.0 min] CHUT ! : salle UFZH ouverte, 5 joueurs
+[0.1 min] KALLAN ! : salle HNRG ouverte, 5 joueurs
+[0.2 min] PETIT BAC : salle WZZA ouverte, 5 joueurs
+[0.5 min] KIRUKKAL : salle PEHU ouverte, 5 joueurs
+[0.7 min] BIBLE FAMILY : salle WTBZ ouverte, 5 joueurs
+[1.0 min] CHUT ! partie 1 réussie en 16 s, mémoire télé 14 Mo
+[1.6 min] KALLAN ! partie 1 réussie en 39 s, mémoire télé 18 Mo
+[1.8 min] PETIT BAC partie 1 réussie en 12 s, mémoire télé 17 Mo
+[2.2 min] KIRUKKAL partie 1 réussie en 21 s, mémoire télé 18 Mo
+[2.6 min] BIBLE FAMILY partie 1 réussie en 25 s, mémoire télé 17 Mo
+[3.0 min] CHUT ! partie 2 réussie en 23 s (incident : offline), mémoire télé 14 Mo
+[3.3 min] KALLAN ! partie 2 réussie en 21 s (incident : tv), mémoire télé 18 Mo
+[3.5 min] PETIT BAC partie 2 réussie en 13 s (incident : reload), mémoire télé 17 Mo
+[4.0 min] KIRUKKAL partie 2 réussie en 26 s (incident : offline), mémoire télé 18 Mo
+[4.5 min] BIBLE FAMILY partie 2 réussie en 30 s (incident : tv), mémoire télé 17 Mo
+[4.7 min] CHUT ! partie 3 réussie en 16 s, mémoire télé 14 Mo
+[5.0 min] KALLAN ! partie 3 réussie en 14 s, mémoire télé 18 Mo
+[5.2 min] PETIT BAC partie 3 réussie en 13 s, mémoire télé 17 Mo
+[5.5 min] KIRUKKAL partie 3 réussie en 21 s, mémoire télé 18 Mo
+[5.9 min] BIBLE FAMILY partie 3 réussie en 24 s, mémoire télé 17 Mo
+[6.3 min] CHUT ! partie 4 réussie en 24 s (incident : tv), mémoire télé 14 Mo
+[6.6 min] KALLAN ! partie 4 réussie en 14 s (incident : reload), mémoire télé 18 Mo
+[6.9 min] PETIT BAC partie 4 réussie en 18 s (incident : offline), mémoire télé 17 Mo
+[7.3 min] KIRUKKAL partie 4 réussie en 28 s (incident : tv), mémoire télé 18 Mo
+[7.7 min] BIBLE FAMILY partie 4 réussie en 24 s (incident : reload), mémoire télé 17 Mo
+[8.1 min] CHUT ! partie 5 réussie en 19 s, mémoire télé 14 Mo
+[8.3 min] KALLAN ! partie 5 réussie en 15 s, mémoire télé 18 Mo
+[8.5 min] PETIT BAC partie 5 réussie en 13 s, mémoire télé 17 Mo
+[8.9 min] KIRUKKAL partie 5 réussie en 21 s, mémoire télé 18 Mo
+[9.3 min] BIBLE FAMILY partie 5 réussie en 25 s, mémoire télé 17 Mo
+[9.5 min] CHUT ! partie 6 réussie en 16 s (incident : reload), mémoire télé 14 Mo
+[9.9 min] KALLAN ! partie 6 réussie en 21 s (incident : offline), mémoire télé 18 Mo
+[10.1 min] PETIT BAC partie 6 réussie en 14 s (incident : tv), mémoire télé 17 Mo
+[10.5 min] KIRUKKAL partie 6 réussie en 21 s (incident : reload), mémoire télé 18 Mo
+[11.0 min] BIBLE FAMILY partie 6 réussie en 30 s (incident : offline), mémoire télé 17 Mo
+[11.2 min] CHUT ! partie 7 réussie en 16 s, mémoire télé 14 Mo
+[11.5 min] KALLAN ! partie 7 réussie en 14 s, mémoire télé 18 Mo
+[11.7 min] PETIT BAC partie 7 réussie en 13 s, mémoire télé 17 Mo
+[12.0 min] KIRUKKAL partie 7 réussie en 21 s, mémoire télé 18 Mo
+[12.5 min] BIBLE FAMILY partie 7 réussie en 25 s, mémoire télé 17 Mo
+[12.8 min] CHUT ! partie 8 réussie en 23 s (incident : offline), mémoire télé 14 Mo
+[13.2 min] KALLAN ! partie 8 réussie en 21 s (incident : tv), mémoire télé 18 Mo
+[13.4 min] PETIT BAC partie 8 réussie en 13 s (incident : reload), mémoire télé 17 Mo
+[13.8 min] KIRUKKAL partie 8 réussie en 23 s (incident : offline), mémoire télé 18 Mo
+[14.3 min] BIBLE FAMILY partie 8 réussie en 33 s (incident : tv), mémoire télé 17 Mo
+[14.6 min] CHUT ! partie 9 réussie en 15 s, mémoire télé 14 Mo
+[14.8 min] KALLAN ! partie 9 réussie en 14 s, mémoire télé 18 Mo
+[15.0 min] PETIT BAC partie 9 réussie en 13 s, mémoire télé 17 Mo
+[15.4 min] KIRUKKAL partie 9 réussie en 21 s, mémoire télé 18 Mo
+[15.8 min] BIBLE FAMILY partie 9 réussie en 24 s, mémoire télé 17 Mo
+[16.2 min] CHUT ! partie 10 réussie en 24 s (incident : tv), mémoire télé 14 Mo
+[16.4 min] KALLAN ! partie 10 réussie en 14 s (incident : reload), mémoire télé 18 Mo
+[16.7 min] PETIT BAC partie 10 réussie en 18 s (incident : offline), mémoire télé 17 Mo
+[17.2 min] KIRUKKAL partie 10 réussie en 29 s (incident : tv), mémoire télé 18 Mo
+[17.6 min] BIBLE FAMILY partie 10 réussie en 26 s (incident : reload), mémoire télé 17 Mo
+[17.9 min] CHUT ! partie 11 réussie en 16 s, mémoire télé 14 Mo
+[18.5 min] KALLAN ! partie 11 réussie en 35 s, mémoire télé 18 Mo
+[18.7 min] PETIT BAC partie 11 réussie en 13 s, mémoire télé 17 Mo
+[19.0 min] KIRUKKAL partie 11 réussie en 21 s, mémoire télé 18 Mo
+[19.4 min] BIBLE FAMILY partie 11 réussie en 26 s, mémoire télé 17 Mo
+[19.7 min] CHUT ! partie 12 réussie en 16 s (incident : reload), mémoire télé 14 Mo
+[20.4 min] KALLAN ! partie 12 réussie en 43 s (incident : offline), mémoire télé 13 Mo
+[20.7 min] PETIT BAC partie 12 réussie en 14 s (incident : tv), mémoire télé 14 Mo
+[21.0 min] KIRUKKAL partie 12 réussie en 21 s (incident : reload), mémoire télé 15 Mo
+[21.5 min] BIBLE FAMILY partie 12 réussie en 29 s (incident : offline), mémoire télé 14 Mo
+[21.8 min] CHUT ! partie 13 réussie en 16 s, mémoire télé 13 Mo
+[22.0 min] KALLAN ! partie 13 réussie en 14 s, mémoire télé 13 Mo
+[22.2 min] PETIT BAC partie 13 réussie en 13 s, mémoire télé 14 Mo
+[22.6 min] KIRUKKAL partie 13 réussie en 21 s, mémoire télé 15 Mo
+[23.0 min] BIBLE FAMILY partie 13 réussie en 26 s, mémoire télé 14 Mo
+[23.4 min] CHUT ! partie 14 réussie en 23 s (incident : offline), mémoire télé 13 Mo
+[23.7 min] KALLAN ! partie 14 réussie en 21 s (incident : tv), mémoire télé 13 Mo
+[23.9 min] PETIT BAC partie 14 réussie en 13 s (incident : reload), mémoire télé 14 Mo
+[24.3 min] KIRUKKAL partie 14 réussie en 21 s (incident : offline), mémoire télé 15 Mo
+[24.8 min] BIBLE FAMILY partie 14 réussie en 31 s (incident : tv), mémoire télé 14 Mo
+[25.1 min] CHUT ! partie 15 réussie en 19 s, mémoire télé 13 Mo
+[25.3 min] KALLAN ! partie 15 réussie en 14 s, mémoire télé 13 Mo
+[25.5 min] PETIT BAC partie 15 réussie en 13 s, mémoire télé 14 Mo
+[25.9 min] KIRUKKAL partie 15 réussie en 21 s, mémoire télé 15 Mo
+[26.3 min] BIBLE FAMILY partie 15 réussie en 24 s, mémoire télé 14 Mo
+[26.7 min] CHUT ! partie 16 réussie en 24 s (incident : tv), mémoire télé 13 Mo
+[26.9 min] KALLAN ! partie 16 réussie en 14 s (incident : reload), mémoire télé 13 Mo
+[27.2 min] PETIT BAC partie 16 réussie en 18 s (incident : offline), mémoire télé 14 Mo
+[27.7 min] KIRUKKAL partie 16 réussie en 29 s (incident : tv), mémoire télé 15 Mo
+[28.1 min] BIBLE FAMILY partie 16 réussie en 24 s (incident : reload), mémoire télé 14 Mo
+[28.4 min] CHUT ! partie 17 réussie en 16 s, mémoire télé 13 Mo
+[28.6 min] KALLAN ! partie 17 réussie en 14 s, mémoire télé 13 Mo
+[28.8 min] PETIT BAC partie 17 réussie en 13 s, mémoire télé 14 Mo
+[29.2 min] KIRUKKAL partie 17 réussie en 21 s, mémoire télé 15 Mo
+[29.6 min] BIBLE FAMILY partie 17 réussie en 24 s, mémoire télé 14 Mo
+[29.8 min] CHUT ! partie 18 réussie en 15 s (incident : reload), mémoire télé 13 Mo
+[30.5 min] KALLAN ! partie 18 réussie en 44 s (incident : offline), mémoire télé 13 Mo
+[30.8 min] PETIT BAC partie 18 réussie en 15 s (incident : tv), mémoire télé 14 Mo
+[31.1 min] KIRUKKAL partie 18 réussie en 21 s (incident : reload), mémoire télé 15 Mo
+[31.6 min] BIBLE FAMILY partie 18 réussie en 28 s (incident : offline), mémoire télé 14 Mo
+[31.9 min] CHUT ! partie 19 réussie en 16 s, mémoire télé 13 Mo
+[32.5 min] KALLAN ! partie 19 réussie en 39 s, mémoire télé 13 Mo
+[32.7 min] PETIT BAC partie 19 réussie en 12 s, mémoire télé 14 Mo
+[33.1 min] KIRUKKAL partie 19 réussie en 21 s, mémoire télé 15 Mo
+[33.5 min] BIBLE FAMILY partie 19 réussie en 26 s, mémoire télé 14 Mo
+[33.9 min] CHUT ! partie 20 réussie en 23 s (incident : offline), mémoire télé 13 Mo
+[34.2 min] KALLAN ! partie 20 réussie en 21 s (incident : tv), mémoire télé 13 Mo
+[34.4 min] PETIT BAC partie 20 réussie en 13 s (incident : reload), mémoire télé 14 Mo
+[34.9 min] KIRUKKAL partie 20 réussie en 26 s (incident : offline), mémoire télé 15 Mo
+[35.4 min] BIBLE FAMILY partie 20 réussie en 31 s (incident : tv), mémoire télé 14 Mo
+[35.7 min] CHUT ! partie 21 réussie en 16 s, mémoire télé 13 Mo
+[35.9 min] KALLAN ! partie 21 réussie en 15 s, mémoire télé 13 Mo
+[36.1 min] PETIT BAC partie 21 réussie en 13 s, mémoire télé 14 Mo
+[36.5 min] KIRUKKAL partie 21 réussie en 21 s, mémoire télé 15 Mo
+[36.9 min] BIBLE FAMILY partie 21 réussie en 24 s, mémoire télé 14 Mo
+[37.3 min] CHUT ! partie 22 réussie en 24 s (incident : tv), mémoire télé 13 Mo
+[37.9 min] KALLAN ! partie 22 réussie en 37 s (incident : reload), mémoire télé 13 Mo
+[38.2 min] PETIT BAC partie 22 réussie en 18 s (incident : offline), mémoire télé 14 Mo
+[38.7 min] KIRUKKAL partie 22 réussie en 28 s (incident : tv), mémoire télé 15 Mo
+[39.1 min] BIBLE FAMILY partie 22 réussie en 24 s (incident : reload), mémoire télé 14 Mo
+[39.4 min] CHUT ! partie 23 réussie en 19 s, mémoire télé 13 Mo
+[39.6 min] KALLAN ! partie 23 réussie en 15 s, mémoire télé 13 Mo
+[39.9 min] PETIT BAC partie 23 réussie en 13 s, mémoire télé 14 Mo
+[40.2 min] KIRUKKAL partie 23 réussie en 21 s, mémoire télé 15 Mo
+[40.6 min] BIBLE FAMILY partie 23 réussie en 23 s, mémoire télé 14 Mo
+[40.9 min] CHUT ! partie 24 réussie en 16 s (incident : reload), mémoire télé 13 Mo
+[41.6 min] KALLAN ! partie 24 réussie en 42 s (incident : offline), mémoire télé 14 Mo
+[41.8 min] PETIT BAC partie 24 réussie en 14 s (incident : tv), mémoire télé 14 Mo
+[42.1 min] KIRUKKAL partie 24 réussie en 21 s (incident : reload), mémoire télé 14 Mo
+[42.6 min] BIBLE FAMILY partie 24 réussie en 27 s (incident : offline), mémoire télé 14 Mo
+[42.9 min] CHUT ! partie 25 réussie en 16 s, mémoire télé 13 Mo
+[43.1 min] KALLAN ! partie 25 réussie en 14 s, mémoire télé 14 Mo
+[43.3 min] PETIT BAC partie 25 réussie en 13 s, mémoire télé 14 Mo
+[43.7 min] KIRUKKAL partie 25 réussie en 21 s, mémoire télé 14 Mo
+[44.1 min] BIBLE FAMILY partie 25 réussie en 25 s, mémoire télé 14 Mo
+[44.4 min] CHUT ! partie 26 réussie en 23 s (incident : offline), mémoire télé 13 Mo
+[45.2 min] KALLAN ! partie 26 réussie en 47 s (incident : tv), mémoire télé 14 Mo
+[45.5 min] PETIT BAC partie 26 réussie en 13 s (incident : reload), mémoire télé 14 Mo
+[45.8 min] KIRUKKAL partie 26 réussie en 21 s (incident : offline), mémoire télé 14 Mo
+[46.3 min] BIBLE FAMILY partie 26 réussie en 32 s (incident : tv), mémoire télé 14 Mo
+[46.6 min] CHUT ! partie 27 réussie en 16 s, mémoire télé 13 Mo
+[47.3 min] KALLAN ! partie 27 réussie en 40 s, mémoire télé 14 Mo
+[47.5 min] PETIT BAC partie 27 réussie en 13 s, mémoire télé 14 Mo
+[47.8 min] KIRUKKAL partie 27 réussie en 21 s, mémoire télé 14 Mo
+[48.3 min] BIBLE FAMILY partie 27 réussie en 27 s, mémoire télé 14 Mo
+[48.7 min] CHUT ! partie 28 réussie en 24 s (incident : tv), mémoire télé 13 Mo
+[48.9 min] KALLAN ! partie 28 réussie en 14 s (incident : reload), mémoire télé 14 Mo
+[49.2 min] PETIT BAC partie 28 réussie en 17 s (incident : offline), mémoire télé 14 Mo
+[49.7 min] KIRUKKAL partie 28 réussie en 28 s (incident : tv), mémoire télé 14 Mo
+[50.1 min] BIBLE FAMILY partie 28 réussie en 26 s (incident : reload), mémoire télé 14 Mo
+[50.4 min] CHUT ! partie 29 réussie en 16 s, mémoire télé 13 Mo
+[50.6 min] KALLAN ! partie 29 réussie en 15 s, mémoire télé 14 Mo
+[50.8 min] PETIT BAC partie 29 réussie en 13 s, mémoire télé 14 Mo
+[51.2 min] KIRUKKAL partie 29 réussie en 21 s, mémoire télé 14 Mo
+[51.6 min] BIBLE FAMILY partie 29 réussie en 24 s, mémoire télé 14 Mo
+[51.9 min] CHUT ! partie 30 réussie en 16 s (incident : reload), mémoire télé 13 Mo
+[52.2 min] KALLAN ! partie 30 réussie en 17 s (incident : offline), mémoire télé 14 Mo
+[52.4 min] PETIT BAC partie 30 réussie en 15 s (incident : tv), mémoire télé 14 Mo
+[52.7 min] KIRUKKAL partie 30 réussie en 21 s (incident : reload), mémoire télé 14 Mo
+[53.2 min] BIBLE FAMILY partie 30 réussie en 29 s (incident : offline), mémoire télé 14 Mo
+[53.5 min] CHUT ! partie 31 réussie en 15 s, mémoire télé 13 Mo
+[53.7 min] KALLAN ! partie 31 réussie en 15 s, mémoire télé 14 Mo
+[53.9 min] PETIT BAC partie 31 réussie en 13 s, mémoire télé 14 Mo
+[54.3 min] KIRUKKAL partie 31 réussie en 21 s, mémoire télé 14 Mo
+[54.7 min] BIBLE FAMILY partie 31 réussie en 26 s, mémoire télé 14 Mo
+[55.1 min] CHUT ! partie 32 réussie en 23 s (incident : offline), mémoire télé 13 Mo
+[55.9 min] KALLAN ! partie 32 réussie en 48 s (incident : tv), mémoire télé 14 Mo
+[56.1 min] PETIT BAC partie 32 réussie en 13 s (incident : reload), mémoire télé 14 Mo
+[56.5 min] KIRUKKAL partie 32 réussie en 21 s (incident : offline), mémoire télé 14 Mo
+[57.0 min] BIBLE FAMILY partie 32 réussie en 32 s (incident : tv), mémoire télé 14 Mo
+[57.3 min] CHUT ! partie 33 réussie en 16 s, mémoire télé 13 Mo
+[57.9 min] KALLAN ! partie 33 réussie en 36 s, mémoire télé 14 Mo
+[58.1 min] PETIT BAC partie 33 réussie en 13 s, mémoire télé 14 Mo
+[58.4 min] KIRUKKAL partie 33 réussie en 21 s, mémoire télé 14 Mo
+[58.8 min] BIBLE FAMILY partie 33 réussie en 23 s, mémoire télé 14 Mo
+[59.2 min] CHUT ! partie 34 réussie en 23 s (incident : tv), mémoire télé 13 Mo
+[59.8 min] KALLAN ! partie 34 réussie en 36 s (incident : reload), mémoire télé 14 Mo
+[60.1 min] PETIT BAC partie 34 réussie en 18 s (incident : offline), mémoire télé 14 Mo
+[60.6 min] KIRUKKAL partie 34 réussie en 27 s (incident : tv), mémoire télé 14 Mo
+[61.0 min] BIBLE FAMILY partie 34 réussie en 26 s (incident : reload), mémoire télé 14 Mo
+[61.2 min] CHUT ! partie 35 réussie en 16 s, mémoire télé 13 Mo
+[61.5 min] KALLAN ! partie 35 réussie en 15 s, mémoire télé 14 Mo
+[61.7 min] PETIT BAC partie 35 réussie en 13 s, mémoire télé 14 Mo
+[62.1 min] KIRUKKAL partie 35 réussie en 21 s, mémoire télé 14 Mo
+[62.4 min] BIBLE FAMILY partie 35 réussie en 24 s, mémoire télé 14 Mo
+[62.7 min] CHUT ! partie 36 réussie en 16 s (incident : reload), mémoire télé 13 Mo
+[63.0 min] KALLAN ! partie 36 réussie en 18 s (incident : offline), mémoire télé 13 Mo
+[63.3 min] PETIT BAC partie 36 réussie en 15 s (incident : tv), mémoire télé 14 Mo
+[63.6 min] KIRUKKAL partie 36 réussie en 21 s (incident : reload), mémoire télé 15 Mo
+[64.1 min] BIBLE FAMILY partie 36 réussie en 29 s (incident : offline), mémoire télé 14 Mo
+[64.4 min] CHUT ! partie 37 réussie en 16 s, mémoire télé 14 Mo
+[64.6 min] KALLAN ! partie 37 réussie en 14 s, mémoire télé 13 Mo
+[64.8 min] PETIT BAC partie 37 réussie en 13 s, mémoire télé 14 Mo
+[65.2 min] KIRUKKAL partie 37 réussie en 21 s, mémoire télé 15 Mo
+[65.6 min] BIBLE FAMILY partie 37 réussie en 23 s, mémoire télé 14 Mo
+[65.9 min] CHUT ! partie 38 réussie en 23 s (incident : offline), mémoire télé 14 Mo
+[66.6 min] KALLAN ! partie 38 réussie en 42 s (incident : tv), mémoire télé 13 Mo
+[66.9 min] PETIT BAC partie 38 réussie en 13 s (incident : reload), mémoire télé 14 Mo
+[67.2 min] KIRUKKAL partie 38 réussie en 21 s (incident : offline), mémoire télé 15 Mo
+[67.7 min] BIBLE FAMILY partie 38 réussie en 31 s (incident : tv), mémoire télé 14 Mo
+[68.0 min] CHUT ! partie 39 réussie en 16 s, mémoire télé 14 Mo
+[68.6 min] KALLAN ! partie 39 réussie en 39 s, mémoire télé 13 Mo
+[68.9 min] PETIT BAC partie 39 réussie en 13 s, mémoire télé 14 Mo
+[69.2 min] KIRUKKAL partie 39 réussie en 21 s, mémoire télé 15 Mo
+[69.6 min] BIBLE FAMILY partie 39 réussie en 24 s, mémoire télé 14 Mo
+[70.0 min] CHUT ! partie 40 réussie en 24 s (incident : tv), mémoire télé 14 Mo
+[70.2 min] KALLAN ! partie 40 réussie en 14 s (incident : reload), mémoire télé 13 Mo
+[70.5 min] PETIT BAC partie 40 réussie en 17 s (incident : offline), mémoire télé 14 Mo
+[71.0 min] KIRUKKAL partie 40 réussie en 28 s (incident : tv), mémoire télé 15 Mo
+[71.4 min] BIBLE FAMILY partie 40 réussie en 25 s (incident : reload), mémoire télé 14 Mo
+[71.7 min] CHUT ! partie 41 réussie en 19 s, mémoire télé 14 Mo
+[72.3 min] KALLAN ! partie 41 réussie en 35 s, mémoire télé 13 Mo
+[72.5 min] PETIT BAC partie 41 réussie en 13 s, mémoire télé 14 Mo
+[72.9 min] KIRUKKAL partie 41 réussie en 21 s, mémoire télé 15 Mo
+[73.3 min] BIBLE FAMILY partie 41 réussie en 24 s, mémoire télé 14 Mo
+[73.5 min] CHUT ! partie 42 réussie en 16 s (incident : reload), mémoire télé 14 Mo
+[73.8 min] KALLAN ! partie 42 réussie en 17 s (incident : offline), mémoire télé 13 Mo
+[74.1 min] PETIT BAC partie 42 réussie en 15 s (incident : tv), mémoire télé 14 Mo
+[74.4 min] KIRUKKAL partie 42 réussie en 21 s (incident : reload), mémoire télé 15 Mo
+[74.9 min] BIBLE FAMILY partie 42 réussie en 29 s (incident : offline), mémoire télé 14 Mo
+[75.2 min] CHUT ! partie 43 réussie en 16 s, mémoire télé 14 Mo
+[75.4 min] KALLAN ! partie 43 réussie en 14 s, mémoire télé 13 Mo
+[75.6 min] PETIT BAC partie 43 réussie en 13 s, mémoire télé 14 Mo
+[75.9 min] KIRUKKAL partie 43 réussie en 21 s, mémoire télé 15 Mo
+[76.4 min] BIBLE FAMILY partie 43 réussie en 27 s, mémoire télé 14 Mo
+[76.8 min] CHUT ! partie 44 réussie en 23 s (incident : offline), mémoire télé 14 Mo
+[77.5 min] KALLAN ! partie 44 réussie en 44 s (incident : tv), mémoire télé 13 Mo
+[77.7 min] PETIT BAC partie 44 réussie en 14 s (incident : reload), mémoire télé 14 Mo
+[78.1 min] KIRUKKAL partie 44 réussie en 21 s (incident : offline), mémoire télé 15 Mo
+[78.6 min] BIBLE FAMILY partie 44 réussie en 33 s (incident : tv), mémoire télé 14 Mo
+[78.9 min] CHUT ! partie 45 réussie en 16 s, mémoire télé 14 Mo
+[79.4 min] KALLAN ! partie 45 réussie en 28 s, mémoire télé 13 Mo
+[79.6 min] PETIT BAC partie 45 réussie en 13 s, mémoire télé 14 Mo
+[79.9 min] KIRUKKAL partie 45 réussie en 21 s, mémoire télé 15 Mo
+[80.3 min] BIBLE FAMILY partie 45 réussie en 24 s, mémoire télé 14 Mo
+[80.7 min] CHUT ! partie 46 réussie en 25 s (incident : tv), mémoire télé 14 Mo
+[81.0 min] KALLAN ! partie 46 réussie en 14 s (incident : reload), mémoire télé 13 Mo
+[81.3 min] PETIT BAC partie 46 réussie en 18 s (incident : offline), mémoire télé 14 Mo
+[81.8 min] KIRUKKAL partie 46 réussie en 28 s (incident : tv), mémoire télé 15 Mo
+[82.2 min] BIBLE FAMILY partie 46 réussie en 26 s (incident : reload), mémoire télé 14 Mo
+[82.4 min] CHUT ! partie 47 réussie en 15 s, mémoire télé 14 Mo
+[82.7 min] KALLAN ! partie 47 réussie en 14 s, mémoire télé 13 Mo
+[82.9 min] PETIT BAC partie 47 réussie en 12 s, mémoire télé 14 Mo
+[83.2 min] KIRUKKAL partie 47 réussie en 21 s, mémoire télé 15 Mo
+[83.7 min] BIBLE FAMILY partie 47 réussie en 27 s, mémoire télé 14 Mo
+[84.0 min] CHUT ! partie 48 réussie en 16 s (incident : reload), mémoire télé 14 Mo
+[84.2 min] KALLAN ! partie 48 réussie en 17 s (incident : offline), mémoire télé 13 Mo
+[84.5 min] PETIT BAC partie 48 réussie en 15 s (incident : tv), mémoire télé 14 Mo
+[84.8 min] KIRUKKAL partie 48 réussie en 21 s (incident : reload), mémoire télé 14 Mo
+[85.3 min] BIBLE FAMILY partie 48 réussie en 29 s (incident : offline), mémoire télé 15 Mo
+[85.6 min] CHUT ! partie 49 réussie en 16 s, mémoire télé 13 Mo
+[85.9 min] KALLAN ! partie 49 réussie en 17 s, mémoire télé 13 Mo
+[86.1 min] PETIT BAC partie 49 réussie en 13 s, mémoire télé 14 Mo
+[86.4 min] KIRUKKAL partie 49 réussie en 21 s, mémoire télé 14 Mo
+[86.8 min] BIBLE FAMILY partie 49 réussie en 24 s, mémoire télé 15 Mo
+[87.2 min] CHUT ! partie 50 réussie en 23 s (incident : offline), mémoire télé 13 Mo
+[87.9 min] KALLAN ! partie 50 réussie en 42 s (incident : tv), mémoire télé 13 Mo
+[88.1 min] PETIT BAC partie 50 réussie en 13 s (incident : reload), mémoire télé 14 Mo
+[88.5 min] KIRUKKAL partie 50 réussie en 21 s (incident : offline), mémoire télé 14 Mo
+[89.0 min] BIBLE FAMILY partie 50 réussie en 31 s (incident : tv), mémoire télé 15 Mo
+[89.3 min] CHUT ! partie 51 réussie en 15 s, mémoire télé 13 Mo
+[89.9 min] KALLAN ! partie 51 réussie en 39 s, mémoire télé 13 Mo
+[90.1 min] PETIT BAC partie 51 réussie en 13 s, mémoire télé 14 Mo
+[90.5 min] KIRUKKAL partie 51 réussie en 21 s, mémoire télé 14 Mo
+[90.9 min] BIBLE FAMILY partie 51 réussie en 23 s, mémoire télé 15 Mo
+[91.2 min] CHUT ! partie 52 réussie en 23 s (incident : tv), mémoire télé 13 Mo
+[91.9 min] KALLAN ! partie 52 réussie en 40 s (incident : reload), mémoire télé 13 Mo
+[92.2 min] PETIT BAC partie 52 réussie en 17 s (incident : offline), mémoire télé 14 Mo
+[92.7 min] KIRUKKAL partie 52 réussie en 28 s (incident : tv), mémoire télé 14 Mo
+[93.0 min] BIBLE FAMILY partie 52 réussie en 24 s (incident : reload), mémoire télé 15 Mo
+[93.3 min] CHUT ! partie 53 réussie en 16 s, mémoire télé 13 Mo
+[93.6 min] KALLAN ! partie 53 réussie en 15 s, mémoire télé 13 Mo
+[93.8 min] PETIT BAC partie 53 réussie en 12 s, mémoire télé 14 Mo
+[94.1 min] KIRUKKAL partie 53 réussie en 21 s, mémoire télé 14 Mo
+[94.5 min] BIBLE FAMILY partie 53 réussie en 26 s, mémoire télé 15 Mo
+[94.8 min] CHUT ! partie 54 réussie en 16 s (incident : reload), mémoire télé 13 Mo
+[95.5 min] KALLAN ! partie 54 réussie en 41 s (incident : offline), mémoire télé 13 Mo
+[95.7 min] PETIT BAC partie 54 réussie en 14 s (incident : tv), mémoire télé 14 Mo
+[96.1 min] KIRUKKAL partie 54 réussie en 21 s (incident : reload), mémoire télé 14 Mo
+[96.6 min] BIBLE FAMILY partie 54 réussie en 29 s (incident : offline), mémoire télé 15 Mo
+[96.8 min] CHUT ! partie 55 réussie en 16 s, mémoire télé 13 Mo
+[97.5 min] KALLAN ! partie 55 réussie en 39 s, mémoire télé 13 Mo
+[97.7 min] PETIT BAC partie 55 réussie en 13 s, mémoire télé 14 Mo
+[98.0 min] KIRUKKAL partie 55 réussie en 21 s, mémoire télé 14 Mo
+[98.4 min] BIBLE FAMILY partie 55 réussie en 23 s, mémoire télé 15 Mo
+[98.8 min] CHUT ! partie 56 réussie en 23 s (incident : offline), mémoire télé 13 Mo
+[99.2 min] KALLAN ! partie 56 réussie en 22 s (incident : tv), mémoire télé 13 Mo
+[99.4 min] PETIT BAC partie 56 réussie en 13 s (incident : reload), mémoire télé 14 Mo
+[99.7 min] KIRUKKAL partie 56 réussie en 21 s (incident : offline), mémoire télé 14 Mo
+[100.3 min] BIBLE FAMILY partie 56 réussie en 32 s (incident : tv), mémoire télé 15 Mo
+[100.5 min] CHUT ! partie 57 réussie en 16 s, mémoire télé 13 Mo
+[101.2 min] KALLAN ! partie 57 réussie en 38 s, mémoire télé 13 Mo
+[101.4 min] PETIT BAC partie 57 réussie en 12 s, mémoire télé 14 Mo
+[101.7 min] KIRUKKAL partie 57 réussie en 21 s, mémoire télé 14 Mo
+[102.1 min] BIBLE FAMILY partie 57 réussie en 23 s, mémoire télé 15 Mo
+[102.5 min] CHUT ! partie 58 réussie en 23 s (incident : tv), mémoire télé 13 Mo
+[102.7 min] KALLAN ! partie 58 réussie en 14 s (incident : reload), mémoire télé 13 Mo
+[103.0 min] PETIT BAC partie 58 réussie en 17 s (incident : offline), mémoire télé 14 Mo
+[103.5 min] KIRUKKAL partie 58 réussie en 29 s (incident : tv), mémoire télé 14 Mo
+[103.9 min] BIBLE FAMILY partie 58 réussie en 26 s (incident : reload), mémoire télé 15 Mo
+[104.2 min] CHUT ! partie 59 réussie en 19 s, mémoire télé 13 Mo
+[104.5 min] KALLAN ! partie 59 réussie en 15 s, mémoire télé 14 Mo
+[104.7 min] PETIT BAC partie 59 réussie en 13 s, mémoire télé 13 Mo
+[105.0 min] KIRUKKAL partie 59 réussie en 21 s, mémoire télé 14 Mo
+[105.4 min] BIBLE FAMILY partie 59 réussie en 24 s, mémoire télé 16 Mo
+[105.7 min] CHUT ! partie 60 réussie en 16 s (incident : reload), mémoire télé 13 Mo
+[106.1 min] KALLAN ! partie 60 réussie en 21 s (incident : offline), mémoire télé 14 Mo
+[106.3 min] PETIT BAC partie 60 réussie en 14 s (incident : tv), mémoire télé 13 Mo
+[106.6 min] KIRUKKAL partie 60 réussie en 21 s (incident : reload), mémoire télé 14 Mo
+[107.1 min] BIBLE FAMILY partie 60 réussie en 29 s (incident : offline), mémoire télé 16 Mo
+[107.4 min] CHUT ! partie 61 réussie en 15 s, mémoire télé 13 Mo
+[108.0 min] KALLAN ! partie 61 réussie en 36 s, mémoire télé 14 Mo
+[108.2 min] PETIT BAC partie 61 réussie en 13 s, mémoire télé 13 Mo
+[108.5 min] KIRUKKAL partie 61 réussie en 21 s, mémoire télé 14 Mo
+[109.0 min] BIBLE FAMILY partie 61 réussie en 26 s, mémoire télé 16 Mo
+[109.4 min] CHUT ! partie 62 réussie en 23 s (incident : offline), mémoire télé 13 Mo
+[109.7 min] KALLAN ! partie 62 réussie en 24 s (incident : tv), mémoire télé 14 Mo
+[110.0 min] PETIT BAC partie 62 réussie en 13 s (incident : reload), mémoire télé 13 Mo
+[110.3 min] KIRUKKAL partie 62 réussie en 23 s (incident : offline), mémoire télé 14 Mo
+[110.9 min] BIBLE FAMILY partie 62 réussie en 31 s (incident : tv), mémoire télé 16 Mo
+[111.2 min] CHUT ! partie 63 réussie en 20 s, mémoire télé 13 Mo
+[111.4 min] KALLAN ! partie 63 réussie en 14 s, mémoire télé 14 Mo
+[111.6 min] PETIT BAC partie 63 réussie en 13 s, mémoire télé 13 Mo
+[112.0 min] KIRUKKAL partie 63 réussie en 21 s, mémoire télé 14 Mo
+[112.4 min] BIBLE FAMILY partie 63 réussie en 25 s, mémoire télé 16 Mo
+[112.8 min] CHUT ! partie 64 réussie en 24 s (incident : tv), mémoire télé 13 Mo
+[113.0 min] KALLAN ! partie 64 réussie en 14 s (incident : reload), mémoire télé 14 Mo
+[113.3 min] PETIT BAC partie 64 réussie en 18 s (incident : offline), mémoire télé 13 Mo
+[113.8 min] KIRUKKAL partie 64 réussie en 29 s (incident : tv), mémoire télé 14 Mo
+[114.2 min] BIBLE FAMILY partie 64 réussie en 26 s (incident : reload), mémoire télé 16 Mo
+[114.5 min] CHUT ! partie 65 réussie en 16 s, mémoire télé 13 Mo
+[114.7 min] KALLAN ! partie 65 réussie en 14 s, mémoire télé 14 Mo
+[115.0 min] PETIT BAC partie 65 réussie en 13 s, mémoire télé 13 Mo
+[115.3 min] KIRUKKAL partie 65 réussie en 21 s, mémoire télé 14 Mo
+[115.7 min] BIBLE FAMILY partie 65 réussie en 25 s, mémoire télé 16 Mo
+[116.0 min] CHUT ! partie 66 réussie en 16 s (incident : reload), mémoire télé 13 Mo
+[116.3 min] KALLAN ! partie 66 réussie en 18 s (incident : offline), mémoire télé 14 Mo
+[116.5 min] PETIT BAC partie 66 réussie en 13 s (incident : tv), mémoire télé 13 Mo
+[116.8 min] KIRUKKAL partie 66 réussie en 21 s (incident : reload), mémoire télé 14 Mo
+[117.3 min] BIBLE FAMILY partie 66 réussie en 27 s (incident : offline), mémoire télé 16 Mo
+[117.6 min] CHUT ! partie 67 réussie en 16 s, mémoire télé 13 Mo
+[117.8 min] KALLAN ! partie 67 réussie en 14 s, mémoire télé 14 Mo
+[118.0 min] PETIT BAC partie 67 réussie en 13 s, mémoire télé 13 Mo
+[118.4 min] KIRUKKAL partie 67 réussie en 21 s, mémoire télé 14 Mo
+[118.8 min] BIBLE FAMILY partie 67 réussie en 23 s, mémoire télé 16 Mo
+[119.1 min] CHUT ! partie 68 réussie en 23 s (incident : offline), mémoire télé 13 Mo
+[119.5 min] KALLAN ! partie 68 réussie en 20 s (incident : tv), mémoire télé 14 Mo
+[119.7 min] PETIT BAC partie 68 réussie en 13 s (incident : reload), mémoire télé 13 Mo
+[120.0 min] KIRUKKAL partie 68 réussie en 21 s (incident : offline), mémoire télé 14 Mo

@@ -1,0 +1,19 @@
+{
+ "suite": "regles-absent30",
+ "date": "2026-12-16T14:26:41.841Z",
+ "duree": 39.4,
+ "checks": [
+  {
+   "ok": true,
+   "what": "kirukkal : dessinateur trouvé"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : dessinateur absent → tour passé après ~30 s (vu à 30.2 s)"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : aucune erreur JavaScript ()"
+  }
+ ]
+}

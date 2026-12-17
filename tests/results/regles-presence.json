@@ -1,0 +1,267 @@
+{
+ "suite": "regles-presence",
+ "date": "2026-12-16T18:12:37.708Z",
+ "duree": 131.8,
+ "checks": [
+  {
+   "ok": true,
+   "what": "chut : annonce « Tom a rejoint la partie ! » sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "chut : annonce « Tom a quitté la partie » sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "chut : le téléphone affiche « Tu as quitté la partie »"
+  },
+  {
+   "ok": true,
+   "what": "chut : les autres téléphones sont prévenus du départ"
+  },
+  {
+   "ok": true,
+   "what": "chut : après rechargement, le joueur parti ne revient pas tout seul"
+  },
+  {
+   "ok": true,
+   "what": "chut : « Revenir dans la partie » le remet dans le salon"
+  },
+  {
+   "ok": true,
+   "what": "chut : salon — un téléphone fermé reste affiché (grisé) au lieu de disparaître"
+  },
+  {
+   "ok": true,
+   "what": "chut : annonce « Priya a perdu la connexion. En attente de reconnexion… »"
+  },
+  {
+   "ok": true,
+   "what": "chut : panneau organisateur — 4 connectés, 1 déconnecté (Connectés (4), Déconnectés (1), Ont quitté la partie (0))"
+  },
+  {
+   "ok": true,
+   "what": "chut : « Relancer » fait vibrer le téléphone du joueur"
+  },
+  {
+   "ok": true,
+   "what": "chut : en partie — annonce du départ volontaire"
+  },
+  {
+   "ok": true,
+   "what": "chut : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (0), Ont quitté la partie (1))"
+  },
+  {
+   "ok": true,
+   "what": "chut : aucune erreur JavaScript ()"
+  },
+  {
+   "ok": true,
+   "what": "kallan : annonce « Tom a rejoint la partie ! » sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "kallan : annonce « Tom a quitté la partie » sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "kallan : le téléphone affiche « Tu as quitté la partie »"
+  },
+  {
+   "ok": true,
+   "what": "kallan : les autres téléphones sont prévenus du départ"
+  },
+  {
+   "ok": true,
+   "what": "kallan : après rechargement, le joueur parti ne revient pas tout seul"
+  },
+  {
+   "ok": true,
+   "what": "kallan : « Revenir dans la partie » le remet dans le salon"
+  },
+  {
+   "ok": true,
+   "what": "kallan : salon — un téléphone fermé reste affiché (grisé) au lieu de disparaître"
+  },
+  {
+   "ok": true,
+   "what": "kallan : annonce « Priya a perdu la connexion. En attente de reconnexion… »"
+  },
+  {
+   "ok": true,
+   "what": "kallan : panneau organisateur — 4 connectés, 1 déconnecté (Connectés (4), Déconnectés (1), Ont quitté la partie (0))"
+  },
+  {
+   "ok": true,
+   "what": "kallan : « Relancer » fait vibrer le téléphone du joueur"
+  },
+  {
+   "ok": true,
+   "what": "kallan : en partie — annonce du départ volontaire"
+  },
+  {
+   "ok": true,
+   "what": "kallan : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (0), Ont quitté la partie (1))"
+  },
+  {
+   "ok": true,
+   "what": "kallan : aucune erreur JavaScript ()"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : annonce « Tom a rejoint la partie ! » sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : annonce « Tom a quitté la partie » sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : le téléphone affiche « Tu as quitté la partie »"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : les autres téléphones sont prévenus du départ"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : après rechargement, le joueur parti ne revient pas tout seul"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : « Revenir dans la partie » le remet dans le salon"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : salon — un téléphone fermé reste affiché (grisé) au lieu de disparaître"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : annonce « Priya a perdu la connexion. En attente de reconnexion… »"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : panneau organisateur — 4 connectés, 1 déconnecté (Connectés (4), Déconnectés (1), Ont quitté la partie (0))"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : « Relancer » fait vibrer le téléphone du joueur"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : en partie — annonce du départ volontaire"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (0), Ont quitté la partie (1))"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : aucune erreur JavaScript ()"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : annonce « Tom a rejoint la partie ! » sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : annonce « Tom a quitté la partie » sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : le téléphone affiche « Tu as quitté la partie »"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : les autres téléphones sont prévenus du départ"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : après rechargement, le joueur parti ne revient pas tout seul"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : « Revenir dans la partie » le remet dans le salon"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : salon — un téléphone fermé reste affiché (grisé) au lieu de disparaître"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : annonce « Priya a perdu la connexion. En attente de reconnexion… »"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : panneau organisateur — 4 connectés, 1 déconnecté (Connectés (4), Déconnectés (1), Ont quitté la partie (0))"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : « Relancer » fait vibrer le téléphone du joueur"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : en partie — annonce du départ volontaire"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (1), Ont quitté la partie (1))"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : aucune erreur JavaScript ()"
+  },
+  {
+   "ok": true,
+   "what": "bible : annonce « Tom a rejoint la partie ! » sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "bible : annonce « Tom a quitté la partie » sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "bible : le téléphone affiche « Tu as quitté la partie »"
+  },
+  {
+   "ok": true,
+   "what": "bible : les autres téléphones sont prévenus du départ"
+  },
+  {
+   "ok": true,
+   "what": "bible : après rechargement, le joueur parti ne revient pas tout seul"
+  },
+  {
+   "ok": true,
+   "what": "bible : « Revenir dans la partie » le remet dans le salon"
+  },
+  {
+   "ok": true,
+   "what": "bible : salon — un téléphone fermé reste affiché (grisé) au lieu de disparaître"
+  },
+  {
+   "ok": true,
+   "what": "bible : annonce « Priya a perdu la connexion. En attente de reconnexion… »"
+  },
+  {
+   "ok": true,
+   "what": "bible : panneau organisateur — 4 connectés, 1 déconnecté (Connectés (4), Déconnectés (1), Ont quitté la partie (0))"
+  },
+  {
+   "ok": true,
+   "what": "bible : « Relancer » fait vibrer le téléphone du joueur"
+  },
+  {
+   "ok": true,
+   "what": "bible : en partie — annonce du départ volontaire"
+  },
+  {
+   "ok": true,
+   "what": "bible : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (1), Ont quitté la partie (1))"
+  },
+  {
+   "ok": true,
+   "what": "bible : aucune erreur JavaScript ()"
+  }
+ ]
+}

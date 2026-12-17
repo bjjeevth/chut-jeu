@@ -1,0 +1,119 @@
+{
+ "suite": "kirukkal-niveaux",
+ "date": "2026-12-16T17:52:19.899Z",
+ "duree": 74.8,
+ "checks": [
+  {
+   "ok": true,
+   "what": "KIR-D01 base de mots sans erreur (0 erreur(s))"
+  },
+  {
+   "ok": true,
+   "what": "KIR-D02 au moins 1 000 mots (1526)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-D03 au moins 60 mots dans chacun des 8 niveaux (98, 206, 324, 309, 258, 162, 104, 65)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-D04 aucune traduction tamoule marquée « validée » sans relecture (1526 à relire, 0 validées)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-N01 réglage « Difficulté » : mélange, progression et 8 niveaux (10 choix)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-N02 niveau 5 choisi : les trois mots proposés sont de niveau 5 (5, 5, 5)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-N03 le dessinateur voit le niveau et le multiplicateur de points (« Niv. 5 · Difficile · ×1,5 »)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-N04 la télé affiche la catégorie et le niveau du mot en cours, sans le mot"
+  },
+  {
+   "ok": true,
+   "what": "KIR-N05 mélange : un mot des niveaux 1-3, un des niveaux 4-5, un des niveaux 6-8 (2, 5, 6)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-N06 mode Enfants : uniquement des mots de niveau 1 ou 2 (1, 2, 2)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-N07 partie complète de 6 manches jouée jusqu'au classement (6 manches)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-N08 progression : le niveau monte au fil des manches (1 → 2 → 3 → 5 → 6 → 7, attendu 1 → 2 → 3 → 5 → 6 → 7)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-N09 progression : deux mots du niveau en cours et un mot du niveau suivant"
+  },
+  {
+   "ok": true,
+   "what": "KIR-N10 aucun mot répété dans la partie (Nuit, Cahier, Sorcier, Guirlande de feuilles de manguier, S'entraîner, Intimité)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-N11 scores cohérents en fin de partie (Papa 795, Léa 465, Arun 125)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-N12 les 6 mots joués sont mémorisés sur l'écran de la télé (6)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-N13 nouveau salon sur le même écran : il repart avec la liste des 6 mots déjà joués"
+  },
+  {
+   "ok": true,
+   "what": "KIR-N14 niveau 8 : 30 s de dessin + 30 s de bonus (60 s)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-E01 TV 1920 × 1080 : les 10 choix de difficulté tiennent dans l'écran (0 bouton(s) hors écran, débordement 0 px)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-E02 ordinateur 1366 × 768 : les 10 choix de difficulté tiennent dans l'écran (0 bouton(s) hors écran, débordement 0 px)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-E03 téléphone portrait 390 × 844 (télé diffusée depuis un téléphone) : les 10 choix de difficulté tiennent dans l'écran (0 bouton(s) hors écran, débordement 0 px)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-E04 téléphone paysage 844 × 390 : les 10 choix de difficulté tiennent dans l'écran (0 bouton(s) hors écran, débordement 0 px)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-A01 page des mots : total, répartition par niveau et état des traductions affichés"
+  },
+  {
+   "ok": true,
+   "what": "KIR-A02 page des mots : 8 niveaux proposés pour chaque mot"
+  },
+  {
+   "ok": true,
+   "what": "KIR-A03 ancien mot personnel de niveau 3 converti en niveau 5 (« 5|🦄|Okapi|ஒகாபி|okapi »)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-A04 une traduction relue peut être marquée « validée » (« 1|🐘|Éléphant|யானை|yaanai, yanai, elephant|v »)"
+  },
+  {
+   "ok": true,
+   "what": "KIR-A05 le fichier words.js téléchargé passe le contrôle automatique (1527 mots, 0 erreur(s))"
+  },
+  {
+   "ok": true,
+   "what": "KIR-Z01 aucune erreur JavaScript pendant les tests ()"
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "suite": "regles-grace",
+ "date": "2026-12-16T14:26:02.299Z",
+ "duree": 129.6,
+ "checks": [
+  {
+   "ok": true,
+   "what": "chut : avant 2 minutes, un absent ne peut pas être retiré"
+  },
+  {
+   "ok": true,
+   "what": "kallan : avant 2 minutes, un absent ne peut pas être retiré"
+  },
+  {
+   "ok": true,
+   "what": "chut : après 2 minutes, annonce « Priya est absent depuis 2 minutes »"
+  },
+  {
+   "ok": true,
+   "what": "kallan : après 2 minutes, annonce « Priya est absent depuis 2 minutes »"
+  },
+  {
+   "ok": true,
+   "what": "chut : après 2 minutes, « Retirer » est proposé pour l'absent"
+  },
+  {
+   "ok": true,
+   "what": "kallan : après 2 minutes, « Retirer » est proposé pour l'absent"
+  },
+  {
+   "ok": true,
+   "what": "chut : retrait annoncé (cartes défaussées)"
+  },
+  {
+   "ok": true,
+   "what": "chut : aucune erreur JavaScript ()"
+  },
+  {
+   "ok": true,
+   "what": "kallan : retrait annoncé (rôle révélé)"
+  },
+  {
+   "ok": true,
+   "what": "kallan : aucune erreur JavaScript ()"
+  }
+ ]
+}

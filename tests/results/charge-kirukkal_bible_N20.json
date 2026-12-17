@@ -1,0 +1,33 @@
+{
+ "suite": "charge-kirukkal_bible_N20",
+ "date": "2026-12-16T18:19:06.209Z",
+ "nature": "simulation locale (Chromium + relais MQTT local)",
+ "rows": [
+  {
+   "id": "KIR-CH-20",
+   "jeu": "KIRUKKAL",
+   "fonction": "Charge",
+   "scenario": "Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon",
+   "joueurs": 20,
+   "attendu": "20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript",
+   "obtenu": "20/20 connectés en 18.8 s ; partie terminée (20 dessins) ; scores max 870 ; 3020 messages, 4013 Ko sur le relais 1",
+   "statut": "réussi",
+   "duree": 102.9,
+   "anomalie": "",
+   "preuve": "tests/preuves/KIR-CH-20-salon.jpg"
+  },
+  {
+   "id": "BFG-CH-20",
+   "jeu": "BIBLE FAMILY",
+   "fonction": "Charge",
+   "scenario": "Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon",
+   "joueurs": 20,
+   "attendu": "20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript",
+   "obtenu": "20/20 connectés en 9.0 s ; partie terminée (10 questions) ; scores max 705 ; 5982 messages, 17456 Ko sur le relais 1",
+   "statut": "réussi",
+   "duree": 37.9,
+   "anomalie": "",
+   "preuve": "tests/preuves/BFG-CH-20-salon.jpg"
+  }
+ ]
+}

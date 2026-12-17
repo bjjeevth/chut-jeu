@@ -1,0 +1,339 @@
+{
+ "suite": "bible-quiz",
+ "date": "2026-12-16T18:01:46.112Z",
+ "duree": 107.3,
+ "checks": [
+  {
+   "ok": true,
+   "what": "création de salle : code HYHQ"
+  },
+  {
+   "ok": true,
+   "what": "QR code affiché sur la TV"
+  },
+  {
+   "ok": true,
+   "what": "adresse de connexion affichée : localhost:8765/bible-games/"
+  },
+  {
+   "ok": true,
+   "what": "connexion des 6 téléphones"
+  },
+  {
+   "ok": true,
+   "what": "pas de choix de langue individuel sur le téléphone (choix par l'organisateur)"
+  },
+  {
+   "ok": true,
+   "what": "Démarrer bloqué tant que la langue n'est pas choisie"
+  },
+  {
+   "ok": true,
+   "what": "langue choisie : bilingue français / tamoul"
+  },
+  {
+   "ok": true,
+   "what": "répartition automatique équilibrée : 3 / 3"
+  },
+  {
+   "ok": true,
+   "what": "Q1 (qcm) : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "pause : le chrono est figé"
+  },
+  {
+   "ok": true,
+   "what": "pause visible sur les téléphones"
+  },
+  {
+   "ok": true,
+   "what": "Q1 : Mamie bonne réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q1 : Papa bonne réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q1 : Léa bonne réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q1 : Arun mauvaise réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q1 : Priya mauvaise réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q1 : Tom sans réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q1 : réponse envoyée deux fois → seule la première compte"
+  },
+  {
+   "ok": true,
+   "what": "Q1 : points de la bonne réponse dans le barème (150)"
+  },
+  {
+   "ok": true,
+   "what": "Q1 : réponse tardive ignorée"
+  },
+  {
+   "ok": true,
+   "what": "Q1 : explication + référence (Sommaire de la Bible (66 livres)) envoyées après la révélation"
+  },
+  {
+   "ok": true,
+   "what": "Q2 (qcm) : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "déconnexion d'un téléphone détectée par la TV"
+  },
+  {
+   "ok": true,
+   "what": "reconnexion : le joueur retrouve sa place (toujours 6 joueurs)"
+  },
+  {
+   "ok": true,
+   "what": "Q2 : Mamie bonne réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q2 : Papa bonne réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q2 : Léa bonne réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q2 : Arun mauvaise réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q2 : Priya mauvaise réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q2 : Tom sans réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q2 : réponse envoyée deux fois → seule la première compte"
+  },
+  {
+   "ok": true,
+   "what": "Q2 : points de la bonne réponse dans le barème (150)"
+  },
+  {
+   "ok": true,
+   "what": "Q2 : réponse tardive ignorée"
+  },
+  {
+   "ok": true,
+   "what": "Q2 : explication + référence (Matthieu 4.1-2) envoyées après la révélation"
+  },
+  {
+   "ok": true,
+   "what": "Q3 (indices) : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "Q3 : Mamie bonne réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q3 : Papa bonne réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q3 : Léa bonne réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q3 : Arun mauvaise réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q3 : Priya mauvaise réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q3 : Tom sans réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q3 : réponse envoyée deux fois → seule la première compte"
+  },
+  {
+   "ok": true,
+   "what": "Q3 : points de la bonne réponse dans le barème (150)"
+  },
+  {
+   "ok": true,
+   "what": "Q3 : réponse tardive ignorée"
+  },
+  {
+   "ok": true,
+   "what": "Q3 : explication + référence (Luc 19.1-10) envoyées après la révélation"
+  },
+  {
+   "ok": true,
+   "what": "Q4 (qcm) : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "Q4 : Mamie bonne réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q4 : Papa bonne réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q4 : Léa bonne réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q4 : Arun mauvaise réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q4 : Priya mauvaise réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q4 : Tom sans réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q4 : réponse envoyée deux fois → seule la première compte"
+  },
+  {
+   "ok": true,
+   "what": "Q4 : points de la bonne réponse dans le barème (150)"
+  },
+  {
+   "ok": true,
+   "what": "Q4 : réponse tardive ignorée"
+  },
+  {
+   "ok": true,
+   "what": "Q4 : explication + référence (Deutéronome 6.4-5) envoyées après la révélation"
+  },
+  {
+   "ok": true,
+   "what": "Q5 (qcm) : bonne réponse cachée aux téléphones"
+  },
+  {
+   "ok": true,
+   "what": "Q5 : Mamie bonne réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q5 : Papa bonne réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q5 : Léa bonne réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q5 : Arun mauvaise réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q5 : Priya mauvaise réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q5 : Tom sans réponse comptée correctement"
+  },
+  {
+   "ok": true,
+   "what": "Q5 : réponse envoyée deux fois → seule la première compte"
+  },
+  {
+   "ok": true,
+   "what": "Q5 : points de la bonne réponse dans le barème (300) — question bonus x2"
+  },
+  {
+   "ok": true,
+   "what": "Q5 : réponse tardive ignorée"
+  },
+  {
+   "ok": true,
+   "what": "Q5 : explication + référence (1 Rois 12.16-20) envoyées après la révélation"
+  },
+  {
+   "ok": true,
+   "what": "fin de partie : écran final"
+  },
+  {
+   "ok": true,
+   "what": "score final de Mamie = 900 (attendu 900)"
+  },
+  {
+   "ok": true,
+   "what": "score final de Papa = 895 (attendu 895)"
+  },
+  {
+   "ok": true,
+   "what": "score final de Léa = 875 (attendu 875)"
+  },
+  {
+   "ok": true,
+   "what": "score final de Arun = 0 (attendu 0)"
+  },
+  {
+   "ok": true,
+   "what": "score final de Priya = 0 (attendu 0)"
+  },
+  {
+   "ok": true,
+   "what": "score final de Tom = 0 (attendu 0)"
+  },
+  {
+   "ok": true,
+   "what": "égalité de scores : même place au classement [[\"Mamie\",900,1],[\"Papa\",895,2],[\"Léa\",875,3],[\"Arun\",0,4],[\"Priya\",0,4],[\"Tom\",0,4]]"
+  },
+  {
+   "ok": true,
+   "what": "points par équipe = somme des joueurs : 1770 / 900"
+  },
+  {
+   "ok": true,
+   "what": "partie enregistrée dans les classements"
+  },
+  {
+   "ok": true,
+   "what": "Rejouer : la langue est redemandée avant la nouvelle partie"
+  },
+  {
+   "ok": true,
+   "what": "TV rechargée : même salle, partie reprise, 6 téléphones reconnectés"
+  },
+  {
+   "ok": true,
+   "what": "TV rechargée : la partie reprend en pause"
+  },
+  {
+   "ok": true,
+   "what": "retrait d'un joueur par l'animateur"
+  },
+  {
+   "ok": true,
+   "what": "TV affichée sur un écran 390×844 sans débordement horizontal"
+  },
+  {
+   "ok": true,
+   "what": "TV affichée sur un écran 844×390 sans débordement horizontal"
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "suite": "regles-chut",
+ "date": "2026-12-16T14:13:07.146Z",
+ "duree": 18.9,
+ "checks": [
+  {
+   "ok": true,
+   "what": "Chut ! : la télé crée une partie (code XKSP)"
+  },
+  {
+   "ok": true,
+   "what": "Chut ! : QR code affiché"
+  },
+  {
+   "ok": true,
+   "what": "Chut ! : 3 téléphones connectés visibles sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "Chut ! : niveau 1, une carte par joueur [[11],[59],[52]]"
+  },
+  {
+   "ok": true,
+   "what": "Chut ! : niveau 1 réussi en posant les cartes dans l'ordre"
+  },
+  {
+   "ok": true,
+   "what": "Chut ! : niveau 2, deux cartes par joueur"
+  },
+  {
+   "ok": true,
+   "what": "Chut ! : carte posée trop tôt → vie perdue, manche relancée (« 92 Oups ! Une vie de perdue. Je suis prêt »)"
+  },
+  {
+   "ok": true,
+   "what": "Chut ! : aucun « undefined/NaN » à l'écran de la télé"
+  },
+  {
+   "ok": true,
+   "what": "Chut ! : « Reprendre la partie » proposé après rechargement de la télé"
+  },
+  {
+   "ok": true,
+   "what": "Chut ! : partie reprise sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "Chut ! : aucune erreur JavaScript ()"
+  }
+ ]
+}

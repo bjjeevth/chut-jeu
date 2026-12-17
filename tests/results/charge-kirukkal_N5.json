@@ -1,0 +1,20 @@
+{
+ "suite": "charge-kirukkal_N5",
+ "date": "2026-12-16T14:31:22.033Z",
+ "nature": "simulation locale (Chromium + relais MQTT local)",
+ "rows": [
+  {
+   "id": "KIR-CH-05",
+   "jeu": "KIRUKKAL",
+   "fonction": "Charge",
+   "scenario": "Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon",
+   "joueurs": 5,
+   "attendu": "5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript",
+   "obtenu": "5/5 connectés en 4.1 s ; partie terminée (5 dessins) ; scores max 490 ; 206 messages, 121 Ko sur le relais 1",
+   "statut": "réussi",
+   "duree": 26.1,
+   "anomalie": "",
+   "preuve": "tests/preuves/KIR-CH-05-salon.jpg"
+  }
+ ]
+}

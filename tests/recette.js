@@ -1,0 +1,79 @@
+/* Grille de recette MANUELLE : les scénarios à jouer avec de vrais appareils.
+   report.js les écrit dans GRILLE_RECETTE.md avec le statut « non exécuté ».
+   Seul un test réel permet de changer ce statut : le faire à la main dans
+   tests/recette-reelle.json ({"R-CHU-01": {"statut":"réussi","obtenu":"…","joueurs":6,"preuve":"…","anomalie":""}}). */
+const JEUX = [
+  ['CHU', 'CHUT !', false], ['KAL', 'KALLAN !', true], ['PBA', 'PETIT BAC', false], ['KIR', 'KIRUKKAL !', true], ['BFG', 'BIBLE FAMILY GAMES', true]
+];
+const COMMUN = [
+  ['Création de la salle', 'Ouvrir le jeu sur l\'appareil relié à la télé et créer la partie', 'code et QR code affichés, lisibles depuis le canapé'],
+  ['Connexion Android', 'Scanner le QR code avec un téléphone Android (Chrome)', 'le joueur apparaît sur la télé en moins de 5 s'],
+  ['Connexion iPhone', 'Scanner le QR code avec un iPhone (Safari)', 'le joueur apparaît sur la télé en moins de 5 s'],
+  ['Connexion par code', 'Rejoindre en tapant le code, sans QR code', 'le joueur apparaît sur la télé'],
+  ['Connexion hors Wi-Fi', 'Un joueur rejoint en 4G / 5G pendant que la télé est en Wi-Fi', 'le joueur joue normalement'],
+  ['Salon ouvert', 'Faire arriver les joueurs un par un, puis lancer', 'aucun nombre de joueurs demandé, départ décidé par l\'organisateur'],
+  ['Partie complète', 'Jouer une partie entière', 'la partie va jusqu\'à l\'écran de fin, scores justes'],
+  ['Grand groupe', 'Jouer à 10 joueurs ou plus sur les relais publics', 'pas de blocage ni de retard gênant'],
+  ['Veille du téléphone', 'Verrouiller un téléphone 30 s en pleine partie puis le rallumer', 'le joueur retrouve sa place et son score, sans rescanner'],
+  ['Changement d\'application', 'Passer sur une autre application puis revenir au jeu', 'le joueur retrouve sa place'],
+  ['Quitter la partie', 'Un joueur touche « Quitter la partie »', 'annonce sur la télé, statut « a quitté », la partie continue'],
+  ['Arrivée tardive', 'Un joueur scanne le QR code après le début', 'accueil selon la règle du jeu, sans gêner la partie'],
+  ['Rechargement de la télé', 'Recharger la page de la télé en pleine partie', 'reprise de la partie, joueurs et scores conservés'],
+  ['HOME et Terminer', 'Utiliser « 🏠 HOME » puis « ⏹ Terminer la partie »', 'confirmation demandée, téléphones prévenus'],
+  ['Rejouer', 'Relancer une partie avec les mêmes joueurs', 'personne ne doit rescanner'],
+  ['Télé en paysage', 'Vérifier l\'écran sur la télévision (HDMI ou partage d\'écran)', 'tout est lisible à 3 m, rien n\'est coupé'],
+  ['Télé depuis un téléphone', 'Diffuser l\'écran principal depuis un téléphone, en portrait et en paysage', 'affichage adapté, rien n\'est coupé'],
+  ['Écran actif', 'Laisser la télé 10 minutes sans y toucher', 'l\'écran ne se met pas en veille'],
+  ['Sons et animations', 'Écouter les sons, couper le son', 'sons audibles, réglage respecté'],
+];
+const BILINGUE = [
+  ['Mode « Français uniquement »', 'Choisir « Français uniquement » et jouer', 'aucun texte tamoul affiché'],
+  ['Mode bilingue', 'Choisir « Bilingue français / tamoul » et jouer', 'contenu dans les deux langues, menus en français'],
+  ['Audio tamoul', 'Écouter un mot ou une question en tamoul sur Android et sur iPhone', 'audio audible ; sinon solution de secours visible'],
+  ['Relecture du tamoul', 'Faire relire le contenu tamoul par un locuteur', 'erreurs notées ; aucune traduction n\'est considérée validée avant cette relecture'],
+];
+const PROPRES = {
+  CHU: [['Cartes secrètes', 'Chaque joueur regarde son téléphone', 'chacun ne voit que ses propres cartes'], ['Erreur de carte', 'Poser une carte trop haute', 'une vie perdue, cartes plus basses défaussées'], ['Joueur absent', 'Laisser un téléphone déconnecté 2 minutes', 'ses cartes sont défaussées sans perte de vie']],
+  KAL: [['Rôles secrets', 'Distribuer les rôles', 'chaque joueur ne voit que son mot ; rien sur la télé'], ['Vote', 'Voter, avec une égalité', 'règle d\'égalité appliquée, résultat annoncé'], ['Joueur absent à son tour', 'Un joueur ne donne pas son indice', 'tour passé après 30 s']],
+  PBA: [['STOP', 'Un joueur touche STOP', 'la manche s\'arrête pour tous en même temps'], ['Votes', 'Valider, refuser, discuter des réponses', 'points 10 / 5 / 0 justes'], ['Égalité finale', 'Finir à égalité', 'l\'animateur départage']],
+  KIR: [['Dessin en direct', 'Dessiner sur un téléphone', 'le dessin apparaît sur la télé sans retard gênant ni trait manquant'], ['Mot secret', 'Regarder la télé pendant le dessin', 'le mot n\'est visible que du dessinateur'], ['Niveaux', 'Jouer en « Progression »', 'les mots deviennent plus difficiles'], ['Dessinateur absent', 'Le dessinateur verrouille son téléphone', 'tour passé après 30 s, sans points']],
+};
+const BIBLE = [
+  ['bible-quiz', 'Bible Quiz'], ['bible-emoji', 'Bible Emoji'], ['qui-suis-je', 'Qui suis-je ?'], ['mime-biblique', 'Mime biblique'],
+  ['bible-mystere', 'Bible Mystère'], ['verset-melange', 'Verset mélangé'], ['vrai-faux', 'Vrai ou Faux'], ['escape-game', 'Escape Game'],
+];
+const BIBLE_SC = [
+  ['Lancement', 'Choisir le jeu, la langue, les réglages, lancer', 'la partie démarre sur la télé et sur tous les téléphones'],
+  ['Partie complète', 'Jouer jusqu\'au podium', 'scores justes, podium affiché'],
+  ['Réponses simultanées', 'Tous les joueurs répondent en même temps', 'chaque réponse est comptée une seule fois'],
+  ['Réponse tardive', 'Répondre après la fin du chrono', 'réponse refusée, pas de point'],
+  ['Mode bilingue', 'Rejouer en « Bilingue français / tamoul »', 'contenu dans les deux langues, écoute disponible'],
+  ['Reconnexion', 'Verrouiller un téléphone 30 s en pleine manche', 'le joueur retrouve sa place et son score'],
+  ['Contenu', 'Relire les questions et les réponses affichées', 'pas d\'erreur de fond ; références bibliques exactes'],
+];
+const SOIREE = [
+  ['Création', 'Créer une soirée, afficher le QR code', 'code à 5 lettres et QR code lisibles'],
+  ['Arrivée des joueurs', 'Faire rejoindre Android et iPhone, un par un', 'tous apparaissent, aucun nombre de joueurs demandé'],
+  ['Programme', 'Ajouter 3 jeux, changer l\'ordre, en retirer un', 'programme mis à jour sur la télé et les téléphones'],
+  ['Langue', 'Choisir français ou bilingue', 'réglage appliqué aux jeux bilingues ; Chut ! et Petit Bac restent en français'],
+  ['Premier jeu', 'Lancer la soirée', 'tous les téléphones arrivent dans le jeu sans rescanner, avec leur prénom'],
+  ['Fin d\'un jeu', 'Terminer le premier jeu', 'retour au classement, points de soirée justes'],
+  ['Jeu suivant', 'Passer au jeu suivant', 'tous les téléphones suivent'],
+  ['Pause et reprise', 'Mettre en pause entre deux jeux, reprendre', 'téléphones prévenus, reprise au bon jeu'],
+  ['Arrivée tardive', 'Un joueur rejoint entre deux jeux', 'il entre dans le classement avec 0 point'],
+  ['Départ', 'Un joueur quitte la soirée', 'ses points restent au classement, marqué « a quitté »'],
+  ['Rechargement de la télé', 'Recharger la télé pendant un jeu', 'le jeu reprend, la soirée continue'],
+  ['Coupure réseau', 'Couper le Wi-Fi de la télé 30 s', 'reprise sans perte de points'],
+  ['Récupération', 'Rouvrir la soirée sur un autre appareil avec « 🛟 Récupérer »', 'classement retrouvé depuis un téléphone'],
+  ['Équipes', 'Jouer en équipes', 'classement des équipes juste (moyenne des joueurs)'],
+  ['Podium final', 'Terminer la soirée', 'podium, égalités signalées, pas de point compté deux fois'],
+  ['Soirée interne Bible', 'Lancer la « soirée familiale » de Bible Family Games, hors soirée multijeux', 'fonctionne comme avant'],
+];
+const rows = [];
+for (const [k, jeu, bi] of JEUX){
+  let n = 0; const add = ([f, s, a]) => rows.push({id:`R-${k}-${String(++n).padStart(2, '0')}`, jeu, fonction:f, scenario:s, attendu:a, bloc:'jeu'});
+  COMMUN.forEach(add); if (bi) BILINGUE.forEach(add); (PROPRES[k] || []).forEach(add);
+}
+BIBLE.forEach(([id, name], i) => BIBLE_SC.forEach(([f, s, a], j) => rows.push({id:`R-BIB${i + 1}-${String(j + 1).padStart(2, '0')}`, jeu:'Bible : ' + name, fonction:f, scenario:s, attendu:a, bloc:'bible'})));
+SOIREE.forEach(([f, s, a], j) => rows.push({id:`R-SOI-${String(j + 1).padStart(2, '0')}`, jeu:'SOIRÉE', fonction:f, scenario:s, attendu:a, bloc:'soiree'}));
+module.exports = {rows, BIBLE, JEUX};

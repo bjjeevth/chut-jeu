@@ -16,9 +16,10 @@ const PREFIX = 'biblefg-', TOPIC = 'biblefg/v1/';
 let BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
 // ?broker=ws://localhost:xxxx n'est accepté que pour les tests automatiques sur l'ordinateur.
 const custom = BFG.params.get('broker');
-if (custom && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(custom)) BROKERS = [custom];
+// (plusieurs relais de test séparés par une virgule : permet de tester la panne d'un relais)
+if (custom && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && custom.split(',').every(u => /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(u))) BROKERS = custom.split(',');
 BFG.BROKERS = BROKERS;
-BFG.customBroker = BROKERS.length === 1 ? BROKERS[0] : null;
+BFG.customBroker = custom && BROKERS.join(',') === custom ? custom : null;
 
 function relays(sub, onMsg, onUp){
   const cls = BROKERS.map(u => {

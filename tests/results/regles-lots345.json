@@ -1,0 +1,183 @@
+{
+ "suite": "regles-lots345",
+ "date": "2026-12-16T14:22:26.021Z",
+ "duree": 210.8,
+ "checks": [
+  {
+   "ok": true,
+   "what": "chut : retardataire — écran « Partie en cours… », entrée à la prochaine partie"
+  },
+  {
+   "ok": true,
+   "what": "chut : la télé annonce « Mia attend la prochaine partie »"
+  },
+  {
+   "ok": true,
+   "what": "chut : départ en partie annoncé"
+  },
+  {
+   "ok": true,
+   "what": "chut : en partie, « Retirer » proposé seulement pour le joueur parti (1)"
+  },
+  {
+   "ok": true,
+   "what": "chut : cartes du joueur parti défaussées, sans perte de vie (0 carte, vies 3 → 3)"
+  },
+  {
+   "ok": true,
+   "what": "chut : « Retirer » enlève le joueur parti de la partie"
+  },
+  {
+   "ok": true,
+   "what": "chut : à la fin de la partie, le retardataire entre automatiquement dans le salon"
+  },
+  {
+   "ok": true,
+   "what": "chut : aucune erreur JavaScript ()"
+  },
+  {
+   "ok": true,
+   "what": "kallan : retardataire — écran « Partie en cours… »"
+  },
+  {
+   "ok": true,
+   "what": "kallan : la télé annonce le retardataire"
+  },
+  {
+   "ok": true,
+   "what": "kallan : départ en partie = éliminé, rôle révélé (« Tom a quitté la partie. C'était : … »)"
+  },
+  {
+   "ok": true,
+   "what": "kallan : le joueur parti n'est plus en jeu (rôle : good, phase : end)"
+  },
+  {
+   "ok": true,
+   "what": "kallan : aucune erreur JavaScript ()"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : nouveau joueur en cours de partie — « Demande envoyée… » sur son téléphone"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : la télé demande « Mia veut rejoindre la partie en cours » (Accepter / Plus tard)"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : après « Accepter », Mia est dans la partie"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : après « Plus tard », le téléphone attend la prochaine partie"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : un joueur reporté ne redemande pas à chaque reconnexion"
+  },
+  {
+   "ok": true,
+   "what": "petitbac : aucune erreur JavaScript ()"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : nouveau joueur en cours de partie — « Demande envoyée… » sur son téléphone"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : la télé demande « Mia veut rejoindre la partie en cours » (Accepter / Plus tard)"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : après « Accepter », Mia est dans la partie"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : après « Plus tard », le téléphone attend la prochaine partie"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : un joueur reporté ne redemande pas à chaque reconnexion"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : aucune erreur JavaScript ()"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : un dessinateur a reçu ses mots"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : dessinateur parti = tour passé, sans points"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal (départ dessinateur) : aucune erreur JavaScript ()"
+  },
+  {
+   "ok": true,
+   "what": "kallan : bilingue — aucun bouton en tamoul sur la télé ()"
+  },
+  {
+   "ok": true,
+   "what": "kallan : bilingue — aucun bouton en tamoul sur le téléphone ()"
+  },
+  {
+   "ok": true,
+   "what": "kallan : bilingue — le contenu tamoul reste affiché sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "kallan : « Français uniquement » — aucun tamoul sur la télé au salon ()"
+  },
+  {
+   "ok": true,
+   "what": "kallan : « Français uniquement » — aucun tamoul sur le téléphone au salon ()"
+  },
+  {
+   "ok": true,
+   "what": "kallan : « Français uniquement » — aucun tamoul sur la télé en partie ()"
+  },
+  {
+   "ok": true,
+   "what": "kallan : « Français uniquement » — aucun tamoul sur les téléphones en partie ()"
+  },
+  {
+   "ok": true,
+   "what": "kallan (langue) : aucune erreur JavaScript ()"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : bilingue — aucun bouton en tamoul sur la télé ()"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : bilingue — aucun bouton en tamoul sur le téléphone ()"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : bilingue — le contenu tamoul reste affiché sur la télé"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : « Français uniquement » — aucun tamoul sur la télé au salon ()"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : « Français uniquement » — aucun tamoul sur le téléphone au salon ()"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : « Français uniquement » — aucun tamoul sur la télé en partie ()"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal : « Français uniquement » — aucun tamoul sur les téléphones en partie ()"
+  },
+  {
+   "ok": true,
+   "what": "kirukkal (langue) : aucune erreur JavaScript ()"
+  }
+ ]
+}

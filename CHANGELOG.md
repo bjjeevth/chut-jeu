@@ -2,7 +2,11 @@
 
 Les versions publiées sont celles fusionnées sur `main` (GitHub Pages). Une ligne « non fusionné » décrit une Pull Request en attente d'accord.
 
-## Non fusionné : contenus enrichis de Bible Family Games visibles en ligne (branche `claude/project-thread-v1myle`)
+## Non fusionné : nouveau titre de la Page 1 (branche `claude/project-thread-v1myle`)
+
+- Page « Choisis ton espace » : le titre de la carte Page 1 devient « JEUX AVEC SON TÉLÉPHONE » (au lieu de « JEUX EXISTANTS »), à la demande de Jackson. Aucun autre changement ; le titre tient sur deux lignes sur télé et téléphone portrait.
+
+## 18/12/2026 : contenus enrichis de Bible Family Games visibles en ligne (PR #17, fusionnée)
 
 Correction
 

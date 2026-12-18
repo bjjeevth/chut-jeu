@@ -229,7 +229,12 @@ const names = ['Papa', 'Maman', 'Léa', 'Arun', 'Priya', 'Tom', 'Inès', 'Ravi',
     await tv.page.goto(h.B + '/soiree/?tv=' + code + '&fast&' + h.q2);
     // Avec le chiffrement, la nouvelle télé a une nouvelle clé : chaque téléphone remarque d'abord que l'ancienne télé
     // se tait (12 s), puis redemande la clé avec le code de la soirée. Compter 20 à 30 s.
-    const e = await waitE(e => e.phase === 'board' && e.idx === 3 && e.players.filter(p => p.on).length === phones.length, 'soirée récupérée', 60000);
+    // DEBUG : état de chaque téléphone toutes les 5 s pendant la récupération
+    const suivi = process.env.DEBUG ? setInterval(async () => {
+      const l = await Promise.all(phones.map(d => d.page.evaluate(() => [...(window.Canal ? Canal.actifs : [])].map(a => { const x = a.etat(); return x.chemin + ':' + x.etape + (x.ouvert ? '+' : '-') }).join('|') + ' ' + document.body.innerText.replace(/\s+/g, ' ').slice(14, 40)).catch(() => '?')));
+      console.error('  ' + Math.round((Date.now() - t0) / 1000) + 's', l.join(' ; '));
+    }, 5000) : null;
+    const e = await waitE(e => e.phase === 'board' && e.idx === 3 && e.players.filter(p => p.on).length === phones.length, 'soirée récupérée', 60000).finally(() => clearInterval(suivi));
     const duree = Math.round((Date.now() - t0) / 1000);
     assert(JSON.stringify(totals(e)) === JSON.stringify(totals(before)), 'totaux différents après récupération');
     assert(e.program.length === 5 && e.results.filter(Boolean).length === 4, 'programme ou résultats perdus');

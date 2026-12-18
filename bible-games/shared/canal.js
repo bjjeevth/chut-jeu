@@ -389,6 +389,8 @@ function client(o, surMsg, surUp){
     // Aucune réponse avec cette clé de salle : la télé a peut-être été remplacée (nouvelle clé),
     // on redemande la clé avec le code de la partie (clé gardée en mémoire ou déjà utilisée : vite ;
     // clé du QR code : un peu plus tard ; clé que la télé vient de donner et pas encore utilisée : bien plus tard).
+    // Poignée de main commencée mais jamais confirmée (télé disparue ou remplacée entre-temps) : on recommence.
+    if (S.etape === 'c' && essais >= 4){ nouvelle(); return }
     if (S.etape === 'h1' && essais >= (deQR ? 3 : confirmee ? 2 : 6)){
       st.del(CLE); r = ''; deQR = false; chemin = 'code'; b.unsub(base + 'p/' + f); b.unsub(base + 'a'); S = null;
       b.sub(o.sujet + 'c/' + code + '/p/' + f); demander(); return;

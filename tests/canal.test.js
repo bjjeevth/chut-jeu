@@ -26,6 +26,8 @@ async function relay(){
   await new Promise(r => hs.listen(port, r));
   const o = {url:'ws://localhost:' + port, log:[], a, stop:() => new Promise(r => { for (const s of socks) s.destroy(); a.close(() => hs.close(() => r())) })};
   a.on('publish', (pk, cl) => { if (cl) o.log.push({t:pk.topic, b:pk.payload.toString()}) });
+  // o.bloque(sujet, texte) → true : le relais ne transmet pas ce message (message perdu en route)
+  a.authorizeForward = (cl, pk) => o.bloque && o.bloque(pk.topic, pk.payload.toString()) ? null : pk;
   return o;
 }
 const store = () => { const m = new Map(); return {m, get:k => m.has(k) ? m.get(k) : null, set:(k, v) => m.set(k, String(v)), del:k => m.delete(k)} };
@@ -221,6 +223,21 @@ function save(){
   A.c.envoyer('__ping'); B.c.envoyer('__ping');
   check(await until(() => vus3.has(A.f) && vus3.has(B.f), 5000), 'nouvelle télé : messages de A et B reçus avec la nouvelle clé');
   tv3.end();
+
+  // ---------- Télé disparue au milieu d'une poignée de main ----------
+  // Le dernier message du téléphone (« c ») est perdu, puis la télé est remplacée : le téléphone ne doit pas rester bloqué.
+  const tv4 = C.hote({sujet:SUJ, code:CODE, relais:URLS, stock:store()}, () => {}, () => {});
+  await tv4.pret; await until(() => tv4.up());
+  const perdC = (t, b) => { try { return JSON.parse(b).k === 'c' } catch(e){ return false } };
+  R1.bloque = R2.bloque = perdC;
+  const D = phone('D', {fragment:tv4.lien()});
+  check(await until(() => D.c.etat().etape === 'c', 8000), 'poignée de main interrompue : D attend la confirmation (' + JSON.stringify(D.c.etat()) + ')');
+  tv4.end(); R1.bloque = R2.bloque = null;
+  const vus5 = new Set(), tv5 = C.hote({sujet:SUJ, code:CODE, relais:URLS, stock:store()}, m => vus5.add(m.f), () => {});
+  const t5 = Date.now();
+  check(await until(() => D.ups > 0, 60000), `télé remplacée pendant la poignée de main : D se connecte à la nouvelle télé en ${Math.round((Date.now() - t5) / 1000)} s (${JSON.stringify(D.c.etat())})`);
+  D.c.envoyer('__ping'); check(await until(() => vus5.has(D.f), 5000), 'nouvelle télé : message de D reçu');
+  tv5.end(); D.c.end();
 
   for (const p of [A, B, X, V, X2]) p.c.end();
   cl.end(true);

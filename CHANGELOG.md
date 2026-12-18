@@ -2,9 +2,9 @@
 
 Les versions publiées sont celles fusionnées sur `main` (GitHub Pages). Une ligne « non fusionné » décrit une Pull Request en attente d'accord.
 
-## Non fusionné : nouveau titre de la Page 1 (branche `claude/project-thread-v1myle`)
+## Non fusionné : nouveaux titres des cartes Page 1 et Page 2 (branche `claude/project-thread-v1myle`)
 
-- Page « Choisis ton espace » : le titre de la carte Page 1 devient « JEUX AVEC SON TÉLÉPHONE » (au lieu de « JEUX EXISTANTS »), à la demande de Jackson. Aucun autre changement ; le titre tient sur deux lignes sur télé et téléphone portrait.
+- Page « Choisis ton espace », titres choisis par Jackson : carte Page 1 « JEUX INTERACTIFS » (au lieu de « JEUX EXISTANTS ») et carte Page 2 « JEUX EN ÉQUIPES » (au lieu de « JEUX EN FAMILLE »). Seuls ces deux titres changent : les adresses, les jeux et le nom des pages elles-mêmes (en-tête de la Page 2, choix sur `jeux/`) restent identiques.
 
 ## 18/12/2026 : contenus enrichis de Bible Family Games visibles en ligne (PR #17, fusionnée)
 

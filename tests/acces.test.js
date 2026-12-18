@@ -99,7 +99,7 @@ const J = {jeu:'ACCÈS'};
     await until(() => d.page.isVisible('#espaces'), 'choix de l\'espace affiché', 5000);
     const t = await d.txt();
     assert(/CHUT-JEU – CHOISIS TON ESPACE/.test(t), 'titre absent');
-    for (const n of ['PAGE 1', 'JEUX AVEC SON TÉLÉPHONE', 'CHUT !', 'KALLAN !', 'PETIT BAC', 'KIRUKKAL !', 'BIBLE FAMILY GAMES', 'PAGE 2', 'JEUX EN FAMILLE', 'LOGO MYSTÈRE', 'BLIND TEST', 'LE GRAND QUIZ', 'DEVINE-MOI !', 'ŒIL DE LYNX'])
+    for (const n of ['PAGE 1', 'JEUX INTERACTIFS', 'CHUT !', 'KALLAN !', 'PETIT BAC', 'KIRUKKAL !', 'BIBLE FAMILY GAMES', 'PAGE 2', 'JEUX EN ÉQUIPES', 'LOGO MYSTÈRE', 'BLIND TEST', 'LE GRAND QUIZ', 'DEVINE-MOI !', 'ŒIL DE LYNX'])
       assert(t.includes(n), 'absent : ' + n);
     assert(await d.page.isVisible('#sortir'), 'bouton de déconnexion absent');
     const s = await d.page.evaluate(() => JSON.parse(localStorage.getItem('chutjeu-acces')));

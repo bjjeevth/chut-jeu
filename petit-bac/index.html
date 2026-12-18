@@ -312,6 +312,7 @@ h1,h2,h3{margin:0;line-height:1.05}
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="presence.js" data-home="../jeux/"></script>
+<script src="canal.js"></script>
 <script src="../soiree/bridge.js" data-game="petitbac"></script>
 <script>
 {
@@ -337,7 +338,7 @@ const params = new URLSearchParams(location.search);
 const LOCAL = params.has('local');
 // Relais de test (développement uniquement) : ?broker=ws://localhost:PORT
 const TEST_BROKER = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (params.get('broker') || '').split(',').every(u => /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w\/-]*)?$/.test(u)) ? params.get('broker') || '' : '';
-const BROKERS = TEST_BROKER ? TEST_BROKER.split(',') : ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'petitbacjeu/v2/';
+const BROKERS = TEST_BROKER ? TEST_BROKER.split(',') : ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'petitbacjeu/v3/';   // v3 : messages chiffrés de bout en bout (canal.js)
 const extraQs = () => (LOCAL ? '&local' : '') + (TEST_BROKER ? '&broker=' + encodeURIComponent(TEST_BROKER) : '');
 
 const $app = document.getElementById('app');
@@ -510,21 +511,9 @@ const SFX = {
    La télé (hôte) est la source de vérité : état, réponses, votes, scores.
    ================================================================ */
 // Deux relais publics utilisés en même temps (comme le correctif de Chut !) : si l'un est en panne, l'autre prend le relais.
-function relays(sub, onMsg, onUp){
-  const cls = BROKERS.map(u => {
-    const cl = mqtt.connect(u, {reconnectPeriod:3000, connectTimeout:10000});
-    cl.on('connect', () => cl.subscribe(sub, {qos:1}, e => { if (!e) onUp() }));
-    cl.on('message', (t, buf) => { let m; try { m = JSON.parse(buf) } catch(e){ return } onMsg(m) });
-    cl.on('error', () => {});
-    return cl;
-  });
-  return {
-    up: () => cls.some(c => c.connected),
-    pub: (topic, msg) => cls.forEach(c => { if (c.connected) c.publish(topic, msg, {qos:1}) }),
-    end: () => cls.forEach(c => { try { c.end(true) } catch(e){} })
-  };
-}
-function makeHost(code, onMsg, onClose, onReady, onError){
+// Chiffrement de bout en bout : canal.js (clé de salle dans le QR code, une clé par téléphone,
+// identité de chaque joueur liée à son appareil). Les relais ne voient plus que des messages illisibles.
+function makeHost(code, onMsg, onClose, onReady, onError, reprise){
   const conns = {}, seen = {}, dup = new Map();
   function inbound(f, i, d, reply){
     if (i != null){ const k = f + ':' + i; if (dup.has(k)) return; dup.set(k, 1); if (dup.size > 2000) dup.delete(dup.keys().next().value) }   // même message reçu par les deux relais
@@ -540,14 +529,14 @@ function makeHost(code, onMsg, onClose, onReady, onError){
     const bc = new BroadcastChannel(PREFIX+code);
     bc.onmessage = e => { const m = e.data; if (m.to === 'host') inbound(m.from, m.i, m.data, d => bc.postMessage({to:m.from, data:d})) };
     setTimeout(onReady, 0);
-    return;
+    return {lien: () => ''};
   }
   let wasUp = false;
-  const r = relays(TOPIC+code+'/h', m => {
-    if (!m || typeof m.f !== 'string' || m.f.length > 20) return;
-    inbound(m.f, m.i, m.d, d => r.pub(TOPIC+code+'/p/'+m.f, JSON.stringify(d)));
+  const r = Canal.hote({sujet:TOPIC, code, relais:BROKERS, stock:store, reprise:!!reprise, ouverture:f => { delete conns[f] }}, m => {
+    inbound(m.f, m.i, m.d, d => r.envoyer(m.f, d));
   }, () => { if (!wasUp){ wasUp = true; onReady() } });
   setInterval(() => { const up = r.up(); if (up !== wasUp){ wasUp = up; up ? onReady() : onError() } }, 2000);
+  return r;
 }
 function makeClient(code, onMsg, onOpen, onClose){
   const me = uid();
@@ -559,8 +548,8 @@ function makeClient(code, onMsg, onOpen, onClose){
     send = d => bc.postMessage({to:'host', from:me, i:++n, data:d});
     setTimeout(() => onOpen(send), 0);
   } else {
-    send = d => r.pub(TOPIC+code+'/h', JSON.stringify({f:me, i:++n, d}));
-    r = relays(TOPIC+code+'/p/'+me, got, () => { if (!opened){ opened = true; onOpen(send) } });
+    send = d => r.envoyer(d);
+    r = Canal.client({sujet:TOPIC, code, relais:BROKERS, stock:store, f:me}, got, () => { if (!opened){ opened = true; onOpen(send) } });
   }
   const iv = setInterval(() => {
     if (!r || r.up()) send('__ping');
@@ -619,7 +608,8 @@ function startHost(saved){
   let netOk = false, netErr = '', drawT = null, collectT = null;
   if (saved) S.players.forEach(p => { p.connected = false; p.conn = null });
 
-  const joinUrl = () => location.origin + location.pathname + '?p=' + code + extraQs();
+  let net = null;                     // liaison chiffrée : la clé de salle part dans le QR code (après le #)
+  const joinUrl = () => location.origin + location.pathname + '?p=' + code + extraQs() + (net ? net.lien() : '');
   const byId = id => S.players.find(p => p.id === id);
   const key = () => S.phase + ':' + S.round + ':' + S.rc;
   const filled = p => (p.ans || []).filter(a => norm(a)).length;
@@ -921,7 +911,7 @@ function startHost(saved){
           <button class="alt" id="rules">Règles</button></div>
         </div>
       </div></div>`;
-    $app.querySelector('.url').textContent = joinUrl();
+    $app.querySelector('.url').textContent = joinUrl().split('#')[0];   // la clé de salle (après le #) n'est que dans le QR code
     wire();
     const all = (sel, fn) => $app.querySelectorAll(sel).forEach(b => b.onclick = () => fn(b));
     all('[data-tab]', b => { fx.tab = b.dataset.tab; fx.intro = false; renderLobby() });
@@ -1123,9 +1113,10 @@ function startHost(saved){
     if (fresh){ Music.duck(4500); SFX.fanfare(); setTimeout(() => confetti(200), 1000) }
   }
 
-  makeHost(code, onMsg, onClose,
+  net = makeHost(code, onMsg, onClose,
     () => { netOk = true; netErr = ''; if (S.phase === 'lobby') renderLobby() },
-    () => { netOk = false; netErr = 'Connexion au serveur de jeu perdue, nouvelle tentative…'; if (S.phase === 'lobby') renderLobby() });
+    () => { netOk = false; netErr = 'Connexion au serveur de jeu perdue, nouvelle tentative…'; if (S.phase === 'lobby') renderLobby() },
+    !!saved);
   if (saved){
     if (S.phase === 'draw'){ clearTimeout(drawT); drawT = setTimeout(beginPlay, 1500) }
     if (S.phase === 'collect'){ clearTimeout(collectT); collectT = setTimeout(startReview, 1500) }
@@ -1133,7 +1124,7 @@ function startHost(saved){
   }
   render();
   window.__pb = {S, decide};   // utile aux tests automatiques
-  window.__game = {id:'petitbac', code, state:() => S};   // lu par la soirée multijeux (soiree/bridge.js)
+  window.__game = {id:'petitbac', code, state:() => S, lien:() => joinUrl()};   // lu par la soirée multijeux (soiree/bridge.js) et les tests
 }
 
 /* ================================================================
@@ -1400,6 +1391,8 @@ function home(){
 
 if (!LOCAL && typeof mqtt === 'undefined'){
   $app.innerHTML = `<div class="screen home">${word('PETIT BAC')}<p>Impossible de charger le jeu. Vérifiez la connexion Internet puis rechargez la page.</p></div>`;
+} else if (!LOCAL && !(window.Canal && Canal.disponible)){
+  $app.innerHTML = `<div class="screen home">${word('PETIT BAC')}<p>Ce navigateur ne permet pas la connexion chiffrée du jeu. Mettez à jour le navigateur (ou essayez Chrome, Safari ou Firefox récents), puis rechargez la page.</p></div>`;
 } else {
   const p = params.get('p');
   if (p && /^[A-Za-z]{4}$/.test(p)) startPlayer(p); else home();

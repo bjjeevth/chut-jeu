@@ -66,8 +66,9 @@ if (ctx.role === 'tv'){
 
 /* ---------- La suite attend le chargement de la page et du cœur commun ---------- */
 function boot(){
-  const s = document.createElement('script'); s.src = new URL('core.js?v=1', me.src).href;
-  s.onload = () => { if (!window.SoireeCore || typeof mqtt === 'undefined') return; ctx.role === 'tv' ? tv(window.SoireeCore) : phone(window.SoireeCore) };
+  const s = document.createElement('script'); s.src = new URL('core.js?v=2', me.src).href;
+  // canal.js (chiffrement) est chargé par la page du jeu : sans lui, pas de soirée (le jeu marche seul).
+  s.onload = () => { if (!window.SoireeCore || typeof mqtt === 'undefined' || !(window.Canal && Canal.disponible)) return; ctx.role === 'tv' ? tv(window.SoireeCore) : phone(window.SoireeCore) };
   document.head.append(s);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
@@ -102,11 +103,12 @@ function phone(C){
     setTimeout(() => location.replace(C.hubPhone(ctx.code)), 500);
   };
   const check = (phase, room) => { if (phase !== 'game' || (room && room !== ctx.room)) backToHub() };
+  // L'adresse du jeu porte la clé du JEU (#k=…) : pour la soirée, on garde la clé enregistrée sur ce téléphone.
   const cl = C.makeClient(ctx.code, sid, {
     state: E => check(E.phase, E.room && E.room.code),
     hb: m => check(m.phase, m.room),
     closed: backToHub
-  });
+  }, {sansQR:true});
   cl.hello(get('soiree-name'), get('soiree-av'));
 }
 
@@ -120,7 +122,9 @@ function tv(C){
   css();
   const $ = s => document.querySelector(s);
   const click = s => { const b = $(s); if (b && !b.disabled){ b.click(); return true } return false };
-  const host = () => key === 'bible' ? (window.__bfgHost ? {code:window.__bfgHost.S.code, state:() => window.__bfgHost.S} : null) : (window.__game || null);
+  const host = () => key === 'bible' ? (window.__bfgHost ? {code:window.__bfgHost.S.code, state:() => window.__bfgHost.S, lien:window.__bfgHost.lien} : null) : (window.__game || null);
+  /* Clé de la salle du jeu (la partie « #k=… » de son QR code) : la soirée chiffrée la transmet aux téléphones. */
+  const cleDe = h => { let u = ''; try { u = h.lien ? String(h.lien()) : '' } catch(e){} const m = /#k=[\w-]{22}/.exec(u); return m ? m[0] : '' };
   const savedCode = k => { const s = json(get(k), null); return s && (s.code || (s.S && s.S.code)) };
   const sameRoom = k => !!(E.room && savedCode(k) === E.room.code);
 
@@ -170,7 +174,8 @@ function tv(C){
     place();
     const h = host();
     if (!h){ if (tries < 20 && Date.now() - lastTry > 3000 && CREATE[key]()){ tries++; lastTry = Date.now() } return }   // un seul clic à la fois : certaines salles se créent en différé
-    if (!E.room || E.room.code !== h.code){ E.room = {code:h.code}; net.bump() }
+    const k = cleDe(h);
+    if (!E.room || E.room.code !== h.code || (E.room.k || '') !== k){ E.room = k ? {code:h.code, k} : {code:h.code}; net.bump() }
     applyLang(h);
     let r = null; try { r = C.extract(E.program[E.idx].g, h.state()) } catch(e){}
     if (r && r.rows.length){

@@ -11,7 +11,7 @@
 const C = {};
 C.VERSION = 1;
 C.MAX_PLAYERS = 30;
-C.TOPIC = 'soireejeu/v1/';
+C.TOPIC = 'soireejeu/v2/';             // v2 : messages chiffrés de bout en bout (canal.js)
 C.SAVE_KEY = 'soiree-host';            // état de la soirée sur l'appareil de la télé
 C.SNAP_KEY = 'soiree-snap-';           // copie de secours gardée par chaque téléphone (+ code)
 
@@ -185,42 +185,43 @@ C.tvUrl = (E, room) => {
 };
 C.phoneUrl = (E) => {
   const g = C.GAMES[E.program[E.idx].g];
-  return C.ROOT + g.path + '?' + g.join + '=' + E.room.code + (g.bi && !g.bible && E.lang === 'fr' ? '&fr' : '') + '&soiree=' + E.code + C.BQ;
+  // E.room.k : clé de la salle du jeu (comme dans son QR code), transmise par la soirée chiffrée
+  const k = E.room && /^#k=[\w-]{22}$/.test(E.room.k || '') ? E.room.k : '';
+  return C.ROOT + g.path + '?' + g.join + '=' + E.room.code + (g.bi && !g.bible && E.lang === 'fr' ? '&fr' : '') + '&soiree=' + E.code + C.BQ + k;
 };
 
 C.loadHost = code => { const E = C.store.json(C.SAVE_KEY, null); return C.valid(E, code) && Date.now() - E.t < 24 * 3600e3 ? E : null };
 C.saveHost = E => C.store.set(C.SAVE_KEY, JSON.stringify(E));
 
-function dedup(){ const seen = new Set(), q = []; return k => { if (seen.has(k)) return false; seen.add(k); q.push(k); if (q.length > 3000) seen.delete(q.shift()); return true } }
-function relays(subs, onMsg, onUp){
-  const cls = C.BROKERS.map(u => {
-    const cl = mqtt.connect(u, {reconnectPeriod:3000, connectTimeout:10000, keepalive:30});
-    cl.on('connect', () => cl.subscribe(subs, {qos:1}, e => { if (!e) onUp() }));
-    cl.on('message', (t, buf) => { let m; try { m = JSON.parse(buf) } catch(e){ return } onMsg(t, m) });
-    cl.on('error', () => {});
-    return cl;
-  });
-  return {
-    up: () => cls.some(c => c.connected),
-    pub: (topic, msg) => cls.forEach(c => { if (c.connected) c.publish(topic, msg, {qos:1}) }),
-    end: () => cls.forEach(c => { try { c.end(true) } catch(e){} })
-  };
-}
+/* Réseau chiffré de bout en bout : canal.js (chargé par la page de la soirée et par chaque jeu).
+   Clé de la soirée dans le QR code (après le #), une clé par téléphone, identité liée à l'appareil.
+   Doublons et rejeux écartés par canal.js. */
+const canalHote = (code, recu, up, reprise) => {
+  // Liaison laissée ouverte par une récupération (C.recover) : la nouvelle télé la reprend telle quelle,
+  // les téléphones déjà reconnectés n'ont pas à refaire leur poignée de main.
+  const p = C._repris; C._repris = null;
+  if (p && p.code === code && Date.now() - p.t < 60000){ p.relai.msg = recu; p.relai.up = up; if (p.r.up()) setTimeout(up, 0); return p.r }
+  if (p) p.r.end();
+  const relai = {msg:recu, up};
+  const r = root.Canal.hote({sujet:C.TOPIC, code, relais:C.BROKERS, stock:C.store, reprise:!!reprise}, m => relai.msg && relai.msg(m), () => relai.up && relai.up());
+  r.relai = relai;
+  return r;
+};
 
 /* ---------- Télé : autorité de la soirée ----------
    cb = {change(), ready(), error(), event(kind, player)}
    Fonctionne aussi bien dans la page de la soirée que dans la page d'un jeu (pont). */
 C.makeHost = function(E, cb){
-  const topic = C.TOPIC + E.code, fresh = dedup(), HID = C.uid(6), seen = {};
-  let n = 0, wasUp = false, ended = false;
+  const seen = {};
+  let wasUp = false, ended = false;
   E.players.forEach(p => p.on = false);
-  const wrap = d => JSON.stringify({i:HID + (++n), d});
-  const r = relays(topic + '/h', (t, m) => {
-    if (ended || !m || typeof m.f !== 'string' || !/^[a-z0-9]{8,24}$/.test(m.f) || !fresh(m.f + '|' + m.i)) return;
+  // reprise : même clé de soirée sur cet appareil (page de la soirée, puis page de chaque jeu)
+  const r = canalHote(E.code, m => {
+    if (ended || typeof m.f !== 'string' || !/^[a-z0-9]{8,24}$/.test(m.f)) return;
     inbound(m.f, m.d);
-  }, () => { if (!wasUp){ wasUp = true; cb.ready && cb.ready() } all({t:'st', E}) });
-  const send = (id, d) => r.pub(topic + '/p/' + id, wrap(d));
-  const all = d => r.pub(topic + '/a', wrap(d));
+  }, () => { if (!wasUp){ wasUp = true; cb.ready && cb.ready() } all({t:'st', E}) }, true);
+  const send = (id, d) => r.envoyer(id, d);
+  const all = d => r.diffuser(d);
   const byId = id => E.players.find(p => p.id === id);
   const hb = () => all({t:'hb', rev:E.rev, phase:E.phase, idx:E.idx, room:E.room && E.room.code, paused:!!E.paused});
   function bump(){ E.rev++; E.t = Date.now(); C.saveHost(E); all({t:'st', E}); cb.change && cb.change() }
@@ -267,19 +268,18 @@ C.makeHost = function(E, cb){
     const up = r.up(); if (up !== wasUp){ wasUp = up; up ? (cb.ready && cb.ready()) : (cb.error && cb.error()) }
   }, 2000);
   const iv2 = setInterval(hb, 4000);
-  return {E, bump, send, all, up: () => r.up(), end(){ ended = true; clearInterval(iv1); clearInterval(iv2); setTimeout(() => r.end(), 300) }};
+  return {E, bump, send, all, up: () => r.up(), lien: () => r.lien(), end(){ ended = true; clearInterval(iv1); clearInterval(iv2); setTimeout(() => r.end(), 300) }};
 };
 
 /* ---------- Téléphone ----------
    cb = {state(E), hb(m), refused(why), closed(), lost(), back()}
    Le téléphone garde une copie de la soirée : elle sert à la récupérer si la télé perd tout. */
-C.makeClient = function(code, sid, cb){
-  const topic = C.TOPIC + code, fresh = dedup(), SID = C.uid(6);
-  let n = 0, last = Date.now(), lost = false, rev = -1, opened = false, hello = null, ended = false;
-  const send = d => r.pub(topic + '/h', JSON.stringify({f:sid, i:SID + (++n), d}));
-  const r = relays([topic + '/p/' + sid, topic + '/a'], (t, m) => {
-    if (ended || !m || !fresh(m.i)) return;
-    const d = m.d; if (!d || typeof d !== 'object') return;
+C.makeClient = function(code, sid, cb, opt){
+  let last = Date.now(), lost = false, rev = -1, opened = false, hello = null, ended = false;
+  const send = d => r.envoyer(d);
+  // opt.sansQR : page d'un jeu, dont l'adresse porte la clé du jeu et non celle de la soirée.
+  const r = root.Canal.client({sujet:C.TOPIC, code, relais:C.BROKERS, stock:C.store, f:sid, fragment:opt && opt.sansQR ? '' : undefined}, d => {
+    if (ended || !d || typeof d !== 'object') return;
     last = Date.now(); if (lost){ lost = false; cb.back && cb.back() }
     if (d.t === 'st' && C.valid(d.E, code)){
       if (d.E.rev < rev && Date.now() - d.E.t > 60000) return;
@@ -307,15 +307,28 @@ C.makeClient = function(code, sid, cb){
   };
 };
 
-/* ---------- Récupération : une télé sans sauvegarde demande leur copie aux téléphones ---------- */
+/* ---------- Récupération : une télé sans sauvegarde demande leur copie aux téléphones ----------
+   Les téléphones de la soirée se reconnectent seuls (avec la clé gardée sur cet appareil, ou en
+   redemandant la clé avec le code de la soirée si la télé a tout perdu), puis chacun envoie sa copie
+   par son canal chiffré : la plus récente gagne. Fin 2,5 s après la première copie (au plus ms). */
 C.recover = function(code, ms){
   return new Promise(res => {
-    const topic = C.TOPIC + code, fresh = dedup(); let best = null, sent = false;
-    const r = relays(topic + '/h', (t, m) => {
-      if (!m || !fresh(m.f + '|' + m.i) || !m.d || m.d.t !== 'snap' || !C.valid(m.d.E, code)) return;
-      if (!best || m.d.E.rev > best.rev) best = m.d.E;
-    }, () => { if (!sent){ sent = true; r.pub(topic + '/a', JSON.stringify({i:C.uid(8), d:{t:'recover'}})) } });
-    setTimeout(() => { r.end(); res(best) }, ms || 6000);
+    let best = null, fin = null, finie = false;
+    const copies = {}, demande = {};
+    const r = canalHote(code, m => {
+      const d = m.d; if (finie || !d || typeof d !== 'object') return;
+      if (d.t === 'snap'){
+        if (C.valid(d.E, code)){ copies[m.f] = 1; if (!best || d.E.rev > best.rev) best = d.E; if (!fin) fin = setTimeout(done, 2500) }
+        return;
+      }
+      if (!copies[m.f] && Date.now() - (demande[m.f] || 0) > 2500){ demande[m.f] = Date.now(); r.envoyer(m.f, {t:'recover'}) }
+    }, () => {}, true);
+    const limite = setTimeout(done, ms || 45000);
+    function done(){
+      if (finie) return; finie = true; clearTimeout(limite); clearTimeout(fin);
+      if (best){ r.relai.msg = null; C._repris = {code, r, relai:r.relai, t:Date.now()} } else r.end();   // la liaison sert à la télé qui reprend la soirée
+      res(best);
+    }
   });
 };
 

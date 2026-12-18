@@ -142,7 +142,8 @@ body.calm *{animation-duration:.01s!important;animation-delay:0s!important}
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
-<script src="core.js?v=1"></script>
+<script src="canal.js?v=1"></script>
+<script src="core.js?v=2"></script>
 <script>
 /* =====================================================================
    SOIRÉE DE JEUX — page de la soirée (télé de l'organisateur et téléphones).
@@ -248,7 +249,7 @@ function startTv(E, recovered){
   window.__soiree = {E, net};                       // pour les tests automatiques
   if (recovered) setTimeout(() => toast('✅ Soirée récupérée depuis un téléphone.'), 300);
   const online = () => E.players.filter(p => p.on && !p.left);
-  const joinUrl = () => C.hubPhone(E.code);
+  const joinUrl = () => C.hubPhone(E.code) + (net.lien ? net.lien() : '');   // clé de la soirée (après le #) : uniquement dans le QR code
   const qr = () => { const q = qrcode(0, 'M'); q.addData(joinUrl()); q.make(); return q.createSvgTag({cellSize:5, margin:0, scalable:true}) };
   const cur = () => E.program[E.idx];
 
@@ -269,7 +270,7 @@ function startTv(E, recovered){
     const ok = E.program.length >= 1 && online().length >= 2;
     return `<div class="grid2">
       <div class="col">
-        <div class="joinbox"><div class="qr">${qr()}</div><div><div style="font-weight:700">Scannez pour entrer dans la soirée, ou tapez le code</div><div class="code">${E.code}</div><div class="url">${esc(joinUrl())}</div></div></div>
+        <div class="joinbox"><div class="qr">${qr()}</div><div><div style="font-weight:700">Scannez pour entrer dans la soirée, ou tapez le code</div><div class="code">${E.code}</div><div class="url">${esc(joinUrl().split('#')[0])}</div></div></div>
         <div class="panel col" style="flex:1"><h3>${E.players.length ? '👥 ' + plural(online().length, 'joueur') + ' dans la soirée' : '👥 En attente des joueurs…'}</h3>
           <div class="chips ${many ? 'many' : ''}">${chips}</div>
           <p class="dim" style="margin:0;font-size:.8em">Le salon reste ouvert : chacun arrive quand il veut, même après le début (jusqu'à ${C.MAX_PLAYERS} joueurs).${E.teams ? ' Touchez un joueur pour le changer d\'équipe.' : ''}</p></div>
@@ -424,7 +425,10 @@ function startPhone(code){
     if (cl) cl.end();
     status = 'connecting'; err = ''; lost = false; render();
     clearTimeout(waitT);
-    waitT = setTimeout(() => { if (status === 'connecting'){ status = 'form'; err = 'Aucune soirée trouvée avec le code ' + code + '. Vérifie le code affiché sur la télé (la télé doit être allumée sur la soirée).'; if (cl) cl.end(); cl = null; render() } }, 12000);
+    // Délai avant d'abandonner : 20 s pour une première inscription (clé à récupérer avec le code),
+    // 60 s pour un joueur déjà inscrit à cette soirée (la télé est peut-être en train de redémarrer ou d'être remplacée).
+    const membre = !!name && C.store.get('soiree-code') === code;
+    waitT = setTimeout(() => { if (status === 'connecting'){ status = 'form'; err = 'Aucune soirée trouvée avec le code ' + code + '. Vérifie le code affiché sur la télé (la télé doit être allumée sur la soirée).'; if (cl) cl.end(); cl = null; render() } }, membre ? 60000 : 20000);
     cl = C.makeClient(code, sid, {
       state(e){ E = e; if (status === 'connecting' || status === 'in'){ if (meP()){ status = 'in'; clearTimeout(waitT); C.store.set('soiree-code', code); C.store.set('soiree-name', meP().name) } } route(); render() },
       refused(why){ status = 'form'; err = why; clearTimeout(waitT); C.store.del('soiree-code'); if (cl) cl.end(); cl = null; render() },
@@ -531,7 +535,7 @@ function home(msg){
 }
 async function recoverTv(code){
   $app.innerHTML = `<div class="wrap home"><div style="font-size:90px" class="float">🛟</div><h2>Recherche de la soirée ${esc(code)} auprès des téléphones…</h2><p class="dim">Gardez au moins un téléphone de la soirée allumé sur la page de la soirée ou du jeu.</p></div>`;
-  const E = await C.recover(code, 7000);
+  const E = await C.recover(code, 45000);
   if (!E){ home('Aucun téléphone n\'a répondu pour la soirée ' + code + '. Vérifiez le code et qu\'un téléphone de la soirée est bien ouvert.'); return }
   E.players.forEach(p => p.on = false); E.rev += 2; E.t = Date.now();
   if (E.phase === 'game'){ E.phase = 'ready'; E.room = null }        // la salle du jeu a disparu avec l'ancienne télé : on relance ce jeu
@@ -540,6 +544,8 @@ async function recoverTv(code){
 
 if (typeof mqtt === 'undefined' || typeof qrcode === 'undefined'){
   $app.innerHTML = `<div class="wrap home"><h1>Soirée <b>de jeux</b></h1><p>La bibliothèque réseau n'a pas pu se charger. Vérifiez Internet puis rechargez la page.</p><a href="${HOME}"><button class="pillbtn">🏠 HOME</button></a></div>`;
+} else if (!(window.Canal && Canal.disponible)){
+  $app.innerHTML = `<div class="wrap home"><h1>Soirée <b>de jeux</b></h1><p>Ce navigateur ne permet pas la connexion chiffrée de la soirée. Mettez-le à jour, ou ouvrez la page dans Chrome, Safari, Firefox ou Edge récents (adresse en https).</p><a href="${HOME}"><button class="pillbtn">🏠 HOME</button></a></div>`;
 } else if (P.get('j')) startPhone(P.get('j'));
 else if (P.get('tv')){
   const code = P.get('tv').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5), E = C.loadHost(code);

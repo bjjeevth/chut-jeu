@@ -7,6 +7,9 @@ const qr=await tv.locator('.qr svg').count();check(qr===1,'Chut ! : QR code affi
 const phones=[];for(const n of ['Papa','Léa','Arun']){const p=await c.newPage();await p.setViewportSize({width:412,height:915});await p.goto(B+'?p='+code+'&local');await p.fill('#n',n);await p.click('button[type=submit]',{force:true});phones.push(p)}
 await tv.waitForFunction(()=>document.querySelectorAll('.pchip').length===3,null,{timeout:10000}).catch(()=>{});
 check(await tv.locator('.pchip').count()===3,'Chut ! : 3 téléphones connectés visibles sur la télé');
+check(!(await phones[1].locator('#start').count()),'Chut ! : pas de bouton « Lancer » sur un téléphone non désigné (seul l\'organisateur lance)');
+await tv.selectOption('#anim',await tv.evaluate(()=>window.__game.state().players.find(p=>p.name==='Papa').id));
+await phones[0].waitForSelector('#start',{timeout:8000});check(true,'Chut ! : la télé désigne Papa co-animateur 👑, il reçoit le bouton « Lancer »');
 await phones[0].click('#start',{force:true});
 for(const p of phones){await p.waitForSelector('#ready',{timeout:10000});await p.click('#ready',{force:true})}
 await sleep(4500);

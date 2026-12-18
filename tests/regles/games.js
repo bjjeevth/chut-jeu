@@ -11,7 +11,7 @@ const G={
  bible:{url:'/bible-games/?local',tv:async t=>{await t.waitForSelector('[data-a=create]');await sleep(4800);await t.click('[data-a=create]');await t.waitForSelector('.joinbox .code');return (await t.textContent('.joinbox .code')).trim()},
   ph:c=>'/bible-games/?p='+c+'&local', join:async(p,n,i)=>{await p.waitForSelector('#nm');await p.fill('#nm',n);const a=p.locator('.avpick button');await a.nth(i%(await a.count())).click(F);await p.click('[data-a=go]',F)}},
 };
-G.chut.start=async(t,p)=>{await p[0].click("#start",F)};G.kallan.start=async(t,p)=>{const s=p[0].locator("[data-a=start]");(await s.count()?s:t.locator("[data-a=start]")).first().click(F)};G.petitbac.start=async t=>{await t.click("#go",F)};G.kirukkal.start=async t=>{await t.locator("[data-a=start]").click(F)};
+G.chut.start=async(t,p)=>{await t.click("#go",F)};G.kallan.start=async(t,p)=>{const s=p[0].locator("[data-a=start]");(await s.count()?s:t.locator("[data-a=start]")).first().click(F)};G.petitbac.start=async t=>{await t.click("#go",F)};G.kirukkal.start=async t=>{await t.locator("[data-a=start]").click(F)};
 G.chut.go='#go';G.kallan.go='[data-a=start]';G.petitbac.go='#go';G.kirukkal.go='[data-a=start]';
 
 G.bible.start=async t=>{await t.click('.gcard[data-id=bible-quiz] [data-a=play]',{force:true});await sleep(800);await t.click('[data-a=langmode][data-v=fr]',{force:true}).catch(()=>{});await t.click('[data-a=start]',{force:true})};

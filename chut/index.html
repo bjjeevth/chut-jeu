@@ -110,6 +110,12 @@ h1,h2,h3{margin:0;line-height:1.05}
 .seat{background:var(--bg2);border-radius:26px;padding:12px 18px;display:flex;align-items:center;gap:14px;font-size:clamp(18px,1.7vw,26px);font-weight:600;border:3px solid transparent}
 .seat.ready{border-color:var(--lemon)}
 .seat.off{opacity:.45}
+/* Lot 3 : « Passer » un joueur inactif (télé) et choix du co-animateur (salon) */
+.seat .passer{margin-left:4px;border:0;border-radius:999px;background:var(--lemon);color:#2a1238;font:700 clamp(14px,1.2vw,19px)/1 inherit;font-family:inherit;padding:8px 14px;cursor:pointer;animation:pop .4s}
+.seat .passer:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.anim{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;font-size:clamp(16px,1.4vw,22px)}
+.anim select{font-family:inherit;font-size:clamp(16px,1.4vw,22px);font-weight:600;border-radius:14px;border:0;padding:8px 12px;max-width:100%;background:var(--card);color:var(--ink);cursor:pointer}
+.anim select:focus-visible{outline:4px solid var(--lemon);outline-offset:2px}
 .fan{display:flex}
 .fan .card{--w:clamp(26px,2.4vw,40px);margin-left:calc(var(--w)*-.55)}
 .fan .card:first-child{margin-left:0}
@@ -210,7 +216,7 @@ h1,h2,h3{margin:0;line-height:1.05}
 .calm .bgfx,.calm .confetti,.calm .tv.last::after{display:none}
 
 /* Formats : grand écran, ordinateur, téléphone en paysage qui sert d'écran télé */
-@media(max-width:820px){.lobby{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.lobby{grid-template-columns:minmax(0,1fr)}.tv{padding-bottom:76px}}   /* télé en portrait : les sièges (et « Passer ») restent au-dessus de HOME / Terminer */
 @media(max-height:520px){
   .tv{padding:10px 16px;gap:8px}
   .tv header .logo{font-size:28px}.stat{font-size:18px;gap:14px}.lives svg{width:24px}.prog i{width:7px;height:7px}
@@ -557,10 +563,13 @@ function startHost(saved){
     fx.lives = S.lives; fx.dealt = S.gid + S.level;
   } else {
     code = Array.from({length:4}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random()*23)]).join('');
-    S = {gid:uid(), seq:0, phase:'lobby', level:0, maxLevel:0, lives:LIVES, pile:[], players:[], event:null, cdEnd:0, autoEnd:0};
+    S = {gid:uid(), seq:0, phase:'lobby', level:0, maxLevel:0, lives:LIVES, pile:[], players:[], event:null, cdEnd:0, autoEnd:0, anim:null, readyAt:0};
   }
   const conns = new Map();   // identifiant de connexion -> identifiant du joueur
-  const T = {cd:null, auto:null, tick:null};
+  const T = {cd:null, auto:null, tick:null, pass:null};
+  // Seuls la télé et le co-animateur désigné (👑) lancent, font avancer et relancent la partie (vérifié ici, pas seulement caché).
+  const estAnim = p => !!S.anim && p.id === S.anim;
+  const PASS_DELAY = 45000;           // délai avant de pouvoir « passer » un joueur qui ne se met pas prêt
   window.__chutHost = () => S;       // pour les tests automatisés
   window.__game = {id:'chut', code, state:() => S, lien:() => joinUrl()};   // lu par la soirée multijeux (soiree/bridge.js) et les tests
   const GRACE = 120000;               // délai avant de pouvoir retirer un joueur absent (2 minutes)
@@ -577,7 +586,7 @@ function startHost(saved){
     const deck = Array.from({length:100}, (_,i) => i+1);
     for (let i = deck.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [deck[i],deck[j]] = [deck[j],deck[i]] }
     S.players.forEach(p => { p.hand = p.left ? [] : deck.splice(0, S.level).sort((a,b) => a-b); p.ready = false });   // un joueur parti ne reçoit pas de cartes
-    S.pile = []; S.event = null; S.phase = 'ready'; S.autoEnd = 0;
+    S.pile = []; S.event = null; S.phase = 'ready'; S.autoEnd = 0; S.readyAt = Date.now();
     Snd.play('deal', S.players.length * S.level);
   }
   function startGame(){
@@ -615,7 +624,7 @@ function startHost(saved){
       Snd.play('wrong'); setTimeout(() => Snd.play('life'), 380);
       if (S.lives <= 0){ S.phase = 'lost'; setTimeout(() => Snd.play('over'), 1700) }
       else if (!cardsLeft()) levelDone();
-      else { S.phase = 'ready'; S.players.forEach(o => o.ready = !o.hand.length) }
+      else { S.phase = 'ready'; S.readyAt = Date.now(); S.players.forEach(o => o.ready = !o.hand.length) }
     } else {
       S.event = null; Snd.play('ok', n);
       if (!cardsLeft()) levelDone();
@@ -632,6 +641,19 @@ function startHost(saved){
   function setReady(p){
     if (S.phase !== 'ready' || p.ready) return;
     p.ready = true; Snd.play('ready'); checkReady();
+  }
+  // « Passer » (télé seulement) : un joueur connecté qui ne touche pas « Je suis prêt » depuis 45 s est mis prêt
+  // pour ne pas bloquer la table. Il garde ses cartes et peut toujours les poser.
+  const passable = p => S.phase === 'ready' && !!p && !p.ready && p.connected && p.hand.length > 0 && Date.now() - S.readyAt >= PASS_DELAY;
+  function passer(id){
+    const p = byId(id);
+    if (!passable(p)) return;
+    p.ready = true; Snd.play('ready');
+    if (p.conn) p.conn.send({t:'news', txt:'L\u2019organisateur t\u2019a mis « prêt » pour ne pas bloquer la table. Tes cartes restent dans ta main.'});
+    checkReady();
+  }
+  function choisirAnim(id){                       // télé seulement : désigne (ou retire) le co-animateur
+    S.anim = id && byId(id) ? id : null; push();
   }
   function checkReady(){
     if (S.phase === 'ready' && S.players.every(o => o.ready || !o.connected || !o.hand.length)){
@@ -673,9 +695,9 @@ function startHost(saved){
     const p = byId(conns.get(c.id)); if (!p){ c.send({t:'who'}); return }
     if (m.t === 'ready') setReady(p);
     else if (m.t === 'play') play(p, m.k);
-    else if (m.t === 'start') startGame();
-    else if (m.t === 'next') nextLevel(m.lv);
-    else if (m.t === 'again') backToLobby();
+    else if (m.t === 'start'){ if (estAnim(p)) startGame() }
+    else if (m.t === 'next'){ if (estAnim(p)) nextLevel(m.lv) }
+    else if (m.t === 'again'){ if (estAnim(p)) backToLobby() }
     else if (m.t === 'sync') push();
     else if (m.t === 'leave') leave(p);
   }
@@ -757,13 +779,14 @@ function startHost(saved){
 
   function push(){
     S.seq++;
+    if (S.anim && !S.players.some(p => p.id === S.anim)) S.anim = null;   // co-animateur parti ou retiré
     const pub = S.players.map(p => ({name:p.name, color:p.color, count:p.hand.length, ready:p.ready, on:!!p.connected, left:!!p.left}));
     const top = S.pile.length ? S.pile[S.pile.length-1].n : null, now = Date.now();
     for (const p of S.players){
       if (!p.connected || !p.conn) continue;
       p.conn.send({t:'state', gid:S.gid, seq:S.seq, phase:S.phase, level:S.level, maxLevel:S.maxLevel, lives:S.lives, top, left:cardsLeft(),
         cd:S.phase === 'countdown' ? Math.max(0, S.cdEnd - now) : 0, auto:S.phase === 'levelWon' && S.autoEnd ? Math.max(0, S.autoEnd - now) : 0,
-        hand:p.hand, ready:p.ready, name:p.name, color:p.color, players:pub, event:S.event, total:S.players.filter(o => o.connected).length});
+        hand:p.hand, ready:p.ready, name:p.name, color:p.color, players:pub, event:S.event, total:S.players.filter(o => o.connected).length, anim:p.id === S.anim});
     }
     if (S.phase !== 'lobby') store.set(SAVE_KEY, JSON.stringify({code, t:now, S:{...S, newCard:false, players:S.players.map(({conn, lostT, graceT, ...q}) => q)}}));
     render();
@@ -771,6 +794,10 @@ function startHost(saved){
 
   function render(){
     if (closed){ Presence.endedScreen($app, true, () => { location.href = location.pathname + (LOCAL ? '?local' : '') }); return }
+    // Liste « co-animateur » ouverte : on ne redessine pas sous les doigts de l'organisateur (rendu fait à la fermeture).
+    const sel = document.activeElement;
+    if (S.phase === 'lobby' && sel && sel.id === 'anim' && $app.contains(sel)){ fx.animWait = true; return }
+    fx.animWait = false;
     Presence.dock({busy: () => S.players.length > 0, onEnd: closeAll, lobby: S.phase === 'lobby'});
     const brk = S.lives < fx.lives; fx.lives = S.lives;
     Snd.duck({playing:.55, countdown:.3, won:.25, lost:.25, levelWon:.7}[S.phase] || 1);
@@ -794,7 +821,8 @@ function startHost(saved){
 
     if (S.phase === 'lobby'){
       const qr = qrcode(0,'M'); qr.addData(joinUrl()); qr.make();
-      const list = S.players.map(p => `<span class="pchip ${fresh('l'+p.id) ? 'pop' : ''} ${p.connected ? '' : 'off'}" title="${p.connected ? '' : 'déconnecté'}"><span class="dot" style="background:${p.color}">${esc(p.name[0]).toUpperCase()}</span>${esc(p.name)}${p.connected ? '' : ' <small>📶</small>'}</span>`).join('');
+      const list = S.players.map(p => `<span class="pchip ${fresh('l'+p.id) ? 'pop' : ''} ${p.connected ? '' : 'off'}" title="${p.connected ? '' : 'déconnecté'}"><span class="dot" style="background:${p.color}">${esc(p.name[0]).toUpperCase()}</span>${esc(p.name)}${p.id === S.anim ? ' <span title="Co-animateur">👑</span>' : ''}${p.connected ? '' : ' <small>📶</small>'}</span>`).join('');
+      const animOpts = S.players.filter(p => p.connected || p.id === S.anim).map(p => `<option value="${esc(p.id)}" ${p.id === S.anim ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
       const nOn = S.players.filter(p => p.connected).length, nOff = S.players.length - nOn;
       $app.innerHTML = `<div class="screen tv">${head}
         <div class="lobby">
@@ -809,6 +837,8 @@ function startHost(saved){
             <p class="dim" style="font-size:20px">${netOk ? (nOn < 2 ? "La partie attend ses joueurs. " : "Prêts ? Démarrez quand tout le monde est là. ") + "Dès 2 joueurs, sans limite fixe (jusqu'à " + MAX_PLAYERS + "). Chacun rejoint avec son propre téléphone, pas avec l'appareil qui diffuse sur la télé." : esc(netErr || 'Connexion au serveur de jeu…')}</p>
             <div class="tvbtns gobar" style="justify-content:flex-start"><button id="go" ${nOn < 2 ? 'disabled' : ''}>Démarrer la partie</button>
             <button class="alt" id="rules">Règles</button></div>
+            ${S.players.length ? `<label class="anim">👑 Co-animateur <span class="dim">(lance et fait avancer depuis son téléphone)</span>
+              <select id="anim"><option value="">Personne : la télé seulement</option>${animOpts}</select></label>` : ''}
             ${CAN_WAKE ? '' : '<p class="note">Cet appareil ne peut pas bloquer la mise en veille : désactive-la dans ses réglages pendant la partie.</p>'}
           </div>
         </div></div>`;
@@ -816,6 +846,8 @@ function startHost(saved){
       bind();
       $app.querySelector('#go').onclick = startGame;
       $app.querySelector('#rules').onclick = () => showRules(render);
+      const as = $app.querySelector('#anim');
+      if (as){ as.onchange = () => { as.blur(); choisirAnim(as.value) }; as.onblur = () => { if (fx.animWait) setTimeout(render, 0) } }
       return;
     }
 
@@ -849,7 +881,8 @@ function startHost(saved){
     const nowReady = new Set(S.players.filter(p => S.phase === 'ready' && p.ready).map(p => p.id));
     const seats = S.players.map((p,si) => `<div class="seat ${nowReady.has(p.id) ? 'ready' : ''} ${nowReady.has(p.id) && !fx.ready.has(p.id) ? 'pop' : ''} ${p.connected ? '' : 'off'}" style="${nowReady.has(p.id) && fx.ready.has(p.id) ? phase(2000) : ''}">
         <span class="dot" style="background:${p.color}">${esc(p.name[0]).toUpperCase()}</span>
-        <span>${esc(p.name)}<small>${p.left ? 'a quitté' : !p.connected ? 'déconnecté' : S.phase === 'ready' ? (p.ready || !p.hand.length ? 'prêt' : 'se concentre…') : plural(p.hand.length, 'carte')}</small></span>
+        <span>${esc(p.name)}${p.id === S.anim ? ' 👑' : ''}<small>${p.left ? 'a quitté' : !p.connected ? 'déconnecté' : S.phase === 'ready' ? (p.ready || !p.hand.length ? 'prêt' : 'se concentre…') : plural(p.hand.length, 'carte')}</small></span>
+        ${passable(p) ? `<button class="passer" data-passer="${esc(p.id)}" title="Le mettre prêt pour ne pas bloquer la table (il garde ses cartes)">⏭ Passer</button>` : ''}
         <div class="fan">${p.hand.map((_,i) => back(newDeal ? 'deal' : '', newDeal ? `style="animation-delay:${.5 + si*.12 + i*.07}s"` : '')).join('')}</div></div>`).join('');
     if (newDeal) fx.dealt = dealKey;
     const left = cardsLeft();
@@ -871,6 +904,13 @@ function startHost(saved){
     bind();
     const b1 = $app.querySelector('#next'); if (b1) b1.onclick = () => nextLevel(S.level);
     const b2 = $app.querySelector('#again'); if (b2) b2.onclick = backToLobby;
+    $app.querySelectorAll('[data-passer]').forEach(b => { b.onclick = () => passer(b.dataset.passer) });
+    // Le bouton « Passer » apparaît tout seul 45 s après la distribution.
+    clearTimeout(T.pass);
+    if (S.phase === 'ready'){
+      const reste = S.readyAt + PASS_DELAY - Date.now();
+      if (reste > 0 && S.players.some(p => !p.ready && p.connected && p.hand.length)) T.pass = setTimeout(render, reste + 50);
+    }
     // Compte à rebours : chiffre mis à jour chaque seconde, avec un petit tic
     clearInterval(T.tick);
     if (S.phase === 'countdown'){
@@ -994,7 +1034,7 @@ function startPlayer(code){
     const others = st.players.filter(p => p.name !== st.name || p.color !== st.color)
       .map(p => `<span class="${st.phase === 'ready' && p.ready ? 'ready' : ''} ${p.on ? '' : 'off'}">${esc(p.name)} · ${p.left ? 'parti' : !p.on ? '📶' : st.phase === 'lobby' ? '✓' : p.count}</span>`).join('');
     const last = st.lives === 1 && ['ready','countdown','playing'].includes(st.phase);
-    const head = `<header><span class="me"><span class="dot" style="background:${st.color}">${esc(st.name[0]).toUpperCase()}</span>${esc(st.name)}</span>
+    const head = `<header><span class="me"><span class="dot" style="background:${st.color}">${esc(st.name[0]).toUpperCase()}</span>${esc(st.name)}${st.anim ? ' 👑' : ''}</span>
       <span class="right">${st.phase === 'lobby' ? `<span class="dim">Table ${esc(code)}</span>` : `<span class="dim">Niv. ${st.level}/${st.maxLevel}</span>${hearts(st.lives, brk)}`}
       <button class="ico" id="set" aria-label="Réglages">${GEAR_SVG}</button></span></header>`;
     const dealt = st.hand.some(n => !prevHand.includes(n));
@@ -1004,8 +1044,9 @@ function startPlayer(code){
       `style="animation-delay:${dealt ? i*.08 : 0}s" ${i === 0 && st.phase === 'playing' ? 'role="button" tabindex="0" aria-label="Poser le ' + n + '"' : ''}`)).join('');
     let zone = '';
     if (st.phase === 'lobby'){
-      zone = `<h2>Tu es à table !</h2><p class="dim">Attendez tout le monde, puis lancez.<br>${plural(st.total, 'joueur')} connecté${st.total > 1 ? 's' : ''}.</p>
-        <button class="big" id="start" ${st.total < 2 ? 'disabled' : ''}>Lancer la partie</button>`;
+      zone = st.anim ? `<h2>Tu es à table !</h2><p class="dim">👑 Tu es co-animateur : lance quand tout le monde est là.<br>${plural(st.total, 'joueur')} connecté${st.total > 1 ? 's' : ''}.</p>
+        <button class="big" id="start" ${st.total < 2 ? 'disabled' : ''}>Lancer la partie</button>`
+        : `<h2>Tu es à table !</h2><p class="dim">L’organisateur lance la partie depuis la télé.<br>${plural(st.total, 'joueur')} connecté${st.total > 1 ? 's' : ''}.</p>`;
     } else if (st.phase === 'ready'){
       zone = `<div class="hand">${hand}</div>${st.event ? `<p class="dim" style="margin:0">Oups ! Une vie de perdue.${st.lives === 1 ? ' Plus qu’une…' : ''}</p>` : ''}
         ${!st.hand.length ? '<h2>Plus de cartes pour toi</h2><p class="dim" style="margin:0">Les autres se remettent prêts.</p>'
@@ -1017,11 +1058,11 @@ function startPlayer(code){
       zone = st.hand.length ? `<div class="hand">${hand}</div><button class="big" id="play" ${pending != null ? 'disabled' : ''}>Poser le ${st.hand[0]}</button><p class="dim shh" style="margin:0">Chut… encore ${plural(st.left, 'carte')} en jeu.</p>`
         : `<div class="okbadge">${CHECK_SVG}</div><h2>Plus de cartes</h2><p class="dim">Regarde la télé et laisse les autres finir.</p>`;
     } else if (st.phase === 'levelWon'){
-      zone = `<h2>Niveau réussi !</h2>${st.auto ? '<p class="dim">Le niveau suivant arrive…</p>' : ''}<button class="big yel" id="next">Niveau suivant</button>`;
+      zone = `<h2>Niveau réussi !</h2>${st.auto ? '<p class="dim">Le niveau suivant arrive…</p>' : st.anim ? '' : '<p class="dim">L’organisateur lance le niveau suivant depuis la télé.</p>'}${st.anim ? '<button class="big yel" id="next">Niveau suivant</button>' : ''}`;
     } else if (st.phase === 'won'){
-      zone = `<h2>Victoire !</h2><p class="dim">Tous les niveaux sont réussis.</p><button class="big yel" id="again">Rejouer</button>`;
+      zone = `<h2>Victoire !</h2><p class="dim">Tous les niveaux sont réussis.</p>${st.anim ? '<button class="big yel" id="again">Rejouer</button>' : '<p class="dim">L’organisateur peut relancer une partie depuis la télé.</p>'}`;
     } else if (st.phase === 'lost'){
-      zone = `<h2>Partie perdue</h2><p class="dim">Niveau ${st.level} atteint.</p><button class="big yel" id="again">Rejouer</button>`;
+      zone = `<h2>Partie perdue</h2><p class="dim">Niveau ${st.level} atteint.</p>${st.anim ? '<button class="big yel" id="again">Rejouer</button>' : '<p class="dim">L’organisateur peut relancer une partie depuis la télé.</p>'}`;
     }
     const key = st.phase + st.level + (st.ready ? 'r' : '');
     const enter = key !== viewKey; viewKey = key;
@@ -1066,6 +1107,7 @@ function showRules(backFn){
       <li>Interdit de parler, de faire des signes ou de montrer son téléphone. Seul le temps qui passe vous guide.</li>
       <li>Une carte posée trop tôt ? L'équipe perd une vie et les cartes plus petites sont défaussées.</li>
       <li>Vous avez <b>3 vies</b> pour la partie. Réussissez tous les niveaux pour gagner : 12 niveaux à 2 joueurs, 10 à 3, 8 à 4, 5 de 8 à 10 joueurs, 4 de 11 à 15.</li>
+      <li>L'organisateur lance la partie et passe au niveau suivant depuis la télé (ou un co-animateur 👑 qu'il désigne, depuis son téléphone). Si un joueur ne touche pas « Je suis prêt » pendant 45 secondes, l'organisateur peut le « passer » pour ne pas bloquer la table.</li>
     </ol></div><button id="b">Compris</button></div>`;
   $app.querySelector('#b').onclick = backFn;
 }

@@ -17,6 +17,7 @@ const SUITES = [
   ['securite', 'Sécurité et cohérence : messages forgés, secrets', 'node securite.test.js'],
   ['intrusion', 'Intrusion : écoute du relais, usurpation, rejeu (chiffrement)', 'node intrusion.test.js'],
   ['acces', 'Code d\'accès et page de bienvenue', 'node acces.test.js'],
+  ['organisateur', 'Organisateur seul aux commandes : co-animateur, « Passer » (Chut !, Petit Bac)', 'node organisateur.test.js'],
   ['ecrans', 'Multi-écrans : télé, téléphones, tablette', 'node ecrans.test.js'],
   ['endurance', 'Endurance : parties enchaînées', 'node endurance.test.js'],
 ];

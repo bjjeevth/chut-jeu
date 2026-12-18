@@ -33,9 +33,12 @@ const BILINGUE = [
   ['Relecture du tamoul', 'Faire relire le contenu tamoul par un locuteur', 'erreurs notées ; aucune traduction n\'est considérée validée avant cette relecture'],
 ];
 const PROPRES = {
-  CHU: [['Cartes secrètes', 'Chaque joueur regarde son téléphone', 'chacun ne voit que ses propres cartes'], ['Erreur de carte', 'Poser une carte trop haute', 'une vie perdue, cartes plus basses défaussées'], ['Joueur absent', 'Laisser un téléphone déconnecté 2 minutes', 'ses cartes sont défaussées sans perte de vie']]],
+  CHU: [['Cartes secrètes', 'Chaque joueur regarde son téléphone', 'chacun ne voit que ses propres cartes'], ['Erreur de carte', 'Poser une carte trop haute', 'une vie perdue, cartes plus basses défaussées'], ['Joueur absent', 'Laisser un téléphone déconnecté 2 minutes', 'ses cartes sont défaussées sans perte de vie'],
+    ['Organisateur seul (lot 3)', 'Sans co-animateur, chercher un bouton « Lancer » ou « Niveau suivant » sur les téléphones ; puis désigner un co-animateur 👑 dans le salon', 'seule la télé lance et avance ; le co-animateur reçoit les boutons sur son téléphone'],
+    ['Passer un joueur inactif (lot 3)', 'Un joueur ne touche pas « Je suis prêt » pendant 45 s ; toucher « ⏭ Passer » sous son nom sur la télé', 'le bouton apparaît après 45 s ; le joueur est mis prêt, garde ses cartes et voit un message']],
   KAL: [['Rôles secrets', 'Distribuer les rôles', 'chaque joueur ne voit que son mot ; rien sur la télé'], ['Vote', 'Voter, avec une égalité', 'règle d\'égalité appliquée, résultat annoncé'], ['Joueur absent à son tour', 'Un joueur ne donne pas son indice', 'tour passé après 30 s']],
-  PBA: [['STOP', 'Un joueur touche STOP', 'la manche s\'arrête pour tous en même temps'], ['Votes', 'Valider, refuser, discuter des réponses', 'points 10 / 5 / 0 justes'], ['Égalité finale', 'Finir à égalité', 'l\'animateur départage']]],
+  PBA: [['STOP', 'Un joueur touche STOP', 'la manche s\'arrête pour tous en même temps'], ['Votes', 'Valider, refuser, discuter des réponses', 'points 10 / 5 / 0 justes'], ['Égalité finale', 'Finir à égalité', 'l\'animateur départage'],
+    ['Organisateur seul (lot 3)', 'Sans co-animateur : chercher « Démarrer », « Catégorie suivante », « Manche suivante » ou « Rejouer » sur les téléphones ; puis désigner un co-animateur 👑', 'seule la télé avance ; le co-animateur reçoit ces boutons sur son téléphone']],
   KIR: [['Dessin en direct', 'Dessiner sur un téléphone', 'le dessin apparaît sur la télé sans retard gênant ni trait manquant'], ['Mot secret', 'Regarder la télé pendant le dessin', 'le mot n\'est visible que du dessinateur'], ['Niveaux', 'Jouer en « Progression »', 'les mots deviennent plus difficiles'], ['Dessinateur absent', 'Le dessinateur verrouille son téléphone', 'tour passé après 30 s, sans points']],
 };
 const BIBLE = [

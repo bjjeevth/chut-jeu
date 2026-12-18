@@ -18,7 +18,7 @@ Posez toutes les cartes (1 à 100) dans l'ordre croissant, sans parler. L'équip
 
 1. Ouvrir https://bjjeevth.github.io/chut-jeu/chut/ (ou la carte Chut ! de la Page 1) sur l'appareil diffusé sur la télé (ordinateur en HDMI, ou téléphone en Chromecast / AirPlay / Smart View / duplication d'écran) et cliquer « Créer une partie sur cet écran ».
 2. Les joueurs scannent le QR code (ou tapent le code à 4 lettres) avec leur propre téléphone.
-3. Un joueur lance la partie. Avant chaque manche : « Je suis prêt », compte à rebours, puis silence.
+3. L'organisateur lance la partie depuis la télé (ou un co-animateur 👑 qu'il désigne dans le salon, depuis son téléphone). Avant chaque manche : « Je suis prêt », compte à rebours, puis silence. Si un joueur ne se met pas prêt pendant 45 secondes, la télé peut le « ⏭ Passer » (il garde ses cartes).
 
 ## Fonctionnement
 

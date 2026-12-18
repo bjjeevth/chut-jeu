@@ -19,13 +19,19 @@ Lot 2 : page de bienvenue et code d'accès
 - **Chut ! déplacé dans `chut/`** (seule adresse de jeu modifiée) : les anciens liens et QR codes (`?p=CODE`, `?local`, `?soiree=…`) sont renvoyés automatiquement.
 - `jeux/` et `famille/` sont gardées par le code (pas les jeux : les invités entrent par le QR code sans code) et gagnent un lien « 🏠 Accueil ». Hors connexion, la Page 2 s'ouvre sans code.
 
+Lot 3 : organisateur seul aux commandes (**changement de règle validé par Jackson le 18/12/2026**)
+
+- **Chut ! et Petit Bac** : seuls la télé ou un **co-animateur 👑** que la télé désigne dans le salon (liste « Co-animateur », « Personne : la télé seulement » par défaut) lancent la partie, font avancer (niveau suivant, correction, manche suivante) et relancent. Avant, n'importe quel téléphone pouvait le faire. Le refus est vérifié par la télé : un téléphone modifié qui envoie quand même la commande est ignoré. Les autres téléphones affichent « L'organisateur lance… depuis la télé ».
+- **Chut !, joueur inactif** : si un joueur connecté ne touche pas « Je suis prêt » pendant 45 secondes, un bouton « ⏭ Passer » apparaît sous son nom sur la télé. Il le met prêt pour ne pas bloquer la table ; il garde ses cartes et est prévenu sur son téléphone. Un joueur déconnecté ne bloquait déjà pas la table (inchangé).
+- Règles affichées dans les deux jeux mises à jour.
+
 Tests
 
-- Nouvelles suites : `tests/canal.test.js` (brique seule, Node), `tests/intrusion.test.js` (attaques de l'audit rejouées sur les 5 jeux) et `tests/acces.test.js` (code d'accès, bienvenue, anciennes adresses). Simulations uniquement.
+- Nouvelles suites : `tests/canal.test.js` (brique seule, Node), `tests/intrusion.test.js` (attaques de l'audit rejouées sur les 5 jeux), `tests/acces.test.js` (code d'accès, bienvenue, anciennes adresses) et `tests/organisateur.test.js` (commandes réservées, co-animateur, « Passer »). Simulations uniquement.
 
 Sans changement
 
-- Aucune règle modifiée. Aucun contenu modifié ; aucune adresse de jeu modifiée sauf Chut ! (renvoi automatique). Mode `?local` inchangé. Une télé et des téléphones doivent avoir la même version des pages (recharger après la mise à jour).
+- Aucune autre règle modifiée (Kallan !, Kirukkal, Bible Family Games, Page 2). Aucun contenu modifié ; aucune adresse de jeu modifiée sauf Chut ! (renvoi automatique). Mode `?local` inchangé. Une télé et des téléphones doivent avoir la même version des pages (recharger après la mise à jour).
 
 ## 17/12/2026 : Page 2 « Jeux en famille » (PR #15, fusionnée)
 

@@ -38,9 +38,10 @@ Tous ces tests sont des **simulations** sur une seule machine (Chromium sans éc
 - `tests/canal.test.js` : la brique seule, dans Node (écoute du relais, usurpation, message forgé et rejoué, fausse télé, reprise, nouvelle salle, copies identiques).
 - `tests/intrusion.test.js` : les attaques de l'audit rejouées sur les 5 jeux (écoute par le QR code et par le code, usurpation, rejeu, messages invalides).
 - `tests/securite.test.js` : secrets visibles seulement par leur destinataire, commandes forgées refusées.
+- `tests/organisateur.test.js` : commandes d'organisateur envoyées par un vrai téléphone de la salle, non désigné, refusées (Chut !, Petit Bac) ; co-animateur ; « Passer » un joueur inactif.
 - Les autres suites (charge, résistance, soirée, écrans, endurance, règles) vérifient qu'aucun jeu n'est cassé.
 
-Commande : `cd tests && npm install && node run.js canal intrusion securite`.
+Commande : `cd tests && npm install && node run.js canal intrusion securite organisateur`.
 
 ## 4. Limites réelles (ce que le chiffrement ne fait pas)
 
@@ -49,7 +50,7 @@ Commande : `cd tests && npm install && node run.js canal intrusion securite`.
 - **Le relais voit toujours** qui communique, quand, et la taille des messages (pas leur contenu).
 - **Navigateur récent obligatoire** : le chiffrement utilise Web Crypto, disponible dans les navigateurs actuels en `https`. Un navigateur trop ancien affiche une explication au lieu de jouer sans chiffrement.
 - **Appareil de la télé** : la clé de salle est gardée dans le stockage du navigateur de la télé (pour la reprise), au plus 24 h. Quelqu'un qui a accès à cet appareil peut la lire.
-- **Commandes d'organisateur** (SEC-4) : un inconnu ne peut plus les envoyer. En revanche, un joueur présent peut toujours lancer ou faire avancer la partie là où les règles actuelles le permettent (Chut, Petit Bac) : c'est une question de règle, en attente de décision, pas de chiffrement.
+- **Commandes d'organisateur** (SEC-4) : un inconnu ne peut plus les envoyer (chiffrement). Depuis le lot 3 (décision de Jackson du 18/12/2026), un joueur présent ne peut plus non plus lancer, faire avancer ou relancer Chut ! et Petit Bac : seuls la télé et le co-animateur 👑 qu'elle désigne le peuvent, et la télé vérifie l'expéditeur (un téléphone modifié est ignoré). Kirukkal réservait déjà ces commandes à son administrateur. Limite : le co-animateur désigné a les mêmes droits que la télé pour ces commandes.
 
 ## 5. Pour les développeurs
 

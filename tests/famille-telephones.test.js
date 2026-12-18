@@ -16,11 +16,14 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
   const H = await h.start('famille-telephones', {only:only.length ? only : null});
   H.trace = true;                            // messages déchiffrés reçus par chaque appareil (confidentialité)
   const J = 'Page 2';
+  /* Appareils ouverts par un test : fermés à la fin du test, même s'il a échoué (sinon leurs messages gênent les suivants). */
+  const ouverts = new Set();
+  const run = async (id, info, fn) => { const r = await H.run(id, info, fn); for (const d of [...ouverts]){ ouverts.delete(d); await d.close().catch(() => {}) } return r };
   const plat = s => String(s || '').replace(/\s+/g, ' ');
 
   /* ---------- Télé ---------- */
   async function tele(jeu, joueurs, {mode = 'equipes', cfg = {}, prefs = {}, nbEquipes, garderSalon = false} = {}){
-    const tv = await H.device('tv');
+    const tv = await H.device('tv'); ouverts.add(tv);
     tv.page.on('console', m => { if (m.type() === 'error' && !/WebSocket|ERR_|404/.test(m.text())) tv.errors.push('console : ' + m.text().slice(0, 160)) });
     await tv.page.goto(H.B + '/famille/' + jeu + '/?nosw&' + H.q2);
     await tv.page.evaluate(({jeu, joueurs, mode, cfg, prefs}) => {
@@ -57,6 +60,7 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
       ph = {ctx, page, kind:'phone', errors:[], close:() => ctx.close().catch(() => {}), txt:() => page.evaluate(() => document.body.innerText).catch(() => '')};
       page.on('pageerror', e => { ph.errors.push(e.message); H.errors.push('phone : ' + e.message) });
     } else ph = await H.device('phone', extra);
+    ouverts.add(ph);
     ph.page.on('console', m => { if (m.type() === 'error' && !/WebSocket|ERR_/.test(m.text())) ph.errors.push('console : ' + m.text().slice(0, 160)) });
     await ph.page.goto(lien);
     await until(() => ph.page.evaluate(() => window.__manette && __manette().ouvert && !!document.querySelector('[data-partage]')), 'téléphone connecté (écran « Qui tient ce téléphone ? »)', 20000);
@@ -77,7 +81,7 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
   const avancer = (tv, cond, what, ms = 30000) => until(async () => { if (await cond()) return true; await tv.page.keyboard.press('Enter').catch(() => {}); return false }, what, ms, 600);
 
   /* ===================== Connexion ===================== */
-  await H.run('TEL-01', {jeu:J, fonction:'QR code', scenario:'La télé affiche le QR code dès l\'écran des joueurs ; un téléphone le suit et choisit son nom', joueurs:3, attendu:'QR + code sur la télé ; téléphone reconnu ; 📱 à côté du nom sur la télé'}, async () => {
+  await run('TEL-01', {jeu:J, fonction:'QR code', scenario:'La télé affiche le QR code dès l\'écran des joueurs ; un téléphone le suit et choisit son nom', joueurs:3, attendu:'QR + code sur la télé ; téléphone reconnu ; 📱 à côté du nom sur la télé'}, async () => {
     const tv = await tele('logo-mystere', ['Alice', 'Bruno', 'Chloé']);
     await tv.page.click('[data-a=nouvelle]');
     await tv.page.waitForSelector('.fx-tel-qr svg');
@@ -93,7 +97,7 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
     return `code ${e.tel.code}, lien ?c=…#k=… ; Bruno reconnu, 📱 affiché`;
   });
 
-  await H.run('TEL-02', {jeu:J, fonction:'Ajout depuis le téléphone', scenario:'Un joueur absent de la liste s\'ajoute depuis son téléphone', joueurs:2, attendu:'nouveau joueur dans la liste de la télé, téléphone prêt'}, async () => {
+  await run('TEL-02', {jeu:J, fonction:'Ajout depuis le téléphone', scenario:'Un joueur absent de la liste s\'ajoute depuis son téléphone', joueurs:2, attendu:'nouveau joueur dans la liste de la télé, téléphone prêt'}, async () => {
     const tv = await tele('grand-quiz', ['Alice', 'Bruno']);
     await tv.page.click('[data-a=nouvelle]');
     const lien = (await etatTV(tv)).tel.lien;
@@ -105,7 +109,7 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
   });
 
   /* ===================== Modes de jeu (télé seule) ===================== */
-  await H.run('TEL-03', {jeu:J, fonction:'Modes', scenario:'1 joueur = solo ; 5 joueurs « chacun pour soi » ; 17 joueurs = équipes obligatoires', joueurs:'1 / 5 / 17', attendu:'solo : 1 score ; chacun pour soi : 5 scores ; 17 : équipes'}, async () => {
+  await run('TEL-03', {jeu:J, fonction:'Modes', scenario:'1 joueur = solo ; 5 joueurs « chacun pour soi » ; 17 joueurs = équipes obligatoires', joueurs:'1 / 5 / 17', attendu:'solo : 1 score ; chacun pour soi : 5 scores ; 17 : équipes'}, async () => {
     const out = [];
     for (const [n, mode, att] of [[1, 'equipes', 'solo'], [5, 'solo', 'solo'], [17, 'solo', 'equipes']]){
       const noms = Array.from({length:n}, (_, i) => 'J' + (i + 1));
@@ -129,7 +133,7 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
   });
 
   /* ===================== Buzzers ===================== */
-  await H.run('TEL-04', {jeu:'Logo Mystère', fonction:'Buzzer', scenario:'Chacun pour soi, 3 joueurs dont 2 avec téléphone : buzzer sur les téléphones, deux appuis en même temps', joueurs:3, attendu:'un seul buzz retenu ; les autres téléphones voient qui a buzzé ; points au bon joueur'}, async () => {
+  await run('TEL-04', {jeu:'Logo Mystère', fonction:'Buzzer', scenario:'Chacun pour soi, 3 joueurs dont 2 avec téléphone : buzzer sur les téléphones, deux appuis en même temps', joueurs:3, attendu:'un seul buzz retenu ; les autres téléphones voient qui a buzzé ; points au bon joueur'}, async () => {
     const tv = await tele('logo-mystere', ['Alice', 'Bruno', 'Chloé'], {mode:'solo', cfg:{nb:10}});
     const lien = (await etatTV(tv)).tel.lien;
     const pa = await telephone(lien, {nom:'Alice'}), pb = await telephone(lien, {nom:'Bruno'});
@@ -154,7 +158,7 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
     return `${nom} a buzzé en premier (2 appuis simultanés) ; scores ${s.join('/')}`;
   });
 
-  await H.run('TEL-05', {jeu:'Logo Mystère', fonction:'Buzzer d\'équipe', scenario:'Équipes : un téléphone pour l\'équipe 1 et le téléphone personnel d\'un joueur de l\'équipe 2', joueurs:4, attendu:'chaque téléphone buzze pour sa propre équipe'}, async () => {
+  await run('TEL-05', {jeu:'Logo Mystère', fonction:'Buzzer d\'équipe', scenario:'Équipes : un téléphone pour l\'équipe 1 et le téléphone personnel d\'un joueur de l\'équipe 2', joueurs:4, attendu:'chaque téléphone buzze pour sa propre équipe'}, async () => {
     const tv = await tele('logo-mystere', ['Alice', 'Bruno', 'Chloé', 'David'], {mode:'equipes', cfg:{nb:10}, nbEquipes:2});
     await tv.page.click('[data-a=nouvelle]'); await sleep(200); await tv.page.click('[data-a=suite]'); await tv.page.click('[data-nb="2"]'); await sleep(200);
     const eqs = (await etatTV(tv)).equipes, j2 = eqs[1].joueurs[0];
@@ -178,7 +182,7 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
   });
 
   /* ===================== Réponses A B C D ===================== */
-  await H.run('TEL-06', {jeu:'Le Grand Quiz', fonction:'Réponse sur téléphone', scenario:'Équipes, un téléphone par équipe : l\'équipe qui a la main répond A B C D sur son téléphone', joueurs:4, attendu:'seul le téléphone de l\'équipe qui a la main propose les réponses ; la réponse touchée est jouée par la télé'}, async () => {
+  await run('TEL-06', {jeu:'Le Grand Quiz', fonction:'Réponse sur téléphone', scenario:'Équipes, un téléphone par équipe : l\'équipe qui a la main répond A B C D sur son téléphone', joueurs:4, attendu:'seul le téléphone de l\'équipe qui a la main propose les réponses ; la réponse touchée est jouée par la télé'}, async () => {
     const tv = await tele('grand-quiz', ['Alice', 'Bruno', 'Chloé', 'David'], {mode:'equipes', cfg:{tours:1, niveaux:[1], finale:false, lecture:0, temps:30, rebond:true}, nbEquipes:2});
     await tv.page.click('[data-a=nouvelle]'); await sleep(200); await tv.page.click('[data-a=suite]'); await tv.page.click('[data-nb="2"]'); await sleep(200);
     const lien = (await etatTV(tv)).tel.lien;
@@ -197,7 +201,11 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
     const bon = await tv.page.evaluate(() => document.querySelector('.fx-qcm button[data-i="0"]').classList.contains('bon'));
     let detail = bon ? 'réponse A juste : points' : 'réponse A fausse';
     if (bon) assert((await etatTV(tv)).scores[tour] > 0, 'pas de points pour la bonne réponse');
-    else {
+    else if (n <= 2){
+      /* Vrai ou faux : pas de rebond (règle du jeu) ; les réponses doivent quitter les téléphones */
+      detail += ' (vrai ou faux : pas de rebond, règle inchangée)';
+      assert(!(await autre.page.$('[data-a=buzz]')), 'buzzer de rebond sur une question vrai ou faux');
+    } else {
       /* Rebond : l'autre équipe buzze puis répond sur son téléphone, sans la réponse déjà fausse */
       await until(() => autre.page.$('[data-a=buzz]').then(Boolean), 'rebond : buzzer sur l\'autre téléphone');
       await autre.page.click('[data-a=buzz]');
@@ -213,7 +221,7 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
     return detail;
   });
 
-  await H.run('TEL-07', {jeu:'Œil de Lynx', fonction:'Buzzer + réponse', scenario:'Chacun pour soi, 2 joueurs avec téléphone : buzz puis réponse A B C D sur le téléphone, jusqu\'au podium', joueurs:2, attendu:'réponse jouée par la télé ; podium affiché sur les téléphones'}, async () => {
+  await run('TEL-07', {jeu:'Œil de Lynx', fonction:'Buzzer + réponse', scenario:'Chacun pour soi, 2 joueurs avec téléphone : buzz puis réponse A B C D sur le téléphone, jusqu\'au podium', joueurs:2, attendu:'réponse jouée par la télé ; podium affiché sur les téléphones'}, async () => {
     const tv = await tele('oeil-de-lynx', ['Alice', 'Bruno'], {mode:'solo', cfg:{manches:['flash'], questions:2, niveau:'1', temps:15}});
     const lien = (await etatTV(tv)).tel.lien;
     const pa = await telephone(lien, {nom:'Alice'}), pb = await telephone(lien, {nom:'Bruno'});
@@ -237,7 +245,7 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
 
   /* ===================== Devine-moi : mot secret ===================== */
   let suivi = null;            // téléphone gardé pour TEL-11 (changement de jeu)
-  await H.run('TEL-08', {jeu:'Devine-moi !', fonction:'Mot secret', scenario:'Équipes, un téléphone par équipe : le mot à mimer s\'affiche seulement sur le téléphone de l\'équipe qui joue', joueurs:4, attendu:'mot absent de la télé, de l\'autre téléphone et du relais (chiffré) ; « Trouvé » sur le téléphone donne les points'}, async () => {
+  await run('TEL-08', {jeu:'Devine-moi !', fonction:'Mot secret', scenario:'Équipes, un téléphone par équipe : le mot à mimer s\'affiche seulement sur le téléphone de l\'équipe qui joue', joueurs:4, attendu:'mot absent de la télé, de l\'autre téléphone et du relais (chiffré) ; « Trouvé » sur le téléphone donne les points'}, async () => {
     H.relays.forEach(r => { r.capture = true; r.log = [] });
     const tv = await tele('devine-moi', ['Alice', 'Bruno', 'Chloé', 'David'], {mode:'equipes', cfg:{manches:['mime'], tours:1, temps:'court', langue:'fr'}, nbEquipes:2});
     await tv.page.click('[data-a=nouvelle]'); await sleep(200); await tv.page.click('[data-a=suite]'); await tv.page.click('[data-nb="2"]'); await sleep(200);
@@ -267,10 +275,11 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
     H.relays.forEach(r => { r.capture = false; r.log = [] });
     sansErreur(tv, ...tels);
     suivi = {tv, ph:main, autre};
+    [tv, ...tels].forEach(d => ouverts.delete(d));        // gardés pour TEL-11 (changement de jeu)
     return `« ${mot} » seulement sur le téléphone de l'équipe ${tour + 1} (absent de la télé, de l'autre téléphone et du relais) ; Trouvé → ${(await etatTV(tv)).scores.join('/')}`;
   });
 
-  await H.run('TEL-09', {jeu:'Devine-moi !', fonction:'Téléphone qu\'on se passe', scenario:'Chacun pour soi, 3 joueurs, un seul téléphone partagé : il affiche le mot de celui dont c\'est le tour', joueurs:3, attendu:'« Passe le téléphone à … » puis mot sur le téléphone ; télé sans le mot'}, async () => {
+  await run('TEL-09', {jeu:'Devine-moi !', fonction:'Téléphone qu\'on se passe', scenario:'Chacun pour soi, 3 joueurs, un seul téléphone partagé : il affiche le mot de celui dont c\'est le tour', joueurs:3, attendu:'« Passe le téléphone à … » puis mot sur le téléphone ; télé sans le mot'}, async () => {
     const tv = await tele('devine-moi', ['Alice', 'Bruno', 'Chloé'], {mode:'solo', cfg:{manches:['mime'], tours:1, temps:'court', langue:'fr'}});
     const ph = await telephone((await etatTV(tv)).tel.lien, {partage:true});
     await lancer(tv);
@@ -290,7 +299,7 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
     return `tour de ${joueur} sur le téléphone partagé, « ${mot} » absent de la télé`;
   });
 
-  await H.run('TEL-10', {jeu:'Devine-moi !', fonction:'Ardoise sur le téléphone', scenario:'Manche Dessin : le joueur dessine sur son téléphone, le dessin apparaît en direct sur la télé ; chrono stable', joueurs:2, attendu:'traits visibles sur la télé ; le chrono du téléphone ne repart pas à zéro'}, async () => {
+  await run('TEL-10', {jeu:'Devine-moi !', fonction:'Ardoise sur le téléphone', scenario:'Manche Dessin : le joueur dessine sur son téléphone, le dessin apparaît en direct sur la télé ; chrono stable', joueurs:2, attendu:'traits visibles sur la télé ; le chrono du téléphone ne repart pas à zéro'}, async () => {
     const tv = await tele('devine-moi', ['Alice', 'Bruno'], {mode:'solo', cfg:{manches:['dessin'], tours:1, temps:'long', langue:'fr'}});
     const lien = (await etatTV(tv)).tel.lien;
     const pa = await telephone(lien, {nom:'Alice'}), pb = await telephone(lien, {nom:'Bruno'});
@@ -321,9 +330,10 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
   });
 
   /* ===================== Changement de jeu ===================== */
-  await H.run('TEL-11', {jeu:J, fonction:'Salon unique', scenario:'La télé passe de Devine-moi au Grand Quiz : le téléphone suit sans rescanner', joueurs:4, attendu:'même téléphone, même identité, nouveau jeu affiché, ancien écran privé effacé'}, async () => {
+  await run('TEL-11', {jeu:J, fonction:'Salon unique', scenario:'La télé passe de Devine-moi au Grand Quiz : le téléphone suit sans rescanner', joueurs:4, attendu:'même téléphone, même identité, nouveau jeu affiché, ancien écran privé effacé'}, async () => {
     if (!suivi) return {notrun:true, obtenu:'TEL-08 non exécuté'};
     const {tv, ph, autre} = suivi, avant = await man(ph);
+    [tv, ph, autre].forEach(d => ouverts.add(d));
     await tv.page.goto(H.B + '/famille/grand-quiz/?nosw&' + H.q2);
     await until(() => tv.page.evaluate(() => Famille.tel.etat().etat === 'pret'), 'télé prête dans le Grand Quiz', 15000);
     await until(async () => { const m = await man(ph); return m.ouvert && !m.depart && !m.vue && /Grand Quiz/.test(await ph.page.$eval('.m-haut', e => e.textContent).catch(() => '')) }, 'le téléphone affiche le Grand Quiz', 30000);
@@ -336,7 +346,7 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
   });
 
   /* ===================== Vidéo ===================== */
-  await H.run('TEL-12', {jeu:'Devine-moi !', fonction:'Vidéo du mime', scenario:'Le téléphone du mimeur filme (fausse caméra) : la vidéo s\'affiche sur la télé, puis se ferme à la fin du tour', joueurs:2, attendu:'vidéo « en direct » sur la télé ; fermée après « Trouvé »'}, async () => {
+  await run('TEL-12', {jeu:'Devine-moi !', fonction:'Vidéo du mime', scenario:'Le téléphone du mimeur filme (fausse caméra) : la vidéo s\'affiche sur la télé, puis se ferme à la fin du tour', joueurs:2, attendu:'vidéo « en direct » sur la télé ; fermée après « Trouvé »'}, async () => {
     const br = await chromium.launch({args:['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream']});
     try {
       const tv = await tele('devine-moi', ['Alice', 'Bruno'], {mode:'solo', cfg:{manches:['mime'], tours:1, temps:'long', langue:'fr'}});
@@ -364,7 +374,7 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
   });
 
   /* ===================== Sécurité ===================== */
-  await H.run('TEL-13', {jeu:J, fonction:'Sécurité', scenario:'Un appareil qui a scanné le QR forge des messages : buzz hors buzzer, réponse d\'un ancien écran, réponse à la place d\'une autre équipe ; avec le code seul', joueurs:4, attendu:'tout est refusé ou ignoré ; avec le code seul, impossible de prendre l\'identité d\'un autre téléphone'}, async () => {
+  await run('TEL-13', {jeu:J, fonction:'Sécurité', scenario:'Un appareil qui a scanné le QR forge des messages : buzz hors buzzer, réponse d\'un ancien écran, réponse à la place d\'une autre équipe ; avec le code seul', joueurs:4, attendu:'tout est refusé ou ignoré ; avec le code seul, impossible de prendre l\'identité d\'un autre téléphone'}, async () => {
     const tv = await tele('grand-quiz', ['Alice', 'Bruno', 'Chloé', 'David'], {mode:'equipes', cfg:{tours:1, niveaux:[1], finale:false, lecture:0, temps:30, rebond:false}, nbEquipes:2});
     await tv.page.click('[data-a=nouvelle]'); await sleep(200); await tv.page.click('[data-a=suite]'); await tv.page.click('[data-nb="2"]'); await sleep(200);
     const e0 = await etatTV(tv), lien = e0.tel.lien, frag = lien.slice(lien.indexOf('#'));
@@ -406,7 +416,7 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
     return `buzz hors buzzer refusé ; réponse forgée (${tour === 0 ? 'autre équipe, sans recevoir son écran privé' : 'ancien écran'}) ignorée ; code seul : identité d'un autre téléphone refusée (compteur 📱 ${n0} → ${n1})`;
   });
 
-  await H.run('TEL-14', {jeu:'Logo Mystère', fonction:'Pause', scenario:'La télé se met en pause pendant que le buzzer est ouvert', joueurs:2, attendu:'« Pause » sur le téléphone ; buzz refusé pendant la pause'}, async () => {
+  await run('TEL-14', {jeu:'Logo Mystère', fonction:'Pause', scenario:'La télé se met en pause pendant que le buzzer est ouvert', joueurs:2, attendu:'« Pause » sur le téléphone ; buzz refusé pendant la pause'}, async () => {
     const tv = await tele('logo-mystere', ['Alice', 'Bruno'], {mode:'solo', cfg:{nb:10}});
     const ph = await telephone((await etatTV(tv)).tel.lien, {nom:'Alice'});
     await lancer(tv);
@@ -423,17 +433,20 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
   });
 
   /* ===================== Sans téléphone ===================== */
-  await H.run('TEL-15', {jeu:J, fonction:'Sans téléphone', scenario:'« Jouer sans téléphone » puis télé sans Internet', joueurs:3, attendu:'aucune connexion au relais ; bouton pour réactiver ; sans Internet : message clair, jeu utilisable'}, async () => {
+  await run('TEL-15', {jeu:J, fonction:'Sans téléphone', scenario:'« Jouer sans téléphone » puis télé sans Internet', joueurs:3, attendu:'aucune connexion au relais ; bouton pour réactiver ; sans Internet : message clair, jeu utilisable'}, async () => {
     const tv = await tele('blind-test', ['Alice', 'Bruno', 'Chloé'], {prefs:{telephones:false}});
-    const m0 = H.relays.reduce((a, r) => a + r.msgs, 0);
+    const ws = [];
+    tv.page.on('websocket', w => ws.push(w.url()));
+    await tv.page.reload();
     await sleep(1500);
     assert((await etatTV(tv)).tel.etat === 'off', 'téléphones actifs malgré le réglage');
     await tv.page.click('[data-a=nouvelle]');
     await tv.page.waitForSelector('[data-tel-act=on]');
-    assert(H.relays.reduce((a, r) => a + r.msgs, 0) === m0, 'messages envoyés au relais sans téléphone');
+    const charge = await tv.page.evaluate(() => ({mqtt:typeof window.mqtt !== 'undefined', canal:typeof window.Canal !== 'undefined'}));
+    assert(!ws.length && !charge.mqtt && !charge.canal, 'connexion au relais sans téléphone : ' + JSON.stringify({ws, charge}));
     await fermer(tv);
     /* Sans Internet (adresse publique, navigateur « hors ligne ») : message, et la partie se lance */
-    const tv2 = await H.device('tv');
+    const tv2 = await H.device('tv'); ouverts.add(tv2);
     await tv2.page.addInitScript(() => Object.defineProperty(navigator, 'onLine', {get:() => false, configurable:true}));
     await tv2.page.goto(H.B + '/famille/grand-quiz/?nosw');
     await tv2.page.evaluate(() => { localStorage.setItem('famille-joueurs', JSON.stringify(['Alice', 'Bruno', 'Chloé'])); localStorage.setItem('famille-prefs', JSON.stringify({lite:true, telephones:true})) });
@@ -445,11 +458,11 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
     await tv2.page.waitForSelector('[data-a=go]'); await tv2.page.click('[data-a=go]'); await sleep(600);
     assert((await etatTV(tv2)).ecran === 'jeu', 'partie non lancée sans Internet');
     sansErreur(tv, tv2); await fermer(tv2);
-    return 'réglage « sans téléphone » : aucun message au relais ; sans Internet : message et partie lancée';
+    return 'réglage « sans téléphone » : aucune connexion au relais (ni MQTT ni canal chargés) ; sans Internet : message et partie lancée';
   });
 
   /* ===================== Musique ===================== */
-  await H.run('TEL-16', {jeu:J, fonction:'Musique d\'ambiance', scenario:'Chaque jeu a sa musique ; bouton 🎵 ; Blind Test : musique coupée pendant les extraits', joueurs:2, attendu:'musique composée après le premier appui ; 🎵 la coupe et le choix est gardé ; Blind Test sans musique pendant la partie'}, async () => {
+  await run('TEL-16', {jeu:J, fonction:'Musique d\'ambiance', scenario:'Chaque jeu a sa musique ; bouton 🎵 ; Blind Test : musique coupée pendant les extraits', joueurs:2, attendu:'musique composée après le premier appui ; 🎵 la coupe et le choix est gardé ; Blind Test sans musique pendant la partie'}, async () => {
     const out = [];
     for (const jeu of ['logo-mystere', 'blind-test', 'grand-quiz', 'devine-moi', 'oeil-de-lynx']){
       const tv = await tele(jeu, ['Alice', 'Bruno'], {prefs:{telephones:false}});
@@ -478,11 +491,11 @@ const only = process.argv.slice(2).filter(a => /^TEL-/.test(a));
   });
 
   /* ===================== Affichage des téléphones ===================== */
-  await H.run('TEL-17', {jeu:J, fonction:'Écrans du téléphone', scenario:'Manette sur petit écran (320 px), iPhone et téléphone en paysage', joueurs:2, attendu:'rien ne déborde, boutons assez grands'}, async () => {
+  await run('TEL-17', {jeu:J, fonction:'Écrans du téléphone', scenario:'Manette sur petit écran (320 px), iPhone et téléphone en paysage', joueurs:2, attendu:'rien ne déborde, boutons assez grands'}, async () => {
     const tv = await tele('logo-mystere', ['Alice', 'Bruno'], {mode:'solo', cfg:{nb:10}});
     const lien = (await etatTV(tv)).tel.lien, out = [];
     for (const k of ['small', 'iphone', 'landscape']){
-      const d = await H.device(k); await d.page.goto(lien);
+      const d = await H.device(k); ouverts.add(d); await d.page.goto(lien);
       await until(() => d.page.evaluate(() => window.__manette && __manette().ouvert && !!document.querySelector('[data-partage]')), 'manette ' + k, 20000);
       const l = await h.layout(d.page);
       assert(l.overflowX <= 2 && !l.offscreen.length, `${k} : débordement ${l.overflowX}px ${l.offscreen.join(',')}`);

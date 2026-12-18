@@ -2,7 +2,7 @@
 
 Générée par `tests/report.js`. Deux parties, à ne pas confondre :
 
-1. **Recette automatisée (simulation)** : ce qui a réellement tourné sur une machine, avec des navigateurs simulant la télé et les téléphones et des relais locaux. Dernière exécution : 2026-12-18 18:23 UTC.
+1. **Recette automatisée (simulation)** : ce qui a réellement tourné sur une machine, avec des navigateurs simulant la télé et les téléphones et des relais locaux. Dernière exécution : 2026-12-18 19:09 UTC.
 2. **Recette réelle** : ce qu'il faut jouer avec de vrais téléphones, une vraie télé et les relais publics. **Rien n'y est coché tant qu'un test réel n'a pas eu lieu.** À ce jour : 208 lignes sur 208 non exécutées.
 
 Pour enregistrer un test réel : ajouter la ligne dans `tests/recette-reelle.json` puis relancer `node tests/report.js`.
@@ -467,12 +467,12 @@ Bilan : 395 réussis, 0 échoués, 1 non applicables, 1 non exécutés.
 
 | ID | Jeu | Fonctionnalité | Scénario | Résultat attendu | Résultat obtenu | Nombre de joueurs | Statut | Anomalie | Preuve | Correction apportée |
 |---|---|---|---|---|---|---|---|---|---|---|
-| TEL-01 | Page 2 | QR code | La télé affiche le QR code dès l'écran des joueurs ; un téléphone le suit et choisit son nom | QR + code sur la télé ; téléphone reconnu ; 📱 à côté du nom sur la télé | code RBNS, lien ?c=…#k=… ; Bruno reconnu, 📱 affiché | 3 | ✅ réussi |  |  |  |
+| TEL-01 | Page 2 | QR code | La télé affiche le QR code dès l'écran des joueurs ; un téléphone le suit et choisit son nom | QR + code sur la télé ; téléphone reconnu ; 📱 à côté du nom sur la télé | code MJBP, lien ?c=…#k=… ; Bruno reconnu, 📱 affiché | 3 | ✅ réussi |  |  |  |
 | TEL-02 | Page 2 | Ajout depuis le téléphone | Un joueur absent de la liste s'ajoute depuis son téléphone | nouveau joueur dans la liste de la télé, téléphone prêt | Zoé ajoutée par son téléphone | 2 | ✅ réussi |  |  |  |
 | TEL-03 | Page 2 | Modes | 1 joueur = solo ; 5 joueurs « chacun pour soi » ; 17 joueurs = équipes obligatoires | solo : 1 score ; chacun pour soi : 5 scores ; 17 : équipes | 1 → solo (1) ; 5 → solo (5) ; 17 → equipes (4) | 1 / 5 / 17 | ✅ réussi |  |  |  |
-| TEL-11 | Page 2 | Salon unique | La télé passe de Devine-moi au Grand Quiz : le téléphone suit sans rescanner | même téléphone, même identité, nouveau jeu affiché, ancien écran privé effacé | code MKKL gardé ; 1 téléphone(s) revenu(s) sans rescanner | 4 | ✅ réussi |  |  |  |
+| TEL-11 | Page 2 | Salon unique | La télé passe de Devine-moi au Grand Quiz : le téléphone suit sans rescanner | même téléphone, même identité, nouveau jeu affiché, ancien écran privé effacé | code AUYR gardé ; 1 téléphone(s) revenu(s) sans rescanner | 4 | ✅ réussi |  |  |  |
 | TEL-13 | Page 2 | Sécurité | Un appareil qui a scanné le QR forge des messages : buzz hors buzzer, réponse d'un ancien écran, réponse à la place d'une autre équipe ; avec le code seul | tout est refusé ou ignoré ; avec le code seul, impossible de prendre l'identité d'un autre téléphone | buzz hors buzzer refusé ; réponse forgée (autre équipe, sans recevoir son écran privé) ignorée ; code seul : identité d'un autre téléphone refusée (compteur 📱 2 → 2) | 4 | ✅ réussi |  |  |  |
-| TEL-15 | Page 2 | Sans téléphone | « Jouer sans téléphone » puis télé sans Internet | aucune connexion au relais ; bouton pour réactiver ; sans Internet : message clair, jeu utilisable | réglage « sans téléphone » : aucun message au relais ; sans Internet : message et partie lancée | 3 | ✅ réussi |  |  |  |
+| TEL-15 | Page 2 | Sans téléphone | « Jouer sans téléphone » puis télé sans Internet | aucune connexion au relais ; bouton pour réactiver ; sans Internet : message clair, jeu utilisable | réglage « sans téléphone » : aucune connexion au relais (ni MQTT ni canal chargés) ; sans Internet : message et partie lancée | 3 | ✅ réussi |  |  |  |
 | TEL-16 | Page 2 | Musique d'ambiance | Chaque jeu a sa musique ; bouton 🎵 ; Blind Test : musique coupée pendant les extraits | musique composée après le premier appui ; 🎵 la coupe et le choix est gardé ; Blind Test sans musique pendant la partie | logo-mystere ♪ ; blind-test ♪ ; coupée pendant le Blind Test ; grand-quiz ♪ ; 🎵 coupe et garde le choix ; devine-moi ♪ ; oeil-de-lynx ♪ | 2 | ✅ réussi |  |  |  |
 | TEL-17 | Page 2 | Écrans du téléphone | Manette sur petit écran (320 px), iPhone et téléphone en paysage | rien ne déborde, boutons assez grands | small 320×568 OK ; iphone 390×664 OK ; landscape 915×412 OK | 2 | ✅ réussi |  |  |  |
 
@@ -482,8 +482,8 @@ Bilan : 395 réussis, 0 échoués, 1 non applicables, 1 non exécutés.
 
 | ID | Jeu | Fonctionnalité | Scénario | Résultat attendu | Résultat obtenu | Nombre de joueurs | Statut | Anomalie | Preuve | Correction apportée |
 |---|---|---|---|---|---|---|---|---|---|---|
-| TEL-04 | Logo Mystère | Buzzer | Chacun pour soi, 3 joueurs dont 2 avec téléphone : buzzer sur les téléphones, deux appuis en même temps | un seul buzz retenu ; les autres téléphones voient qui a buzzé ; points au bon joueur | Bruno a buzzé en premier (2 appuis simultanés) ; scores 0/125/0 | 3 | ✅ réussi |  |  |  |
-| TEL-05 | Logo Mystère | Buzzer d'équipe | Équipes : un téléphone pour l'équipe 1 et le téléphone personnel d'un joueur de l'équipe 2 | chaque téléphone buzze pour sa propre équipe | Alice (téléphone perso) → équipe 2 ; téléphone d'équipe → équipe 1 (seconde chance), équipe bloquée sans buzzer | 4 | ✅ réussi |  |  |  |
+| TEL-04 | Logo Mystère | Buzzer | Chacun pour soi, 3 joueurs dont 2 avec téléphone : buzzer sur les téléphones, deux appuis en même temps | un seul buzz retenu ; les autres téléphones voient qui a buzzé ; points au bon joueur | Alice a buzzé en premier (2 appuis simultanés) ; scores 125/0/0 | 3 | ✅ réussi |  |  |  |
+| TEL-05 | Logo Mystère | Buzzer d'équipe | Équipes : un téléphone pour l'équipe 1 et le téléphone personnel d'un joueur de l'équipe 2 | chaque téléphone buzze pour sa propre équipe | Chloé (téléphone perso) → équipe 2 ; téléphone d'équipe → équipe 1 (seconde chance), équipe bloquée sans buzzer | 4 | ✅ réussi |  |  |  |
 | TEL-14 | Logo Mystère | Pause | La télé se met en pause pendant que le buzzer est ouvert | « Pause » sur le téléphone ; buzz refusé pendant la pause | pause affichée sur le téléphone, buzzer masqué puis revenu | 2 | ✅ réussi |  |  |  |
 
 ### Le Grand Quiz
@@ -492,7 +492,7 @@ Bilan : 395 réussis, 0 échoués, 1 non applicables, 1 non exécutés.
 
 | ID | Jeu | Fonctionnalité | Scénario | Résultat attendu | Résultat obtenu | Nombre de joueurs | Statut | Anomalie | Preuve | Correction apportée |
 |---|---|---|---|---|---|---|---|---|---|---|
-| TEL-06 | Le Grand Quiz | Réponse sur téléphone | Équipes, un téléphone par équipe : l'équipe qui a la main répond A B C D sur son téléphone | seul le téléphone de l'équipe qui a la main propose les réponses ; la réponse touchée est jouée par la télé | réponse A juste : points | 4 | ✅ réussi |  |  |  |
+| TEL-06 | Le Grand Quiz | Réponse sur téléphone | Équipes, un téléphone par équipe : l'équipe qui a la main répond A B C D sur son téléphone | seul le téléphone de l'équipe qui a la main propose les réponses ; la réponse touchée est jouée par la télé | réponse A fausse ; rebond de l'autre équipe sur son téléphone (3 réponses proposées) | 4 | ✅ réussi |  |  |  |
 
 ### Œil de Lynx
 
@@ -500,7 +500,7 @@ Bilan : 395 réussis, 0 échoués, 1 non applicables, 1 non exécutés.
 
 | ID | Jeu | Fonctionnalité | Scénario | Résultat attendu | Résultat obtenu | Nombre de joueurs | Statut | Anomalie | Preuve | Correction apportée |
 |---|---|---|---|---|---|---|---|---|---|---|
-| TEL-07 | Œil de Lynx | Buzzer + réponse | Chacun pour soi, 2 joueurs avec téléphone : buzz puis réponse A B C D sur le téléphone, jusqu'au podium | réponse jouée par la télé ; podium affiché sur les téléphones | 2 réponse(s) touchée(s) sur le téléphone ; podium sur le téléphone d'Alice : 🏆 🏆 Victoire ! 1er 🦊 Alice 0 1er 🐬 Bruno 0 | 2 | ✅ réussi |  |  |  |
+| TEL-07 | Œil de Lynx | Buzzer + réponse | Chacun pour soi, 2 joueurs avec téléphone : buzz puis réponse A B C D sur le téléphone, jusqu'au podium | réponse jouée par la télé ; podium affiché sur les téléphones | 2 réponse(s) touchée(s) sur le téléphone ; podium sur le téléphone d'Alice : 🏆 🏆 Victoire ! 1er 🦊 Alice 325 2e 🐬 Bruno 0 | 2 | ✅ réussi |  |  |  |
 
 ### Devine-moi !
 
@@ -508,9 +508,9 @@ Bilan : 395 réussis, 0 échoués, 1 non applicables, 1 non exécutés.
 
 | ID | Jeu | Fonctionnalité | Scénario | Résultat attendu | Résultat obtenu | Nombre de joueurs | Statut | Anomalie | Preuve | Correction apportée |
 |---|---|---|---|---|---|---|---|---|---|---|
-| TEL-08 | Devine-moi ! | Mot secret | Équipes, un téléphone par équipe : le mot à mimer s'affiche seulement sur le téléphone de l'équipe qui joue | mot absent de la télé, de l'autre téléphone et du relais (chiffré) ; « Trouvé » sur le téléphone donne les points | « Escalier » seulement sur le téléphone de l'équipe 1 (absent de la télé, de l'autre téléphone et du relais) ; Trouvé → 150/0 | 4 | ✅ réussi |  |  |  |
-| TEL-09 | Devine-moi ! | Téléphone qu'on se passe | Chacun pour soi, 3 joueurs, un seul téléphone partagé : il affiche le mot de celui dont c'est le tour | « Passe le téléphone à … » puis mot sur le téléphone ; télé sans le mot | tour de Alice sur le téléphone partagé, « Récréation » absent de la télé | 3 | ✅ réussi |  |  |  |
-| TEL-10 | Devine-moi ! | Ardoise sur le téléphone | Manche Dessin : le joueur dessine sur son téléphone, le dessin apparaît en direct sur la télé ; chrono stable | traits visibles sur la télé ; le chrono du téléphone ne repart pas à zéro | 3918 points d'encre sur la télé ; chrono 105 → 97 s en 6,5 s | 2 | ✅ réussi |  |  |  |
+| TEL-08 | Devine-moi ! | Mot secret | Équipes, un téléphone par équipe : le mot à mimer s'affiche seulement sur le téléphone de l'équipe qui joue | mot absent de la télé, de l'autre téléphone et du relais (chiffré) ; « Trouvé » sur le téléphone donne les points | « Fromage » seulement sur le téléphone de l'équipe 1 (absent de la télé, de l'autre téléphone et du relais) ; Trouvé → 150/0 | 4 | ✅ réussi |  |  |  |
+| TEL-09 | Devine-moi ! | Téléphone qu'on se passe | Chacun pour soi, 3 joueurs, un seul téléphone partagé : il affiche le mot de celui dont c'est le tour | « Passe le téléphone à … » puis mot sur le téléphone ; télé sans le mot | tour de Alice sur le téléphone partagé, « Pendaison de crémaillère » absent de la télé | 3 | ✅ réussi |  |  |  |
+| TEL-10 | Devine-moi ! | Ardoise sur le téléphone | Manche Dessin : le joueur dessine sur son téléphone, le dessin apparaît en direct sur la télé ; chrono stable | traits visibles sur la télé ; le chrono du téléphone ne repart pas à zéro | 4265 points d'encre sur la télé ; chrono 105 → 97 s en 6,5 s | 2 | ✅ réussi |  |  |  |
 | TEL-12 | Devine-moi ! | Vidéo du mime | Le téléphone du mimeur filme (fausse caméra) : la vidéo s'affiche sur la télé, puis se ferme à la fin du tour | vidéo « en direct » sur la télé ; fermée après « Trouvé » | vidéo en direct (WebRTC local), fermée à la fin du tour, caméra coupée | 2 | ✅ réussi |  |  |  |
 
 ## 2. Recette réelle (vrais appareils) : à faire

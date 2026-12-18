@@ -1,6 +1,6 @@
 {
  "suite": "famille-telephones",
- "date": "2026-12-18T18:23:27.026Z",
+ "date": "2026-12-18T19:09:18.189Z",
  "nature": "simulation locale (Chromium + relais MQTT local)",
  "rows": [
   {
@@ -10,7 +10,7 @@
    "scenario": "La télé affiche le QR code dès l'écran des joueurs ; un téléphone le suit et choisit son nom",
    "joueurs": 3,
    "attendu": "QR + code sur la télé ; téléphone reconnu ; 📱 à côté du nom sur la télé",
-   "obtenu": "code RBNS, lien ?c=…#k=… ; Bruno reconnu, 📱 affiché",
+   "obtenu": "code MJBP, lien ?c=…#k=… ; Bruno reconnu, 📱 affiché",
    "statut": "réussi",
    "duree": 1.7,
    "anomalie": "",
@@ -25,7 +25,7 @@
    "attendu": "nouveau joueur dans la liste de la télé, téléphone prêt",
    "obtenu": "Zoé ajoutée par son téléphone",
    "statut": "réussi",
-   "duree": 1.3,
+   "duree": 1.2,
    "anomalie": "",
    "preuve": ""
   },
@@ -38,7 +38,7 @@
    "attendu": "solo : 1 score ; chacun pour soi : 5 scores ; 17 : équipes",
    "obtenu": "1 → solo (1) ; 5 → solo (5) ; 17 → equipes (4)",
    "statut": "réussi",
-   "duree": 4.4,
+   "duree": 4.3,
    "anomalie": "",
    "preuve": ""
   },
@@ -49,9 +49,9 @@
    "scenario": "Chacun pour soi, 3 joueurs dont 2 avec téléphone : buzzer sur les téléphones, deux appuis en même temps",
    "joueurs": 3,
    "attendu": "un seul buzz retenu ; les autres téléphones voient qui a buzzé ; points au bon joueur",
-   "obtenu": "Bruno a buzzé en premier (2 appuis simultanés) ; scores 0/125/0",
+   "obtenu": "Alice a buzzé en premier (2 appuis simultanés) ; scores 125/0/0",
    "statut": "réussi",
-   "duree": 4.3,
+   "duree": 4.4,
    "anomalie": "",
    "preuve": ""
   },
@@ -62,9 +62,9 @@
    "scenario": "Équipes : un téléphone pour l'équipe 1 et le téléphone personnel d'un joueur de l'équipe 2",
    "joueurs": 4,
    "attendu": "chaque téléphone buzze pour sa propre équipe",
-   "obtenu": "Alice (téléphone perso) → équipe 2 ; téléphone d'équipe → équipe 1 (seconde chance), équipe bloquée sans buzzer",
+   "obtenu": "Chloé (téléphone perso) → équipe 2 ; téléphone d'équipe → équipe 1 (seconde chance), équipe bloquée sans buzzer",
    "statut": "réussi",
-   "duree": 4,
+   "duree": 4.1,
    "anomalie": "",
    "preuve": ""
   },
@@ -75,9 +75,9 @@
    "scenario": "Équipes, un téléphone par équipe : l'équipe qui a la main répond A B C D sur son téléphone",
    "joueurs": 4,
    "attendu": "seul le téléphone de l'équipe qui a la main propose les réponses ; la réponse touchée est jouée par la télé",
-   "obtenu": "réponse A juste : points",
+   "obtenu": "réponse A fausse ; rebond de l'autre équipe sur son téléphone (3 réponses proposées)",
    "statut": "réussi",
-   "duree": 3.5,
+   "duree": 3.8,
    "anomalie": "",
    "preuve": ""
   },
@@ -88,9 +88,9 @@
    "scenario": "Chacun pour soi, 2 joueurs avec téléphone : buzz puis réponse A B C D sur le téléphone, jusqu'au podium",
    "joueurs": 2,
    "attendu": "réponse jouée par la télé ; podium affiché sur les téléphones",
-   "obtenu": "2 réponse(s) touchée(s) sur le téléphone ; podium sur le téléphone d'Alice : 🏆 🏆 Victoire ! 1er 🦊 Alice 0 1er 🐬 Bruno 0",
+   "obtenu": "2 réponse(s) touchée(s) sur le téléphone ; podium sur le téléphone d'Alice : 🏆 🏆 Victoire ! 1er 🦊 Alice 325 2e 🐬 Bruno 0",
    "statut": "réussi",
-   "duree": 52.4,
+   "duree": 23.3,
    "anomalie": "",
    "preuve": ""
   },
@@ -101,9 +101,9 @@
    "scenario": "Équipes, un téléphone par équipe : le mot à mimer s'affiche seulement sur le téléphone de l'équipe qui joue",
    "joueurs": 4,
    "attendu": "mot absent de la télé, de l'autre téléphone et du relais (chiffré) ; « Trouvé » sur le téléphone donne les points",
-   "obtenu": "« Escalier » seulement sur le téléphone de l'équipe 1 (absent de la télé, de l'autre téléphone et du relais) ; Trouvé → 150/0",
+   "obtenu": "« Fromage » seulement sur le téléphone de l'équipe 1 (absent de la télé, de l'autre téléphone et du relais) ; Trouvé → 150/0",
    "statut": "réussi",
-   "duree": 4.4,
+   "duree": 4.5,
    "anomalie": "",
    "preuve": ""
   },
@@ -114,9 +114,9 @@
    "scenario": "Chacun pour soi, 3 joueurs, un seul téléphone partagé : il affiche le mot de celui dont c'est le tour",
    "joueurs": 3,
    "attendu": "« Passe le téléphone à … » puis mot sur le téléphone ; télé sans le mot",
-   "obtenu": "tour de Alice sur le téléphone partagé, « Récréation » absent de la télé",
+   "obtenu": "tour de Alice sur le téléphone partagé, « Pendaison de crémaillère » absent de la télé",
    "statut": "réussi",
-   "duree": 3.7,
+   "duree": 3.6,
    "anomalie": "",
    "preuve": ""
   },
@@ -127,9 +127,9 @@
    "scenario": "Manche Dessin : le joueur dessine sur son téléphone, le dessin apparaît en direct sur la télé ; chrono stable",
    "joueurs": 2,
    "attendu": "traits visibles sur la télé ; le chrono du téléphone ne repart pas à zéro",
-   "obtenu": "3918 points d'encre sur la télé ; chrono 105 → 97 s en 6,5 s",
+   "obtenu": "4265 points d'encre sur la télé ; chrono 105 → 97 s en 6,5 s",
    "statut": "réussi",
-   "duree": 12.5,
+   "duree": 12.4,
    "anomalie": "",
    "preuve": ""
   },
@@ -140,7 +140,7 @@
    "scenario": "La télé passe de Devine-moi au Grand Quiz : le téléphone suit sans rescanner",
    "joueurs": 4,
    "attendu": "même téléphone, même identité, nouveau jeu affiché, ancien écran privé effacé",
-   "obtenu": "code MKKL gardé ; 1 téléphone(s) revenu(s) sans rescanner",
+   "obtenu": "code AUYR gardé ; 1 téléphone(s) revenu(s) sans rescanner",
    "statut": "réussi",
    "duree": 0.8,
    "anomalie": "",
@@ -155,7 +155,7 @@
    "attendu": "vidéo « en direct » sur la télé ; fermée après « Trouvé »",
    "obtenu": "vidéo en direct (WebRTC local), fermée à la fin du tour, caméra coupée",
    "statut": "réussi",
-   "duree": 6,
+   "duree": 6.2,
    "anomalie": "",
    "preuve": ""
   },
@@ -168,7 +168,7 @@
    "attendu": "tout est refusé ou ignoré ; avec le code seul, impossible de prendre l'identité d'un autre téléphone",
    "obtenu": "buzz hors buzzer refusé ; réponse forgée (autre équipe, sans recevoir son écran privé) ignorée ; code seul : identité d'un autre téléphone refusée (compteur 📱 2 → 2)",
    "statut": "réussi",
-   "duree": 10,
+   "duree": 9.6,
    "anomalie": "",
    "preuve": ""
   },
@@ -192,9 +192,9 @@
    "scenario": "« Jouer sans téléphone » puis télé sans Internet",
    "joueurs": 3,
    "attendu": "aucune connexion au relais ; bouton pour réactiver ; sans Internet : message clair, jeu utilisable",
-   "obtenu": "réglage « sans téléphone » : aucun message au relais ; sans Internet : message et partie lancée",
+   "obtenu": "réglage « sans téléphone » : aucune connexion au relais (ni MQTT ni canal chargés) ; sans Internet : message et partie lancée",
    "statut": "réussi",
-   "duree": 3.2,
+   "duree": 3.3,
    "anomalie": "",
    "preuve": ""
   },
@@ -207,7 +207,7 @@
    "attendu": "musique composée après le premier appui ; 🎵 la coupe et le choix est gardé ; Blind Test sans musique pendant la partie",
    "obtenu": "logo-mystere ♪ ; blind-test ♪ ; coupée pendant le Blind Test ; grand-quiz ♪ ; 🎵 coupe et garde le choix ; devine-moi ♪ ; oeil-de-lynx ♪",
    "statut": "réussi",
-   "duree": 9.9,
+   "duree": 9.8,
    "anomalie": "",
    "preuve": ""
   },
@@ -220,7 +220,7 @@
    "attendu": "rien ne déborde, boutons assez grands",
    "obtenu": "small 320×568 OK ; iphone 390×664 OK ; landscape 915×412 OK",
    "statut": "réussi",
-   "duree": 1.7,
+   "duree": 1.9,
    "anomalie": "",
    "preuve": ""
   }

@@ -3,7 +3,7 @@
    Stratégie : réseau d'abord (pour recevoir les mises à jour), copie gardée sur l'appareil si le réseau
    ne répond pas. Tous les fichiers des 5 jeux sont téléchargés dès la première visite.
    La liste et la version sont régénérées par : node famille/outils/generer-sw.js */
-const VERSION = 'chut-jeu-famille-479db4b5de';
+const VERSION = 'chut-jeu-famille-a59d6265f2';
 const FICHIERS = [
   './blind-test/audio/extraits.js',
   './blind-test/',

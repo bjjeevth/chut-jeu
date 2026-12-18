@@ -47,7 +47,7 @@ const frag = (h, code) => h.sansQR ? '' : ((h.liens || {})[code] || '');
 /* ---------------- CHUT ! ---------------- */
 G.chut = {
   label:'CHUT !', min:2, end:S => S.phase === 'won' || S.phase === 'lost', lobby:S => S.phase === 'lobby',
-  tv: h => '/?' + h.q2, phone: (h, code) => '/?p=' + code + '&' + h.q2 + frag(h, code),
+  tv: h => '/chut/?' + h.q2, phone: (h, code) => '/chut/?p=' + code + '&' + h.q2 + frag(h, code),
   async open(h, tv){ await tv.page.goto(h.B + this.tv(h)); await tv.page.click('#tv'); await tv.page.waitForSelector('.code'); return lien(h, tv, (await tv.page.textContent('.code')).trim()) },
   async join(d, name){ await d.page.fill('#n', name); await d.page.click('button[type=submit]') },
   async start(tv){ await tv.page.click('#go') },

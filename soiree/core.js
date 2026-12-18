@@ -30,7 +30,7 @@ C.GAMES = {
   kirukkal: {name:'Kirukkal !', e:'🖍️', path:'kirukkal/', join:'c', min:2, bi:true, format:'Dessine et devine', minutes:20},
   kallan:   {name:'Kallan !', e:'🥷', path:'kallan/', join:'p', min:3, bi:true, format:'Déduction et rôles cachés', minutes:15},
   petitbac: {name:'Petit Bac', e:'🔤', path:'petit-bac/', join:'p', min:2, bi:false, format:'Lettres et catégories', minutes:20},
-  chut:     {name:'Chut !', e:'🤫', path:'', join:'p', min:2, bi:false, coop:true, format:'Défi collectif en silence', minutes:10}
+  chut:     {name:'Chut !', e:'🤫', path:'chut/', join:'p', min:2, bi:false, coop:true, format:'Défi collectif en silence', minutes:10}
 };
 for (const [id, e, name, format] of BIBLE)
   C.GAMES['bible:' + id] = {name, e, path:'bible-games/', join:'p', host:id, min: id === 'mime-biblique' ? 3 : 1, bi:true, bible:true, format, minutes:12};

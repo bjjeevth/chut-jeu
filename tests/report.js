@@ -16,6 +16,7 @@ const SUITES = [
   ['resistance', 'Résistance : coupures, rechargements, doublons, pannes de relais', 'node resistance.test.js'],
   ['securite', 'Sécurité et cohérence : messages forgés, secrets', 'node securite.test.js'],
   ['intrusion', 'Intrusion : écoute du relais, usurpation, rejeu (chiffrement)', 'node intrusion.test.js'],
+  ['acces', 'Code d\'accès et page de bienvenue', 'node acces.test.js'],
   ['ecrans', 'Multi-écrans : télé, téléphones, tablette', 'node ecrans.test.js'],
   ['endurance', 'Endurance : parties enchaînées', 'node endurance.test.js'],
 ];
@@ -120,6 +121,8 @@ G += `\n### Grilles des 8 jeux de Bible Family Games\n`;
 for (const [, name] of M.BIBLE){ const l = man.filter(r => r.jeu === 'Bible : ' + name); G += `\n#### ${name}\n\n` + head + l.map(line).join('') }
 const sec = man.filter(r => r.bloc === 'securite');
 if (sec.length) G += `\n### Chiffrement des échanges (tous les jeux, voir SECURITE.md)\n\n` + head + sec.map(line).join('');
+const acc = man.filter(r => r.bloc === 'acces');
+if (acc.length) G += `\n### Code d'accès et page de bienvenue (voir SECURITE.md § 6)\n\n` + head + acc.map(line).join('');
 const sr = man.filter(r => r.bloc === 'soiree');
 G += `\n### Checklist de la soirée multijeux\n\nUne case n'est cochée que si la ligne a été jouée en vrai.\n\n` + sr.map(r => `- [${r.statut === 'réussi' ? 'x' : ' '}] **${r.id}** ${r.fonction} : ${r.scenario}. Attendu : ${r.attendu}.${r.statut === 'échoué' ? ' ❌ ' + esc(r.anomalie) : ''}`).join('\n') + '\n\n' + head + sr.map(line).join('');
 fs.writeFileSync(path.join(ROOT, 'GRILLE_RECETTE.md'), G);

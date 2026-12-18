@@ -4,14 +4,15 @@ Page `jeux/index.html` : https://bjjeevth.github.io/chut-jeu/jeux/
 
 - Présente les 5 jeux en grandes cartes animées et ouvre celui qu'on choisit, sur le même écran (télé).
 - Ne dépend d'aucun jeu et aucun jeu ne dépend d'elle : elle ne contient que des liens.
-- Chut ! reste à la racine du site : son adresse et ses QR codes ne changent pas.
+- Depuis le 18/12/2026, Chut ! est dans `chut/` (la racine du site est la page de bienvenue avec le code d'accès) ; les anciens liens et QR codes `?p=CODE` sont renvoyés vers `chut/`.
+- Page gardée par le code d'accès (`acces/`, barrière de courtoisie, voir `SECURITE.md` § 6) : sans session, renvoi vers la bienvenue. Le lien « 🏠 Accueil » ramène au choix de l'espace (et à la déconnexion).
 - Un jeu dont le dossier n'est pas encore publié (réponse 404) est affiché « Bientôt » au lieu d'ouvrir une page d'erreur.
 - Télé : flèches du clavier ou de la télécommande + Entrée. Le dernier jeu lancé est marqué « Dernier joué ».
 - Ajouter un jeu : une ligne de plus dans la liste `GAMES` en haut du script.
 
 ## Présence des joueurs (commune aux 5 jeux)
 
-Fichier `presence.js`, copié à l'identique dans `presence.js` (racine, Chut !), `kallan/`, `petit-bac/` et `kirukkal/` (Bible Family Games garde sa propre copie dans `bible-games/shared/`) : aucun jeu n'en importe un autre. Après modification, recopier le fichier dans ces quatre dossiers. L'adresse de l'accueil se règle avec `data-home` sur la balise `<script>`.
+Fichier `presence.js`, copié à l'identique dans `presence.js` (racine, utilisé par Chut ! dans `chut/`), `kallan/`, `petit-bac/` et `kirukkal/` (Bible Family Games garde sa propre copie dans `bible-games/shared/`) : aucun jeu n'en importe un autre. Après modification, recopier le fichier dans ces quatre dossiers. L'adresse de l'accueil se règle avec `data-home` sur la balise `<script>`.
 
 - Salon ouvert jusqu'à 30 joueurs, sans nombre à annoncer ; l'organisateur démarre quand il veut.
 - Un joueur déconnecté reste affiché (grisé, 📶) avec ses données ; il retrouve sa place en revenant.

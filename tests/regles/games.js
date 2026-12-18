@@ -1,7 +1,7 @@
 const {sleep}=require("./h");const F={force:true};
 const G={
- chut:{url:'/?local',tv:async t=>{await t.click('#tv',F);await t.waitForSelector('.code');return (await t.textContent('.code')).trim()},
-  ph:c=>'/?p='+c+'&local', join:async(p,n,i)=>{await p.fill('#n',n);await p.click('button[type=submit]',F)}},
+ chut:{url:'/chut/?local',tv:async t=>{await t.click('#tv',F);await t.waitForSelector('.code');return (await t.textContent('.code')).trim()},
+  ph:c=>'/chut/?p='+c+'&local', join:async(p,n,i)=>{await p.fill('#n',n);await p.click('button[type=submit]',F)}},
  kallan:{url:'/kallan/?local&fast',tv:async t=>{await t.click('#tv',F);await t.waitForSelector('.code');return (await t.textContent('.code')).trim()},
   ph:c=>'/kallan/?p='+c+'&local&fast', join:async(p,n,i)=>{const a=p.locator('[data-av]');await a.nth(i%(await a.count())).click(F);await p.fill('#n',n);await p.click('#go',F)}},
  petitbac:{url:'/petit-bac/?local',tv:async t=>{await t.click('#host',F);await t.waitForFunction(()=>/^[A-Z]{4}$/.test((document.querySelector('.bigcode')||{}).textContent||''));return (await t.textContent('.bigcode')).trim()},

@@ -33,9 +33,9 @@ const BILINGUE = [
   ['Relecture du tamoul', 'Faire relire le contenu tamoul par un locuteur', 'erreurs notées ; aucune traduction n\'est considérée validée avant cette relecture'],
 ];
 const PROPRES = {
-  CHU: [['Cartes secrètes', 'Chaque joueur regarde son téléphone', 'chacun ne voit que ses propres cartes'], ['Erreur de carte', 'Poser une carte trop haute', 'une vie perdue, cartes plus basses défaussées'], ['Joueur absent', 'Laisser un téléphone déconnecté 2 minutes', 'ses cartes sont défaussées sans perte de vie']],
+  CHU: [['Cartes secrètes', 'Chaque joueur regarde son téléphone', 'chacun ne voit que ses propres cartes'], ['Erreur de carte', 'Poser une carte trop haute', 'une vie perdue, cartes plus basses défaussées'], ['Joueur absent', 'Laisser un téléphone déconnecté 2 minutes', 'ses cartes sont défaussées sans perte de vie']]],
   KAL: [['Rôles secrets', 'Distribuer les rôles', 'chaque joueur ne voit que son mot ; rien sur la télé'], ['Vote', 'Voter, avec une égalité', 'règle d\'égalité appliquée, résultat annoncé'], ['Joueur absent à son tour', 'Un joueur ne donne pas son indice', 'tour passé après 30 s']],
-  PBA: [['STOP', 'Un joueur touche STOP', 'la manche s\'arrête pour tous en même temps'], ['Votes', 'Valider, refuser, discuter des réponses', 'points 10 / 5 / 0 justes'], ['Égalité finale', 'Finir à égalité', 'l\'animateur départage']],
+  PBA: [['STOP', 'Un joueur touche STOP', 'la manche s\'arrête pour tous en même temps'], ['Votes', 'Valider, refuser, discuter des réponses', 'points 10 / 5 / 0 justes'], ['Égalité finale', 'Finir à égalité', 'l\'animateur départage']]],
   KIR: [['Dessin en direct', 'Dessiner sur un téléphone', 'le dessin apparaît sur la télé sans retard gênant ni trait manquant'], ['Mot secret', 'Regarder la télé pendant le dessin', 'le mot n\'est visible que du dessinateur'], ['Niveaux', 'Jouer en « Progression »', 'les mots deviennent plus difficiles'], ['Dessinateur absent', 'Le dessinateur verrouille son téléphone', 'tour passé après 30 s, sans points']],
 };
 const BIBLE = [
@@ -86,4 +86,15 @@ for (const [k, jeu, bi] of JEUX){
 BIBLE.forEach(([id, name], i) => BIBLE_SC.forEach(([f, s, a], j) => rows.push({id:`R-BIB${i + 1}-${String(j + 1).padStart(2, '0')}`, jeu:'Bible : ' + name, fonction:f, scenario:s, attendu:a, bloc:'bible'})));
 SOIREE.forEach(([f, s, a], j) => rows.push({id:`R-SOI-${String(j + 1).padStart(2, '0')}`, jeu:'SOIRÉE', fonction:f, scenario:s, attendu:a, bloc:'soiree'}));
 SECURITE.forEach(([f, s, a], j) => rows.push({id:`R-SEC-${String(j + 1).padStart(2, '0')}`, jeu:'TOUS LES JEUX', fonction:f, scenario:s, attendu:a, bloc:'securite'}));
+// Code d'accès et page de bienvenue (lot 2 du 18/12/2026, voir SECURITE.md § 6).
+const ACCES = [
+  ['Bienvenue sur la télé', 'Ouvrir https://bjjeevth.github.io/chut-jeu/ sur l\'ordinateur ou le téléphone qui diffuse la télé', 'page « Bienvenue sur CHUT-JEU » lisible de loin ; le code se tape au clavier, Entrée valide'],
+  ['Code sur téléphone', 'Taper le code sur Android et sur iPhone (majuscule automatique, correcteur, espaces)', 'le bon code est accepté ; le clavier ne cache pas le bouton'],
+  ['Choix de l\'espace', 'Après le code : ouvrir la Page 1 puis la Page 2, revenir par « 🏠 Accueil », se déconnecter', 'les deux pages s\'ouvrent ; après déconnexion, jeux/ redemande le code'],
+  ['Invités', 'Un invité sans code scanne le QR code d\'une partie (chaque jeu)', 'il entre directement dans la partie, aucun code demandé'],
+  ['Anciens QR codes', 'Ouvrir un ancien lien de Chut ! (https://bjjeevth.github.io/chut-jeu/?p=CODE)', 'la page Chut ! s\'ouvre (adresse chut/?p=CODE)'],
+  ['Changer le code', 'Préparer un nouveau code avec acces/nouveau-code.html, le coller dans acces/config.js sur GitHub, attendre la publication', 'le nouveau code marche ; l\'ancien est refusé ; les sessions ouvertes se ferment'],
+  ['Hors connexion', 'Ouvrir la Page 2 déjà visitée, appareil sans Internet', 'la Page 2 et ses jeux s\'ouvrent sans code'],
+];
+ACCES.forEach(([f, s, a], j) => rows.push({id:`R-ACC-${String(j + 1).padStart(2, '0')}`, jeu:'ACCÈS', fonction:f, scenario:s, attendu:a, bloc:'acces'}));
 module.exports = {rows, BIBLE, JEUX};

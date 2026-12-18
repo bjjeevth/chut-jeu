@@ -402,7 +402,8 @@ async function quiz(tv, phones, lang){
     await phones[3].page.click('.top [data-a=home]');
     await phones[3].page.click('.bfg-modal button:has-text("Quitter et revenir")');
     await phones[3].page.waitForURL(/\/jeux\//, {timeout:8000}).catch(() => {});
-    check(/\/jeux\/$/.test(new URL(phones[3].page.url()).pathname), 'HOME téléphone : retour à l\'accueil général des jeux (jeux/)');
+    // Sans code d'accès (invité), jeux/ renvoie vers la page de bienvenue (?vers=jeux) : c'est le comportement voulu.
+    { const u = new URL(phones[3].page.url()); check(/\/jeux\/$/.test(u.pathname) || (u.pathname === '/' && u.search === '?vers=jeux'), 'HOME téléphone : retour à l\'accueil général des jeux (jeux/, ou bienvenue pour un invité sans code)') }
     S = await waitH(tv.page, S => S.players.find(p => p.id === phones[3].id).left, 'départ annoncé');
     check(S.phase === 'play' && S.players.filter(p => p.connected).length === 3, 'un joueur parti ne casse pas la partie des autres');
     // il revient : même place, même score

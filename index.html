@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>
+/* Anciennes adresses de Chut ! : le jeu était à la racine du site, il est maintenant dans chut/.
+   Les QR codes, liens d'invitation et favoris (?p=CODE, ?local, ?soiree=…, clé #k=…) y sont renvoyés
+   tels quels, avant tout affichage : les parties en cours ne sont pas interrompues. */
+(function(){
+  var q = new URLSearchParams(location.search);
+  if (['p', 'local', 'broker', 'soiree'].some(function(k){ return q.has(k) }) || /^#k=/.test(location.hash))
+    location.replace('chut/' + location.search + location.hash);
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#140a33">
+<title>CHUT-JEU · Bienvenue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="acces/config.js"></script>
+<script src="acces/acces.js"></script>
+<style>
+/* Page de bienvenue de CHUT-JEU : code d'accès, puis choix de l'espace (Page 1 / Page 2).
+   Elle ne fait que conduire aux pages d'accueil des jeux : aucun jeu n'en dépend. */
+*{box-sizing:border-box;margin:0}
+:root{--ink:#fff;--dim:#cfc8f2;--bg1:#140a33;--bg2:#2a1160;--gold:#ffd447;--rose:#ff4fa3;--err:#ffb4b4}
+html{background:var(--bg1)}
+html,body{min-height:100%}
+body{font-family:"Baloo Thambi 2","Baloo 2","Segoe UI",system-ui,sans-serif;color:var(--ink);background:radial-gradient(120% 90% at 50% 0%,var(--bg2),var(--bg1) 70%) fixed;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.sky i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.45;animation:drift 18s ease-in-out infinite alternate}
+.sky i:nth-child(1){width:42vmax;height:42vmax;background:#7b2ff7;left:-12vmax;top:-10vmax}
+.sky i:nth-child(2){width:36vmax;height:36vmax;background:var(--rose);right:-10vmax;top:20vh;animation-delay:-6s}
+.sky i:nth-child(3){width:30vmax;height:30vmax;background:#00c2a8;left:30vw;bottom:-14vmax;animation-delay:-11s}
+.sky b{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.6;animation:twinkle 3s ease-in-out infinite}
+.sky em{position:absolute;font-style:normal;font-size:clamp(26px,3.2vw,54px);opacity:0;animation:monte 16s linear infinite;filter:drop-shadow(0 6px 12px rgba(0,0,0,.3))}
+@keyframes drift{to{transform:translate(6vmax,4vmax) scale(1.12)}}
+@keyframes twinkle{50%{opacity:.1}}
+@keyframes monte{0%{transform:translateY(12vh) rotate(-10deg);opacity:0}12%{opacity:.4}80%{opacity:.25}100%{transform:translateY(-110vh) rotate(14deg);opacity:0}}
+
+main{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:clamp(16px,3.5vh,44px) clamp(14px,3vw,48px)}
+section{width:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.2vh,26px);text-align:center}
+
+/* Logo CHUT-JEU */
+.logo{display:flex;align-items:center;gap:clamp(10px,1.2vw,18px);animation:logoIn .9s cubic-bezier(.2,.9,.3,1.4) both}
+.logo .rond{display:grid;place-items:center;width:clamp(64px,7vw,118px);aspect-ratio:1;border-radius:50%;font-size:clamp(38px,4.2vw,72px);
+  background:linear-gradient(150deg,#7b2ff7,#c13584 60%,#ff8a3d);box-shadow:0 12px 36px rgba(0,0,0,.4),0 0 0 4px rgba(255,255,255,.18),0 0 50px rgba(255,122,198,.45);animation:chut 4s ease-in-out 1s infinite}
+.logo .mot{font-size:clamp(40px,6vw,104px);font-weight:800;line-height:1;letter-spacing:1px;background:linear-gradient(90deg,#fff 0%,#ffd6f3 40%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 22px rgba(0,0,0,.35))}
+.logo.petit .rond{width:clamp(48px,4.4vw,76px);font-size:clamp(28px,2.7vw,46px)}
+.logo.petit .mot{font-size:clamp(30px,3.6vw,60px)}
+@keyframes logoIn{from{transform:scale(.4) rotate(-8deg);opacity:0}}
+@keyframes chut{0%,80%,100%{transform:none}86%{transform:rotate(-8deg) scale(1.06)}93%{transform:rotate(6deg)}}
+
+h1{font-size:clamp(28px,3.6vw,60px);line-height:1.05;font-weight:800;letter-spacing:.5px;text-shadow:0 6px 30px rgba(0,0,0,.35);animation:monteIn .7s .25s both}
+.phrase{color:var(--dim);font-size:clamp(17px,1.6vw,27px);line-height:1.3;max-width:900px;animation:monteIn .7s .4s both}
+.phrase b{color:#fff}
+@keyframes monteIn{from{transform:translateY(16px);opacity:0}}
+
+/* Formulaire du code */
+form{width:min(620px,100%);display:flex;flex-direction:column;align-items:stretch;gap:12px;background:rgba(255,255,255,.08);border-radius:clamp(22px,2vw,32px);
+  padding:clamp(16px,2vw,30px);box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);animation:monteIn .7s .55s both}
+form.non{animation:secoue .45s}
+@keyframes secoue{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.lbl{font-weight:800;font-size:clamp(17px,1.4vw,24px);text-align:left}
+.champ{display:flex;align-items:stretch;background:#fff;border-radius:18px;box-shadow:0 0 0 4px transparent;transition:box-shadow .2s}
+.champ:focus-within{box-shadow:0 0 0 5px var(--gold)}
+.champ input{flex:1;min-width:0;border:0;background:transparent;outline:none;color:#1d0f45;font-family:inherit;font-weight:700;font-size:clamp(22px,2.2vw,38px);line-height:1.2;padding:clamp(12px,1.2vw,18px) clamp(14px,1.4vw,22px);letter-spacing:1px}
+.champ input::placeholder{color:#9a8fc0;font-weight:600;letter-spacing:0}
+.champ button{border:0;background:transparent;cursor:pointer;font-size:clamp(24px,2vw,34px);padding:0 clamp(12px,1.2vw,20px);border-radius:0 18px 18px 0;min-width:60px;color:#1d0f45}
+.champ button:focus-visible{outline:4px solid #7b2ff7;outline-offset:-6px}
+.go{border:0;cursor:pointer;border-radius:999px;min-height:clamp(58px,6vh,80px);font-family:inherit;font-weight:800;font-size:clamp(20px,1.9vw,32px);line-height:1;letter-spacing:1px;color:#3b2600;
+  background:linear-gradient(180deg,#ffe27a,var(--gold) 55%,#ffb800);box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.6);transition:transform .15s,filter .2s}
+.go:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.go:active{transform:scale(.98)}
+.go:focus-visible{outline:5px solid #fff;outline-offset:4px}
+.go:disabled{cursor:default;filter:grayscale(.7) brightness(.85);transform:none}
+.msg{min-height:1.4em;font-size:clamp(16px,1.35vw,23px);font-weight:700;line-height:1.3;color:var(--err)}
+.msg.ok{color:#a8ffcf}
+.invite{color:var(--dim);font-size:clamp(15px,1.2vw,20px);max-width:760px;animation:monteIn .7s .7s both}
+.limites{color:var(--dim);font-size:clamp(14px,1.05vw,17px);max-width:760px;text-align:left;animation:monteIn .7s .8s both}
+.limites summary{cursor:pointer;text-align:center;list-style:none;opacity:.85}
+.limites summary::-webkit-details-marker{display:none}
+.limites summary:focus-visible{outline:3px solid var(--gold);border-radius:8px}
+.limites p{margin-top:8px;background:rgba(0,0,0,.2);border-radius:14px;padding:12px 16px;line-height:1.35}
+
+/* Choix de l'espace */
+#espaces h1{animation-delay:.1s}
+.espaces{width:min(1500px,100%);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(14px,2vw,34px)}
+.carte{position:relative;display:flex;flex-direction:column;gap:clamp(8px,1vh,14px);text-align:left;color:#fff;text-decoration:none;border-radius:clamp(22px,2.2vw,36px);
+  padding:clamp(18px,2vw,34px);background:var(--g);min-height:clamp(300px,52vh,620px);overflow:hidden;outline:none;
+  box-shadow:0 16px 44px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.25);transform:translateY(28px) scale(.95);opacity:0;
+  animation:carteIn .7s cubic-bezier(.2,.9,.3,1.3) forwards;animation-delay:calc(.2s + var(--i)*.12s);transition:transform .25s cubic-bezier(.2,.9,.3,1.4),box-shadow .25s}
+@keyframes carteIn{to{transform:none;opacity:1}}
+.carte::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s;pointer-events:none}
+.carte:hover,.carte:focus-visible{transform:translateY(-8px) scale(1.025);box-shadow:0 24px 64px rgba(0,0,0,.45),0 0 0 5px var(--gold),0 0 44px var(--glow)}
+.carte:hover::after,.carte:focus-visible::after{transform:translateX(120%)}
+.carte:active{transform:scale(.985)}
+.carte .page{align-self:flex-start;background:rgba(0,0,0,.28);border-radius:999px;padding:3px 14px;font-weight:800;font-size:clamp(15px,1.2vw,21px);letter-spacing:1px}
+.carte .titre{font-size:clamp(30px,3vw,54px);font-weight:800;line-height:1}
+.carte .sous{font-size:clamp(16px,1.35vw,23px);opacity:.95;line-height:1.25}
+.carte ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:clamp(6px,.8vw,12px);margin-top:auto}
+.carte li{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.22);border-radius:16px;padding:8px 12px;font-weight:800;font-size:clamp(16px,1.3vw,23px);line-height:1.1}
+.carte li span{font-size:1.5em;line-height:1;animation:flotte 4s ease-in-out infinite;animation-delay:calc(var(--j)*-.6s)}
+.carte .plus{font-size:clamp(14px,1.1vw,19px);opacity:.9}
+.carte .ouvrir{align-self:flex-start;background:#fff;color:#1d0f45;border-radius:999px;padding:6px 20px;font-weight:800;font-size:clamp(17px,1.4vw,24px);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+@keyframes flotte{50%{transform:translateY(-5px) rotate(5deg)}}
+.bas{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;color:var(--dim);font-size:clamp(15px,1.2vw,20px)}
+.sortir{border:0;cursor:pointer;border-radius:999px;min-height:52px;padding:6px 22px;font-family:inherit;font-weight:800;font-size:clamp(16px,1.3vw,22px);line-height:1;color:#fff;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.sortir:hover{background:rgba(255,255,255,.2)}
+.sortir:focus-visible{outline:5px solid var(--gold);outline-offset:3px}
+
+/* Ouverture d'un espace : la couleur de la carte remplit l'écran */
+.voile{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:var(--g);clip-path:circle(0 at var(--x) var(--y));transition:clip-path .55s cubic-bezier(.6,0,.3,1)}
+.voile.on{clip-path:circle(150vmax at var(--x) var(--y))}
+.voile span{font-size:24vmin;animation:logoIn .6s .2s both}
+
+@media (max-width:700px){.carte{min-height:0}.carte ul{grid-template-columns:1fr 1fr}.carte li{font-size:15px;padding:6px 9px;gap:6px}}
+@media (max-width:380px){.carte ul{grid-template-columns:1fr}}
+@media (max-height:560px) and (orientation:landscape){main{place-items:start center}.logo .rond{width:52px;font-size:30px}.logo .mot{font-size:40px}h1{font-size:26px}.phrase{font-size:15px}
+  .carte{min-height:0;padding:14px 16px}.carte .titre{font-size:26px}.carte li{font-size:14px;padding:5px 8px}.limites{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.carte{opacity:1;transform:none}.sky em{display:none}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<main>
+  <noscript><p class="phrase">Cette page a besoin de JavaScript : activez-le dans le navigateur pour accéder aux jeux.</p></noscript>
+
+  <!-- 1. Bienvenue : code d'accès -->
+  <section id="bienvenue" hidden aria-labelledby="t1">
+    <div class="logo" aria-hidden="true"><span class="rond">🤫</span><span class="mot">CHUT-JEU</span></div>
+    <h1 id="t1">BIENVENUE SUR CHUT-JEU</h1>
+    <p class="phrase"><b>Bienvenue sur CHUT-JEU !</b><br>Retrouvez nos jeux familiaux, nos défis, nos quiz et nos jeux de groupe.<br>Entrez votre code d'accès pour continuer.</p>
+    <form id="form" novalidate autocomplete="off" action="javascript:void 0">
+      <label class="lbl" for="code">🔑 Code d'accès</label>
+      <div class="champ">
+        <!-- Pas d'attribut name : le code n'est jamais envoyé dans une adresse, même sans JavaScript. -->
+        <input id="code" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="200" placeholder="Votre code" aria-describedby="msg">
+        <button type="button" id="voir" aria-label="Afficher le code" aria-pressed="false" title="Afficher le code">👁️</button>
+      </div>
+      <button type="submit" class="go" id="go">ACCÉDER AUX JEUX</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </form>
+    <p class="invite">📱 Invité à une partie ? Scannez simplement le QR code affiché sur la télé : <b>pas besoin de code</b>.</p>
+    <details class="limites">
+      <summary>ℹ️ À quoi sert ce code ? · Code oublié ?</summary>
+      <p>Ce code évite que des inconnus tombent par hasard sur nos pages de jeux. C'est une <b>barrière de courtoisie</b>, pas un coffre-fort : le site est hébergé gratuitement sur GitHub Pages et la vérification se fait dans votre navigateur. Les parties elles-mêmes sont protégées autrement : les échanges entre la télé et les téléphones sont chiffrés de bout en bout.<br>
+      Code oublié ? Demandez-le à l'organisateur. Il peut en définir un nouveau à tout moment.<br>
+      Majuscules, accents, espaces et tirets ne comptent pas. Après 5 erreurs, une courte attente est imposée.</p>
+    </details>
+  </section>
+
+  <!-- 2. Choix de l'espace -->
+  <section id="espaces" hidden aria-labelledby="t2">
+    <div class="logo petit" aria-hidden="true"><span class="rond">🤫</span><span class="mot">CHUT-JEU</span></div>
+    <h1 id="t2">CHUT-JEU – CHOISIS TON ESPACE</h1>
+    <nav class="espaces" aria-label="Choisir un espace de jeux">
+      <a class="carte" href="jeux/" data-e="📱" style="--g:linear-gradient(150deg,#7b2ff7,#c13584 60%,#ff8a3d);--glow:#ff7ac6;--i:0">
+        <span class="page">PAGE 1</span>
+        <span class="titre">JEUX EXISTANTS</span>
+        <span class="sous">📺 La télé + 📱 le téléphone de chaque joueur (QR code)</span>
+        <ul>
+          <li style="--j:0"><span>🤫</span>CHUT !</li>
+          <li style="--j:1"><span>🕵️</span>KALLAN !</li>
+          <li style="--j:2"><span>🔤</span>PETIT BAC</li>
+          <li style="--j:3"><span>🎨</span>KIRUKKAL !</li>
+          <li style="--j:4"><span>📖</span>BIBLE FAMILY GAMES</li>
+        </ul>
+        <span class="plus">🎉 et la Soirée de jeux : plusieurs jeux à la suite, un classement général</span>
+        <span class="ouvrir">Ouvrir la page 1 →</span>
+      </a>
+      <a class="carte" href="famille/" data-e="📺" style="--g:linear-gradient(150deg,#0b8f7f,#1c7ed6 55%,#7b2ff7);--glow:#8fffc4;--i:1">
+        <span class="page">PAGE 2</span>
+        <span class="titre">JEUX EN FAMILLE</span>
+        <span class="sous">📺 Un seul écran, sans téléphone : la télé ou l'ordinateur suffit</span>
+        <ul>
+          <li style="--j:0"><span>🔍</span>LOGO MYSTÈRE</li>
+          <li style="--j:1"><span>🎧</span>BLIND TEST</li>
+          <li style="--j:2"><span>🧠</span>LE GRAND QUIZ</li>
+          <li style="--j:3"><span>🎭</span>DEVINE-MOI !</li>
+          <li style="--j:4"><span>👁️</span>ŒIL DE LYNX</li>
+        </ul>
+        <span class="plus">👨‍👩‍👧‍👦 Équipes formées automatiquement, jouable sans Internet une fois ouverte</span>
+        <span class="ouvrir">Ouvrir la page 2 →</span>
+      </a>
+    </nav>
+    <div class="bas">
+      <span id="fin"></span>
+      <button type="button" class="sortir" id="sortir">🔒 Se déconnecter</button>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const A = window.ChutAcces;
+  const $ = id => document.getElementById(id);
+  const bienvenue = $('bienvenue'), espaces = $('espaces'), form = $('form'), champ = $('code'), go = $('go'), msg = $('msg');
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vers = new URLSearchParams(location.search).get('vers');
+  const heure = t => new Date(t).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}).replace(':', ' h ');
+  const duree = ms => { const s = Math.ceil(ms / 1000); return s >= 60 ? Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s' : s + ' s' };
+
+  /* Emojis des jeux qui montent doucement dans le fond. */
+  const sky = document.querySelector('.sky');
+  for (let i = 0; i < 36; i++){ const b = document.createElement('b'); b.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${-Math.random()*3}s`; sky.append(b) }
+  ['🃏','🕵️','🔤','🎨','📖','🔍','🎧','🧠','🎭','👁️','🎉','🏆'].forEach((e, i) => {
+    const m = document.createElement('em'); m.textContent = e;
+    // sur les côtés seulement : rien ne passe derrière le texte ni le champ du code
+    m.style.cssText = `left:${i % 2 ? 84 + (i % 3) * 5 : 2 + (i % 3) * 5}%;bottom:-8vh;animation-delay:${-i * 1.35}s;animation-duration:${14 + (i % 4) * 2}s`; sky.append(m);
+  });
+
+  /* Affichage selon la session. */
+  let minuterie = 0, enCours = false;
+  function afficher(){
+    const s = A && A.session();
+    if (s && vers && A.destination(vers)){ location.replace(A.destination(vers)); return }
+    bienvenue.hidden = !!s; espaces.hidden = !s;
+    if (s){
+      $('fin').textContent = `✅ Accès ouvert sur cet appareil jusqu'à ${heure(s.fin)}`;
+      document.title = 'CHUT-JEU · Choisis ton espace';
+    } else {
+      document.title = 'CHUT-JEU · Bienvenue';
+      if (!A) erreur('La page n\'a pas pu charger la vérification du code. Rechargez la page.');
+      else if (!A.config) erreur('Le code d\'accès n\'est pas encore configuré sur ce site.');
+      else if (!A.disponible) erreur('Ce navigateur ne permet pas de vérifier le code : mettez-le à jour ou utilisez un autre navigateur.');
+      patienter();
+      if (matchMedia('(pointer:fine)').matches || !('ontouchstart' in window)) setTimeout(() => champ.focus({preventScroll:true}), reduit ? 0 : 700);
+    }
+  }
+  function erreur(t){ msg.className = 'msg'; msg.textContent = t }
+
+  /* Après 5 erreurs : compte à rebours, bouton désactivé. */
+  function patienter(){
+    clearInterval(minuterie);
+    const tic = () => {
+      const w = A ? A.attente() : 0;
+      if (!w){ clearInterval(minuterie); go.disabled = false; if (/Patientez/.test(msg.textContent)) erreur('Vous pouvez réessayer.'); return }
+      go.disabled = true; erreur(`Trop d'essais. Patientez ${duree(w)} avant de réessayer.`);
+    };
+    tic(); if (A && A.attente()) minuterie = setInterval(tic, 1000);
+  }
+
+  $('voir').addEventListener('click', e => {
+    const voir = champ.type === 'password';
+    champ.type = voir ? 'text' : 'password';
+    e.currentTarget.textContent = voir ? '🙈' : '👁️';
+    e.currentTarget.setAttribute('aria-pressed', String(voir));
+    e.currentTarget.setAttribute('aria-label', voir ? 'Masquer le code' : 'Afficher le code');
+    e.currentTarget.title = e.currentTarget.getAttribute('aria-label');
+    champ.focus();
+  });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (enCours || go.disabled || !A) return;
+    enCours = true; go.disabled = true; go.textContent = 'VÉRIFICATION…'; msg.textContent = '';
+    const r = await A.verifier(champ.value);
+    enCours = false; go.textContent = 'ACCÉDER AUX JEUX'; go.disabled = false;
+    if (r.ok){
+      champ.value = ''; champ.type = 'password';
+      msg.className = 'msg ok'; msg.textContent = '✅ Bienvenue !';
+      const d = vers && A.destination(vers);
+      history.replaceState(null, '', location.pathname);
+      if (d){ location.replace(d); return }
+      setTimeout(afficher, reduit ? 0 : 350);
+      return;
+    }
+    form.classList.remove('non'); void form.offsetWidth; form.classList.add('non');
+    if (r.erreur === 'vide') erreur('Entrez le code d\'accès.');
+    else if (r.erreur === 'navigateur') erreur('Ce navigateur ne permet pas de vérifier le code : mettez-le à jour ou utilisez un autre navigateur.');
+    else if (r.erreur === 'config') erreur('Le code d\'accès n\'est pas encore configuré sur ce site.');
+    else if (r.attente) patienter();
+    else erreur('Ce code n\'est pas le bon. Vérifiez-le et réessayez.' + (r.restants > 0 && r.restants <= 3 ? ` Encore ${r.restants} essai${r.restants > 1 ? 's' : ''} avant une courte pause.` : ''));
+    if (r.erreur !== 'vide') champ.select();
+    champ.focus();
+  });
+
+  /* Déconnexion : la session est effacée de cet appareil, retour à la bienvenue. */
+  $('sortir').addEventListener('click', () => { A.fermer(); history.replaceState(null, '', location.pathname); afficher() });
+
+  /* Ouverture d'un espace avec une petite transition. */
+  espaces.addEventListener('click', e => {
+    const c = e.target.closest('.carte'); if (!c) return;
+    e.preventDefault();
+    if (reduit){ location.href = c.href; return }
+    const r = c.getBoundingClientRect(), o = document.createElement('div');
+    o.className = 'voile'; o.style.cssText = `--g:${c.style.getPropertyValue('--g')};--x:${r.left + r.width/2}px;--y:${r.top + r.height/2}px`;
+    o.innerHTML = `<span>${c.dataset.e}</span>`; document.body.append(o);
+    requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add('on')));
+    setTimeout(() => { location.href = c.href }, 600);
+  });
+
+  /* Télécommande / clavier sur le choix des espaces : flèches pour passer d'une carte à l'autre. */
+  addEventListener('keydown', e => {
+    if (espaces.hidden || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+    const items = [...espaces.querySelectorAll('.carte'), $('sortir')];
+    let i = items.indexOf(document.activeElement);
+    e.preventDefault();
+    if (i < 0){ items[0].focus(); return }
+    i = (i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+    items[i].focus();
+  });
+
+  /* Retour arrière (page gardée en cache) et fin de session pendant que la page est ouverte. */
+  addEventListener('pageshow', e => { document.querySelectorAll('.voile').forEach(o => o.remove()); if (e.persisted) afficher() });
+  setInterval(() => { if (!espaces.hidden && !(A && A.session())) afficher() }, 30000);
+
+  afficher();
+})();
+</script>
+</body>
+</html>

@@ -57,6 +57,7 @@ async function start(suite, opt = {}){
     const ctx = await browser.newContext({...o, ...extra});
     await ctx.route(/cdn\.jsdelivr\.net/, rt => { const u = rt.request().url(), k = Object.keys(CDN).find(k => u.endsWith(k)); k ? rt.fulfill({body:CDN[k], contentType:'text/javascript'}) : rt.abort() });
     await ctx.route(/fonts\.(googleapis|gstatic)\.com|translate\.google/, r => r.abort());
+    if (opt.acces !== false) await require('./acces').session(ctx);   // pages gardées par le code d'accès (jeux/, famille/) : session déjà ouverte
     if (api.trace) await ctx.addInitScript(() => { window.__canalTrace = [] });   // messages déchiffrés reçus par canal.js (tests de confidentialité)
     const page = await ctx.newPage();
     const d = {ctx, page, kind, errors:[]};

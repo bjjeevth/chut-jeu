@@ -2,24 +2,32 @@
 
 Les versions publiées sont celles fusionnées sur `main` (GitHub Pages). Une ligne « non fusionné » décrit une Pull Request en attente d'accord.
 
-## Non fusionné : sécurisation des échanges (branche `audit-corrections-securisation`)
+## Non fusionné : audit correctif et sécurisation (branche `audit-corrections-securisation`)
 
-Corrections de sécurité
+Lot 1 : chiffrement des échanges
 
 - **Chiffrement de bout en bout** des échanges télé-téléphones dans Chut !, Petit Bac, Kirukkal, Kallan !, Bible Family Games et la soirée de jeux : brique commune `canal.js` (copiée dans chaque dossier). Clé de salle dans le QR code (après le `#`), sujets masqués, une clé par téléphone, messages numérotés. Les relais publics ne voient plus ni le code (entrée par QR code), ni les cartes, mots, réponses ou prénoms.
 - **Identité liée à l'appareil** : rejouer l'identifiant d'un autre joueur ne donne plus sa place.
 - Navigateur sans Web Crypto : explication affichée au lieu de jouer sans chiffrement.
 - Documentation : `SECURITE.md` (ce qui est protégé, limites réelles).
+- Défauts trouvés par les tests et corrigés : reconnexion après une coupure (Petit Bac), boucle de refus d'un téléphone usurpateur, téléphone entré par le code qui ne retrouvait pas une télé remplacée ; dans la soirée, un téléphone déjà inscrit patiente 60 s (au lieu de 12) quand la télé redémarre.
+
+Lot 2 : page de bienvenue et code d'accès
+
+- L'adresse du site ouvre **« Bienvenue sur CHUT-JEU »** : logo, code d'accès (afficher / masquer), bouton « ACCÉDER AUX JEUX », puis **« CHUT-JEU – Choisis ton espace »** (Page 1 / Page 2) et « Se déconnecter ».
+- Code d'accès = **barrière de courtoisie** : seule son empreinte (PBKDF2) est dans `acces/config.js` ; 5 essais puis attente de 30 s doublée à chaque erreur (15 min au plus) ; session de 12 h ; changer le code, fermer l'accès de tout le monde ou remplacer un code oublié avec `acces/nouveau-code.html`. Limites dites dans `SECURITE.md` § 6.
+- **Chut ! déplacé dans `chut/`** (seule adresse de jeu modifiée) : les anciens liens et QR codes (`?p=CODE`, `?local`, `?soiree=…`) sont renvoyés automatiquement.
+- `jeux/` et `famille/` sont gardées par le code (pas les jeux : les invités entrent par le QR code sans code) et gagnent un lien « 🏠 Accueil ». Hors connexion, la Page 2 s'ouvre sans code.
 
 Tests
 
-- Nouvelles suites : `tests/canal.test.js` (brique seule, Node) et `tests/intrusion.test.js` (attaques de l'audit rejouées sur les 5 jeux). Simulations uniquement.
+- Nouvelles suites : `tests/canal.test.js` (brique seule, Node), `tests/intrusion.test.js` (attaques de l'audit rejouées sur les 5 jeux) et `tests/acces.test.js` (code d'accès, bienvenue, anciennes adresses). Simulations uniquement.
 
 Sans changement
 
-- Aucune règle de jeu, aucun contenu, aucune adresse de jeu modifiés. Mode `?local` inchangé. Une télé et des téléphones doivent avoir la même version des pages (recharger après la mise à jour).
+- Aucune règle modifiée. Aucun contenu modifié ; aucune adresse de jeu modifiée sauf Chut ! (renvoi automatique). Mode `?local` inchangé. Une télé et des téléphones doivent avoir la même version des pages (recharger après la mise à jour).
 
-## Non fusionné : Page 2 « Jeux en famille »
+## 17/12/2026 : Page 2 « Jeux en famille » (PR #15, fusionnée)
 
 Ajouts
 
@@ -31,7 +39,7 @@ Sans changement
 
 - Aucun jeu de la Page 1 modifié. `kirukkal/words.js` est lu par un outil de la Page 2, pas modifié.
 
-## Non fusionné : audit, tests de résistance et soirée multijeux
+## 17/12/2026 : audit, tests de résistance et soirée multijeux (PR #14, fusionnée)
 
 Ajouts
 

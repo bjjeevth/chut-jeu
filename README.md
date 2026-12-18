@@ -1,3 +1,13 @@
+# CHUT-JEU
+
+Collection de jeux familiaux à jouer ensemble : https://bjjeevth.github.io/chut-jeu/
+
+- L'adresse du site ouvre la page **« Bienvenue sur CHUT-JEU »** : code d'accès, puis **« Choisis ton espace »** : Page 1, jeux avec la télé et les téléphones ([`jeux/`](jeux/)) ; Page 2, jeux en famille sur un seul écran ([`famille/`](famille/)).
+- Le code d'accès est une **barrière de courtoisie**, pas une vraie protection : voir [`SECURITE.md`](SECURITE.md), § 6. Changer le code, fermer l'accès de tout le monde ou remplacer un code oublié : page `acces/nouveau-code.html`.
+- Les invités n'ont pas besoin du code : ils rejoignent une partie en scannant le QR code affiché sur la télé.
+
+---
+
 # Chut !
 
 Jeu de cartes coopératif à jouer en groupe : la partie s'affiche sur la télé, chaque joueur rejoint avec son téléphone (QR code), sans compte ni appli.
@@ -6,13 +16,13 @@ Posez toutes les cartes (1 à 100) dans l'ordre croissant, sans parler. L'équip
 
 ## Jouer
 
-1. Ouvrir https://bjjeevth.github.io/chut-jeu/ sur l'appareil diffusé sur la télé (ordinateur en HDMI, ou téléphone en Chromecast / AirPlay / Smart View / duplication d'écran) et cliquer « Créer une partie sur cet écran ».
+1. Ouvrir https://bjjeevth.github.io/chut-jeu/chut/ (ou la carte Chut ! de la Page 1) sur l'appareil diffusé sur la télé (ordinateur en HDMI, ou téléphone en Chromecast / AirPlay / Smart View / duplication d'écran) et cliquer « Créer une partie sur cet écran ».
 2. Les joueurs scannent le QR code (ou tapent le code à 4 lettres) avec leur propre téléphone.
 3. Un joueur lance la partie. Avant chaque manche : « Je suis prêt », compte à rebours, puis silence.
 
 ## Fonctionnement
 
-- Un seul fichier `index.html`, hébergé sur GitHub Pages.
+- Un seul fichier `chut/index.html`, hébergé sur GitHub Pages. (Jusqu'au 18/12/2026, Chut ! était à la racine du site : les anciens liens et QR codes `?p=CODE` y sont renvoyés automatiquement.)
 - La télé est l'arbitre : elle garde les cartes, les vies et les niveaux, et envoie à chaque téléphone uniquement ses propres cartes.
 - Les messages passent par deux relais MQTT publics en parallèle (HiveMQ et EMQX), ce qui marche même si les appareils ne sont pas sur le même Wi-Fi et même si l'un des deux relais tombe. Ils sont chiffrés de bout en bout (`canal.js`, clé de salle dans le QR code) : le relais ne voit que des messages illisibles. Détails et limites : [`SECURITE.md`](SECURITE.md).
 - Si la page de la télé est rechargée, « Reprendre la partie » restaure la partie et les téléphones se reconnectent seuls.

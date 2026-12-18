@@ -58,6 +58,42 @@ Commande : `cd tests && npm install && node run.js canal intrusion securite`.
 - Après une modification de `canal.js` à la racine, recopier le fichier dans les 5 dossiers et lancer `node tests/canal.test.js`.
 - Sujets : `chutjeu/v2/`, `petitbacjeu/v3/`, `kirukkaljeu/v2/`, `kallanjeu/v3/`, `biblefg/v2/`, `soireejeu/v2/`. Les anciennes versions ne se parlent pas avec les nouvelles : une télé et des téléphones doivent avoir la même version de la page (recharger les pages après une mise à jour).
 
-## 6. Code d'accès au site
+## 6. Code d'accès au site (barrière de courtoisie)
 
-Le site est hébergé sur GitHub Pages, qui ne sert que des fichiers statiques. Un code d'accès vérifié dans le navigateur ne peut être qu'une barrière de courtoisie : quelqu'un qui lit le code source ou connaît l'adresse d'un jeu peut passer outre. Une vraie protection d'accès demande un serveur (par exemple Cloudflare). Le choix entre les deux solutions est présenté dans le rapport d'audit et attend une décision.
+Décision du 18/12/2026 : **solution A**, code d'accès vérifié dans le navigateur, sur GitHub Pages, sans service payant ni changement d'adresse. La protection réelle des parties reste le chiffrement décrit plus haut.
+
+### Ce que fait le code
+
+- L'adresse du site (`https://bjjeevth.github.io/chut-jeu/`) ouvre la page « Bienvenue sur CHUT-JEU » : logo, champ du code, bouton « ACCÉDER AUX JEUX », bouton pour afficher ou masquer le code.
+- Après le bon code : « CHUT-JEU – CHOISIS TON ESPACE », avec la Page 1 (jeux avec téléphones) et la Page 2 (jeux en famille), et un bouton « Se déconnecter ».
+- Les pages d'accueil des jeux `jeux/` et `famille/` sont gardées : sans session, elles renvoient vers la bienvenue, qui y ramène après le code.
+- **Les jeux eux-mêmes ne demandent pas de code** : un invité qui scanne le QR code de la télé arrive directement dans la partie.
+- Chut ! a quitté la racine pour `chut/`. Les anciens liens et QR codes (`?p=CODE`, `?local`, `?soiree=…`, clé `#k=…`) sont renvoyés automatiquement vers `chut/`.
+
+### Comment c'est fait
+
+- `acces/config.js` contient seulement : un numéro de version, un sel aléatoire et l'**empreinte** du code (PBKDF2-SHA-256, 310 000 itérations). Le code lui-même n'est écrit nulle part dans le dépôt.
+- Le navigateur calcule l'empreinte du code tapé et la compare. Le code n'est jamais mis dans l'adresse (le champ n'a pas de nom de formulaire), ni dans la console, ni dans les messages d'erreur, ni dans le stockage du navigateur.
+- Session : le navigateur garde seulement `{version, date de fin}` pendant 12 h. « Se déconnecter » l'efface.
+- Essais : 5 libres, puis 30 s d'attente, doublée à chaque nouvelle erreur, jusqu'à 15 min (compte à rebours affiché).
+- Majuscules, accents, espaces et tirets ne comptent pas (« Girafe tambour » = « girafe-tambour »).
+- Hors connexion, les pages s'ouvrent sans code (pour que les jeux en famille restent jouables sans Internet).
+- Pages non indexées par les moteurs de recherche (`noindex`).
+
+### Changer le code, fermer l'accès de tout le monde, code oublié
+
+Une seule procédure pour les trois cas, sans interface d'administration :
+
+1. Ouvrir `https://bjjeevth.github.io/chut-jeu/acces/nouveau-code.html`.
+2. Taper le nouveau code deux fois (ou « 🎲 Proposer un code au hasard » : 4 mots), puis « Préparer le nouveau code ».
+3. Copier le texte affiché et le coller à la place du contenu de `acces/config.js` sur GitHub (crayon ✏️, puis « Commit changes »). Ne jamais écrire le code lui-même dans GitHub.
+4. Attendre la mise à jour du site (1 à 2 min, jusqu'à 10 min selon les caches).
+
+Le numéro de version augmente : **toutes les sessions ouvertes se ferment** et chacun doit taper le nouveau code. L'ancien code n'est pas nécessaire : c'est le compte GitHub du projet qui fait foi (à protéger par la double authentification).
+
+### Limites, à dire franchement
+
+- C'est une **barrière de courtoisie**, pas une protection : la vérification a lieu dans le navigateur. Quelqu'un qui connaît l'adresse d'un jeu (`chut/`, `kallan/`…) l'ouvre sans code, et une personne qui sait modifier une page dans son navigateur peut faire croire à une session.
+- L'empreinte est publique (le dépôt est public). Avec un code court, elle peut être retrouvée par essais massifs hors du site. D'où la règle : au moins 3 mots ; le code proposé au hasard en a 4, pris dans une liste de 637 mots (environ 37 bits : de l'ordre d'un mois de calcul sur une carte graphique haut de gamme pour le retrouver, en sachant comment il est fabriqué). Un code plus long est plus sûr.
+- L'attente après 5 erreurs est comptée dans le navigateur : vider le stockage du navigateur la remet à zéro.
+- Une vraie protection d'accès demande un serveur (solution B présentée dans le rapport : Cloudflare Workers, ou Cloudflare Access), avec un changement d'hébergement.

@@ -38,6 +38,8 @@ async function device(kind = 'phone'){
   const ctx = await browser.newContext(opt);
   await ctx.route(/cdn\.jsdelivr\.net/, route => { const u = route.request().url(), k = Object.keys(CDN).find(k => u.endsWith(k)); k ? route.fulfill({body:CDN[k], contentType:'text/javascript'}) : route.abort() });
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  // L'écran de l'organisateur a déjà tapé le code d'accès du site (jeux/ s'ouvre) ; les téléphones sont des invités sans code.
+  if (kind !== 'phone') await require('../../tests/lib/acces').session(ctx);
   const page = await ctx.newPage();
   page.on('pageerror', e => check(false, 'erreur JavaScript : ' + e.message));
   return {ctx, page};

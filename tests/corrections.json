@@ -14,5 +14,5 @@
  "KAL-RES-09": "Conséquence de KAL-RES-08 ; rejoué avec succès.",
  "PBA-RES-09": "Conséquence de PBA-RES-08 ; rejoué avec succès.",
  "PBA-RES-03": "Vrai défaut du chiffrement (lot 1, 18/12) : après une coupure de réseau, la télé envoyait « qui es-tu ? » sur l'ancienne liaison chiffrée et le téléphone ne se réinscrivait pas. Corrigé (canal.js prévient le jeu de chaque nouvelle liaison) ; rejoué avec succès.",
- "SOI-17": "Vrai défaut du chiffrement (lot 1, 18/12) : un téléphone qui avait reçu la clé de salle avec le code (sans QR code) ne redemandait pas la nouvelle clé quand la télé était remplacée ; il restait bloqué. Corrigé dans canal.js (test CAN-36) ; la soirée garde aussi sa liaison pendant la récupération. SOI-18 à SOI-21 avaient échoué en cascade."
+ "SOI-17": "Vrai défaut du chiffrement (lot 1, 18/12) : un téléphone qui avait reçu la clé de salle avec le code (sans QR code) ne redemandait pas la nouvelle clé quand la télé était remplacée ; il restait bloqué. Corrigé dans canal.js (test CAN-36) ; la soirée garde aussi sa liaison pendant la récupération. SOI-18 à SOI-21 avaient échoué en cascade. Deuxième cause (téléphone bloqué au milieu de la poignée de main avec la télé effacée) corrigée dans canal.js (tests CAN-38 à CAN-40) ; soirée rejouée : 22/22."
 }

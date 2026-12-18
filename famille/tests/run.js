@@ -46,7 +46,7 @@ const capture = (p, nom) => p.screenshot({path:path.join(CAPT, nom + '.jpg'), ty
       verif(cartes.length === 5, `${cartes.length} cartes au lieu de 5`);
       for (const h of [...cartes, '../jeux/']){ const r = await p.request.get(new URL(h, url).href); verif(r.status() === 200, `${h} → ${r.status()}`) }
       const choix = await p.$$eval('.pages a', as => as.map(a => a.textContent));
-      verif(choix.length === 2 && /Page 1/.test(choix[0]) && /Page 2/.test(choix[1]), 'choix Page 1 / Page 2 absent');
+      verif(choix.length === 3 && /Page 1/.test(choix[0]) && /Page 2/.test(choix[1]) && /Accueil/.test(choix[2]), 'choix Page 1 / Page 2 (+ « Accueil ») absent : ' + choix.join(' | '));   // « 🏠 Accueil » ajouté en fin de menu (code d'accès, 18/12)
       await capture(p, '01-page2-paysage');
       await p.setViewportSize({width:390, height:844}); await attendre(300); await capture(p, '02-page2-portrait');
       verif(!erreursDe(url).length, erreursDe(url)[0]);

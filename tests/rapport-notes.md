@@ -30,6 +30,8 @@ Lecture : le trafic grossit beaucoup plus vite que le nombre de joueurs, surtout
 
 Le test `endurance.test.js` a tourné 120,0 minutes d'affilée le 16/12/2026 : 5 salles (une par jeu, 5 téléphones chacune) gardées ouvertes du début à la fin, 339 parties complètes enchaînées, 169 incidents provoqués (téléphone rechargé, téléphone coupé du réseau 8 s, télé rechargée). Résultat : aucune partie en échec, aucun joueur perdu ou en double, aucune erreur JavaScript, mémoire de la page télé stable (13 à 18 Mo du début à la fin). Journal horodaté : `tests/results/endurance-journal.txt`.
 
+Le 18/12/2026, après le chiffrement, le code d'accès et le lot « organisateur seul », l'endurance a été relancée **10 minutes seulement** (`MIN=10`) : 27 parties, 12 incidents, aucun échec, mémoire stable (journal : `tests/results/endurance-journal-18-12.txt`). Les lignes `*-END-*` du tableau sont celles de cette relance courte ; les 2 heures n'ont pas été refaites sur la nouvelle version.
+
 Ce que ce test ne dit pas : il ne mesure ni la tenue des relais publics pendant 2 heures, ni la batterie, ni la mise en veille de vrais téléphones. Ce n'est pas une soirée réelle de 2 heures.
 
 ### Temps de connexion (simulation)
@@ -48,7 +50,7 @@ Branche `audit-corrections-securisation`, partie du commit `6bcda3f` (point de r
 - **Nouvelles suites** : `canal` (brique de chiffrement seule : poignée de main, ordre, rejeux, faux messages, fausse télé, copies identiques) et `intrusion` (attaques SEC-1 à SEC-4 de l'audit rejouées contre les 5 jeux : elles échouent toutes).
 - **Vrai défaut trouvé et corrigé** : `PBA-RES-03` (Petit Bac, téléphone coupé 25 s) : après la coupure, la télé répondait sur l'ancienne session chiffrée du téléphone, qui ne se réinscrivait jamais. Corrigé dans `canal.js` (option `ouverture`, utilisée par les 5 jeux).
 - **Défaut de la brique corrigé avant livraison** : un téléphone refusé (identité usurpée) relançait sa connexion en boucle (environ 2 000 refus en 10 s, vu par `KIR-INT-03`). Corrigé ; tests `CAN-20` et `CAN-21` ajoutés.
-- **Vrai défaut trouvé et corrigé** : `SOI-17` (soirée, la télé perd toute sa mémoire puis rouvre la soirée) : un téléphone qui avait reçu la clé de salle en tapant le code (et non par le QR code) ne redemandait jamais la nouvelle clé de la télé remplacée ; il restait déconnecté. Reproduit seul (8 téléphones, 1 sur 8 bloqué), corrigé dans `canal.js`, test `CAN-36` ajouté. La soirée garde aussi sa liaison ouverte pendant la récupération ; délai accordé 60 s (les téléphones constatent d'abord 12 s de silence), durée mesurée affichée.
+- **Vrai défaut trouvé et corrigé** : `SOI-17` (soirée, la télé perd toute sa mémoire puis rouvre la soirée) : un téléphone qui avait reçu la clé de salle en tapant le code (et non par le QR code) ne redemandait jamais la nouvelle clé de la télé remplacée ; il restait déconnecté. Reproduit seul (8 téléphones, 1 sur 8 bloqué), corrigé dans `canal.js`, test `CAN-36` ajouté. La soirée garde aussi sa liaison ouverte pendant la récupération ; délai accordé 60 s (les téléphones constatent d'abord 12 s de silence), durée mesurée affichée. Deuxième cause trouvée ensuite : un téléphone qui revenait d'un jeu au moment exact où la télé était effacée restait bloqué au milieu de la poignée de main avec l'ancienne télé (étape « c ») ; il recommence maintenant après 4 relances (tests `CAN-38` à `CAN-40`, qui échouent avec la version précédente). Soirée rejouée seule ensuite : 22/22.
 - **Échec venant du test** : `CHU-RES-06` échouait au hasard (1 fois sur 3) avant toute modification : les joueurs absents qui gardent les plus hautes cartes bloquent le niveau. Le robot les retire maintenant comme le ferait l'organisateur. Aucune règle de Chut ! modifiée.
 - **Échec non reproduit** : `KIR-N01` (niveaux de Kirukkal, mode `?local` sans chiffrement) a échoué une fois pendant la campagne, au moment où les copies de `canal.js` étaient remplacées ; relancée seule : 28/28.
 
@@ -63,6 +65,14 @@ Branche `audit-corrections-securisation`, partie du commit `6bcda3f` (point de r
 | Kallan ! | (292 Mo à l'audit du 17/12) | 47 565 messages, 303 Mo |
 
 Lecture : le nombre de messages ne change presque pas ; le volume augmente de 20 à 45 % (texte chiffré encodé en base64, numéros et signatures). Le problème de volume de Kallan ! à 20-30 joueurs (déjà signalé) reste entier : il est traité dans un lot à part.
+
+## Sécurisation du 18/12/2026 (lots 2 et 3)
+
+- **Lot 2, code d'accès et page de bienvenue** : nouvelle suite `acces` (COD-01 à COD-16). Le vrai code n'est jamais utilisé par les tests : un `acces/config.js` de test (code connu, même algorithme) est servi à sa place. Les autres suites ouvrent une session de code avant d'ouvrir `jeux/` ou `famille/`. Chut ! est maintenant dans `chut/` : les pilotes de test utilisent cette adresse et `COD-10` vérifie le renvoi des anciennes adresses.
+- **Lot 3, organisateur seul aux commandes** (changement de règle validé par Jackson) : nouvelle suite `organisateur` (ORG-CHU-01 à 05, ORG-PBA-01 à 04). Les commandes refusées sont envoyées par un vrai téléphone de la salle (avec sa vraie clé), comme le ferait une page modifiée : la télé les ignore. Le délai de 45 s de « Passer » est simulé en avançant l'horloge de la télé. Les tests de règles de Chut ! lancent maintenant la partie depuis la télé ou depuis un co-animateur désigné.
+- **Échec venant du test** : `midgame.js` (règles, « le joueur retrouve sa partie sans ressaisie ») cherchait le mot « rejoindre » sans tenir compte des majuscules ; il échouait quand la question biblique tirée au sort contenait ce mot. Test corrigé, rejoué : 10/10. Le jeu n'a pas changé.
+- **Tests adaptés au code d'accès** (aucun jeu modifié) : dans les tests des 8 jeux bibliques, l'écran de l'organisateur a maintenant une session de code (comme en vrai : il vient de `jeux/`), les téléphones restent des invités sans code ; le bouton HOME de la télé ramène donc à `jeux/` (428/428). Dans les tests de la Page 2, le menu compte maintenant 3 liens (Page 1, Page 2, « 🏠 Accueil »).
+- **Page 2** (`famille/tests/run.js`, simulation) : 64 réussis sur 65. L'échec restant est le contrôle de périmètre de la PR #15 (« par rapport à `main`, seul `jeux/index.html` est modifié ») : cette branche modifie volontairement la Page 1 (chiffrement, code d'accès, Chut ! dans `chut/`). Ce n'est pas une régression de la Page 2 ; le contrôle redeviendra vrai une fois la branche fusionnée.
 
 ## Ce qui n'a pas été testé
 

@@ -1,6 +1,6 @@
 # Rapport de tests
 
-Généré par `tests/report.js` à partir des résultats enregistrés dans `tests/results/`. Dernière exécution prise en compte : 2026-12-16 18:19 UTC.
+Généré par `tests/report.js` à partir des résultats enregistrés dans `tests/results/`. Dernière exécution prise en compte : 2026-12-18 16:35 UTC.
 
 ## À lire d'abord
 
@@ -14,27 +14,33 @@ Généré par `tests/report.js` à partir des résultats enregistrés dans `test
 | Suite | Commande | Résultat |
 |---|---|---|
 | Calculs de la soirée (tests unitaires) | `node unit.test.js` | 22 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
+| Chiffrement de bout en bout : brique canal.js (Node) | `node canal.test.js` | 40 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
 | Charge : 2, 5, 10, 20, 30 joueurs et 31e joueur | `node charge.test.js` | 29 réussis, 0 échoués, 1 non applicables, 0 non exécutés |
 | Soirée multijeux de bout en bout | `node soiree.test.js` | 22 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
 | Résistance : coupures, rechargements, doublons, pannes de relais | `node resistance.test.js` | 51 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
 | Sécurité et cohérence : messages forgés, secrets | `node securite.test.js` | 20 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
+| Intrusion : écoute du relais, usurpation, rejeu (chiffrement) | `node intrusion.test.js` | 35 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
+| Code d'accès et page de bienvenue | `node acces.test.js` | 16 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
+| Organisateur seul aux commandes : co-animateur, « Passer » (Chut !, Petit Bac) | `node organisateur.test.js` | 9 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
 | Multi-écrans : télé, téléphones, tablette | `node ecrans.test.js` | 126 réussis, 0 échoués, 0 non applicables, 1 non exécutés |
 | Endurance : parties enchaînées | `node endurance.test.js` | 7 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
-| Règles des jeux, présence, tests propres à Kirukkal et à Bible (16 scripts) | `node run.js regles kirukkal-niveaux bible bible-quiz` | 788 vérifications réussies, 0 échouées |
+| Règles des jeux, présence, tests propres à Kirukkal et à Bible (16 scripts) | `node run.js regles kirukkal-niveaux bible bible-quiz` | 790 vérifications réussies, 0 échouées |
 
-Total des tests identifiés : **277 réussis, 0 échoués, 1 non applicables, 1 non exécutés** (279 tests), plus 788 vérifications de règles.
+Total des tests identifiés : **377 réussis, 0 échoués, 1 non applicables, 1 non exécutés** (379 tests), plus 790 vérifications de règles.
 
 ### Par jeu
 
 | Jeu | Réussis | Échoués | Non applicables | Non exécutés |
 |---|---|---|---|---|
-| SOIRÉE | 76 | 0 | 0 | 0 |
-| CHUT ! | 39 | 0 | 0 | 0 |
-| KALLAN ! | 38 | 0 | 1 | 0 |
-| PETIT BAC | 39 | 0 | 0 | 0 |
-| KIRUKKAL ! | 39 | 0 | 0 | 0 |
-| BIBLE FAMILY GAMES | 39 | 0 | 0 | 0 |
+| KIRUKKAL ! | 46 | 0 | 0 | 0 |
+| KALLAN ! | 45 | 0 | 1 | 0 |
 | TOUS | 3 | 0 | 0 | 1 |
+| CHUT ! | 51 | 0 | 0 | 0 |
+| PETIT BAC | 50 | 0 | 0 | 0 |
+| BIBLE FAMILY GAMES | 46 | 0 | 0 | 0 |
+| SOIRÉE | 76 | 0 | 0 | 0 |
+| TOUS (canal.js) | 40 | 0 | 0 | 0 |
+| ACCÈS | 16 | 0 | 0 | 0 |
 | ACCUEIL | 4 | 0 | 0 | 0 |
 
 ### Tests en échec
@@ -43,17 +49,10 @@ Aucun test en échec dans la dernière exécution.
 
 ### Tests réussis après un premier échec
 
-- **KAL-CH-20** : premier essai échoué (Kallan : partie non terminée (phase talk)), puis réussi. Robot de test corrigé (il était trop lent) ; aucun changement dans le jeu.
-- **KAL-CH-30** : premier essai échoué (Kallan : partie non terminée (phase clues)), puis réussi. Robot de test corrigé (il était trop lent) ; aucun changement dans le jeu.
-- **CHU-RES-06** : premier essai échoué (délai dépassé (12 s) : Chut : carte 63 posée par J06), puis réussi. Robot de test corrigé (il voulait faire jouer un téléphone fermé) ; aucun changement dans le jeu.
+- **CHU-RES-06** : premier essai échoué (partie non terminée : playing), puis réussi. Robot de test corrigé (il voulait faire jouer un téléphone fermé) ; aucun changement dans le jeu. 18/12 (chiffrement) : échec aléatoire, une chance sur trois selon la donne : les cartes des 2 joueurs absents (navigateurs fermés par CHU-RES-04) bloquaient le niveau. Le robot les retire maintenant comme le ferait l'organisateur (bouton « Retirer » après 2 minutes d'absence, horloge avancée par le test). Aucun changement dans le jeu.
 - **CHU-RES-07** : premier essai échoué (page.click: Timeout 30000ms exceeded.), puis réussi. Conséquence de l'échec de CHU-RES-06 dans la même salle ; rejoué avec succès.
 - **CHU-RES-08** : premier essai échoué (délai dépassé (30 s) : salon prêt), puis réussi. Conséquence de l'échec de CHU-RES-06 dans la même salle ; rejoué avec succès.
-- **KAL-RES-08** : premier essai échoué (délai dépassé (30 s) : salon prêt), puis réussi. A-22 (joueur revenu vu « déconnecté ») corrigé dans le jeu, et robot corrigé (« Rejouer » relance directement une partie dans Kallan).
-- **KAL-RES-09** : premier essai échoué (délai dépassé (20 s) : téléphones prévenus), puis réussi. Conséquence de KAL-RES-08 ; rejoué avec succès.
-- **PBA-RES-08** : premier essai échoué (délai dépassé (20 s) : Petit Bac : champs affichés), puis réussi. Cause probable : A-22 (joueur revenu vu « déconnecté »), corrigé dans le jeu ; rejoué avec succès.
-- **PBA-RES-09** : premier essai échoué (délai dépassé (20 s) : téléphones prévenus), puis réussi. Conséquence de PBA-RES-08 ; rejoué avec succès.
-- **KIR-SEC-01** : premier essai échoué (page.evaluate: TypeError: Cannot read properties of null (reading 'click')), puis réussi. Robot de test corrigé (clic avant l'affichage du bouton) ; aucun changement dans le jeu.
-- **KIR-SEC-04** : premier essai échoué (Cannot read properties of null (reading 'fr')), puis réussi. Robot de test corrigé (conséquence de KIR-SEC-01) ; aucun changement dans le jeu.
+- **PBA-RES-03** : premier essai échoué (délai dépassé (45 s) : reconnexion automatique), puis réussi. Vrai défaut du chiffrement (lot 1, 18/12) : après une coupure de réseau, la télé envoyait « qui es-tu ? » sur l'ancienne liaison chiffrée et le téléphone ne se réinscrivait pas. Corrigé (canal.js prévient le jeu de chaque nouvelle liaison) ; rejoué avec succès.
 
 ## Ce que les tests ont appris
 
@@ -87,6 +86,8 @@ Lecture : le trafic grossit beaucoup plus vite que le nombre de joueurs, surtout
 
 Le test `endurance.test.js` a tourné 120,0 minutes d'affilée le 16/12/2026 : 5 salles (une par jeu, 5 téléphones chacune) gardées ouvertes du début à la fin, 339 parties complètes enchaînées, 169 incidents provoqués (téléphone rechargé, téléphone coupé du réseau 8 s, télé rechargée). Résultat : aucune partie en échec, aucun joueur perdu ou en double, aucune erreur JavaScript, mémoire de la page télé stable (13 à 18 Mo du début à la fin). Journal horodaté : `tests/results/endurance-journal.txt`.
 
+Le 18/12/2026, après le chiffrement, le code d'accès et le lot « organisateur seul », l'endurance a été relancée **10 minutes seulement** (`MIN=10`) : 27 parties, 12 incidents, aucun échec, mémoire stable (journal : `tests/results/endurance-journal-18-12.txt`). Les lignes `*-END-*` du tableau sont celles de cette relance courte ; les 2 heures n'ont pas été refaites sur la nouvelle version.
+
 Ce que ce test ne dit pas : il ne mesure ni la tenue des relais publics pendant 2 heures, ni la batterie, ni la mise en veille de vrais téléphones. Ce n'est pas une soirée réelle de 2 heures.
 
 ### Temps de connexion (simulation)
@@ -96,6 +97,38 @@ Ce que ce test ne dit pas : il ne mesure ni la tenue des relais publics pendant 
 ### Tests et contenus fusionnés en cours de route
 
 Les contenus de Kirukkal (PR 12) et de Bible Family Games (PR 13) ont été fusionnés pendant la campagne. Après ces fusions ont été rejoués : la soirée de bout en bout, la charge de Kirukkal et de Bible à 5, 10 et 20 joueurs, la résistance de ces deux jeux, la sécurité, les écrans, les règles, ainsi que les tests propres à ces deux jeux (28 et 428 vérifications, contrôles automatiques des contenus). Les tests à 30 joueurs de Kirukkal et de Bible, le 31e joueur et l'endurance ont tourné avant la fusion des contenus bibliques et n'ont pas été rejoués après.
+
+## Sécurisation du 18/12/2026 (lot 1 : chiffrement de bout en bout)
+
+Branche `audit-corrections-securisation`, partie du commit `6bcda3f` (point de restauration). Tout ce qui suit est **simulation** (Chromium + relais MQTT locaux), comme le reste de ce rapport.
+
+- **Référence avant modification** (`6bcda3f`, même campagne) : 277 réussis, 0 échec ; 788 vérifications de règles.
+- **Nouvelles suites** : `canal` (brique de chiffrement seule : poignée de main, ordre, rejeux, faux messages, fausse télé, copies identiques) et `intrusion` (attaques SEC-1 à SEC-4 de l'audit rejouées contre les 5 jeux : elles échouent toutes).
+- **Vrai défaut trouvé et corrigé** : `PBA-RES-03` (Petit Bac, téléphone coupé 25 s) : après la coupure, la télé répondait sur l'ancienne session chiffrée du téléphone, qui ne se réinscrivait jamais. Corrigé dans `canal.js` (option `ouverture`, utilisée par les 5 jeux).
+- **Défaut de la brique corrigé avant livraison** : un téléphone refusé (identité usurpée) relançait sa connexion en boucle (environ 2 000 refus en 10 s, vu par `KIR-INT-03`). Corrigé ; tests `CAN-20` et `CAN-21` ajoutés.
+- **Vrai défaut trouvé et corrigé** : `SOI-17` (soirée, la télé perd toute sa mémoire puis rouvre la soirée) : un téléphone qui avait reçu la clé de salle en tapant le code (et non par le QR code) ne redemandait jamais la nouvelle clé de la télé remplacée ; il restait déconnecté. Reproduit seul (8 téléphones, 1 sur 8 bloqué), corrigé dans `canal.js`, test `CAN-36` ajouté. La soirée garde aussi sa liaison ouverte pendant la récupération ; délai accordé 60 s (les téléphones constatent d'abord 12 s de silence), durée mesurée affichée. Deuxième cause trouvée ensuite : un téléphone qui revenait d'un jeu au moment exact où la télé était effacée restait bloqué au milieu de la poignée de main avec l'ancienne télé (étape « c ») ; il recommence maintenant après 4 relances (tests `CAN-38` à `CAN-40`, qui échouent avec la version précédente). Soirée rejouée seule ensuite : 22/22.
+- **Échec venant du test** : `CHU-RES-06` échouait au hasard (1 fois sur 3) avant toute modification : les joueurs absents qui gardent les plus hautes cartes bloquent le niveau. Le robot les retire maintenant comme le ferait l'organisateur. Aucune règle de Chut ! modifiée.
+- **Échec non reproduit** : `KIR-N01` (niveaux de Kirukkal, mode `?local` sans chiffrement) a échoué une fois pendant la campagne, au moment où les copies de `canal.js` étaient remplacées ; relancée seule : 28/28.
+
+### Trafic avec le chiffrement (simulation, un relais, une partie courte, 30 joueurs)
+
+| Jeu | Avant (`6bcda3f`) | Après (lot 1) |
+|---|---|---|
+| Chut ! | 6 390 messages, 13,9 Mo | 5 810 messages, 16,9 Mo |
+| Petit Bac | 1 809 messages, 3,3 Mo | 1 988 messages, 4,5 Mo |
+| Kirukkal ! | 6 751 messages, 12,3 Mo | 6 332 messages, 15,1 Mo |
+| Bible Quiz | 12 223 messages, 46,9 Mo | 13 136 messages, 68,9 Mo |
+| Kallan ! | (292 Mo à l'audit du 17/12) | 47 565 messages, 303 Mo |
+
+Lecture : le nombre de messages ne change presque pas ; le volume augmente de 20 à 45 % (texte chiffré encodé en base64, numéros et signatures). Le problème de volume de Kallan ! à 20-30 joueurs (déjà signalé) reste entier : il est traité dans un lot à part.
+
+## Sécurisation du 18/12/2026 (lots 2 et 3)
+
+- **Lot 2, code d'accès et page de bienvenue** : nouvelle suite `acces` (COD-01 à COD-16). Le vrai code n'est jamais utilisé par les tests : un `acces/config.js` de test (code connu, même algorithme) est servi à sa place. Les autres suites ouvrent une session de code avant d'ouvrir `jeux/` ou `famille/`. Chut ! est maintenant dans `chut/` : les pilotes de test utilisent cette adresse et `COD-10` vérifie le renvoi des anciennes adresses.
+- **Lot 3, organisateur seul aux commandes** (changement de règle validé par Jackson) : nouvelle suite `organisateur` (ORG-CHU-01 à 05, ORG-PBA-01 à 04). Les commandes refusées sont envoyées par un vrai téléphone de la salle (avec sa vraie clé), comme le ferait une page modifiée : la télé les ignore. Le délai de 45 s de « Passer » est simulé en avançant l'horloge de la télé. Les tests de règles de Chut ! lancent maintenant la partie depuis la télé ou depuis un co-animateur désigné.
+- **Échec venant du test** : `midgame.js` (règles, « le joueur retrouve sa partie sans ressaisie ») cherchait le mot « rejoindre » sans tenir compte des majuscules ; il échouait quand la question biblique tirée au sort contenait ce mot. Test corrigé, rejoué : 10/10. Le jeu n'a pas changé.
+- **Tests adaptés au code d'accès** (aucun jeu modifié) : dans les tests des 8 jeux bibliques, l'écran de l'organisateur a maintenant une session de code (comme en vrai : il vient de `jeux/`), les téléphones restent des invités sans code ; le bouton HOME de la télé ramène donc à `jeux/` (428/428). Dans les tests de la Page 2, le menu compte maintenant 3 liens (Page 1, Page 2, « 🏠 Accueil »).
+- **Page 2** (`famille/tests/run.js`, simulation) : 64 réussis sur 65. L'échec restant est le contrôle de périmètre de la PR #15 (« par rapport à `main`, seul `jeux/index.html` est modifié ») : cette branche modifie volontairement la Page 1 (chiffrement, code d'accès, Chut ! dans `chut/`). Ce n'est pas une régression de la Page 2 ; le contrôle redeviendra vrai une fois la branche fusionnée.
 
 ## Ce qui n'a pas été testé
 
@@ -139,165 +172,285 @@ Les contenus de Kirukkal (PR 12) et de Bible Family Games (PR 13) ont été fusi
 | SOI-U-21 | SOIRÉE | Catalogue des jeux de la soirée |  | les 5 jeux : 4 jeux + les 8 jeux bibliques | kirukkal, kallan, petitbac, chut, bible:bible-quiz, bible:bible-emoji, bible:qui-suis-je, bible:mime-biblique, bible:bible-mystere, bible:verset-melange, bible:vrai-faux, bible:escape-game | ✅ réussi | 0 s |  | `tests/unit.test.js` |
 | SOI-U-22 | SOIRÉE | Code de soirée |  | 5 lettres sans lettres ambiguës (I, L, O) | 500 codes conformes (23^5 = 6,4 millions de combinaisons) | ✅ réussi | 0 s |  | `tests/unit.test.js` |
 
+### Chiffrement de bout en bout : brique canal.js (Node)
+
+| ID | Jeu | Scénario | Joueurs | Résultat attendu | Résultat obtenu | Statut | Durée | Anomalie | Preuve |
+|---|---|---|---|---|---|---|---|---|---|
+| CAN-01 | TOUS (canal.js) | copie petit-bac/canal.js identique à canal.js (racine) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-02 | TOUS (canal.js) | copie kirukkal/canal.js identique à canal.js (racine) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-03 | TOUS (canal.js) | copie kallan/canal.js identique à canal.js (racine) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-04 | TOUS (canal.js) | copie bible-games/shared/canal.js identique à canal.js (racine) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-05 | TOUS (canal.js) | copie soiree/canal.js identique à canal.js (racine) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-06 | TOUS (canal.js) | télé prête (2 relais) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-07 | TOUS (canal.js) | lien QR : #k=Enc… |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-08 | TOUS (canal.js) | A : canal ouvert par QR ({"role":"telephone","chemin":"qr","ouvert":true,"f":"fArc7bv","s":"pYB5eF44Iu","etape":"ok"}) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-09 | TOUS (canal.js) | télé : join de A reçu, déchiffré |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-10 | TOUS (canal.js) | join de A reçu une seule fois malgré 2 relais |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-11 | TOUS (canal.js) | 30 messages aller-retour, dans l'ordre, sans doublon (30) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-12 | TOUS (canal.js) | B : canal ouvert avec le code seul ({"role":"telephone","chemin":"code","ouvert":true,"f":"fBioe9v","s":"Wo04RzYmt6","etape":"ok"}) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-13 | TOUS (canal.js) | B : clé de salle gardée pour une reconnexion |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-14 | TOUS (canal.js) | écoute : aucun message lisible (join, echo, prénom) sur le relais (148 messages) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-15 | TOUS (canal.js) | écoute : le code n'apparaît que sur le sujet de demande de clé (chemin sans QR) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-16 | TOUS (canal.js) | écoute : avec le QR seul, le code n'apparaît jamais |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-17 | TOUS (canal.js) | intrus X : canal ouvert (il a scanné le QR) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-18 | TOUS (canal.js) | intrus X : son « join » avec l'identifiant de A est refusé par la télé |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-19 | TOUS (canal.js) | A revient (nouvelle connexion, même appareil) : accepté |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-20 | TOUS (canal.js) | intrus Y avec l'identifiant de connexion de A : connexion refusée (refus, refus, refus, refus) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-21 | TOUS (canal.js) | refus traité une seule fois, sans relance en boucle (2 refus en 3,5 s) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-22 | TOUS (canal.js) | faux message et message rejoué au nom de A : ignorés (0 reçu) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-23 | TOUS (canal.js) | diffusion chiffrée reçue par A et B |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-24 | TOUS (canal.js) | diffusion illisible sur le relais |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-25 | TOUS (canal.js) | interception : la fausse télé a répondu (2 fois) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-26 | TOUS (canal.js) | interception : l'attaquant a déchiffré la confirmation du téléphone (signature de connexion) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-27 | TOUS (canal.js) | interception détectée par le téléphone (2 alerte(s)) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-28 | TOUS (canal.js) | signature volée rejouée auprès de la vraie télé : refusée (essai true, accepté false) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-29 | TOUS (canal.js) | contrôle : avec sa propre clé et une signature valide, la connexion est acceptée (le refus précédent vient bien de la signature) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-30 | TOUS (canal.js) | fausse télé partie : le téléphone se connecte à la vraie télé (ouvert pendant l'attaque : 0 fois) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-31 | TOUS (canal.js) | reprise : même clé de salle (même QR code) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-32 | TOUS (canal.js) | reprise : A refait la poignée de main tout seul |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-33 | TOUS (canal.js) | reprise : A peut rejouer (identifiant toujours lié à son appareil) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-34 | TOUS (canal.js) | reprise : l'intrus ne peut toujours pas prendre l'identifiant de A |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-35 | TOUS (canal.js) | nouvelle salle : nouvelle clé de salle |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-36 | TOUS (canal.js) | nouvelle télé : A (QR) et B (code) se reconnectent seuls en 18 s ({"role":"telephone","chemin":"code","ouvert":true,"f":"fBioe9v","s":"y6yTgxwSJl","etape":"ok"}) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-37 | TOUS (canal.js) | nouvelle télé : messages de A et B reçus avec la nouvelle clé |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-38 | TOUS (canal.js) | poignée de main interrompue : D attend la confirmation ({"role":"telephone","chemin":"qr","ouvert":false,"f":"fD4ufyv","s":"UB5IUPKiNe","etape":"c"}) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-39 | TOUS (canal.js) | télé remplacée pendant la poignée de main : D se connecte à la nouvelle télé en 16 s ({"role":"telephone","chemin":"code","ouvert":true,"f":"fD4ufyv","s":"mfWQ98aPDb","etape":"ok"}) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-40 | TOUS (canal.js) | nouvelle télé : message de D reçu |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+
 ### Charge : 2, 5, 10, 20, 30 joueurs et 31e joueur
 
 | ID | Jeu | Scénario | Joueurs | Résultat attendu | Résultat obtenu | Statut | Durée | Anomalie | Preuve |
 |---|---|---|---|---|---|---|---|---|---|
-| CHU-CH-02 | CHUT ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 2 | 2 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 2/2 connectés en 0.7 s ; partie terminée (niveau 1 réussi, fin « lost » au niveau 3) ; scores max 0 ; 76 messages, 19 Ko sur le relais 1 | ✅ réussi | 15.8 s |  | [capture](tests/preuves/CHU-CH-02-salon.jpg) |
-| CHU-CH-05 | CHUT ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 5 | 5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 5/5 connectés en 1.7 s ; partie terminée (niveau 1 réussi, fin « lost » au niveau 3) ; scores max 0 ; 271 messages, 125 Ko sur le relais 1 | ✅ réussi | 17.5 s |  | [capture](tests/preuves/CHU-CH-05-salon.jpg) |
-| CHU-CH-10 | CHUT ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 10 | 10 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 10/10 connectés en 2.7 s ; partie terminée (niveau 1 réussi, fin « lost » au niveau 3) ; scores max 0 ; 822 messages, 665 Ko sur le relais 1 | ✅ réussi | 19.2 s |  | [capture](tests/preuves/CHU-CH-10-salon.jpg) |
-| CHU-CH-20 | CHUT ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 20 | 20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 20/20 connectés en 5.8 s ; partie terminée (niveau 1 réussi, fin « lost » au niveau 3) ; scores max 0 ; 2867 messages, 4283 Ko sur le relais 1 | ✅ réussi | 26.5 s |  | [capture](tests/preuves/CHU-CH-20-salon.jpg) |
-| CHU-CH-30 | CHUT ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 30 | 30 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 30/30 connectés en 10.4 s ; partie terminée (niveau 1 réussi, fin « lost » au niveau 3) ; scores max 0 ; 6390 messages, 13921 Ko sur le relais 1 | ✅ réussi | 35.7 s |  | [capture](tests/preuves/CHU-CH-30-salon.jpg) |
+| KIR-CH-05 | KIRUKKAL | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 5 | 5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 5/5 connectés en 4.6 s ; partie terminée (5 dessins) ; scores max 640 ; 212 messages, 163 Ko sur le relais 1 | ✅ réussi | 26.4 s |  | [capture](tests/preuves/KIR-CH-05-salon.jpg) |
+| KAL-CH-20 | KALLAN ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 20 | 20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 20/20 connectés en 7.2 s ; partie terminée (gagnant : bad) ; scores max 10 ; 14438 messages, 65103 Ko sur le relais 1 | ✅ réussi | 266.9 s |  | [capture](tests/preuves/KAL-CH-20-salon.jpg) |
+| KAL-CH-30 | KALLAN ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 30 | 30 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 30/30 connectés en 11.1 s ; partie terminée (gagnant : bad) ; scores max 10 ; 48739 messages, 311134 Ko sur le relais 1 | ✅ réussi | 483.8 s |  | [capture](tests/preuves/KAL-CH-30-salon.jpg) |
+| BFG-CH-05 | BIBLE FAMILY | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 5 | 5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 5/5 connectés en 2.2 s ; partie terminée (10 questions) ; scores max 435 ; 774 messages, 1483 Ko sur le relais 1 | ✅ réussi | 25.3 s |  | [capture](tests/preuves/BFG-CH-05-salon.jpg) |
+| BFG-CH-10 | BIBLE FAMILY | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 10 | 10 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 10/10 connectés en 3.6 s ; partie terminée (10 questions) ; scores max 725 ; 2100 messages, 5660 Ko sur le relais 1 | ✅ réussi | 27.6 s |  | [capture](tests/preuves/BFG-CH-10-salon.jpg) |
+| KIR-CH-10 | KIRUKKAL | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 10 | 10 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 10/10 connectés en 6.9 s ; partie terminée (10 dessins) ; scores max 780 ; 756 messages, 833 Ko sur le relais 1 | ✅ réussi | 49.5 s |  | [capture](tests/preuves/KIR-CH-10-salon.jpg) |
+| KIR-CH-20 | KIRUKKAL | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 20 | 20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 20/20 connectés en 18.3 s ; partie terminée (20 dessins) ; scores max 1070 ; 2890 messages, 5046 Ko sur le relais 1 | ✅ réussi | 102.5 s |  | [capture](tests/preuves/KIR-CH-20-salon.jpg) |
+| BFG-CH-20 | BIBLE FAMILY | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 20 | 20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 20/20 connectés en 8.5 s ; partie terminée (10 questions) ; scores max 705 ; 6470 messages, 25638 Ko sur le relais 1 | ✅ réussi | 36.2 s |  | [capture](tests/preuves/BFG-CH-20-salon.jpg) |
+| CHU-CH-02 | CHUT ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 2 | 2 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 2/2 connectés en 0.7 s ; partie terminée (niveau 1 réussi, fin « lost » au niveau 3) ; scores max 0 ; 81 messages, 33 Ko sur le relais 1 | ✅ réussi | 15.6 s |  | [capture](tests/preuves/CHU-CH-02-salon.jpg) |
+| CHU-CH-05 | CHUT ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 5 | 5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 5/5 connectés en 1.2 s ; partie terminée (niveau 1 réussi, fin « lost » au niveau 3) ; scores max 0 ; 276 messages, 190 Ko sur le relais 1 | ✅ réussi | 15.9 s |  | [capture](tests/preuves/CHU-CH-05-salon.jpg) |
+| CHU-CH-10 | CHUT ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 10 | 10 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 10/10 connectés en 2.1 s ; partie terminée (niveau 1 réussi, fin « lost » au niveau 3) ; scores max 0 ; 785 messages, 874 Ko sur le relais 1 | ✅ réussi | 18 s |  | [capture](tests/preuves/CHU-CH-10-salon.jpg) |
+| CHU-CH-20 | CHUT ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 20 | 20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 20/20 connectés en 5.0 s ; partie terminée (niveau 1 réussi, fin « lost » au niveau 3) ; scores max 0 ; 2779 messages, 5781 Ko sur le relais 1 | ✅ réussi | 24.6 s |  | [capture](tests/preuves/CHU-CH-20-salon.jpg) |
+| CHU-CH-30 | CHUT ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 30 | 30 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 30/30 connectés en 8.6 s ; partie terminée (niveau 1 réussi, fin « lost » au niveau 3) ; scores max 0 ; 5761 messages, 16788 Ko sur le relais 1 | ✅ réussi | 32.3 s |  | [capture](tests/preuves/CHU-CH-30-salon.jpg) |
 | KAL-CH-02 | KALLAN ! | Partie complète | 2 | au moins 3 joueurs exigés par la règle | non applicable : KALLAN ! se joue à 3 joueurs minimum | ➖ non applicable | 0 s |  |  |
-| KAL-CH-05 | KALLAN ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 5 | 5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 5/5 connectés en 2.6 s ; partie terminée (gagnant : bad) ; scores max 10 ; 245 messages, 338 Ko sur le relais 1 | ✅ réussi | 18.5 s |  | [capture](tests/preuves/KAL-CH-05-salon.jpg) |
-| KAL-CH-10 | KALLAN ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 10 | 10 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 10/10 connectés en 4.7 s ; partie terminée (gagnant : good) ; scores max 2 ; 2371 messages, 5886 Ko sur le relais 1 | ✅ réussi | 104.7 s |  | [capture](tests/preuves/KAL-CH-10-salon.jpg) |
-| KAL-CH-20 | KALLAN ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 20 | 20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 20/20 connectés en 8.0 s ; partie terminée (gagnant : good) ; scores max 2 ; 15134 messages, 67589 Ko sur le relais 1 | ✅ réussi | 265.6 s | premier essai échoué (Kallan : partie non terminée (phase talk)), puis réussi | [capture](tests/shots/KAL-CH-20-salon.png) |
-| KAL-CH-30 | KALLAN ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 30 | 30 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 30/30 connectés en 13.4 s ; partie terminée (gagnant : white) ; scores max 6 ; 39877 messages, 251495 Ko sur le relais 1 | ✅ réussi | 334 s | premier essai échoué (Kallan : partie non terminée (phase clues)), puis réussi | [capture](tests/shots/KAL-CH-30-salon.png) |
-| PBA-CH-02 | PETIT BAC | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 2 | 2 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 2/2 connectés en 0.7 s ; partie terminée (lettre U) ; scores max 75 ; 63 messages, 25 Ko sur le relais 1 | ✅ réussi | 12.9 s |  | [capture](tests/preuves/PBA-CH-02-salon.jpg) |
-| PBA-CH-05 | PETIT BAC | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 5 | 5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 5/5 connectés en 1.3 s ; partie terminée (lettre C) ; scores max 80 ; 170 messages, 103 Ko sur le relais 1 | ✅ réussi | 13.4 s |  | [capture](tests/preuves/PBA-CH-05-salon.jpg) |
-| PBA-CH-10 | PETIT BAC | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 10 | 10 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 10/10 connectés en 2.3 s ; partie terminée (lettre F) ; scores max 80 ; 402 messages, 354 Ko sur le relais 1 | ✅ réussi | 14.8 s |  | [capture](tests/preuves/PBA-CH-10-salon.jpg) |
-| PBA-CH-20 | PETIT BAC | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 20 | 20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 20/20 connectés en 5.1 s ; partie terminée (lettre U) ; scores max 80 ; 1012 messages, 1390 Ko sur le relais 1 | ✅ réussi | 18.3 s |  | [capture](tests/preuves/PBA-CH-20-salon.jpg) |
-| PBA-CH-30 | PETIT BAC | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 30 | 30 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 30/30 connectés en 7.4 s ; partie terminée (lettre R) ; scores max 80 ; 1809 messages, 3272 Ko sur le relais 1 | ✅ réussi | 21.7 s |  | [capture](tests/preuves/PBA-CH-30-salon.jpg) |
-| KIR-CH-02 | KIRUKKAL | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 2 | 2 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 2/2 connectés en 1.4 s ; partie terminée (2 dessins) ; scores max 170 ; 39 messages, 18 Ko sur le relais 1 | ✅ réussi | 11.1 s |  | [capture](tests/preuves/KIR-CH-02-salon.jpg) |
-| KIR-CH-05 | KIRUKKAL | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 5 | 5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 5/5 connectés en 3.4 s ; partie terminée (5 dessins) ; scores max 300 ; 205 messages, 121 Ko sur le relais 1 | ✅ réussi | 25.2 s |  | [capture](tests/preuves/KIR-CH-05-salon.jpg) |
-| KIR-CH-10 | KIRUKKAL | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 10 | 10 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 10/10 connectés en 6.4 s ; partie terminée (10 dessins) ; scores max 495 ; 771 messages, 648 Ko sur le relais 1 | ✅ réussi | 48.5 s |  | [capture](tests/preuves/KIR-CH-10-salon.jpg) |
-| KIR-CH-20 | KIRUKKAL | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 20 | 20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 20/20 connectés en 18.8 s ; partie terminée (20 dessins) ; scores max 870 ; 3020 messages, 4013 Ko sur le relais 1 | ✅ réussi | 102.9 s |  | [capture](tests/preuves/KIR-CH-20-salon.jpg) |
-| KIR-CH-30 | KIRUKKAL | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 30 | 30 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 30/30 connectés en 32.2 s ; partie terminée (30 dessins) ; scores max 1060 ; 6751 messages, 12268 Ko sur le relais 1 | ✅ réussi | 159.2 s |  | [capture](tests/preuves/KIR-CH-30-salon.jpg) |
-| BFG-CH-02 | BIBLE FAMILY | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 2 | 2 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 2/2 connectés en 1.1 s ; partie terminée (10 questions) ; scores max 290 ; 236 messages, 246 Ko sur le relais 1 | ✅ réussi | 26.4 s |  | [capture](tests/preuves/BFG-CH-02-salon.jpg) |
-| BFG-CH-05 | BIBLE FAMILY | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 5 | 5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 5/5 connectés en 2.5 s ; partie terminée (10 questions) ; scores max 580 ; 754 messages, 1070 Ko sur le relais 1 | ✅ réussi | 26.1 s |  | [capture](tests/preuves/BFG-CH-05-salon.jpg) |
-| BFG-CH-10 | BIBLE FAMILY | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 10 | 10 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 10/10 connectés en 4.5 s ; partie terminée (10 questions) ; scores max 720 ; 2068 messages, 3951 Ko sur le relais 1 | ✅ réussi | 29 s |  | [capture](tests/preuves/BFG-CH-10-salon.jpg) |
-| BFG-CH-20 | BIBLE FAMILY | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 20 | 20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 20/20 connectés en 9.0 s ; partie terminée (10 questions) ; scores max 705 ; 5982 messages, 17456 Ko sur le relais 1 | ✅ réussi | 37.9 s |  | [capture](tests/preuves/BFG-CH-20-salon.jpg) |
-| BFG-CH-30 | BIBLE FAMILY | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 30 | 30 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 30/30 connectés en 23.0 s ; partie terminée (10 questions) ; scores max 810 ; 12223 messages, 46869 Ko sur le relais 1 | ✅ réussi | 62.9 s |  | [capture](tests/preuves/BFG-CH-30-salon.jpg) |
-| CHU-CH-31 | CHUT ! | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « Partie TNQG Rejoindre la table La table est pleine (30 joueurs maximum) » ; 30 joueurs intacts | ✅ réussi | 8.5 s |  |  |
-| KAL-CH-31 | KALLAN ! | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « கள்ளன் 🔊 La partie est pleine (30 joueurs maximum) » ; 30 joueurs intacts | ✅ réussi | 12.9 s |  |  |
-| PBA-CH-31 | PETIT BAC | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « C U R I A O O F O B L I P E T I T B A C Partie KWVU Choisis ton avatar 🦊 🐼 🐸  » ; 30 joueurs intacts | ✅ réussi | 8.2 s |  |  |
-| KIR-CH-31 | KIRUKKAL | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « கிறுக்கல் La partie est complète விளையாட்டு நிரம்பியது 30 joueurs maximum » ; 30 joueurs intacts | ✅ réussi | 16.8 s |  |  |
-| BFG-CH-31 | BIBLE FAMILY | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « 🏠 HOME 📖 BIBLE FAMILY GAMES 🔑 GZWM La partie est pleine (30 joueurs maximum) » ; 30 joueurs intacts | ✅ réussi | 13.6 s |  |  |
+| KAL-CH-05 | KALLAN ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 5 | 5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 5/5 connectés en 2.1 s ; partie terminée (gagnant : bad) ; scores max 10 ; 394 messages, 555 Ko sur le relais 1 | ✅ réussi | 39.1 s |  | [capture](tests/preuves/KAL-CH-05-salon.jpg) |
+| KAL-CH-10 | KALLAN ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 10 | 10 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 10/10 connectés en 3.3 s ; partie terminée (gagnant : bad) ; scores max 10 ; 1682 messages, 4234 Ko sur le relais 1 | ✅ réussi | 59.2 s |  | [capture](tests/preuves/KAL-CH-10-salon.jpg) |
+| PBA-CH-02 | PETIT BAC | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 2 | 2 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 2/2 connectés en 0.6 s ; partie terminée (lettre P) ; scores max 75 ; 74 messages, 42 Ko sur le relais 1 | ✅ réussi | 12.8 s |  | [capture](tests/preuves/PBA-CH-02-salon.jpg) |
+| PBA-CH-05 | PETIT BAC | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 5 | 5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 5/5 connectés en 1.2 s ; partie terminée (lettre N) ; scores max 80 ; 197 messages, 157 Ko sur le relais 1 | ✅ réussi | 13.4 s |  | [capture](tests/preuves/PBA-CH-05-salon.jpg) |
+| PBA-CH-10 | PETIT BAC | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 10 | 10 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 10/10 connectés en 2.1 s ; partie terminée (lettre L) ; scores max 80 ; 452 messages, 517 Ko sur le relais 1 | ✅ réussi | 14.5 s |  | [capture](tests/preuves/PBA-CH-10-salon.jpg) |
+| PBA-CH-20 | PETIT BAC | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 20 | 20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 20/20 connectés en 4.6 s ; partie terminée (lettre E) ; scores max 80 ; 1090 messages, 1958 Ko sur le relais 1 | ✅ réussi | 17.7 s |  | [capture](tests/preuves/PBA-CH-20-salon.jpg) |
+| PBA-CH-30 | PETIT BAC | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 30 | 30 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 30/30 connectés en 7.0 s ; partie terminée (lettre M) ; scores max 80 ; 1950 messages, 4554 Ko sur le relais 1 | ✅ réussi | 20.8 s |  | [capture](tests/preuves/PBA-CH-30-salon.jpg) |
+| KIR-CH-02 | KIRUKKAL | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 2 | 2 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 2/2 connectés en 1.3 s ; partie terminée (2 dessins) ; scores max 195 ; 42 messages, 24 Ko sur le relais 1 | ✅ réussi | 10.7 s |  | [capture](tests/preuves/KIR-CH-02-salon.jpg) |
+| KIR-CH-30 | KIRUKKAL | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 30 | 30 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 30/30 connectés en 32.0 s ; partie terminée (30 dessins) ; scores max 1590 ; 6394 messages, 15268 Ko sur le relais 1 | ✅ réussi | 158.6 s |  | [capture](tests/preuves/KIR-CH-30-salon.jpg) |
+| BFG-CH-02 | BIBLE FAMILY | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 2 | 2 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 2/2 connectés en 0.9 s ; partie terminée (10 questions) ; scores max 435 ; 244 messages, 384 Ko sur le relais 1 | ✅ réussi | 23.6 s |  | [capture](tests/preuves/BFG-CH-02-salon.jpg) |
+| BFG-CH-30 | BIBLE FAMILY | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 30 | 30 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 30/30 connectés en 17.2 s ; partie terminée (10 questions) ; scores max 805 ; 13178 messages, 69464 Ko sur le relais 1 | ✅ réussi | 53.5 s |  | [capture](tests/preuves/BFG-CH-30-salon.jpg) |
+| CHU-CH-31 | CHUT ! | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « Partie YNVP Rejoindre la table La table est pleine (30 joueurs maximum) » ; 30 joueurs intacts | ✅ réussi | 5.8 s |  |  |
+| KAL-CH-31 | KALLAN ! | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « கள்ளன் 🔊 La partie est pleine (30 joueurs maximum) » ; 30 joueurs intacts | ✅ réussi | 7.7 s |  |  |
+| PBA-CH-31 | PETIT BAC | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « D S D H M P B B B J J N P E T I T B A C Partie RDBZ Choisis ton avatar 🦊 🐼 🐸  » ; 30 joueurs intacts | ✅ réussi | 5.2 s |  |  |
+| KIR-CH-31 | KIRUKKAL | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « கிறுக்கல் La partie est complète விளையாட்டு நிரம்பியது 30 joueurs maximum » ; 30 joueurs intacts | ✅ réussi | 12.6 s |  |  |
+| BFG-CH-31 | BIBLE FAMILY | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « 🏠 HOME 📖 BIBLE FAMILY GAMES 🔑 ZCNH La partie est pleine (30 joueurs maximum) » ; 30 joueurs intacts | ✅ réussi | 10.8 s |  |  |
 
 ### Soirée multijeux de bout en bout
 
 | ID | Jeu | Scénario | Joueurs | Résultat attendu | Résultat obtenu | Statut | Durée | Anomalie | Preuve |
 |---|---|---|---|---|---|---|---|---|---|
-| SOI-01 | SOIRÉE | La télé crée une soirée | 0 | code à 5 lettres, QR code, salon ouvert sans nombre de joueurs à saisir | soirée YBZVV créée, relais connecté | ✅ réussi | 0.4 s |  | [capture](tests/preuves/SOI-01-salon-vide.jpg) |
-| SOI-02 | SOIRÉE | Arrivée progressive par le QR code (prénom + avatar) | 6 | chaque joueur apparaît sur la télé, une seule fois | 6 joueurs affichés, identifiants aléatoires de 12 caractères | ✅ réussi | 2.5 s |  |  |
-| SOI-03 | SOIRÉE | Deux joueurs choisissent le même prénom | 7 | le second est renommé (« Léa 2 ») : pas de confusion dans les jeux | renommé « Léa 2 » | ✅ réussi | 0.5 s |  |  |
-| SOI-04 | SOIRÉE | Ajouter 6 jeux au programme, en retirer un | 0 | programme enregistré dans l'ordre choisi | kirukkal → chut → petitbac → kallan → bible:bible-quiz | ✅ réussi | 0.7 s |  |  |
+| SOI-01 | SOIRÉE | La télé crée une soirée | 0 | code à 5 lettres, QR code, salon ouvert sans nombre de joueurs à saisir | soirée BEHYK créée, relais connecté | ✅ réussi | 0.5 s |  | [capture](tests/preuves/SOI-01-salon-vide.jpg) |
+| SOI-02 | SOIRÉE | Arrivée progressive par le QR code (prénom + avatar) | 6 | chaque joueur apparaît sur la télé, une seule fois | 6 joueurs affichés, identifiants aléatoires de 12 caractères | ✅ réussi | 3.3 s |  |  |
+| SOI-03 | SOIRÉE | Deux joueurs choisissent le même prénom | 7 | le second est renommé (« Léa 2 ») : pas de confusion dans les jeux | renommé « Léa 2 » | ✅ réussi | 0.6 s |  |  |
+| SOI-04 | SOIRÉE | Ajouter 6 jeux au programme, en retirer un | 0 | programme enregistré dans l'ordre choisi | kirukkal → chut → petitbac → kallan → bible:bible-quiz | ✅ réussi | 0.9 s |  |  |
 | SOI-05 | SOIRÉE | Descendre Kirukkal de la 1re à la 4e place | 0 | ordre : Chut !, Petit Bac, Kallan !, Kirukkal, Bible Quiz | ordre appliqué sur la télé et sur les téléphones | ✅ réussi | 0.4 s |  |  |
-| SOI-06 | SOIRÉE | Langue bilingue, 2 équipes, barème « Serré » puis barème personnalisé 12, 9, 7, 5, 3 (participation 2) | 7 | réglages enregistrés avant le démarrage ; équipes équilibrées | équipes 4 / 3 ; barème personnalisé accepté puis standard rétabli | ✅ réussi | 0.8 s |  | [capture](tests/preuves/SOI-06-salon-programme.jpg) |
-| SOI-07 | SOIRÉE | L'organisateur démarre la soirée | 7 | annonce du jeu 1 sur la télé et sur les téléphones | jeu 1/5 annoncé partout | ✅ réussi | 0.3 s |  | [capture](tests/preuves/SOI-07-annonce-jeu.jpg) |
-| SOI-08 | SOIRÉE | Lancer Chut ! : la télé ouvre le jeu, les téléphones suivent tout seuls | 7 | salle créée automatiquement, tous les joueurs entrés sans retaper leur prénom | salle PJSF, 7 joueurs entrés avec leur identité de soirée | ✅ réussi | 2.6 s |  | [capture](tests/preuves/SOI-08-chut-salon.jpg) |
-| SOI-09 | SOIRÉE | Chut ! joué (niveau 1 réussi puis défaite), retour au classement | 7 | mêmes points pour tous selon les niveaux réussis ; téléphones revenus à la soirée | 2/6 niveaux → 3 point(s) chacun ; classement intermédiaire affiché | ✅ réussi | 16 s |  | [capture](tests/preuves/SOI-09-classement-apres-chut.jpg) |
-| SOI-10 | SOIRÉE | Recharger la page de la télé sur le classement | 7 | même soirée, mêmes joueurs, mêmes points, téléphones toujours reliés | soirée restaurée depuis la sauvegarde de la télé, 7 téléphones reconnectés | ✅ réussi | 4.7 s |  |  |
+| SOI-06 | SOIRÉE | Langue bilingue, 2 équipes, barème « Serré » puis barème personnalisé 12, 9, 7, 5, 3 (participation 2) | 7 | réglages enregistrés avant le démarrage ; équipes équilibrées | équipes 4 / 3 ; barème personnalisé accepté puis standard rétabli | ✅ réussi | 1.1 s |  | [capture](tests/preuves/SOI-06-salon-programme.jpg) |
+| SOI-07 | SOIRÉE | L'organisateur démarre la soirée | 7 | annonce du jeu 1 sur la télé et sur les téléphones | jeu 1/5 annoncé partout | ✅ réussi | 0.4 s |  | [capture](tests/preuves/SOI-07-annonce-jeu.jpg) |
+| SOI-08 | SOIRÉE | Lancer Chut ! : la télé ouvre le jeu, les téléphones suivent tout seuls | 7 | salle créée automatiquement, tous les joueurs entrés sans retaper leur prénom | salle UYKD, 7 joueurs entrés avec leur identité de soirée | ✅ réussi | 6 s |  | [capture](tests/preuves/SOI-08-chut-salon.jpg) |
+| SOI-09 | SOIRÉE | Chut ! joué (niveau 1 réussi puis défaite), retour au classement | 7 | mêmes points pour tous selon les niveaux réussis ; téléphones revenus à la soirée | 2/6 niveaux → 3 point(s) chacun ; classement intermédiaire affiché | ✅ réussi | 16.5 s |  | [capture](tests/preuves/SOI-09-classement-apres-chut.jpg) |
+| SOI-10 | SOIRÉE | Recharger la page de la télé sur le classement | 7 | même soirée, mêmes joueurs, mêmes points, téléphones toujours reliés | soirée restaurée depuis la sauvegarde de la télé, 7 téléphones reconnectés | ✅ réussi | 3.5 s |  |  |
 | SOI-11 | SOIRÉE | Mettre la soirée en pause puis la reprendre | 7 | les téléphones affichent la pause ; rien n'est perdu | pause et reprise visibles sur les téléphones | ✅ réussi | 0.4 s |  |  |
-| SOI-12 | SOIRÉE | Un nouveau joueur rejoint la soirée après le premier jeu | 8 | il entre avec 0 point ; les points des autres ne changent pas | Tardif inscrit avec 0 point, classement des autres inchangé | ✅ réussi | 0.5 s |  |  |
-| SOI-13 | SOIRÉE | Petit Bac : la télé est rechargée en pleine manche | 8 | le pont reprend la même salle, la partie continue, les points arrivent au classement | salle DTPF reprise (manche en cours), partie finie, totaux exacts : {"Arun":13,"Léa":13,"Léa 2":13,"Priya":13,"Tom":13,"Tardif":10,"Maman":5,"Papa":5} | ✅ réussi | 17.5 s |  | [capture](tests/preuves/SOI-13-classement-apres-petit-bac.jpg) |
-| SOI-14 | SOIRÉE | Kallan ! : un téléphone est rechargé en pleine partie, un autre est fermé (absent) | 8 | le joueur rechargé retrouve sa place ; l'absent garde ses points de soirée | joueur rechargé : une seule fiche ; Léa 2 absent pendant Kallan ! puis revenu avec ses 13 points | ✅ réussi | 45.8 s |  | [capture](tests/preuves/SOI-14-classement-apres-kallan.jpg) |
+| SOI-12 | SOIRÉE | Un nouveau joueur rejoint la soirée après le premier jeu | 8 | il entre avec 0 point ; les points des autres ne changent pas | Tardif inscrit avec 0 point, classement des autres inchangé | ✅ réussi | 1 s |  |  |
+| SOI-13 | SOIRÉE | Petit Bac : la télé est rechargée en pleine manche | 8 | le pont reprend la même salle, la partie continue, les points arrivent au classement | salle EFDF reprise (manche en cours), partie finie, totaux exacts : {"Arun":13,"Léa":13,"Léa 2":13,"Priya":13,"Tom":13,"Tardif":10,"Maman":5,"Papa":5} | ✅ réussi | 24.4 s |  | [capture](tests/preuves/SOI-13-classement-apres-petit-bac.jpg) |
+| SOI-14 | SOIRÉE | Kallan ! : un téléphone est rechargé en pleine partie, un autre est fermé (absent) | 8 | le joueur rechargé retrouve sa place ; l'absent garde ses points de soirée | joueur rechargé : une seule fiche ; Léa 2 absent pendant Kallan ! puis revenu avec ses 13 points | ✅ réussi | 50.2 s |  | [capture](tests/preuves/SOI-14-classement-apres-kallan.jpg) |
 | SOI-15 | SOIRÉE | Panne d'un des deux relais pendant la soirée | 8 | la soirée continue sur le relais restant | relais 1 coupé : messages toujours transmis par le relais 2 | ✅ réussi | 1.9 s |  |  |
-| SOI-16 | SOIRÉE | Kirukkal joué avec un seul relais en service | 8 | tous les joueurs entrent, dessins et réponses fonctionnent, points ajoutés | 8 dessins joués ; totaux exacts : {"Léa":29,"Priya":27,"Arun":24,"Papa":19,"Tom":18,"Léa 2":17,"Tardif":15,"Maman":12} | ✅ réussi | 39.3 s |  | [capture](tests/preuves/SOI-16-classement-apres-kirukkal.jpg) |
-| SOI-17 | SOIRÉE | La télé perd toute sa mémoire (stockage effacé) puis rouvre ?tv=CODE | 8 | la soirée est récupérée depuis la copie gardée par les téléphones : mêmes joueurs, mêmes points, même étape | récupérée depuis un téléphone : 4 résultats, 8 joueurs, totaux identiques | ✅ réussi | 9.6 s |  |  |
-| SOI-18 | SOIRÉE | Bible Quiz (Bible Family Games) comme dernier jeu, langue de la soirée appliquée | 8 | salle créée, langue « Français uniquement » déjà choisie, quiz joué, podium final | 10 questions ; dernier jeu → podium ; totaux exacts | ✅ réussi | 30.1 s |  | [capture](tests/preuves/SOI-18-podium-final.jpg) |
-| SOI-19 | SOIRÉE | Classement général après 5 jeux | 8 | podium, classement complet, équipes, détail par jeu ; total = somme des jeux ; aucun point en double | vainqueur : Priya (35) ; 8 joueurs classés | ✅ réussi | 0.2 s |  | [capture](tests/preuves/SOI-19-detail-par-jeu.jpg) |
+| SOI-16 | SOIRÉE | Kirukkal joué avec un seul relais en service | 8 | tous les joueurs entrent, dessins et réponses fonctionnent, points ajoutés | 8 dessins joués ; totaux exacts : {"Priya":29,"Tardif":24,"Papa":21,"Léa 2":19,"Léa":18,"Tom":18,"Arun":15,"Maman":14} | ✅ réussi | 37.7 s |  | [capture](tests/preuves/SOI-16-classement-apres-kirukkal.jpg) |
+| SOI-17 | SOIRÉE | La télé perd toute sa mémoire (stockage effacé) puis rouvre ?tv=CODE | 8 | la soirée est récupérée depuis la copie gardée par les téléphones : mêmes joueurs, mêmes points, même étape | récupérée depuis un téléphone en 18 s : 4 résultats, 8 joueurs, totaux identiques | ✅ réussi | 18.5 s |  |  |
+| SOI-18 | SOIRÉE | Bible Quiz (Bible Family Games) comme dernier jeu, langue de la soirée appliquée | 8 | salle créée, langue « Français uniquement » déjà choisie, quiz joué, podium final | 10 questions ; dernier jeu → podium ; totaux exacts | ✅ réussi | 29.3 s |  | [capture](tests/preuves/SOI-18-podium-final.jpg) |
+| SOI-19 | SOIRÉE | Classement général après 5 jeux | 8 | podium, classement complet, équipes, détail par jeu ; total = somme des jeux ; aucun point en double | vainqueur : Priya (32) ; 8 joueurs classés | ✅ réussi | 0.1 s |  | [capture](tests/preuves/SOI-19-detail-par-jeu.jpg) |
 | SOI-20 | SOIRÉE | Rejouer l'enregistrement du dernier jeu et recharger la télé | 8 | les totaux ne bougent pas | totaux identiques après 2 ré-enregistrements et un rechargement | ✅ réussi | 0.1 s |  |  |
-| SOI-21 | SOIRÉE | L'organisateur ferme la soirée | 8 | tous les téléphones affichent « La soirée est terminée » ; la sauvegarde est effacée | soirée fermée pour 8 téléphones, sauvegarde effacée | ✅ réussi | 0.2 s |  | [capture](tests/preuves/SOI-21-telephone-fin.jpg) |
+| SOI-21 | SOIRÉE | L'organisateur ferme la soirée | 8 | tous les téléphones affichent « La soirée est terminée » ; la sauvegarde est effacée | soirée fermée pour 8 téléphones, sauvegarde effacée | ✅ réussi | 1.5 s |  | [capture](tests/preuves/SOI-21-telephone-fin.jpg) |
 | SOI-22 | SOIRÉE | Erreurs JavaScript pendant toute la soirée | 8 | aucune | aucune erreur JavaScript sur la télé ni sur les 8 téléphones | ✅ réussi | 0 s |  |  |
 
 ### Résistance : coupures, rechargements, doublons, pannes de relais
 
 | ID | Jeu | Scénario | Joueurs | Résultat attendu | Résultat obtenu | Statut | Durée | Anomalie | Preuve |
 |---|---|---|---|---|---|---|---|---|---|
-| CHU-RES-01 | CHUT ! | Téléphone rechargé dans le salon | 6 | le joueur retrouve sa place, pas de doublon | J02 revenu seul, 6 joueurs | ✅ réussi | 3.8 s |  |  |
-| CHU-RES-02 | CHUT ! | Téléphone rechargé en pleine partie | 6 | même identité, mêmes données de jeu (cartes, rôle, points, équipe) | J01 : même identifiant, mêmes cartes [73] | ✅ réussi | 1.7 s |  |  |
-| CHU-RES-03 | CHUT ! | Coupure réseau de 25 s sur un téléphone en pleine partie | 6 | affiché « déconnecté » sans être éliminé ni retiré ; reconnexion automatique au retour du réseau | détectée, joueur gardé (ni éliminé ni retiré), revenu automatiquement | ✅ réussi | 19 s |  |  |
-| CHU-RES-04 | CHUT ! | Fermeture brutale de 2 navigateurs en pleine partie | 6 | les 2 joueurs restent listés « déconnectés », la partie n'est pas bloquée pour les autres | J05 et J06 gardés en « déconnectés » ; 4 joueurs actifs | ✅ réussi | 17.8 s |  |  |
-| CHU-RES-05 | CHUT ! | Page de la télé rechargée en pleine partie | 6 | même salle, même partie, les téléphones se reconnectent seuls | salle ARUW reprise en phase « ready », 4 téléphones reconnectés | ✅ réussi | 4.2 s |  |  |
-| CHU-RES-06 | CHUT ! | Un des deux relais tombe en panne en pleine partie ; partie jouée jusqu'au bout sur l'autre | 4 | la partie se termine normalement | relais 1 coupé : partie terminée par le relais 2 (lost), puis relais 1 rétabli | ✅ réussi | 13.9 s | premier essai échoué (délai dépassé (12 s) : Chut : carte 63 posée par J06), puis réussi |  |
+| KAL-RES-01 | KALLAN ! | Téléphone rechargé dans le salon | 6 | le joueur retrouve sa place, pas de doublon | J02 revenu seul, 6 joueurs | ✅ réussi | 4 s |  |  |
+| KAL-RES-02 | KALLAN ! | Téléphone rechargé en pleine partie | 6 | même identité, mêmes données de jeu (cartes, rôle, points, équipe) | J01 : même identifiant, même rôle (under) | ✅ réussi | 2.3 s |  |  |
+| KAL-RES-03 | KALLAN ! | Coupure réseau de 25 s sur un téléphone en pleine partie | 6 | affiché « déconnecté » sans être éliminé ni retiré ; reconnexion automatique au retour du réseau | détectée, joueur gardé (ni éliminé ni retiré), revenu automatiquement | ✅ réussi | 24.7 s |  |  |
+| KAL-RES-04 | KALLAN ! | Fermeture brutale de 2 navigateurs en pleine partie | 6 | les 2 joueurs restent listés « déconnectés », la partie n'est pas bloquée pour les autres | J05 et J06 gardés en « déconnectés » ; 4 joueurs actifs | ✅ réussi | 17.2 s |  |  |
+| KAL-RES-05 | KALLAN ! | Page de la télé rechargée en pleine partie | 6 | même salle, même partie, les téléphones se reconnectent seuls | salle KSTW reprise en phase « reveal », 4 téléphones reconnectés | ✅ réussi | 3.5 s |  |  |
+| KAL-RES-06 | KALLAN ! | Un des deux relais tombe en panne en pleine partie ; partie jouée jusqu'au bout sur l'autre | 4 | la partie se termine normalement | relais 1 coupé : partie terminée par le relais 2 (end), puis relais 1 rétabli | ✅ réussi | 98.2 s |  |  |
+| KAL-RES-07 | KALLAN ! | « Quitter la partie » sur un téléphone, puis « Revenir » | 4 | statut « a quitté » distinct de « déconnecté », retour possible sans doublon | départ annoncé, puis retour dans le salon | ✅ réussi | 0.6 s |  |  |
+| KAL-RES-08 | KALLAN ! | 2 parties complètes de suite dans la même salle | 4 | chaque partie se termine ; pas de joueur fantôme ; scores cohérents | parties 2 et 3 terminées (max 10 ; max 20) | ✅ réussi | 48.1 s |  |  |
+| KAL-RES-09 | KALLAN ! | « Terminer la partie » sur la télé | 4 | tous les téléphones affichent « Le salon a été fermé par l'organisateur » | salon fermé pour les 4 téléphones, aucune salle bloquée | ✅ réussi | 0.3 s |  |  |
+| KAL-RES-10 | KALLAN ! | Fermer puis recréer 4 salons de suite | 1 | 4 codes différents, chaque salon accepte un joueur | KTVP, BAUZ, XPVB, HUGU | ✅ réussi | 3.8 s |  |  |
+| ALL-RES-JS | TOUS | Erreurs JavaScript pendant les tests de résistance |  | aucune | aucune | ✅ réussi | 0 s |  |  |
+| CHU-RES-01 | CHUT ! | Téléphone rechargé dans le salon | 6 | le joueur retrouve sa place, pas de doublon | J02 revenu seul, 6 joueurs | ✅ réussi | 3.6 s |  |  |
+| CHU-RES-02 | CHUT ! | Téléphone rechargé en pleine partie | 6 | même identité, mêmes données de jeu (cartes, rôle, points, équipe) | J01 : même identifiant, mêmes cartes [84] | ✅ réussi | 1.7 s |  |  |
+| CHU-RES-03 | CHUT ! | Coupure réseau de 25 s sur un téléphone en pleine partie | 6 | affiché « déconnecté » sans être éliminé ni retiré ; reconnexion automatique au retour du réseau | détectée, joueur gardé (ni éliminé ni retiré), revenu automatiquement | ✅ réussi | 19.1 s |  |  |
+| CHU-RES-04 | CHUT ! | Fermeture brutale de 2 navigateurs en pleine partie | 6 | les 2 joueurs restent listés « déconnectés », la partie n'est pas bloquée pour les autres | J05 et J06 gardés en « déconnectés » ; 4 joueurs actifs | ✅ réussi | 17.9 s |  |  |
+| CHU-RES-05 | CHUT ! | Page de la télé rechargée en pleine partie | 6 | même salle, même partie, les téléphones se reconnectent seuls | salle JMRE reprise en phase « ready », 4 téléphones reconnectés | ✅ réussi | 4 s |  |  |
+| CHU-RES-06 | CHUT ! | Un des deux relais tombe en panne en pleine partie ; partie jouée jusqu'au bout sur l'autre | 4 | la partie se termine normalement | relais 1 coupé : partie terminée par le relais 2 (lost), puis relais 1 rétabli | ✅ réussi | 14.1 s | premier essai échoué (partie non terminée : playing), puis réussi |  |
 | CHU-RES-07 | CHUT ! | « Quitter la partie » sur un téléphone, puis « Revenir » | 4 | statut « a quitté » distinct de « déconnecté », retour possible sans doublon | départ annoncé, puis retour dans le salon | ✅ réussi | 0.5 s | premier essai échoué (page.click: Timeout 30000ms exceeded.), puis réussi |  |
-| CHU-RES-08 | CHUT ! | 2 parties complètes de suite dans la même salle | 4 | chaque partie se termine ; pas de joueur fantôme ; scores cohérents | parties 2 et 3 terminées (niveau 3 ; niveau 3) | ✅ réussi | 28.3 s | premier essai échoué (délai dépassé (30 s) : salon prêt), puis réussi |  |
+| CHU-RES-08 | CHUT ! | 2 parties complètes de suite dans la même salle | 4 | chaque partie se termine ; pas de joueur fantôme ; scores cohérents | parties 2 et 3 terminées (niveau 3 ; niveau 3) | ✅ réussi | 28.8 s | premier essai échoué (délai dépassé (30 s) : salon prêt), puis réussi |  |
 | CHU-RES-09 | CHUT ! | « Terminer la partie » sur la télé | 4 | tous les téléphones affichent « Le salon a été fermé par l'organisateur » | salon fermé pour les 4 téléphones, aucune salle bloquée | ✅ réussi | 0.2 s |  |  |
-| CHU-RES-10 | CHUT ! | Fermer puis recréer 4 salons de suite | 1 | 4 codes différents, chaque salon accepte un joueur | YEHP, CYZR, BAMS, SDRH | ✅ réussi | 2.7 s |  |  |
-| KAL-RES-01 | KALLAN ! | Téléphone rechargé dans le salon | 6 | le joueur retrouve sa place, pas de doublon | J02 revenu seul, 6 joueurs | ✅ réussi | 4.4 s |  |  |
-| KAL-RES-02 | KALLAN ! | Téléphone rechargé en pleine partie | 6 | même identité, mêmes données de jeu (cartes, rôle, points, équipe) | J01 : même identifiant, même rôle (good) | ✅ réussi | 2.3 s |  |  |
-| KAL-RES-03 | KALLAN ! | Coupure réseau de 25 s sur un téléphone en pleine partie | 6 | affiché « déconnecté » sans être éliminé ni retiré ; reconnexion automatique au retour du réseau | détectée, joueur gardé (ni éliminé ni retiré), revenu automatiquement | ✅ réussi | 23.8 s |  |  |
-| KAL-RES-04 | KALLAN ! | Fermeture brutale de 2 navigateurs en pleine partie | 6 | les 2 joueurs restent listés « déconnectés », la partie n'est pas bloquée pour les autres | J05 et J06 gardés en « déconnectés » ; 4 joueurs actifs | ✅ réussi | 17.7 s |  |  |
-| KAL-RES-05 | KALLAN ! | Page de la télé rechargée en pleine partie | 6 | même salle, même partie, les téléphones se reconnectent seuls | salle KKBA reprise en phase « reveal », 4 téléphones reconnectés | ✅ réussi | 3.7 s |  |  |
-| KAL-RES-06 | KALLAN ! | Un des deux relais tombe en panne en pleine partie ; partie jouée jusqu'au bout sur l'autre | 4 | la partie se termine normalement | relais 1 coupé : partie terminée par le relais 2 (end), puis relais 1 rétabli | ✅ réussi | 49.7 s |  |  |
-| KAL-RES-07 | KALLAN ! | « Quitter la partie » sur un téléphone, puis « Revenir » | 4 | statut « a quitté » distinct de « déconnecté », retour possible sans doublon | départ annoncé, puis retour dans le salon | ✅ réussi | 0.8 s |  |  |
-| KAL-RES-08 | KALLAN ! | 2 parties complètes de suite dans la même salle | 4 | chaque partie se termine ; pas de joueur fantôme ; scores cohérents | parties 2 et 3 terminées (max 2 ; max 10) | ✅ réussi | 38.1 s | premier essai échoué (délai dépassé (30 s) : salon prêt), puis réussi |  |
-| KAL-RES-09 | KALLAN ! | « Terminer la partie » sur la télé | 4 | tous les téléphones affichent « Le salon a été fermé par l'organisateur » | salon fermé pour les 4 téléphones, aucune salle bloquée | ✅ réussi | 0.1 s | premier essai échoué (délai dépassé (20 s) : téléphones prévenus), puis réussi |  |
-| KAL-RES-10 | KALLAN ! | Fermer puis recréer 4 salons de suite | 1 | 4 codes différents, chaque salon accepte un joueur | KHCW, UXYR, GNCT, SGWQ | ✅ réussi | 3.4 s |  |  |
-| PBA-RES-01 | PETIT BAC | Téléphone rechargé dans le salon | 6 | le joueur retrouve sa place, pas de doublon | J02 revenu seul, 6 joueurs | ✅ réussi | 3.8 s |  |  |
+| CHU-RES-10 | CHUT ! | Fermer puis recréer 4 salons de suite | 1 | 4 codes différents, chaque salon accepte un joueur | SCBS, WZGC, EDEE, UAGC | ✅ réussi | 2.4 s |  |  |
+| PBA-RES-01 | PETIT BAC | Téléphone rechargé dans le salon | 6 | le joueur retrouve sa place, pas de doublon | J02 revenu seul, 6 joueurs | ✅ réussi | 3.6 s |  |  |
 | PBA-RES-02 | PETIT BAC | Téléphone rechargé en pleine partie | 6 | même identité, mêmes données de jeu (cartes, rôle, points, équipe) | J01 : même identifiant, mêmes données | ✅ réussi | 1.7 s |  |  |
-| PBA-RES-03 | PETIT BAC | Coupure réseau de 25 s sur un téléphone en pleine partie | 6 | affiché « déconnecté » sans être éliminé ni retiré ; reconnexion automatique au retour du réseau | détectée, joueur gardé (ni éliminé ni retiré), revenu automatiquement | ✅ réussi | 24.9 s |  |  |
-| PBA-RES-04 | PETIT BAC | Fermeture brutale de 2 navigateurs en pleine partie | 6 | les 2 joueurs restent listés « déconnectés », la partie n'est pas bloquée pour les autres | J05 et J06 gardés en « déconnectés » ; 4 joueurs actifs | ✅ réussi | 20.9 s |  |  |
-| PBA-RES-05 | PETIT BAC | Page de la télé rechargée en pleine partie | 6 | même salle, même partie, les téléphones se reconnectent seuls | salle RMYW reprise en phase « play », 4 téléphones reconnectés | ✅ réussi | 2 s |  |  |
+| PBA-RES-03 | PETIT BAC | Coupure réseau de 25 s sur un téléphone en pleine partie | 6 | affiché « déconnecté » sans être éliminé ni retiré ; reconnexion automatique au retour du réseau | détectée, joueur gardé (ni éliminé ni retiré), revenu automatiquement | ✅ réussi | 27.3 s | premier essai échoué (délai dépassé (45 s) : reconnexion automatique), puis réussi |  |
+| PBA-RES-04 | PETIT BAC | Fermeture brutale de 2 navigateurs en pleine partie | 6 | les 2 joueurs restent listés « déconnectés », la partie n'est pas bloquée pour les autres | J05 et J06 gardés en « déconnectés » ; 4 joueurs actifs | ✅ réussi | 18.7 s |  |  |
+| PBA-RES-05 | PETIT BAC | Page de la télé rechargée en pleine partie | 6 | même salle, même partie, les téléphones se reconnectent seuls | salle NTMA reprise en phase « play », 4 téléphones reconnectés | ✅ réussi | 5.8 s |  |  |
 | PBA-RES-06 | PETIT BAC | Un des deux relais tombe en panne en pleine partie ; partie jouée jusqu'au bout sur l'autre | 4 | la partie se termine normalement | relais 1 coupé : partie terminée par le relais 2 (final), puis relais 1 rétabli | ✅ réussi | 9.9 s |  |  |
 | PBA-RES-07 | PETIT BAC | « Quitter la partie » sur un téléphone, puis « Revenir » | 4 | statut « a quitté » distinct de « déconnecté », retour possible sans doublon | départ annoncé, puis retour dans le salon | ✅ réussi | 0.6 s |  |  |
-| PBA-RES-08 | PETIT BAC | 2 parties complètes de suite dans la même salle | 4 | chaque partie se termine ; pas de joueur fantôme ; scores cohérents | parties 2 et 3 terminées (max 80 ; max 80) | ✅ réussi | 23.3 s | premier essai échoué (délai dépassé (20 s) : Petit Bac : champs affichés), puis réussi |  |
-| PBA-RES-09 | PETIT BAC | « Terminer la partie » sur la télé | 4 | tous les téléphones affichent « Le salon a été fermé par l'organisateur » | salon fermé pour les 4 téléphones, aucune salle bloquée | ✅ réussi | 0.2 s | premier essai échoué (délai dépassé (20 s) : téléphones prévenus), puis réussi |  |
-| PBA-RES-10 | PETIT BAC | Fermer puis recréer 4 salons de suite | 1 | 4 codes différents, chaque salon accepte un joueur | BCCZ, WTTA, NUQW, ECKK | ✅ réussi | 2.9 s |  |  |
-| KIR-RES-01 | KIRUKKAL | Téléphone rechargé dans le salon | 6 | le joueur retrouve sa place, pas de doublon | J02 revenu seul, 6 joueurs | ✅ réussi | 5.5 s |  |  |
-| KIR-RES-02 | KIRUKKAL | Téléphone rechargé en pleine partie | 6 | même identité, mêmes données de jeu (cartes, rôle, points, équipe) | J01 : même identifiant, mêmes données | ✅ réussi | 1.7 s |  |  |
-| KIR-RES-03 | KIRUKKAL | Coupure réseau de 25 s sur un téléphone en pleine partie | 6 | affiché « déconnecté » sans être éliminé ni retiré ; reconnexion automatique au retour du réseau | détectée, joueur gardé (ni éliminé ni retiré), revenu automatiquement | ✅ réussi | 23.4 s |  |  |
-| KIR-RES-04 | KIRUKKAL | Fermeture brutale de 2 navigateurs en pleine partie | 6 | les 2 joueurs restent listés « déconnectés », la partie n'est pas bloquée pour les autres | J05 et J06 gardés en « déconnectés » ; 4 joueurs actifs | ✅ réussi | 17.8 s |  |  |
-| KIR-RES-05 | KIRUKKAL | Page de la télé rechargée en pleine partie | 6 | même salle, même partie, les téléphones se reconnectent seuls | salle DYDD reprise en phase « choose », 4 téléphones reconnectés | ✅ réussi | 4.7 s |  |  |
-| KIR-RES-06 | KIRUKKAL | Un des deux relais tombe en panne en pleine partie ; partie jouée jusqu'au bout sur l'autre | 4 | la partie se termine normalement | relais 1 coupé : partie terminée par le relais 2 (end), puis relais 1 rétabli | ✅ réussi | 12.3 s |  |  |
-| KIR-RES-07 | KIRUKKAL | « Quitter la partie » sur un téléphone, puis « Revenir » | 4 | statut « a quitté » distinct de « déconnecté », retour possible sans doublon | départ annoncé, puis retour dans le salon | ✅ réussi | 0.8 s |  |  |
-| KIR-RES-08 | KIRUKKAL | 2 parties complètes de suite dans la même salle | 4 | chaque partie se termine ; pas de joueur fantôme ; scores cohérents | parties 2 et 3 terminées (max 325 ; max 340) | ✅ réussi | 32.8 s |  |  |
-| KIR-RES-09 | KIRUKKAL | « Terminer la partie » sur la télé | 4 | tous les téléphones affichent « Le salon a été fermé par l'organisateur » | salon fermé pour les 4 téléphones, aucune salle bloquée | ✅ réussi | 0.3 s |  |  |
-| KIR-RES-10 | KIRUKKAL | Fermer puis recréer 4 salons de suite | 1 | 4 codes différents, chaque salon accepte un joueur | YHBN, WTTG, QUYK, BFFF | ✅ réussi | 6.4 s |  |  |
-| BFG-RES-01 | BIBLE FAMILY | Téléphone rechargé dans le salon | 6 | le joueur retrouve sa place, pas de doublon | J02 revenu seul, 6 joueurs | ✅ réussi | 4.7 s |  |  |
+| PBA-RES-08 | PETIT BAC | 2 parties complètes de suite dans la même salle | 4 | chaque partie se termine ; pas de joueur fantôme ; scores cohérents | parties 2 et 3 terminées (max 80 ; max 80) | ✅ réussi | 23.4 s |  |  |
+| PBA-RES-09 | PETIT BAC | « Terminer la partie » sur la télé | 4 | tous les téléphones affichent « Le salon a été fermé par l'organisateur » | salon fermé pour les 4 téléphones, aucune salle bloquée | ✅ réussi | 0.2 s |  |  |
+| PBA-RES-10 | PETIT BAC | Fermer puis recréer 4 salons de suite | 1 | 4 codes différents, chaque salon accepte un joueur | PVHR, WSJX, WTJM, PWUD | ✅ réussi | 2.8 s |  |  |
+| BFG-RES-01 | BIBLE FAMILY | Téléphone rechargé dans le salon | 6 | le joueur retrouve sa place, pas de doublon | J02 revenu seul, 6 joueurs | ✅ réussi | 4.8 s |  |  |
 | BFG-RES-02 | BIBLE FAMILY | Téléphone rechargé en pleine partie | 6 | même identité, mêmes données de jeu (cartes, rôle, points, équipe) | J01 : même identifiant, mêmes données | ✅ réussi | 2.1 s |  |  |
-| BFG-RES-03 | BIBLE FAMILY | Coupure réseau de 25 s sur un téléphone en pleine partie | 6 | affiché « déconnecté » sans être éliminé ni retiré ; reconnexion automatique au retour du réseau | détectée, joueur gardé (ni éliminé ni retiré), revenu automatiquement | ✅ réussi | 23.9 s |  |  |
-| BFG-RES-04 | BIBLE FAMILY | Fermeture brutale de 2 navigateurs en pleine partie | 6 | les 2 joueurs restent listés « déconnectés », la partie n'est pas bloquée pour les autres | J05 et J06 gardés en « déconnectés » ; 4 joueurs actifs | ✅ réussi | 20.8 s |  |  |
-| BFG-RES-05 | BIBLE FAMILY | Page de la télé rechargée en pleine partie | 6 | même salle, même partie, les téléphones se reconnectent seuls | salle QWQE reprise en phase « play », 4 téléphones reconnectés | ✅ réussi | 2.7 s |  |  |
-| BFG-RES-06 | BIBLE FAMILY | Un des deux relais tombe en panne en pleine partie ; partie jouée jusqu'au bout sur l'autre | 4 | la partie se termine normalement | partie terminée (ce test Bible utilise un seul relais local ; la bascule entre 2 relais est testée dans la soirée) | ✅ réussi | 13.4 s |  |  |
+| BFG-RES-03 | BIBLE FAMILY | Coupure réseau de 25 s sur un téléphone en pleine partie | 6 | affiché « déconnecté » sans être éliminé ni retiré ; reconnexion automatique au retour du réseau | détectée, joueur gardé (ni éliminé ni retiré), revenu automatiquement | ✅ réussi | 24.3 s |  |  |
+| BFG-RES-04 | BIBLE FAMILY | Fermeture brutale de 2 navigateurs en pleine partie | 6 | les 2 joueurs restent listés « déconnectés », la partie n'est pas bloquée pour les autres | J05 et J06 gardés en « déconnectés » ; 4 joueurs actifs | ✅ réussi | 20.3 s |  |  |
+| BFG-RES-05 | BIBLE FAMILY | Page de la télé rechargée en pleine partie | 6 | même salle, même partie, les téléphones se reconnectent seuls | salle AVAR reprise en phase « play », 4 téléphones reconnectés | ✅ réussi | 2.9 s |  |  |
+| BFG-RES-06 | BIBLE FAMILY | Un des deux relais tombe en panne en pleine partie ; partie jouée jusqu'au bout sur l'autre | 4 | la partie se termine normalement | partie terminée (ce test Bible utilise un seul relais local ; la bascule entre 2 relais est testée dans la soirée) | ✅ réussi | 13.8 s |  |  |
 | BFG-RES-07 | BIBLE FAMILY | « Quitter la partie » sur un téléphone, puis « Revenir » | 4 | statut « a quitté » distinct de « déconnecté », retour possible sans doublon | départ annoncé, puis retour dans le salon | ✅ réussi | 0.7 s |  |  |
-| ALL-RES-JS | TOUS | Erreurs JavaScript pendant les tests de résistance |  | aucune | aucune | ✅ réussi | 0 s |  |  |
-| BFG-RES-08 | BIBLE FAMILY | 2 parties complètes de suite dans la même salle | 4 | chaque partie se termine ; pas de joueur fantôme ; scores cohérents | parties 2 et 3 terminées (max 435 ; max 1010) | ✅ réussi | 44.9 s |  |  |
+| BFG-RES-08 | BIBLE FAMILY | 2 parties complètes de suite dans la même salle | 4 | chaque partie se termine ; pas de joueur fantôme ; scores cohérents | parties 2 et 3 terminées (max 580 ; max 435) | ✅ réussi | 44.3 s |  |  |
 | BFG-RES-09 | BIBLE FAMILY | « Terminer la partie » sur la télé | 4 | tous les téléphones affichent « Le salon a été fermé par l'organisateur » | salon fermé pour les 4 téléphones, aucune salle bloquée | ✅ réussi | 0.2 s |  |  |
-| BFG-RES-10 | BIBLE FAMILY | Fermer puis recréer 4 salons de suite | 1 | 4 codes différents, chaque salon accepte un joueur | WYJT, HWKD, YEER, AAZR | ✅ réussi | 5.9 s |  |  |
+| BFG-RES-10 | BIBLE FAMILY | Fermer puis recréer 4 salons de suite | 1 | 4 codes différents, chaque salon accepte un joueur | SFPN, SSZE, KGQF, KDEH | ✅ réussi | 4.6 s |  |  |
+| KIR-RES-01 | KIRUKKAL | Téléphone rechargé dans le salon | 6 | le joueur retrouve sa place, pas de doublon | J02 revenu seul, 6 joueurs | ✅ réussi | 4.8 s |  |  |
+| KIR-RES-02 | KIRUKKAL | Téléphone rechargé en pleine partie | 6 | même identité, mêmes données de jeu (cartes, rôle, points, équipe) | J01 : même identifiant, mêmes données | ✅ réussi | 1.8 s |  |  |
+| KIR-RES-03 | KIRUKKAL | Coupure réseau de 25 s sur un téléphone en pleine partie | 6 | affiché « déconnecté » sans être éliminé ni retiré ; reconnexion automatique au retour du réseau | détectée, joueur gardé (ni éliminé ni retiré), revenu automatiquement | ✅ réussi | 23.8 s |  |  |
+| KIR-RES-04 | KIRUKKAL | Fermeture brutale de 2 navigateurs en pleine partie | 6 | les 2 joueurs restent listés « déconnectés », la partie n'est pas bloquée pour les autres | J05 et J06 gardés en « déconnectés » ; 4 joueurs actifs | ✅ réussi | 18 s |  |  |
+| KIR-RES-05 | KIRUKKAL | Page de la télé rechargée en pleine partie | 6 | même salle, même partie, les téléphones se reconnectent seuls | salle ACGK reprise en phase « choose », 4 téléphones reconnectés | ✅ réussi | 4 s |  |  |
+| KIR-RES-06 | KIRUKKAL | Un des deux relais tombe en panne en pleine partie ; partie jouée jusqu'au bout sur l'autre | 4 | la partie se termine normalement | relais 1 coupé : partie terminée par le relais 2 (end), puis relais 1 rétabli | ✅ réussi | 12 s |  |  |
+| KIR-RES-07 | KIRUKKAL | « Quitter la partie » sur un téléphone, puis « Revenir » | 4 | statut « a quitté » distinct de « déconnecté », retour possible sans doublon | départ annoncé, puis retour dans le salon | ✅ réussi | 0.8 s |  |  |
+| KIR-RES-08 | KIRUKKAL | 2 parties complètes de suite dans la même salle | 4 | chaque partie se termine ; pas de joueur fantôme ; scores cohérents | parties 2 et 3 terminées (max 340 ; max 490) | ✅ réussi | 33.2 s |  |  |
+| KIR-RES-09 | KIRUKKAL | « Terminer la partie » sur la télé | 4 | tous les téléphones affichent « Le salon a été fermé par l'organisateur » | salon fermé pour les 4 téléphones, aucune salle bloquée | ✅ réussi | 0.3 s |  |  |
+| KIR-RES-10 | KIRUKKAL | Fermer puis recréer 4 salons de suite | 1 | 4 codes différents, chaque salon accepte un joueur | PXXA, RNGK, ZDCA, VJDC | ✅ réussi | 6.6 s |  |  |
 
 ### Sécurité et cohérence : messages forgés, secrets
 
 | ID | Jeu | Scénario | Joueurs | Résultat attendu | Résultat obtenu | Statut | Durée | Anomalie | Preuve |
 |---|---|---|---|---|---|---|---|---|---|
-| CHU-SEC-01 | CHUT ! | Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ? | 4 | chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun | chaque téléphone ne reçoit que sa propre main (les autres : seulement le nombre de cartes). Messages lisibles en clair par qui écouterait le relais | ✅ réussi | 0.9 s |  |  |
+| KIR-SEC-01 | KIRUKKAL | Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ? | 4 | chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun | le mot « Eau » n'est envoyé qu'au dessinateur ; illisible sur le relais (chiffré) | ✅ réussi | 1.4 s |  |  |
+| KIR-SEC-02 | KIRUKKAL | Écran de la télé pendant la partie | 4 | aucun secret (cartes, mots, rôles, réponses) visible sur la télé | mot à deviner absent de la télé | ✅ réussi | 0.2 s |  | [capture](tests/preuves/KIR-SEC-02-tv.jpg) |
+| KIR-SEC-03 | KIRUKKAL | Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML | 4 | la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété | télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours) | ✅ réussi | 2.6 s |  |  |
+| KIR-SEC-04 | KIRUKKAL | Même réponse envoyée plusieurs fois ; réponse envoyée après la fin | 4 | une réponse ne compte qu'une fois ; une réponse tardive est ignorée | bonne réponse rejouée 5 fois : 95 points une seule fois ; réponse après la fin du dessin ignorée | ✅ réussi | 2.3 s |  |  |
+| CHU-SEC-01 | CHUT ! | Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ? | 4 | chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun | chaque téléphone ne reçoit que sa propre main (les autres : seulement le nombre de cartes) ; sur le relais, 44 messages tous chiffrés : aucune main lisible | ✅ réussi | 0.9 s |  |  |
 | CHU-SEC-02 | CHUT ! | Écran de la télé pendant la partie | 4 | aucun secret (cartes, mots, rôles, réponses) visible sur la télé | cartes des joueurs affichées de dos | ✅ réussi | 0.1 s |  | [capture](tests/preuves/CHU-SEC-02-tv.jpg) |
 | CHU-SEC-03 | CHUT ! | Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML | 4 | la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété | télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours) | ✅ réussi | 2.6 s |  |  |
 | CHU-SEC-04 | CHUT ! | Même réponse envoyée plusieurs fois ; réponse envoyée après la fin | 4 | une réponse ne compte qu'une fois ; une réponse tardive est ignorée | triple clic : une seule carte posée, aucune vie perdue | ✅ réussi | 4.6 s |  |  |
-| KAL-SEC-01 | KALLAN ! | Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ? | 4 | chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun | 30 messages chiffrés (AES-GCM), aucun mot secret ni rôle lisible sur le relais | ✅ réussi | 1.3 s |  |  |
-| KAL-SEC-02 | KALLAN ! | Écran de la télé pendant la partie | 4 | aucun secret (cartes, mots, rôles, réponses) visible sur la télé | ni mots ni rôles sur la télé | ✅ réussi | 0.1 s |  | [capture](tests/preuves/KAL-SEC-02-tv.jpg) |
-| KAL-SEC-03 | KALLAN ! | Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML | 4 | la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété | télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours) | ✅ réussi | 2.5 s |  |  |
-| KAL-SEC-04 | KALLAN ! | Même réponse envoyée plusieurs fois ; réponse envoyée après la fin | 4 | une réponse ne compte qu'une fois ; une réponse tardive est ignorée | au plus un vote par joueur (3 votes au dernier tour) ; rien ne bouge après la fin | ✅ réussi | 24.4 s |  |  |
-| PBA-SEC-01 | PETIT BAC | Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ? | 4 | chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun | la réponse de J01 n'est envoyée à aucun autre téléphone avant la correction (1 envoi(s) vers la télé, lisible(s) en clair sur le relais) | ✅ réussi | 8.3 s |  |  |
+| PBA-SEC-01 | PETIT BAC | Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ? | 4 | chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun | la réponse de J01 n'est envoyée à aucun autre téléphone avant la correction ; illisible sur le relais (chiffrée) | ✅ réussi | 8.2 s |  |  |
 | PBA-SEC-02 | PETIT BAC | Écran de la télé pendant la partie | 4 | aucun secret (cartes, mots, rôles, réponses) visible sur la télé | aucune réponse affichée pendant la manche | ✅ réussi | 0.1 s |  | [capture](tests/preuves/PBA-SEC-02-tv.jpg) |
-| PBA-SEC-03 | PETIT BAC | Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML | 4 | la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété | télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours) | ✅ réussi | 2.5 s |  |  |
+| PBA-SEC-03 | PETIT BAC | Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML | 4 | la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété | télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours) | ✅ réussi | 2.6 s |  |  |
 | PBA-SEC-04 | PETIT BAC | Même réponse envoyée plusieurs fois ; réponse envoyée après la fin | 4 | une réponse ne compte qu'une fois ; une réponse tardive est ignorée | STOP simultanés : une seule fin de manche ; réponse envoyée après le STOP ignorée ; scores ≤ 80 | ✅ réussi | 7.5 s |  |  |
-| KIR-SEC-01 | KIRUKKAL | Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ? | 4 | chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun | le mot « Sac à main » n'est envoyé qu'au dessinateur ; il circule en clair sur son sujet privé du relais | ✅ réussi | 1.2 s | premier essai échoué (page.evaluate: TypeError: Cannot read properties of null (reading 'click')), puis réussi |  |
-| KIR-SEC-02 | KIRUKKAL | Écran de la télé pendant la partie | 4 | aucun secret (cartes, mots, rôles, réponses) visible sur la télé | mot à deviner absent de la télé | ✅ réussi | 0.2 s |  | [capture](tests/preuves/KIR-SEC-02-tv.jpg) |
-| KIR-SEC-03 | KIRUKKAL | Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML | 4 | la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété | télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours) | ✅ réussi | 2.6 s |  |  |
-| KIR-SEC-04 | KIRUKKAL | Même réponse envoyée plusieurs fois ; réponse envoyée après la fin | 4 | une réponse ne compte qu'une fois ; une réponse tardive est ignorée | bonne réponse rejouée 5 fois : 95 points une seule fois ; réponse après la fin du dessin ignorée | ✅ réussi | 2.3 s | premier essai échoué (Cannot read properties of null (reading 'fr')), puis réussi |  |
-| BFG-SEC-01 | BIBLE FAMILY | Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ? | 4 | chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun | 12 états envoyés pendant la question : ni bonne réponse, ni explication avant la révélation | ✅ réussi | 4.2 s |  |  |
-| BFG-SEC-02 | BIBLE FAMILY | Écran de la télé pendant la partie | 4 | aucun secret (cartes, mots, rôles, réponses) visible sur la télé | bonne réponse non marquée avant la révélation | ✅ réussi | 0.2 s |  | [capture](tests/preuves/BFG-SEC-02-tv.jpg) |
-| BFG-SEC-03 | BIBLE FAMILY | Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML | 4 | la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété | télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours) | ✅ réussi | 2.5 s |  |  |
+| KAL-SEC-01 | KALLAN ! | Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ? | 4 | chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun | chaque téléphone ne reçoit que son propre mot (4 états vérifiés sur les téléphones) ; 44 messages sur le relais, aucun mot ni rôle lisible | ✅ réussi | 1.3 s |  |  |
+| KAL-SEC-02 | KALLAN ! | Écran de la télé pendant la partie | 4 | aucun secret (cartes, mots, rôles, réponses) visible sur la télé | ni mots ni rôles sur la télé | ✅ réussi | 0.1 s |  | [capture](tests/preuves/KAL-SEC-02-tv.jpg) |
+| KAL-SEC-03 | KALLAN ! | Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML | 4 | la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété | télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours) | ✅ réussi | 2.6 s |  |  |
+| KAL-SEC-04 | KALLAN ! | Même réponse envoyée plusieurs fois ; réponse envoyée après la fin | 4 | une réponse ne compte qu'une fois ; une réponse tardive est ignorée | au plus un vote par joueur (3 votes au dernier tour) ; rien ne bouge après la fin | ✅ réussi | 24.6 s |  |  |
+| BFG-SEC-01 | BIBLE FAMILY | Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ? | 4 | chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun | 12 états reçus par les téléphones pendant la question : ni bonne réponse, ni explication avant la révélation ; rien de lisible sur le relais (chiffré) | ✅ réussi | 4.2 s |  |  |
+| BFG-SEC-02 | BIBLE FAMILY | Écran de la télé pendant la partie | 4 | aucun secret (cartes, mots, rôles, réponses) visible sur la télé | bonne réponse non marquée avant la révélation | ✅ réussi | 0.1 s |  | [capture](tests/preuves/BFG-SEC-02-tv.jpg) |
+| BFG-SEC-03 | BIBLE FAMILY | Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML | 4 | la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété | télé stable, scores et joueurs intacts, HTML non interprété ; 3 intrus mis en attente ou ajoutés selon la règle d'arrivée tardive du jeu | ✅ réussi | 2.6 s |  |  |
 | BFG-SEC-04 | BIBLE FAMILY | Même réponse envoyée plusieurs fois ; réponse envoyée après la fin | 4 | une réponse ne compte qu'une fois ; une réponse tardive est ignorée | une seule réponse par joueur ; réponses après la révélation ignorées | ✅ réussi | 2.2 s |  |  |
+
+### Intrusion : écoute du relais, usurpation, rejeu (chiffrement)
+
+| ID | Jeu | Scénario | Joueurs | Résultat attendu | Résultat obtenu | Statut | Durée | Anomalie | Preuve |
+|---|---|---|---|---|---|---|---|---|---|
+| CHU-INT-05 | CHUT ! | Quelqu'un qui écoute le relais (sans la clé du QR code) publie « démarrer », de faux messages et de fausses connexions sur les sujets de la partie | 4 | rien n'est accepté : la partie reste dans le salon, la télé compte les refus | partie toujours dans le salon ; 1 fausse(s) connexion(s) et 2 message(s) inconnu(s) refusés ; les anciens messages en clair ne sont plus lus | ✅ réussi | 1.6 s |  |  |
+| CHU-INT-01a | CHUT ! | Écoute du relais pendant que les joueurs entrent en scannant le QR code | 4 | le code de la partie et les prénoms n'apparaissent nulle part sur le relais | 28 messages captés (hors messages de l'intrus), tous chiffrés ou de poignée de main ; sujets masqués (« chutjeu/v2/s/Cyf1yQQSKviAj8JIp4NL8Z/… ») ; ni code, ni prénom | ✅ réussi | 0 s |  |  |
+| CHU-INT-02 | CHUT ! | Un téléphone entre avec le code tapé à la main (sans QR code) | 4 | il entre normalement ; le code n'apparaît que sur le sujet de demande de clé, et rien n'y est lisible | entré (chemin « code ») ; le code apparaît sur 3 message(s) du sujet « chutjeu/v2/c/TURT/… » (demande de la clé de salle), contenu illisible. Risque restant : quelqu'un qui surveille le relais à ce moment pourrait entrer comme nouveau joueur, visible sur la télé | ✅ réussi | 1 s |  |  |
+| CHU-INT-01b | CHUT ! | Écoute du relais pendant la partie (distribution des secrets) | 4 | aucun message de jeu, aucun secret lisible sur le relais | 4 messages pendant la partie, aucun lisible | ✅ réussi | 0.9 s |  |  |
+| CHU-INT-03 | CHUT ! | Usurpation : un intrus qui connaît le code, puis un joueur de la salle (QR code), réclament l'identité de J01 en pleine partie | 6 | refusé : J01 garde sa place, les intrus ne reçoivent rien à son nom | les 2 intrus (chemins « code » et « qr ») sont refusés (2 refus d'identité par la télé) ; J01 garde sa place ; rien n'est envoyé aux intrus au nom de J01 | ✅ réussi | 3.2 s |  |  |
+| CHU-INT-04 | CHUT ! | Messages de J01 recopiés depuis le relais et renvoyés (rejeu), puis messages forgés au nom de J01 | 4 | tous refusés par la télé | 2 message(s) rejoué(s) : 3 refusé(s) (déjà reçus) ; 3 messages forgés : 3 refusés (illisibles) ; joueurs inchangés | ✅ réussi | 1.5 s |  |  |
+| CHU-INT-06 | CHUT ! | Un joueur de la salle (QR code) modifie sa page et envoie, chiffrés, du texte invalide, de faux scores, des commandes, un prénom de 5 000 caractères et du HTML | 5 | la télé ne plante pas, aucun joueur modifié, aucun HTML interprété | télé stable, joueurs intacts, HTML non interprété ; 0 intrus ajouté(s) selon la règle d'arrivée du jeu | ✅ réussi | 2.5 s |  |  |
+| KAL-INT-05 | KALLAN ! | Quelqu'un qui écoute le relais (sans la clé du QR code) publie « démarrer », de faux messages et de fausses connexions sur les sujets de la partie | 4 | rien n'est accepté : la partie reste dans le salon, la télé compte les refus | partie toujours dans le salon ; 1 fausse(s) connexion(s) et 2 message(s) inconnu(s) refusés ; les anciens messages en clair ne sont plus lus | ✅ réussi | 1.5 s |  |  |
+| KAL-INT-01a | KALLAN ! | Écoute du relais pendant que les joueurs entrent en scannant le QR code | 4 | le code de la partie et les prénoms n'apparaissent nulle part sur le relais | 28 messages captés (hors messages de l'intrus), tous chiffrés ou de poignée de main ; sujets masqués (« kallanjeu/v3/s/ikvyKuQJqCHFE2MJ5ppRxI/… ») ; ni code, ni prénom | ✅ réussi | 0 s |  |  |
+| KAL-INT-02 | KALLAN ! | Un téléphone entre avec le code tapé à la main (sans QR code) | 4 | il entre normalement ; le code n'apparaît que sur le sujet de demande de clé, et rien n'y est lisible | entré (chemin « code ») ; le code apparaît sur 3 message(s) du sujet « kallanjeu/v3/c/FDZG/… » (demande de la clé de salle), contenu illisible. Risque restant : quelqu'un qui surveille le relais à ce moment pourrait entrer comme nouveau joueur, visible sur la télé | ✅ réussi | 1.1 s |  |  |
+| KAL-INT-01b | KALLAN ! | Écoute du relais pendant la partie (distribution des secrets) | 4 | aucun message de jeu, aucun secret lisible sur le relais | 4 messages pendant la partie, aucun lisible ; secrets cherchés en vain : « Téléphone », « Télé », « போன் », « டிவி » | ✅ réussi | 0.9 s |  |  |
+| KAL-INT-03 | KALLAN ! | Usurpation : un intrus qui connaît le code, puis un joueur de la salle (QR code), réclament l'identité de J01 en pleine partie | 6 | refusé : J01 garde sa place, les intrus ne reçoivent rien à son nom | les 2 intrus (chemins « code » et « qr ») sont refusés (2 refus d'identité par la télé) ; J01 garde sa place ; rien n'est envoyé aux intrus au nom de J01 | ✅ réussi | 3.2 s |  |  |
+| KAL-INT-04 | KALLAN ! | Messages de J01 recopiés depuis le relais et renvoyés (rejeu), puis messages forgés au nom de J01 | 4 | tous refusés par la télé | 2 message(s) rejoué(s) : 3 refusé(s) (déjà reçus) ; 3 messages forgés : 3 refusés (illisibles) ; joueurs inchangés | ✅ réussi | 1.5 s |  |  |
+| KAL-INT-06 | KALLAN ! | Un joueur de la salle (QR code) modifie sa page et envoie, chiffrés, du texte invalide, de faux scores, des commandes, un prénom de 5 000 caractères et du HTML | 5 | la télé ne plante pas, aucun joueur modifié, aucun HTML interprété | télé stable, joueurs intacts, HTML non interprété ; 0 intrus ajouté(s) selon la règle d'arrivée du jeu | ✅ réussi | 2.5 s |  |  |
+| PBA-INT-05 | PETIT BAC | Quelqu'un qui écoute le relais (sans la clé du QR code) publie « démarrer », de faux messages et de fausses connexions sur les sujets de la partie | 4 | rien n'est accepté : la partie reste dans le salon, la télé compte les refus | partie toujours dans le salon ; 1 fausse(s) connexion(s) et 2 message(s) inconnu(s) refusés ; les anciens messages en clair ne sont plus lus | ✅ réussi | 1.5 s |  |  |
+| PBA-INT-01a | PETIT BAC | Écoute du relais pendant que les joueurs entrent en scannant le QR code | 4 | le code de la partie et les prénoms n'apparaissent nulle part sur le relais | 28 messages captés (hors messages de l'intrus), tous chiffrés ou de poignée de main ; sujets masqués (« petitbacjeu/v3/s/Et6NBbX9o4cjnYJNAiwahi/… ») ; ni code, ni prénom | ✅ réussi | 0 s |  |  |
+| PBA-INT-02 | PETIT BAC | Un téléphone entre avec le code tapé à la main (sans QR code) | 4 | il entre normalement ; le code n'apparaît que sur le sujet de demande de clé, et rien n'y est lisible | entré (chemin « code ») ; le code apparaît sur 3 message(s) du sujet « petitbacjeu/v3/c/JDAQ/… » (demande de la clé de salle), contenu illisible. Risque restant : quelqu'un qui surveille le relais à ce moment pourrait entrer comme nouveau joueur, visible sur la télé | ✅ réussi | 1 s |  |  |
+| PBA-INT-01b | PETIT BAC | Écoute du relais pendant la partie (distribution des secrets) | 4 | aucun message de jeu, aucun secret lisible sur le relais | 25 messages pendant la partie, aucun lisible ; secrets cherchés en vain : « REPONSESECRETE » | ✅ réussi | 8 s |  |  |
+| PBA-INT-03 | PETIT BAC | Usurpation : un intrus qui connaît le code, puis un joueur de la salle (QR code), réclament l'identité de J01 en pleine partie | 6 | refusé : J01 garde sa place, les intrus ne reçoivent rien à son nom | les 2 intrus (chemins « code » et « qr ») sont refusés (2 refus d'identité par la télé) ; J01 garde sa place ; rien n'est envoyé aux intrus au nom de J01 | ✅ réussi | 3.3 s |  |  |
+| PBA-INT-04 | PETIT BAC | Messages de J01 recopiés depuis le relais et renvoyés (rejeu), puis messages forgés au nom de J01 | 4 | tous refusés par la télé | 5 message(s) rejoué(s) : 8 refusé(s) (déjà reçus) ; 3 messages forgés : 3 refusés (illisibles) ; joueurs inchangés | ✅ réussi | 1.5 s |  |  |
+| PBA-INT-06 | PETIT BAC | Un joueur de la salle (QR code) modifie sa page et envoie, chiffrés, du texte invalide, de faux scores, des commandes, un prénom de 5 000 caractères et du HTML | 5 | la télé ne plante pas, aucun joueur modifié, aucun HTML interprété | télé stable, joueurs intacts, HTML non interprété ; 0 intrus ajouté(s) selon la règle d'arrivée du jeu | ✅ réussi | 2.5 s |  |  |
+| KIR-INT-05 | KIRUKKAL | Quelqu'un qui écoute le relais (sans la clé du QR code) publie « démarrer », de faux messages et de fausses connexions sur les sujets de la partie | 4 | rien n'est accepté : la partie reste dans le salon, la télé compte les refus | partie toujours dans le salon ; 1 fausse(s) connexion(s) et 2 message(s) inconnu(s) refusés ; les anciens messages en clair ne sont plus lus | ✅ réussi | 1.5 s |  |  |
+| KIR-INT-01a | KIRUKKAL | Écoute du relais pendant que les joueurs entrent en scannant le QR code | 4 | le code de la partie et les prénoms n'apparaissent nulle part sur le relais | 28 messages captés (hors messages de l'intrus), tous chiffrés ou de poignée de main ; sujets masqués (« kirukkaljeu/v2/s/m4JTZKd_u5nUV62EY8Mrni/… ») ; ni code, ni prénom | ✅ réussi | 0 s |  |  |
+| KIR-INT-02 | KIRUKKAL | Un téléphone entre avec le code tapé à la main (sans QR code) | 4 | il entre normalement ; le code n'apparaît que sur le sujet de demande de clé, et rien n'y est lisible | entré (chemin « code ») ; le code apparaît sur 3 message(s) du sujet « kirukkaljeu/v2/c/GTSF/… » (demande de la clé de salle), contenu illisible. Risque restant : quelqu'un qui surveille le relais à ce moment pourrait entrer comme nouveau joueur, visible sur la télé | ✅ réussi | 1.7 s |  |  |
+| KIR-INT-01b | KIRUKKAL | Écoute du relais pendant la partie (distribution des secrets) | 4 | aucun message de jeu, aucun secret lisible sur le relais | 13 messages pendant la partie, aucun lisible ; secrets cherchés en vain : « Myrtille », « fruits:myrtille » | ✅ réussi | 2 s |  |  |
+| KIR-INT-03 | KIRUKKAL | Usurpation : un intrus qui connaît le code, puis un joueur de la salle (QR code), réclament l'identité de J01 en pleine partie | 6 | refusé : J01 garde sa place, les intrus ne reçoivent rien à son nom | les 2 intrus (chemins « code » et « qr ») sont refusés (2 refus d'identité par la télé) ; J01 garde sa place ; rien n'est envoyé aux intrus au nom de J01 | ✅ réussi | 10.5 s |  |  |
+| KIR-INT-04 | KIRUKKAL | Messages de J01 recopiés depuis le relais et renvoyés (rejeu), puis messages forgés au nom de J01 | 4 | tous refusés par la télé | 4 message(s) rejoué(s) : 4 refusé(s) (déjà reçus) ; 3 messages forgés : 3 refusés (illisibles) ; joueurs inchangés | ✅ réussi | 1.5 s |  |  |
+| KIR-INT-06 | KIRUKKAL | Un joueur de la salle (QR code) modifie sa page et envoie, chiffrés, du texte invalide, de faux scores, des commandes, un prénom de 5 000 caractères et du HTML | 5 | la télé ne plante pas, aucun joueur modifié, aucun HTML interprété | télé stable, joueurs intacts, HTML non interprété ; 0 intrus ajouté(s) selon la règle d'arrivée du jeu | ✅ réussi | 2.5 s |  |  |
+| BFG-INT-05 | BIBLE FAMILY | Quelqu'un qui écoute le relais (sans la clé du QR code) publie « démarrer », de faux messages et de fausses connexions sur les sujets de la partie | 4 | rien n'est accepté : la partie reste dans le salon, la télé compte les refus | partie toujours dans le salon ; 1 fausse(s) connexion(s) et 2 message(s) inconnu(s) refusés ; les anciens messages en clair ne sont plus lus | ✅ réussi | 1.5 s |  |  |
+| BFG-INT-01a | BIBLE FAMILY | Écoute du relais pendant que les joueurs entrent en scannant le QR code | 4 | le code de la partie et les prénoms n'apparaissent nulle part sur le relais | 25 messages captés (hors messages de l'intrus), tous chiffrés ou de poignée de main ; sujets masqués (« biblefg/v2/s/RD_NpT5XO8IAgFKOpg0IHi/… ») ; ni code, ni prénom | ✅ réussi | 0 s |  |  |
+| BFG-INT-02 | BIBLE FAMILY | Un téléphone entre avec le code tapé à la main (sans QR code) | 4 | il entre normalement ; le code n'apparaît que sur le sujet de demande de clé, et rien n'y est lisible | entré (chemin « code ») ; le code apparaît sur 2 message(s) du sujet « biblefg/v2/c/ZCGQ/… » (demande de la clé de salle), contenu illisible. Risque restant : quelqu'un qui surveille le relais à ce moment pourrait entrer comme nouveau joueur, visible sur la télé | ✅ réussi | 1.2 s |  |  |
+| BFG-INT-01b | BIBLE FAMILY | Écoute du relais pendant la partie (distribution des secrets) | 4 | aucun message de jeu, aucun secret lisible sur le relais | 32 messages pendant la partie, aucun lisible | ✅ réussi | 5 s |  |  |
+| BFG-INT-03 | BIBLE FAMILY | Usurpation : un intrus qui connaît le code, puis un joueur de la salle (QR code), réclament l'identité de J01 en pleine partie | 6 | refusé : J01 garde sa place, les intrus ne reçoivent rien à son nom | les 2 intrus (chemins « code » et « qr ») sont refusés (2 refus d'identité par la télé) ; J01 garde sa place ; rien n'est envoyé aux intrus au nom de J01 | ✅ réussi | 3.2 s |  |  |
+| BFG-INT-04 | BIBLE FAMILY | Messages de J01 recopiés depuis le relais et renvoyés (rejeu), puis messages forgés au nom de J01 | 4 | tous refusés par la télé | 4 message(s) rejoué(s) : 4 refusé(s) (déjà reçus) ; 3 messages forgés : 3 refusés (illisibles) ; joueurs inchangés | ✅ réussi | 1.5 s |  |  |
+| BFG-INT-06 | BIBLE FAMILY | Un joueur de la salle (QR code) modifie sa page et envoie, chiffrés, du texte invalide, de faux scores, des commandes, un prénom de 5 000 caractères et du HTML | 5 | la télé ne plante pas, aucun joueur modifié, aucun HTML interprété | télé stable, joueurs intacts, HTML non interprété ; 3 intrus ajouté(s) selon la règle d'arrivée du jeu | ✅ réussi | 2.5 s |  |  |
+
+### Code d'accès et page de bienvenue
+
+| ID | Jeu | Scénario | Joueurs | Résultat attendu | Résultat obtenu | Statut | Durée | Anomalie | Preuve |
+|---|---|---|---|---|---|---|---|---|---|
+| COD-01 | ACCÈS | Ouvrir le site (racine) sans session |  | logo CHUT-JEU, « BIENVENUE SUR CHUT-JEU », phrase, champ du code, bouton « ACCÉDER AUX JEUX », bouton afficher/masquer | page de bienvenue complète, afficher/masquer fonctionne | ✅ réussi | 2 s |  | [capture](tests/preuves/COD-01-bienvenue.jpg) |
+| COD-02 | ACCÈS | Code faux |  | message clair, le code n'apparaît ni dans l'adresse, ni dans la console, ni dans le message, ni dans le stockage | « Ce code n'est pas le bon. Vérifiez-le et réessayez. » ; rien dans l'adresse, la console ni le stockage | ✅ réussi | 1.5 s |  | [capture](tests/preuves/COD-02-erreur.jpg) |
+| COD-03 | ACCÈS | 5 codes faux puis encore 1 |  | après 5 erreurs : attente de 30 s avec compte à rebours, bouton désactivé, bon code refusé pendant l'attente ; attente doublée à l'erreur suivante | 5 erreurs → « Trop d'essais. Patientez 30 s avant de réessayer. » ; 6e → « Trop d'essais. Patientez 1 min 00 s avant de réessayer. » ; bon code ensuite accepté | ✅ réussi | 6.8 s |  | [capture](tests/preuves/COD-03-attente.jpg) |
+| COD-04 | ACCÈS | Bon code tapé avec majuscules, accent, espaces en trop |  | « CHUT-JEU – CHOISIS TON ESPACE » : deux cartes Page 1 (5 jeux) et Page 2 (5 jeux), bouton de déconnexion ; seuls la version et la date de fin sont gardées | choix de l'espace affiché ; stockage = {v, exp} uniquement (12 h) | ✅ réussi | 1 s |  | [capture](tests/preuves/COD-04-espaces.jpg) |
+| COD-05 | ACCÈS | Ouvrir jeux/ puis famille/ sans session, taper le code |  | renvoi vers la bienvenue, puis retour automatique sur la page demandée | jeux/ → bienvenue → jeux/ ; famille/ → bienvenue → famille/ ; destination inconnue ignorée | ✅ réussi | 2.9 s |  |  |
+| COD-06 | ACCÈS | Se déconnecter depuis le choix de l'espace, puis rouvrir jeux/ |  | session effacée, retour à la bienvenue, jeux/ renvoie de nouveau vers la bienvenue | session effacée ; jeux/ de nouveau gardé | ✅ réussi | 0.8 s |  |  |
+| COD-07 | ACCÈS | Session arrivée à son terme (12 h) ou date trafiquée (plus de 12 h) |  | la session n'est plus acceptée : bienvenue | session expirée et session trafiquée (400 jours) refusées | ✅ réussi | 1.3 s |  |  |
+| COD-08 | ACCÈS | L'organisateur publie un nouveau code (version suivante) |  | les sessions ouvertes avec l'ancien code se ferment ; l'ancien code est refusé, le nouveau accepté | ancienne session fermée, ancien code refusé, nouveau code accepté | ✅ réussi | 1.7 s |  |  |
+| COD-09 | ACCÈS | Appareil hors connexion, sans session, ouvre la Page 2 |  | la page s'ouvre sans code (jeux en famille jouables sans Internet) | Page 2 ouverte hors connexion sans code (comportement voulu, documenté) | ✅ réussi | 1.1 s |  |  |
+| COD-10 | ACCÈS | QR codes et liens de Chut ! d'avant le déplacement (?p=CODE#k=…, ?local, ?soiree=…) |  | renvoyés vers chut/ avec les mêmes paramètres et la même clé | ?p=ABCD, ?local, ?p=WXYZ&local, ?tv=1&p=ABCD, ?soiree=… → chut/ (clé #k conservée) | ✅ réussi | 2.5 s |  |  |
+| COD-11 | ACCÈS | Invité qui scanne un QR code ou ouvre un jeu sans session |  | le jeu s'ouvre directement (aucun code demandé aux invités) | 7 adresses de jeux ouvertes sans code | ✅ réussi | 2.1 s |  |  |
+| COD-12 | ACCÈS | Page acces/nouveau-code.html : code au hasard, confirmation, texte à coller |  | texte avec version suivante, sel et empreinte ; l'empreinte correspond au code ; codes différents ou trop courts refusés ; le code n'est envoyé nulle part | version 8, empreinte vérifiée en dehors du navigateur ; code jamais envoyé | ✅ réussi | 0.8 s |  | [capture](tests/preuves/COD-12-nouveau-code.jpg) |
+| COD-13 | ACCÈS | Bienvenue et choix de l'espace : télé 1920×1080, ordinateur 1366×768, téléphone portrait, paysage, petit téléphone |  | rien ne dépasse en largeur, bouton et champ visibles, cartes lisibles | tv, laptop, phone, landscape, small, tvPortrait : aucun débordement | ✅ réussi | 20.3 s |  |  |
+| COD-14 | ACCÈS | Taper le code au clavier, Entrée ; flèches sur le choix de l'espace, Entrée |  | tout se fait sans souris | code + Entrée → espaces ; → → famille/ ; Entrée ouvre la Page 2 | ✅ réussi | 2.2 s |  |  |
+| COD-15 | ACCÈS | Depuis jeux/ et famille/, lien « 🏠 Accueil » |  | retour au choix de l'espace (session ouverte), où se trouve la déconnexion | jeux/ → accueil, famille/ → accueil | ✅ réussi | 2 s |  |  |
+| COD-16 | ACCÈS | acces/config.js introuvable |  | message clair sur la page de bienvenue, aucune erreur JavaScript | Le code d'accès n'est pas encore configuré sur ce site. | ✅ réussi | 0.6 s |  |  |
+
+### Organisateur seul aux commandes : co-animateur, « Passer » (Chut !, Petit Bac)
+
+| ID | Jeu | Scénario | Joueurs | Résultat attendu | Résultat obtenu | Statut | Durée | Anomalie | Preuve |
+|---|---|---|---|---|---|---|---|---|---|
+| ORG-CHU-01 | CHUT ! | Sans co-animateur : les téléphones n'ont pas de bouton « Lancer » ; un téléphone modifié envoie quand même « démarrer » | 3 | aucun bouton sur les téléphones ; la commande est ignorée par la télé | aucun bouton « Lancer » sur les 3 téléphones ; « démarrer » envoyé par un téléphone modifié : ignoré, partie toujours au salon | ✅ réussi | 1.5 s |  |  |
+| ORG-CHU-02 | CHUT ! | La télé désigne J01 co-animateur ; J02 (non désigné) tente de lancer ; J01 lance depuis son téléphone | 3 | J01 voit 👑 et le bouton ; J02 refusé ; J01 lance | J01 co-animateur (👑 sur la télé et son téléphone) ; « démarrer » de J02 ignoré ; partie lancée par J01 (niveau 1) | ✅ réussi | 1.7 s |  |  |
+| ORG-CHU-03 | CHUT ! | J01 et J02 sont prêts, J03 ne touche pas « Je suis prêt » ; on avance l'horloge de 45 s ; la télé touche « ⏭ Passer » | 3 | pas de bouton avant 45 s ; après : J03 mis prêt, il garde sa carte, la partie continue | aucun bouton avant 45 s ; un joueur ne peut pas mettre un autre prêt ; après 45 s : « ⏭ Passer » sous J03 seulement ; J03 prêt avec ses 1 carte(s), prévenu sur son téléphone ; compte à rebours lancé | ✅ réussi | 1.4 s |  |  |
+| ORG-CHU-04 | CHUT ! | Niveau 1 réussi : J02 envoie « niveau suivant », puis le co-animateur J01 touche « Niveau suivant » | 3 | J02 ignoré ; J01 fait passer au niveau 2 ; J02 et J03 n'ont pas le bouton | « niveau suivant » de J02 ignoré ; niveau 2 lancé par J01 ; bouton absent chez J02 et J03 | ✅ réussi | 4.9 s |  |  |
+| ORG-CHU-05 | CHUT ! | Partie perdue : J02 envoie « rejouer » ; la télé relance, puis retire le rôle de co-animateur (« Personne ») | 3 | J02 ignoré ; retour au salon par la télé ; J01 perd la couronne et le bouton | partie perdue ; « rejouer » de J02 ignoré ; la télé relance ; « Personne » choisi : J01 n'a plus ni couronne ni bouton | ✅ réussi | 11.2 s |  |  |
+| ORG-PBA-01 | PETIT BAC | Sans co-animateur : un téléphone modifié envoie « démarrer » | 3 | pas de bouton sur les téléphones ; commande ignorée | aucun bouton « Démarrer » sur les téléphones ; « démarrer » envoyé par un téléphone modifié : ignoré | ✅ réussi | 1.5 s |  |  |
+| ORG-PBA-02 | PETIT BAC | La télé désigne J01 co-animateur ; J01 démarre depuis son téléphone | 3 | J01 voit 👑 et le bouton ; la manche commence | J01 co-animateur (👑) ; manche lancée depuis son téléphone | ✅ réussi | 0.3 s |  |  |
+| ORG-PBA-03 | PETIT BAC | Correction : J02 (non désigné) envoie « catégorie suivante » ; puis le co-animateur J01 avance | 3 | J02 ignoré ; J01 fait avancer la correction | « catégorie suivante » de J02 ignoré (catégorie 1 toujours affichée) ; J01 avance (catégorie 2) | ✅ réussi | 10.3 s |  |  |
+| ORG-PBA-04 | PETIT BAC | La télé termine la correction ; podium : J02 envoie « rejouer » | 3 | J02 ignoré ; la télé (ou J01) garde la main | « rejouer » de J02 ignoré ; bouton « Rejouer » seulement chez le co-animateur J01 | ✅ réussi | 3.4 s |  |  |
 
 ### Multi-écrans : télé, téléphones, tablette
 
 | ID | Jeu | Scénario | Joueurs | Résultat attendu | Résultat obtenu | Statut | Durée | Anomalie | Preuve |
 |---|---|---|---|---|---|---|---|---|---|
-| CHU-ECR-TV-1920-S | CHUT ! | Écran télé, salon, TV 1920 × 1080 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/CHU-ECR-TV-1920-salon.jpg) |
+| CHU-ECR-TV-1920-S | CHUT ! | Écran télé, salon, TV 1920 × 1080 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/CHU-ECR-TV-1920-salon.jpg) |
 | CHU-ECR-TV-1366-S | CHUT ! | Écran télé, salon, Ordinateur 1366 × 768 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/CHU-ECR-TV-1366-salon.jpg) |
-| CHU-ECR-TV-PORT-S | CHUT ! | Écran télé, salon, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 142 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/CHU-ECR-TV-PORT-salon.jpg) |
-| CHU-ECR-TV-PAYS-S | CHUT ! | Écran télé, salon, TV diffusée depuis un téléphone en paysage | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 77 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/CHU-ECR-TV-PAYS-salon.jpg) |
-| CHU-ECR-TEL-PHON-S | CHUT ! | Téléphone joueur, salon, Android (Pixel 7) portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/CHU-ECR-TEL-phone-salon.jpg) |
-| CHU-ECR-TEL-IPHO-S | CHUT ! | Téléphone joueur, salon, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/CHU-ECR-TEL-iphone-salon.jpg) |
-| CHU-ECR-TEL-SMAL-S | CHUT ! | Téléphone joueur, salon, petit téléphone 320 × 568 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 10 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/CHU-ECR-TEL-small-salon.jpg) |
-| CHU-ECR-TEL-LAND-S | CHUT ! | Téléphone joueur, salon, téléphone paysage 915 × 412 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 28 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/CHU-ECR-TEL-landscape-salon.jpg) |
+| CHU-ECR-TV-PORT-S | CHUT ! | Écran télé, salon, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 320 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/CHU-ECR-TV-PORT-salon.jpg) |
+| CHU-ECR-TV-PAYS-S | CHUT ! | Écran télé, salon, TV diffusée depuis un téléphone en paysage | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 196 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/CHU-ECR-TV-PAYS-salon.jpg) |
+| CHU-ECR-TEL-PHON-S | CHUT ! | Téléphone joueur, salon, Android (Pixel 7) portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/CHU-ECR-TEL-phone-salon.jpg) |
+| CHU-ECR-TEL-IPHO-S | CHUT ! | Téléphone joueur, salon, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/CHU-ECR-TEL-iphone-salon.jpg) |
+| CHU-ECR-TEL-SMAL-S | CHUT ! | Téléphone joueur, salon, petit téléphone 320 × 568 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/CHU-ECR-TEL-small-salon.jpg) |
+| CHU-ECR-TEL-LAND-S | CHUT ! | Téléphone joueur, salon, téléphone paysage 915 × 412 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/CHU-ECR-TEL-landscape-salon.jpg) |
 | CHU-ECR-TEL-TABL-S | CHUT ! | Téléphone joueur, salon, tablette 820 × 1180 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/CHU-ECR-TEL-tablet-salon.jpg) |
 | CHU-ECR-TV-1920-P | CHUT ! | Écran télé, partie, TV 1920 × 1080 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/CHU-ECR-TV-1920-partie.jpg) |
-| CHU-ECR-TV-1366-P | CHUT ! | Écran télé, partie, Ordinateur 1366 × 768 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 12 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/CHU-ECR-TV-1366-partie.jpg) |
-| CHU-ECR-TV-PORT-P | CHUT ! | Écran télé, partie, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 314 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/CHU-ECR-TV-PORT-partie.jpg) |
+| CHU-ECR-TV-1366-P | CHUT ! | Écran télé, partie, Ordinateur 1366 × 768 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 12 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/CHU-ECR-TV-1366-partie.jpg) |
+| CHU-ECR-TV-PORT-P | CHUT ! | Écran télé, partie, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 374 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/CHU-ECR-TV-PORT-partie.jpg) |
 | CHU-ECR-TV-PAYS-P | CHUT ! | Écran télé, partie, TV diffusée depuis un téléphone en paysage | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 11 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/CHU-ECR-TV-PAYS-partie.jpg) |
 | CHU-ECR-TEL-PHON-P | CHUT ! | Téléphone joueur, partie, Android (Pixel 7) portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/CHU-ECR-TEL-phone-partie.jpg) |
 | CHU-ECR-TEL-IPHO-P | CHUT ! | Téléphone joueur, partie, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/CHU-ECR-TEL-iphone-partie.jpg) |
@@ -308,35 +461,35 @@ Les contenus de Kirukkal (PR 12) et de Bible Family Games (PR 13) ont été fusi
 | KAL-ECR-TV-1366-S | KALLAN ! | Écran télé, salon, Ordinateur 1366 × 768 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 437 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/KAL-ECR-TV-1366-salon.jpg) |
 | KAL-ECR-TV-PORT-S | KALLAN ! | Écran télé, salon, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 1756 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/KAL-ECR-TV-PORT-salon.jpg) |
 | KAL-ECR-TV-PAYS-S | KALLAN ! | Écran télé, salon, TV diffusée depuis un téléphone en paysage | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 1159 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/KAL-ECR-TV-PAYS-salon.jpg) |
-| KAL-ECR-TEL-PHON-S | KALLAN ! | Téléphone joueur, salon, Android (Pixel 7) portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 1165 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/KAL-ECR-TEL-phone-salon.jpg) |
-| KAL-ECR-TEL-IPHO-S | KALLAN ! | Téléphone joueur, salon, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/KAL-ECR-TEL-iphone-salon.jpg) |
+| KAL-ECR-TEL-PHON-S | KALLAN ! | Téléphone joueur, salon, Android (Pixel 7) portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 1165 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/KAL-ECR-TEL-phone-salon.jpg) |
+| KAL-ECR-TEL-IPHO-S | KALLAN ! | Téléphone joueur, salon, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/KAL-ECR-TEL-iphone-salon.jpg) |
 | KAL-ECR-TEL-SMAL-S | KALLAN ! | Téléphone joueur, salon, petit téléphone 320 × 568 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 109 px | ✅ réussi | 1 s |  | [capture](tests/preuves/KAL-ECR-TEL-small-salon.jpg) |
-| KAL-ECR-TEL-LAND-S | KALLAN ! | Téléphone joueur, salon, téléphone paysage 915 × 412 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 149 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/KAL-ECR-TEL-landscape-salon.jpg) |
+| KAL-ECR-TEL-LAND-S | KALLAN ! | Téléphone joueur, salon, téléphone paysage 915 × 412 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 149 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/KAL-ECR-TEL-landscape-salon.jpg) |
 | KAL-ECR-TEL-TABL-S | KALLAN ! | Téléphone joueur, salon, tablette 820 × 1180 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/KAL-ECR-TEL-tablet-salon.jpg) |
 | KAL-ECR-TV-1920-P | KALLAN ! | Écran télé, partie, TV 1920 × 1080 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/KAL-ECR-TV-1920-partie.jpg) |
 | KAL-ECR-TV-1366-P | KALLAN ! | Écran télé, partie, Ordinateur 1366 × 768 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/KAL-ECR-TV-1366-partie.jpg) |
 | KAL-ECR-TV-PORT-P | KALLAN ! | Écran télé, partie, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/KAL-ECR-TV-PORT-partie.jpg) |
-| KAL-ECR-TV-PAYS-P | KALLAN ! | Écran télé, partie, TV diffusée depuis un téléphone en paysage | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/KAL-ECR-TV-PAYS-partie.jpg) |
+| KAL-ECR-TV-PAYS-P | KALLAN ! | Écran télé, partie, TV diffusée depuis un téléphone en paysage | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.7 s |  | [capture](tests/preuves/KAL-ECR-TV-PAYS-partie.jpg) |
 | KAL-ECR-TEL-PHON-P | KALLAN ! | Téléphone joueur, partie, Android (Pixel 7) portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.7 s |  | [capture](tests/preuves/KAL-ECR-TEL-phone-partie.jpg) |
 | KAL-ECR-TEL-IPHO-P | KALLAN ! | Téléphone joueur, partie, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 91 px | ✅ réussi | 0.7 s |  | [capture](tests/preuves/KAL-ECR-TEL-iphone-partie.jpg) |
 | KAL-ECR-TEL-SMAL-P | KALLAN ! | Téléphone joueur, partie, petit téléphone 320 × 568 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 115 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/KAL-ECR-TEL-small-partie.jpg) |
-| KAL-ECR-TEL-LAND-P | KALLAN ! | Téléphone joueur, partie, téléphone paysage 915 × 412 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 378 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/KAL-ECR-TEL-landscape-partie.jpg) |
-| KAL-ECR-TEL-TABL-P | KALLAN ! | Téléphone joueur, partie, tablette 820 × 1180 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/KAL-ECR-TEL-tablet-partie.jpg) |
-| PBA-ECR-TV-1920-S | PETIT BAC | Écran télé, salon, TV 1920 × 1080 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — 19 texte(s) de télé sous 1,6 % de la hauteur | ✅ réussi | 0.9 s |  | [capture](tests/preuves/PBA-ECR-TV-1920-salon.jpg) |
-| PBA-ECR-TV-1366-S | PETIT BAC | Écran télé, salon, Ordinateur 1366 × 768 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 244 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TV-1366-salon.jpg) |
-| PBA-ECR-TV-PORT-S | PETIT BAC | Écran télé, salon, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 463 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TV-PORT-salon.jpg) |
-| PBA-ECR-TV-PAYS-S | PETIT BAC | Écran télé, salon, TV diffusée depuis un téléphone en paysage | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 387 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TV-PAYS-salon.jpg) |
+| KAL-ECR-TEL-LAND-P | KALLAN ! | Téléphone joueur, partie, téléphone paysage 915 × 412 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 378 px | ✅ réussi | 0.7 s |  | [capture](tests/preuves/KAL-ECR-TEL-landscape-partie.jpg) |
+| KAL-ECR-TEL-TABL-P | KALLAN ! | Téléphone joueur, partie, tablette 820 × 1180 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.7 s |  | [capture](tests/preuves/KAL-ECR-TEL-tablet-partie.jpg) |
+| PBA-ECR-TV-1920-S | PETIT BAC | Écran télé, salon, TV 1920 × 1080 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — 19 texte(s) de télé sous 1,6 % de la hauteur | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TV-1920-salon.jpg) |
+| PBA-ECR-TV-1366-S | PETIT BAC | Écran télé, salon, Ordinateur 1366 × 768 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 335 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TV-1366-salon.jpg) |
+| PBA-ECR-TV-PORT-S | PETIT BAC | Écran télé, salon, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 577 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TV-PORT-salon.jpg) |
+| PBA-ECR-TV-PAYS-S | PETIT BAC | Écran télé, salon, TV diffusée depuis un téléphone en paysage | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 502 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TV-PAYS-salon.jpg) |
 | PBA-ECR-TEL-PHON-S | PETIT BAC | Téléphone joueur, salon, Android (Pixel 7) portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TEL-phone-salon.jpg) |
-| PBA-ECR-TEL-IPHO-S | PETIT BAC | Téléphone joueur, salon, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/PBA-ECR-TEL-iphone-salon.jpg) |
-| PBA-ECR-TEL-SMAL-S | PETIT BAC | Téléphone joueur, salon, petit téléphone 320 × 568 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 38 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/PBA-ECR-TEL-small-salon.jpg) |
-| PBA-ECR-TEL-LAND-S | PETIT BAC | Téléphone joueur, salon, téléphone paysage 915 × 412 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 91 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/PBA-ECR-TEL-landscape-salon.jpg) |
-| PBA-ECR-TEL-TABL-S | PETIT BAC | Téléphone joueur, salon, tablette 820 × 1180 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TEL-tablet-salon.jpg) |
+| PBA-ECR-TEL-IPHO-S | PETIT BAC | Téléphone joueur, salon, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TEL-iphone-salon.jpg) |
+| PBA-ECR-TEL-SMAL-S | PETIT BAC | Téléphone joueur, salon, petit téléphone 320 × 568 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 27 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TEL-small-salon.jpg) |
+| PBA-ECR-TEL-LAND-S | PETIT BAC | Téléphone joueur, salon, téléphone paysage 915 × 412 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 54 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TEL-landscape-salon.jpg) |
+| PBA-ECR-TEL-TABL-S | PETIT BAC | Téléphone joueur, salon, tablette 820 × 1180 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/PBA-ECR-TEL-tablet-salon.jpg) |
 | PBA-ECR-TV-1920-P | PETIT BAC | Écran télé, partie, TV 1920 × 1080 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TV-1920-partie.jpg) |
 | PBA-ECR-TV-1366-P | PETIT BAC | Écran télé, partie, Ordinateur 1366 × 768 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TV-1366-partie.jpg) |
 | PBA-ECR-TV-PORT-P | PETIT BAC | Écran télé, partie, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 182 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TV-PORT-partie.jpg) |
 | PBA-ECR-TV-PAYS-P | PETIT BAC | Écran télé, partie, TV diffusée depuis un téléphone en paysage | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TV-PAYS-partie.jpg) |
-| PBA-ECR-TEL-PHON-P | PETIT BAC | Téléphone joueur, partie, Android (Pixel 7) portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 342 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/PBA-ECR-TEL-phone-partie.jpg) |
-| PBA-ECR-TEL-IPHO-P | PETIT BAC | Téléphone joueur, partie, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 517 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/PBA-ECR-TEL-iphone-partie.jpg) |
+| PBA-ECR-TEL-PHON-P | PETIT BAC | Téléphone joueur, partie, Android (Pixel 7) portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 342 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TEL-phone-partie.jpg) |
+| PBA-ECR-TEL-IPHO-P | PETIT BAC | Téléphone joueur, partie, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 517 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TEL-iphone-partie.jpg) |
 | PBA-ECR-TEL-SMAL-P | PETIT BAC | Téléphone joueur, partie, petit téléphone 320 × 568 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 613 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/PBA-ECR-TEL-small-partie.jpg) |
 | PBA-ECR-TEL-LAND-P | PETIT BAC | Téléphone joueur, partie, téléphone paysage 915 × 412 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 769 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TEL-landscape-partie.jpg) |
 | PBA-ECR-TEL-TABL-P | PETIT BAC | Téléphone joueur, partie, tablette 820 × 1180 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/PBA-ECR-TEL-tablet-partie.jpg) |
@@ -344,50 +497,50 @@ Les contenus de Kirukkal (PR 12) et de Bible Family Games (PR 13) ont été fusi
 | KIR-ECR-TV-1366-S | KIRUKKAL | Écran télé, salon, Ordinateur 1366 × 768 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 143 px | ✅ réussi | 1 s |  | [capture](tests/preuves/KIR-ECR-TV-1366-salon.jpg) |
 | KIR-ECR-TV-PORT-S | KIRUKKAL | Écran télé, salon, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 2349 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/KIR-ECR-TV-PORT-salon.jpg) |
 | KIR-ECR-TV-PAYS-S | KIRUKKAL | Écran télé, salon, TV diffusée depuis un téléphone en paysage | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 464 px | ✅ réussi | 1 s |  | [capture](tests/preuves/KIR-ECR-TV-PAYS-salon.jpg) |
-| KIR-ECR-TEL-PHON-S | KIRUKKAL | Téléphone joueur, salon, Android (Pixel 7) portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1.1 s |  | [capture](tests/preuves/KIR-ECR-TEL-phone-salon.jpg) |
-| KIR-ECR-TEL-IPHO-S | KIRUKKAL | Téléphone joueur, salon, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1.1 s |  | [capture](tests/preuves/KIR-ECR-TEL-iphone-salon.jpg) |
+| KIR-ECR-TEL-PHON-S | KIRUKKAL | Téléphone joueur, salon, Android (Pixel 7) portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1 s |  | [capture](tests/preuves/KIR-ECR-TEL-phone-salon.jpg) |
+| KIR-ECR-TEL-IPHO-S | KIRUKKAL | Téléphone joueur, salon, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1 s |  | [capture](tests/preuves/KIR-ECR-TEL-iphone-salon.jpg) |
 | KIR-ECR-TEL-SMAL-S | KIRUKKAL | Téléphone joueur, salon, petit téléphone 320 × 568 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1.1 s |  | [capture](tests/preuves/KIR-ECR-TEL-small-salon.jpg) |
 | KIR-ECR-TEL-LAND-S | KIRUKKAL | Téléphone joueur, salon, téléphone paysage 915 × 412 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1 s |  | [capture](tests/preuves/KIR-ECR-TEL-landscape-salon.jpg) |
-| KIR-ECR-TEL-TABL-S | KIRUKKAL | Téléphone joueur, salon, tablette 820 × 1180 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1.3 s |  | [capture](tests/preuves/KIR-ECR-TEL-tablet-salon.jpg) |
-| KIR-ECR-TV-1920-P | KIRUKKAL | Écran télé, partie, TV 1920 × 1080 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1.1 s |  | [capture](tests/preuves/KIR-ECR-TV-1920-partie.jpg) |
+| KIR-ECR-TEL-TABL-S | KIRUKKAL | Téléphone joueur, salon, tablette 820 × 1180 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1.1 s |  | [capture](tests/preuves/KIR-ECR-TEL-tablet-salon.jpg) |
+| KIR-ECR-TV-1920-P | KIRUKKAL | Écran télé, partie, TV 1920 × 1080 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1 s |  | [capture](tests/preuves/KIR-ECR-TV-1920-partie.jpg) |
 | KIR-ECR-TV-1366-P | KIRUKKAL | Écran télé, partie, Ordinateur 1366 × 768 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1.1 s |  | [capture](tests/preuves/KIR-ECR-TV-1366-partie.jpg) |
-| KIR-ECR-TV-PORT-P | KIRUKKAL | Écran télé, partie, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 138 px | ✅ réussi | 1 s |  | [capture](tests/preuves/KIR-ECR-TV-PORT-partie.jpg) |
-| KIR-ECR-TV-PAYS-P | KIRUKKAL | Écran télé, partie, TV diffusée depuis un téléphone en paysage | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1.1 s |  | [capture](tests/preuves/KIR-ECR-TV-PAYS-partie.jpg) |
+| KIR-ECR-TV-PORT-P | KIRUKKAL | Écran télé, partie, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 185 px | ✅ réussi | 1 s |  | [capture](tests/preuves/KIR-ECR-TV-PORT-partie.jpg) |
+| KIR-ECR-TV-PAYS-P | KIRUKKAL | Écran télé, partie, TV diffusée depuis un téléphone en paysage | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1 s |  | [capture](tests/preuves/KIR-ECR-TV-PAYS-partie.jpg) |
 | KIR-ECR-TEL-PHON-P | KIRUKKAL | Téléphone joueur, partie, Android (Pixel 7) portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1.1 s |  | [capture](tests/preuves/KIR-ECR-TEL-phone-partie.jpg) |
-| KIR-ECR-TEL-IPHO-P | KIRUKKAL | Téléphone joueur, partie, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1.1 s |  | [capture](tests/preuves/KIR-ECR-TEL-iphone-partie.jpg) |
+| KIR-ECR-TEL-IPHO-P | KIRUKKAL | Téléphone joueur, partie, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1 s |  | [capture](tests/preuves/KIR-ECR-TEL-iphone-partie.jpg) |
 | KIR-ECR-TEL-SMAL-P | KIRUKKAL | Téléphone joueur, partie, petit téléphone 320 × 568 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1.2 s |  | [capture](tests/preuves/KIR-ECR-TEL-small-partie.jpg) |
-| KIR-ECR-TEL-LAND-P | KIRUKKAL | Téléphone joueur, partie, téléphone paysage 915 × 412 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1.1 s |  | [capture](tests/preuves/KIR-ECR-TEL-landscape-partie.jpg) |
-| KIR-ECR-TEL-TABL-P | KIRUKKAL | Téléphone joueur, partie, tablette 820 × 1180 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1.1 s |  | [capture](tests/preuves/KIR-ECR-TEL-tablet-partie.jpg) |
+| KIR-ECR-TEL-LAND-P | KIRUKKAL | Téléphone joueur, partie, téléphone paysage 915 × 412 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1 s |  | [capture](tests/preuves/KIR-ECR-TEL-landscape-partie.jpg) |
+| KIR-ECR-TEL-TABL-P | KIRUKKAL | Téléphone joueur, partie, tablette 820 × 1180 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1 s |  | [capture](tests/preuves/KIR-ECR-TEL-tablet-partie.jpg) |
 | BFG-ECR-TV-1920-S | BIBLE FAMILY | Écran télé, salon, TV 1920 × 1080 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — 17 texte(s) de télé sous 1,6 % de la hauteur | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TV-1920-salon.jpg) |
-| BFG-ECR-TV-1366-S | BIBLE FAMILY | Écran télé, salon, Ordinateur 1366 × 768 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 143 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TV-1366-salon.jpg) |
-| BFG-ECR-TV-PORT-S | BIBLE FAMILY | Écran télé, salon, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 914 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/BFG-ECR-TV-PORT-salon.jpg) |
+| BFG-ECR-TV-1366-S | BIBLE FAMILY | Écran télé, salon, Ordinateur 1366 × 768 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 143 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/BFG-ECR-TV-1366-salon.jpg) |
+| BFG-ECR-TV-PORT-S | BIBLE FAMILY | Écran télé, salon, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 914 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TV-PORT-salon.jpg) |
 | BFG-ECR-TV-PAYS-S | BIBLE FAMILY | Écran télé, salon, TV diffusée depuis un téléphone en paysage | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 902 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/BFG-ECR-TV-PAYS-salon.jpg) |
-| BFG-ECR-TEL-PHON-S | BIBLE FAMILY | Téléphone joueur, salon, Android (Pixel 7) portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1 s |  | [capture](tests/preuves/BFG-ECR-TEL-phone-salon.jpg) |
+| BFG-ECR-TEL-PHON-S | BIBLE FAMILY | Téléphone joueur, salon, Android (Pixel 7) portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TEL-phone-salon.jpg) |
 | BFG-ECR-TEL-IPHO-S | BIBLE FAMILY | Téléphone joueur, salon, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TEL-iphone-salon.jpg) |
-| BFG-ECR-TEL-SMAL-S | BIBLE FAMILY | Téléphone joueur, salon, petit téléphone 320 × 568 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 1 s |  | [capture](tests/preuves/BFG-ECR-TEL-small-salon.jpg) |
+| BFG-ECR-TEL-SMAL-S | BIBLE FAMILY | Téléphone joueur, salon, petit téléphone 320 × 568 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TEL-small-salon.jpg) |
 | BFG-ECR-TEL-LAND-S | BIBLE FAMILY | Téléphone joueur, salon, téléphone paysage 915 × 412 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TEL-landscape-salon.jpg) |
 | BFG-ECR-TEL-TABL-S | BIBLE FAMILY | Téléphone joueur, salon, tablette 820 × 1180 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TEL-tablet-salon.jpg) |
-| BFG-ECR-TV-1920-P | BIBLE FAMILY | Écran télé, partie, TV 1920 × 1080 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — 1 texte(s) de télé sous 1,6 % de la hauteur | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TV-1920-partie.jpg) |
-| BFG-ECR-TV-1366-P | BIBLE FAMILY | Écran télé, partie, Ordinateur 1366 × 768 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TV-1366-partie.jpg) |
-| BFG-ECR-TV-PORT-P | BIBLE FAMILY | Écran télé, partie, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 33 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/BFG-ECR-TV-PORT-partie.jpg) |
+| BFG-ECR-TV-1920-P | BIBLE FAMILY | Écran télé, partie, TV 1920 × 1080 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — 1 texte(s) de télé sous 1,6 % de la hauteur | ✅ réussi | 1 s |  | [capture](tests/preuves/BFG-ECR-TV-1920-partie.jpg) |
+| BFG-ECR-TV-1366-P | BIBLE FAMILY | Écran télé, partie, Ordinateur 1366 × 768 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/BFG-ECR-TV-1366-partie.jpg) |
+| BFG-ECR-TV-PORT-P | BIBLE FAMILY | Écran télé, partie, TV diffusée depuis un téléphone en portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/BFG-ECR-TV-PORT-partie.jpg) |
 | BFG-ECR-TV-PAYS-P | BIBLE FAMILY | Écran télé, partie, TV diffusée depuis un téléphone en paysage | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/BFG-ECR-TV-PAYS-partie.jpg) |
 | BFG-ECR-TEL-PHON-P | BIBLE FAMILY | Téléphone joueur, partie, Android (Pixel 7) portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TEL-phone-partie.jpg) |
-| BFG-ECR-TEL-IPHO-P | BIBLE FAMILY | Téléphone joueur, partie, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 69 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TEL-iphone-partie.jpg) |
-| BFG-ECR-TEL-SMAL-P | BIBLE FAMILY | Téléphone joueur, partie, petit téléphone 320 × 568 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 236 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TEL-small-partie.jpg) |
-| BFG-ECR-TEL-LAND-P | BIBLE FAMILY | Téléphone joueur, partie, téléphone paysage 915 × 412 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 321 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/BFG-ECR-TEL-landscape-partie.jpg) |
+| BFG-ECR-TEL-IPHO-P | BIBLE FAMILY | Téléphone joueur, partie, iPhone 13 portrait | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/BFG-ECR-TEL-iphone-partie.jpg) |
+| BFG-ECR-TEL-SMAL-P | BIBLE FAMILY | Téléphone joueur, partie, petit téléphone 320 × 568 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 13 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TEL-small-partie.jpg) |
+| BFG-ECR-TEL-LAND-P | BIBLE FAMILY | Téléphone joueur, partie, téléphone paysage 915 × 412 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 124 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TEL-landscape-partie.jpg) |
 | BFG-ECR-TEL-TABL-P | BIBLE FAMILY | Téléphone joueur, partie, tablette 820 × 1180 | 8 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.9 s |  | [capture](tests/preuves/BFG-ECR-TEL-tablet-partie.jpg) |
 | ACC-ECR-1920 | ACCUEIL | Accueil des jeux, TV 1920 × 1080 |  | les 5 jeux et la soirée visibles, aucun débordement | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/ACC-ECR-1920.jpg) |
-| ACC-ECR-1366 | ACCUEIL | Accueil des jeux, Ordinateur 1366 × 768 |  | les 5 jeux et la soirée visibles, aucun débordement | sans débordement, boutons atteignables — défilement vertical 350 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/ACC-ECR-1366.jpg) |
-| ACC-ECR-PORT | ACCUEIL | Accueil des jeux, TV diffusée depuis un téléphone en portrait |  | les 5 jeux et la soirée visibles, aucun débordement | sans débordement, boutons atteignables — défilement vertical 922 px | ✅ réussi | 0.7 s |  | [capture](tests/preuves/ACC-ECR-PORT.jpg) |
-| ACC-ECR-PAYS | ACCUEIL | Accueil des jeux, TV diffusée depuis un téléphone en paysage |  | les 5 jeux et la soirée visibles, aucun débordement | sans débordement, boutons atteignables — défilement vertical 183 px | ✅ réussi | 0.7 s |  | [capture](tests/preuves/ACC-ECR-PAYS.jpg) |
-| SOI-ECR-TV-1920-salon | SOIRÉE | Écran télé, salon, TV 1920 × 1080 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 211 px ; 20 texte(s) de télé sous 1,6 % de la hauteur | ✅ réussi | 0.9 s |  | [capture](tests/preuves/SOI-ECR-TV-1920-salon.jpg) |
+| ACC-ECR-1366 | ACCUEIL | Accueil des jeux, Ordinateur 1366 × 768 |  | les 5 jeux et la soirée visibles, aucun débordement | sans débordement, boutons atteignables — défilement vertical 432 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/ACC-ECR-1366.jpg) |
+| ACC-ECR-PORT | ACCUEIL | Accueil des jeux, TV diffusée depuis un téléphone en portrait |  | les 5 jeux et la soirée visibles, aucun débordement | sans débordement, boutons atteignables — défilement vertical 1021 px | ✅ réussi | 0.7 s |  | [capture](tests/preuves/ACC-ECR-PORT.jpg) |
+| ACC-ECR-PAYS | ACCUEIL | Accueil des jeux, TV diffusée depuis un téléphone en paysage |  | les 5 jeux et la soirée visibles, aucun débordement | sans débordement, boutons atteignables — défilement vertical 261 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/ACC-ECR-PAYS.jpg) |
+| SOI-ECR-TV-1920-salon | SOIRÉE | Écran télé, salon, TV 1920 × 1080 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 211 px ; 20 texte(s) de télé sous 1,6 % de la hauteur | ✅ réussi | 1 s |  | [capture](tests/preuves/SOI-ECR-TV-1920-salon.jpg) |
 | SOI-ECR-TV-1366-salon | SOIRÉE | Écran télé, salon, Ordinateur 1366 × 768 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 313 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/SOI-ECR-TV-1366-salon.jpg) |
 | SOI-ECR-TV-PORT-salon | SOIRÉE | Écran télé, salon, TV diffusée depuis un téléphone en portrait | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 1238 px | ✅ réussi | 0.9 s |  | [capture](tests/preuves/SOI-ECR-TV-PORT-salon.jpg) |
 | SOI-ECR-TV-PAYS-salon | SOIRÉE | Écran télé, salon, TV diffusée depuis un téléphone en paysage | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 906 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/SOI-ECR-TV-PAYS-salon.jpg) |
-| SOI-ECR-TEL-PHON-salon | SOIRÉE | Téléphone joueur, salon, Android (Pixel 7) portrait | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 1 s |  | [capture](tests/preuves/SOI-ECR-TEL-phone-salon.jpg) |
-| SOI-ECR-TEL-SMAL-salon | SOIRÉE | Téléphone joueur, salon, petit téléphone 320 × 568 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 290 px ; petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 1 s |  | [capture](tests/preuves/SOI-ECR-TEL-small-salon.jpg) |
-| SOI-ECR-TEL-LAND-salon | SOIRÉE | Téléphone joueur, salon, téléphone paysage 915 × 412 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 373 px ; petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 1.1 s |  | [capture](tests/preuves/SOI-ECR-TEL-landscape-salon.jpg) |
-| SOI-ECR-TEL-TABL-salon | SOIRÉE | Téléphone joueur, salon, tablette 820 × 1180 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.9 s |  | [capture](tests/preuves/SOI-ECR-TEL-tablet-salon.jpg) |
+| SOI-ECR-TEL-PHON-salon | SOIRÉE | Téléphone joueur, salon, Android (Pixel 7) portrait | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.8 s |  | [capture](tests/preuves/SOI-ECR-TEL-phone-salon.jpg) |
+| SOI-ECR-TEL-SMAL-salon | SOIRÉE | Téléphone joueur, salon, petit téléphone 320 × 568 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 290 px ; petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.9 s |  | [capture](tests/preuves/SOI-ECR-TEL-small-salon.jpg) |
+| SOI-ECR-TEL-LAND-salon | SOIRÉE | Téléphone joueur, salon, téléphone paysage 915 × 412 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 373 px ; petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.8 s |  | [capture](tests/preuves/SOI-ECR-TEL-landscape-salon.jpg) |
+| SOI-ECR-TEL-TABL-salon | SOIRÉE | Téléphone joueur, salon, tablette 820 × 1180 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.8 s |  | [capture](tests/preuves/SOI-ECR-TEL-tablet-salon.jpg) |
 | SOI-ECR-TV-1920-annonce | SOIRÉE | Écran télé, annonce, TV 1920 × 1080 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TV-1920-annonce.jpg) |
 | SOI-ECR-TV-1366-annonce | SOIRÉE | Écran télé, annonce, Ordinateur 1366 × 768 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TV-1366-annonce.jpg) |
 | SOI-ECR-TV-PORT-annonce | SOIRÉE | Écran télé, annonce, TV diffusée depuis un téléphone en portrait | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TV-PORT-annonce.jpg) |
@@ -396,20 +549,20 @@ Les contenus de Kirukkal (PR 12) et de Bible Family Games (PR 13) ont été fusi
 | SOI-ECR-TEL-SMAL-annonce | SOIRÉE | Téléphone joueur, annonce, petit téléphone 320 × 568 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.8 s |  | [capture](tests/preuves/SOI-ECR-TEL-small-annonce.jpg) |
 | SOI-ECR-TEL-LAND-annonce | SOIRÉE | Téléphone joueur, annonce, téléphone paysage 915 × 412 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 36 px ; petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TEL-landscape-annonce.jpg) |
 | SOI-ECR-TEL-TABL-annonce | SOIRÉE | Téléphone joueur, annonce, tablette 820 × 1180 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TEL-tablet-annonce.jpg) |
-| SOI-ECR-TV-1920-classement | SOIRÉE | Écran télé, classement, TV 1920 × 1080 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/SOI-ECR-TV-1920-classement.jpg) |
+| SOI-ECR-TV-1920-classement | SOIRÉE | Écran télé, classement, TV 1920 × 1080 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TV-1920-classement.jpg) |
 | SOI-ECR-TV-1366-classement | SOIRÉE | Écran télé, classement, Ordinateur 1366 × 768 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables | ✅ réussi | 0.8 s |  | [capture](tests/preuves/SOI-ECR-TV-1366-classement.jpg) |
 | SOI-ECR-TV-PORT-classement | SOIRÉE | Écran télé, classement, TV diffusée depuis un téléphone en portrait | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 220 px | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TV-PORT-classement.jpg) |
 | SOI-ECR-TV-PAYS-classement | SOIRÉE | Écran télé, classement, TV diffusée depuis un téléphone en paysage | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 167 px | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TV-PAYS-classement.jpg) |
 | SOI-ECR-TEL-PHON-classement | SOIRÉE | Téléphone joueur, classement, Android (Pixel 7) portrait | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 309 px ; petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TEL-phone-classement.jpg) |
 | SOI-ECR-TEL-SMAL-classement | SOIRÉE | Téléphone joueur, classement, petit téléphone 320 × 568 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 599 px ; petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.8 s |  | [capture](tests/preuves/SOI-ECR-TEL-small-classement.jpg) |
 | SOI-ECR-TEL-LAND-classement | SOIRÉE | Téléphone joueur, classement, téléphone paysage 915 × 412 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 358 px ; petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TEL-landscape-classement.jpg) |
-| SOI-ECR-TEL-TABL-classement | SOIRÉE | Téléphone joueur, classement, tablette 820 × 1180 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.8 s |  | [capture](tests/preuves/SOI-ECR-TEL-tablet-classement.jpg) |
+| SOI-ECR-TEL-TABL-classement | SOIRÉE | Téléphone joueur, classement, tablette 820 × 1180 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TEL-tablet-classement.jpg) |
 | SOI-ECR-TV-1920-podium | SOIRÉE | Écran télé, podium, TV 1920 × 1080 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 64 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/SOI-ECR-TV-1920-podium.jpg) |
 | SOI-ECR-TV-1366-podium | SOIRÉE | Écran télé, podium, Ordinateur 1366 × 768 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 125 px | ✅ réussi | 0.8 s |  | [capture](tests/preuves/SOI-ECR-TV-1366-podium.jpg) |
 | SOI-ECR-TV-PORT-podium | SOIRÉE | Écran télé, podium, TV diffusée depuis un téléphone en portrait | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 477 px | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TV-PORT-podium.jpg) |
 | SOI-ECR-TV-PAYS-podium | SOIRÉE | Écran télé, podium, TV diffusée depuis un téléphone en paysage | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 327 px | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TV-PAYS-podium.jpg) |
 | SOI-ECR-TEL-PHON-podium | SOIRÉE | Téléphone joueur, podium, Android (Pixel 7) portrait | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 277 px ; petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TEL-phone-podium.jpg) |
-| SOI-ECR-TEL-SMAL-podium | SOIRÉE | Téléphone joueur, podium, petit téléphone 320 × 568 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 541 px ; petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.8 s |  | [capture](tests/preuves/SOI-ECR-TEL-small-podium.jpg) |
+| SOI-ECR-TEL-SMAL-podium | SOIRÉE | Téléphone joueur, podium, petit téléphone 320 × 568 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 541 px ; petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TEL-small-podium.jpg) |
 | SOI-ECR-TEL-LAND-podium | SOIRÉE | Téléphone joueur, podium, téléphone paysage 915 × 412 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — défilement vertical 327 px ; petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TEL-landscape-podium.jpg) |
 | SOI-ECR-TEL-TABL-podium | SOIRÉE | Téléphone joueur, podium, tablette 820 × 1180 | 20 | aucun débordement horizontal, boutons atteignables | sans débordement, boutons atteignables — petites cibles : 🚪 Quitter la soirée 139x27, 🏠 HOME 79x27 | ✅ réussi | 0.7 s |  | [capture](tests/preuves/SOI-ECR-TEL-tablet-podium.jpg) |
 | ALL-ECR-OLD | TOUS | Téléphone ancien ou navigateur moins récent (Safari iOS réel, Android ancien) |  | jeu utilisable | NON EXÉCUTÉ : l'environnement de test ne dispose que de Chromium récent. À vérifier sur de vrais appareils. | ⬜ non exécuté | 0 s |  |  |
@@ -418,27 +571,37 @@ Les contenus de Kirukkal (PR 12) et de Bible Family Games (PR 13) ont été fusi
 
 | ID | Jeu | Scénario | Joueurs | Résultat attendu | Résultat obtenu | Statut | Durée | Anomalie | Preuve |
 |---|---|---|---|---|---|---|---|---|---|
-| CHU-END-01 | CHUT ! | Parties enchaînées dans la même salle pendant 120 min, avec incidents (téléphone rechargé, coupé 8 s, télé rechargée) | 5 | toutes les parties vont au bout, aucun joueur perdu ni en double, aucune erreur JavaScript | 68 parties réussies, 0 échouées, 34 incidents provoqués ; mémoire de la télé 14 → 14 Mo au plus haut | ✅ réussi | 7201 s |  | `tests/results/endurance.json` |
-| KAL-END-01 | KALLAN ! | Parties enchaînées dans la même salle pendant 120 min, avec incidents (téléphone rechargé, coupé 8 s, télé rechargée) | 5 | toutes les parties vont au bout, aucun joueur perdu ni en double, aucune erreur JavaScript | 68 parties réussies, 0 échouées, 34 incidents provoqués ; mémoire de la télé 18 → 18 Mo au plus haut | ✅ réussi | 7201 s |  | `tests/results/endurance.json` |
-| PBA-END-01 | PETIT BAC | Parties enchaînées dans la même salle pendant 120 min, avec incidents (téléphone rechargé, coupé 8 s, télé rechargée) | 5 | toutes les parties vont au bout, aucun joueur perdu ni en double, aucune erreur JavaScript | 68 parties réussies, 0 échouées, 34 incidents provoqués ; mémoire de la télé 17 → 17 Mo au plus haut | ✅ réussi | 7201 s |  | `tests/results/endurance.json` |
-| KIR-END-01 | KIRUKKAL | Parties enchaînées dans la même salle pendant 120 min, avec incidents (téléphone rechargé, coupé 8 s, télé rechargée) | 5 | toutes les parties vont au bout, aucun joueur perdu ni en double, aucune erreur JavaScript | 68 parties réussies, 0 échouées, 34 incidents provoqués ; mémoire de la télé 18 → 18 Mo au plus haut | ✅ réussi | 7201 s |  | `tests/results/endurance.json` |
-| BFG-END-01 | BIBLE FAMILY | Parties enchaînées dans la même salle pendant 120 min, avec incidents (téléphone rechargé, coupé 8 s, télé rechargée) | 5 | toutes les parties vont au bout, aucun joueur perdu ni en double, aucune erreur JavaScript | 67 parties réussies, 0 échouées, 33 incidents provoqués ; mémoire de la télé 17 → 17 Mo au plus haut | ✅ réussi | 7201 s |  | `tests/results/endurance.json` |
-| ALL-END-01 | TOUS | Durée d'endurance réellement tenue (demandée : 120 min) | 25 | 120 minutes de jeu continu | 120.0 minutes, 339 parties, 68 tours des 5 jeux ; 167254 messages et 111 Mo sur le relais 1 | ✅ réussi | 7201 s |  | `tests/results/endurance.json` |
-| ALL-END-02 | TOUS | Erreurs JavaScript pendant toute la durée | 25 | aucune | aucune | ✅ réussi | 7201 s |  | `tests/results/endurance.json` |
+| CHU-END-01 | CHUT ! | Parties enchaînées dans la même salle pendant 11 min, avec incidents (téléphone rechargé, coupé 8 s, télé rechargée) | 5 | toutes les parties vont au bout, aucun joueur perdu ni en double, aucune erreur JavaScript | 6 parties réussies, 0 échouées, 3 incidents provoqués ; mémoire de la télé 15 → 15 Mo au plus haut | ✅ réussi | 633 s |  | `tests/results/endurance.json` |
+| KAL-END-01 | KALLAN ! | Parties enchaînées dans la même salle pendant 11 min, avec incidents (téléphone rechargé, coupé 8 s, télé rechargée) | 5 | toutes les parties vont au bout, aucun joueur perdu ni en double, aucune erreur JavaScript | 6 parties réussies, 0 échouées, 3 incidents provoqués ; mémoire de la télé 15 → 15 Mo au plus haut | ✅ réussi | 633 s |  | `tests/results/endurance.json` |
+| PBA-END-01 | PETIT BAC | Parties enchaînées dans la même salle pendant 11 min, avec incidents (téléphone rechargé, coupé 8 s, télé rechargée) | 5 | toutes les parties vont au bout, aucun joueur perdu ni en double, aucune erreur JavaScript | 5 parties réussies, 0 échouées, 2 incidents provoqués ; mémoire de la télé 15 → 15 Mo au plus haut | ✅ réussi | 633 s |  | `tests/results/endurance.json` |
+| KIR-END-01 | KIRUKKAL | Parties enchaînées dans la même salle pendant 11 min, avec incidents (téléphone rechargé, coupé 8 s, télé rechargée) | 5 | toutes les parties vont au bout, aucun joueur perdu ni en double, aucune erreur JavaScript | 5 parties réussies, 0 échouées, 2 incidents provoqués ; mémoire de la télé 18 → 18 Mo au plus haut | ✅ réussi | 633 s |  | `tests/results/endurance.json` |
+| BFG-END-01 | BIBLE FAMILY | Parties enchaînées dans la même salle pendant 11 min, avec incidents (téléphone rechargé, coupé 8 s, télé rechargée) | 5 | toutes les parties vont au bout, aucun joueur perdu ni en double, aucune erreur JavaScript | 5 parties réussies, 0 échouées, 2 incidents provoqués ; mémoire de la télé 18 → 18 Mo au plus haut | ✅ réussi | 633 s |  | `tests/results/endurance.json` |
+| ALL-END-01 | TOUS | Durée d'endurance réellement tenue (demandée : 10 min) | 25 | 10 minutes de jeu continu | 10.5 minutes, 27 parties, 6 tours des 5 jeux ; 15268 messages et 12 Mo sur le relais 1 | ✅ réussi | 633 s |  | `tests/results/endurance.json` |
+| ALL-END-02 | TOUS | Erreurs JavaScript pendant toute la durée | 25 | aucune | aucune | ✅ réussi | 633 s |  | `tests/results/endurance.json` |
 
 ### Règles des jeux et brique de présence
 
 Scripts repris des livraisons précédentes (`tests/regles/`) et tests propres à Kirukkal (`kirukkal/tests/`) et à Bible Family Games (`bible-games/tests/`), écrits par les fils de ces jeux. Chaque ligne est une vérification réellement exécutée.
 
-<details><summary><b>regles-chut</b> : 11 / 11 réussies (18.9 s, 2026-12-16 14:13 UTC)</summary>
+<details><summary><b>regles-absent30</b> : 3 / 3 réussies (39.3 s, 2026-12-18 14:48 UTC)</summary>
 
-- ✅ Chut ! : la télé crée une partie (code XKSP)
+- ✅ kirukkal : dessinateur trouvé
+- ✅ kirukkal : dessinateur absent → tour passé après ~30 s (vu à 30.2 s)
+- ✅ kirukkal : aucune erreur JavaScript ()
+
+</details>
+
+<details><summary><b>regles-chut</b> : 13 / 13 réussies (18.3 s, 2026-12-18 14:49 UTC)</summary>
+
+- ✅ Chut ! : la télé crée une partie (code VQHP)
 - ✅ Chut ! : QR code affiché
 - ✅ Chut ! : 3 téléphones connectés visibles sur la télé
-- ✅ Chut ! : niveau 1, une carte par joueur [[11],[59],[52]]
+- ✅ Chut ! : pas de bouton « Lancer » sur un téléphone non désigné (seul l'organisateur lance)
+- ✅ Chut ! : la télé désigne Papa co-animateur 👑, il reçoit le bouton « Lancer »
+- ✅ Chut ! : niveau 1, une carte par joueur [[86],[90],[56]]
 - ✅ Chut ! : niveau 1 réussi en posant les cartes dans l'ordre
 - ✅ Chut ! : niveau 2, deux cartes par joueur
-- ✅ Chut ! : carte posée trop tôt → vie perdue, manche relancée (« 92 Oups ! Une vie de perdue. Je suis prêt »)
+- ✅ Chut ! : carte posée trop tôt → vie perdue, manche relancée (« Oups ! Une vie de perdue. Plus de cartes pour toi Les autres »)
 - ✅ Chut ! : aucun « undefined/NaN » à l'écran de la télé
 - ✅ Chut ! : « Reprendre la partie » proposé après rechargement de la télé
 - ✅ Chut ! : partie reprise sur la télé
@@ -446,9 +609,109 @@ Scripts repris des livraisons précédentes (`tests/regles/`) et tests propres �
 
 </details>
 
-<details><summary><b>regles-kallan</b> : 10 / 10 réussies (22 s, 2026-12-16 14:13 UTC)</summary>
+<details><summary><b>regles-grace</b> : 10 / 10 réussies (129.3 s, 2026-12-18 14:51 UTC)</summary>
 
-- ✅ Kallan ! : la télé crée une partie (code UGEA)
+- ✅ chut : avant 2 minutes, un absent ne peut pas être retiré
+- ✅ kallan : avant 2 minutes, un absent ne peut pas être retiré
+- ✅ chut : après 2 minutes, annonce « Priya est absent depuis 2 minutes »
+- ✅ kallan : après 2 minutes, annonce « Priya est absent depuis 2 minutes »
+- ✅ chut : après 2 minutes, « Retirer » est proposé pour l'absent
+- ✅ kallan : après 2 minutes, « Retirer » est proposé pour l'absent
+- ✅ chut : retrait annoncé (cartes défaussées)
+- ✅ chut : aucune erreur JavaScript ()
+- ✅ kallan : retrait annoncé (rôle révélé)
+- ✅ kallan : aucune erreur JavaScript ()
+
+</details>
+
+<details><summary><b>regles-home</b> : 48 / 48 réussies (85.3 s, 2026-12-18 14:52 UTC)</summary>
+
+- ✅ chut : télé — boutons « 🏠 HOME » et « ⏹ Terminer la partie » visibles
+- ✅ chut : téléphone — bouton « 🏠 HOME » présent
+- ✅ chut : téléphone — HOME demande confirmation
+- ✅ chut : téléphone — HOME ouvre la page d'accueil des jeux (/jeux/)
+- ✅ chut : télé — le départ par HOME est annoncé
+- ✅ chut : télé — « Terminer la partie » demande confirmation
+- ✅ chut : télé — écran « Partie terminée »
+- ✅ chut : téléphones — « Le salon a été fermé par l'organisateur »
+- ✅ chut : la télé reste fermée après un rechargement de téléphone
+- ✅ chut : un nouveau téléphone ne peut plus entrer dans le salon fermé
+- ✅ chut : télé — « Revenir à l'accueil » ouvre la page des jeux
+- ✅ chut : aucune erreur JavaScript ()
+- ✅ kallan : télé — boutons « 🏠 HOME » et « ⏹ Terminer la partie » visibles
+- ✅ kallan : téléphone — bouton « 🏠 HOME » présent
+- ✅ kallan : téléphone — HOME demande confirmation
+- ✅ kallan : téléphone — HOME ouvre la page d'accueil des jeux (/jeux/)
+- ✅ kallan : télé — le départ par HOME est annoncé
+- ✅ kallan : télé — « Terminer la partie » demande confirmation
+- ✅ kallan : télé — écran « Partie terminée »
+- ✅ kallan : téléphones — « Le salon a été fermé par l'organisateur »
+- ✅ kallan : la télé reste fermée après un rechargement de téléphone
+- ✅ kallan : un nouveau téléphone ne peut plus entrer dans le salon fermé
+- ✅ kallan : télé — « Revenir à l'accueil » ouvre la page des jeux
+- ✅ kallan : aucune erreur JavaScript ()
+- ✅ petitbac : télé — boutons « 🏠 HOME » et « ⏹ Terminer la partie » visibles
+- ✅ petitbac : téléphone — bouton « 🏠 HOME » présent
+- ✅ petitbac : téléphone — HOME demande confirmation
+- ✅ petitbac : téléphone — HOME ouvre la page d'accueil des jeux (/jeux/)
+- ✅ petitbac : télé — le départ par HOME est annoncé
+- ✅ petitbac : télé — « Terminer la partie » demande confirmation
+- ✅ petitbac : télé — écran « Partie terminée »
+- ✅ petitbac : téléphones — « Le salon a été fermé par l'organisateur »
+- ✅ petitbac : la télé reste fermée après un rechargement de téléphone
+- ✅ petitbac : un nouveau téléphone ne peut plus entrer dans le salon fermé
+- ✅ petitbac : télé — « Revenir à l'accueil » ouvre la page des jeux
+- ✅ petitbac : aucune erreur JavaScript ()
+- ✅ kirukkal : télé — boutons « 🏠 HOME » et « ⏹ Terminer la partie » visibles
+- ✅ kirukkal : téléphone — bouton « 🏠 HOME » présent
+- ✅ kirukkal : téléphone — HOME demande confirmation
+- ✅ kirukkal : téléphone — HOME ouvre la page d'accueil des jeux (/jeux/)
+- ✅ kirukkal : télé — le départ par HOME est annoncé
+- ✅ kirukkal : télé — « Terminer la partie » demande confirmation
+- ✅ kirukkal : télé — écran « Partie terminée »
+- ✅ kirukkal : téléphones — « Le salon a été fermé par l'organisateur »
+- ✅ kirukkal : la télé reste fermée après un rechargement de téléphone
+- ✅ kirukkal : un nouveau téléphone ne peut plus entrer dans le salon fermé
+- ✅ kirukkal : télé — « Revenir à l'accueil » ouvre la page des jeux
+- ✅ kirukkal : aucune erreur JavaScript ()
+
+</details>
+
+<details><summary><b>regles-hub</b> : 27 / 27 réussies (25 s, 2026-12-18 14:53 UTC)</summary>
+
+- ✅ Accueil tv : pas de débordement horizontal
+- ✅ Accueil tv : aucune erreur JS
+- ✅ Accueil tel-paysage : pas de débordement horizontal
+- ✅ Accueil tel-paysage : aucune erreur JS
+- ✅ Accueil tel-portrait : pas de débordement horizontal
+- ✅ Accueil tel-portrait : aucune erreur JS
+- ✅ Accueil tv-portrait : pas de débordement horizontal
+- ✅ Accueil tv-portrait : aucune erreur JS
+- ✅ Accueil : la carte chut ouvre /chut/
+- ✅ Accueil : retour arrière depuis chut → accueil propre
+- ✅ Accueil : chut marqué « Dernier joué »
+- ✅ Accueil : la carte kallan ouvre /kallan/
+- ✅ Accueil : retour arrière depuis kallan → accueil propre
+- ✅ Accueil : kallan marqué « Dernier joué »
+- ✅ Accueil : la carte petit-bac ouvre /petit-bac/
+- ✅ Accueil : retour arrière depuis petit-bac → accueil propre
+- ✅ Accueil : petit-bac marqué « Dernier joué »
+- ✅ Accueil : la carte kirukkal ouvre /kirukkal/
+- ✅ Accueil : retour arrière depuis kirukkal → accueil propre
+- ✅ Accueil : kirukkal marqué « Dernier joué »
+- ✅ Accueil : la carte bible-games ouvre /bible-games/
+- ✅ Accueil : retour arrière depuis bible-games → accueil propre
+- ✅ Accueil : bible-games marqué « Dernier joué »
+- ✅ Accueil : la carte soiree ouvre /soiree/
+- ✅ Accueil : retour arrière depuis soiree → accueil propre
+- ✅ Accueil : soiree marqué « Dernier joué »
+- ✅ Accueil : flèches du clavier / télécommande (soiree → bible-games)
+
+</details>
+
+<details><summary><b>regles-kallan</b> : 10 / 10 réussies (19.8 s, 2026-12-18 14:53 UTC)</summary>
+
+- ✅ Kallan ! : la télé crée une partie (code DVUN)
 - ✅ Kallan ! : QR code affiché
 - ✅ Kallan ! : 4 joueurs visibles sur la télé
 - ✅ Kallan ! : bouton Lancer actif avec 4 joueurs
@@ -461,21 +724,24 @@ Scripts repris des livraisons précédentes (`tests/regles/`) et tests propres �
 
 </details>
 
-<details><summary><b>regles-petitbac</b> : 9 / 9 réussies (62.5 s, 2026-12-16 14:14 UTC)</summary>
+<details><summary><b>regles-kirukkal</b> : 12 / 12 réussies (17.3 s, 2026-12-18 14:53 UTC)</summary>
 
-- ✅ Petit Bac : la télé crée une partie via un vrai relais MQTT local (code DCYP)
-- ✅ Petit Bac : QR code affiché
-- ✅ Petit Bac : 3 joueurs (3 navigateurs séparés) visibles sur la télé
-- ✅ Petit Bac : lettre E tirée, 8 catégories sur chaque téléphone
-- ✅ Petit Bac : STOP d'un joueur arrête la manche sur les autres téléphones
-- ✅ Petit Bac : scores corrects (doublon = 5, unique = 10, vide = 0) attendus {"Papa":75,"Léa":75,"Arun":70}
-- ✅ Petit Bac : aucun « undefined/NaN » sur la télé
-- ✅ Petit Bac : « Reprendre la partie » après rechargement de la télé
-- ✅ Petit Bac : aucune erreur JavaScript ()
+- ✅ Kirukkal ! : la télé crée une partie (code JDNZ)
+- ✅ Kirukkal ! : QR code affiché
+- ✅ Kirukkal ! : 3 joueurs visibles sur la télé
+- ✅ Kirukkal ! : un dessinateur reçoit le choix de mots (Arun)
+- ✅ Kirukkal ! : les autres téléphones ne voient pas les mots proposés
+- ✅ Kirukkal ! : le dessinateur voit son mot (« Hibou »)
+- ✅ Kirukkal ! : le mot n'apparaît pas sur la télé
+- ✅ Kirukkal ! : le dessin du téléphone apparaît sur la télé (5457 pixels)
+- ✅ Kirukkal ! : bonne réponse → points pour celui qui devine et pour le dessinateur ; la mauvaise réponse ne rapporte rien
+- ✅ Kirukkal ! : aucun « undefined/NaN » sur la télé
+- ✅ Kirukkal ! : télé rechargée → partie reprise
+- ✅ Kirukkal ! : aucune erreur JavaScript ()
 
 </details>
 
-<details><summary><b>regles-lots345</b> : 44 / 44 réussies (210.8 s, 2026-12-16 14:22 UTC)</summary>
+<details><summary><b>regles-lots345</b> : 44 / 44 réussies (208.7 s, 2026-12-18 14:57 UTC)</summary>
 
 - ✅ chut : retardataire — écran « Partie en cours… », entrée à la prochaine partie
 - ✅ chut : la télé annonce « Mia attend la prochaine partie »
@@ -524,30 +790,106 @@ Scripts repris des livraisons précédentes (`tests/regles/`) et tests propres �
 
 </details>
 
-<details><summary><b>regles-grace</b> : 10 / 10 réussies (129.6 s, 2026-12-16 14:26 UTC)</summary>
+<details><summary><b>regles-petitbac</b> : 9 / 9 réussies (61.1 s, 2026-12-18 14:59 UTC)</summary>
 
-- ✅ chut : avant 2 minutes, un absent ne peut pas être retiré
-- ✅ kallan : avant 2 minutes, un absent ne peut pas être retiré
-- ✅ chut : après 2 minutes, annonce « Priya est absent depuis 2 minutes »
-- ✅ kallan : après 2 minutes, annonce « Priya est absent depuis 2 minutes »
-- ✅ chut : après 2 minutes, « Retirer » est proposé pour l'absent
-- ✅ kallan : après 2 minutes, « Retirer » est proposé pour l'absent
-- ✅ chut : retrait annoncé (cartes défaussées)
+- ✅ Petit Bac : la télé crée une partie via un vrai relais MQTT local (code HAFH)
+- ✅ Petit Bac : QR code affiché
+- ✅ Petit Bac : 3 joueurs (3 navigateurs séparés) visibles sur la télé
+- ✅ Petit Bac : lettre J tirée, 8 catégories sur chaque téléphone
+- ✅ Petit Bac : STOP d'un joueur arrête la manche sur les autres téléphones
+- ✅ Petit Bac : scores corrects (doublon = 5, unique = 10, vide = 0) attendus {"Papa":75,"Léa":75,"Arun":70}
+- ✅ Petit Bac : aucun « undefined/NaN » sur la télé
+- ✅ Petit Bac : « Reprendre la partie » après rechargement de la télé
+- ✅ Petit Bac : aucune erreur JavaScript ()
+
+</details>
+
+<details><summary><b>regles-presence</b> : 65 / 65 réussies (130.3 s, 2026-12-18 15:01 UTC)</summary>
+
+- ✅ chut : annonce « Tom a rejoint la partie ! » sur la télé
+- ✅ chut : annonce « Tom a quitté la partie » sur la télé
+- ✅ chut : le téléphone affiche « Tu as quitté la partie »
+- ✅ chut : les autres téléphones sont prévenus du départ
+- ✅ chut : après rechargement, le joueur parti ne revient pas tout seul
+- ✅ chut : « Revenir dans la partie » le remet dans le salon
+- ✅ chut : salon — un téléphone fermé reste affiché (grisé) au lieu de disparaître
+- ✅ chut : annonce « Priya a perdu la connexion. En attente de reconnexion… »
+- ✅ chut : panneau organisateur — 4 connectés, 1 déconnecté (Connectés (4), Déconnectés (1), Ont quitté la partie (0))
+- ✅ chut : « Relancer » fait vibrer le téléphone du joueur
+- ✅ chut : en partie — annonce du départ volontaire
+- ✅ chut : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (0), Ont quitté la partie (1))
 - ✅ chut : aucune erreur JavaScript ()
-- ✅ kallan : retrait annoncé (rôle révélé)
+- ✅ kallan : annonce « Tom a rejoint la partie ! » sur la télé
+- ✅ kallan : annonce « Tom a quitté la partie » sur la télé
+- ✅ kallan : le téléphone affiche « Tu as quitté la partie »
+- ✅ kallan : les autres téléphones sont prévenus du départ
+- ✅ kallan : après rechargement, le joueur parti ne revient pas tout seul
+- ✅ kallan : « Revenir dans la partie » le remet dans le salon
+- ✅ kallan : salon — un téléphone fermé reste affiché (grisé) au lieu de disparaître
+- ✅ kallan : annonce « Priya a perdu la connexion. En attente de reconnexion… »
+- ✅ kallan : panneau organisateur — 4 connectés, 1 déconnecté (Connectés (4), Déconnectés (1), Ont quitté la partie (0))
+- ✅ kallan : « Relancer » fait vibrer le téléphone du joueur
+- ✅ kallan : en partie — annonce du départ volontaire
+- ✅ kallan : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (0), Ont quitté la partie (1))
 - ✅ kallan : aucune erreur JavaScript ()
-
-</details>
-
-<details><summary><b>regles-absent30</b> : 3 / 3 réussies (39.4 s, 2026-12-16 14:26 UTC)</summary>
-
-- ✅ kirukkal : dessinateur trouvé
-- ✅ kirukkal : dessinateur absent → tour passé après ~30 s (vu à 30.2 s)
+- ✅ petitbac : annonce « Tom a rejoint la partie ! » sur la télé
+- ✅ petitbac : annonce « Tom a quitté la partie » sur la télé
+- ✅ petitbac : le téléphone affiche « Tu as quitté la partie »
+- ✅ petitbac : les autres téléphones sont prévenus du départ
+- ✅ petitbac : après rechargement, le joueur parti ne revient pas tout seul
+- ✅ petitbac : « Revenir dans la partie » le remet dans le salon
+- ✅ petitbac : salon — un téléphone fermé reste affiché (grisé) au lieu de disparaître
+- ✅ petitbac : annonce « Priya a perdu la connexion. En attente de reconnexion… »
+- ✅ petitbac : panneau organisateur — 4 connectés, 1 déconnecté (Connectés (4), Déconnectés (1), Ont quitté la partie (0))
+- ✅ petitbac : « Relancer » fait vibrer le téléphone du joueur
+- ✅ petitbac : en partie — annonce du départ volontaire
+- ✅ petitbac : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (0), Ont quitté la partie (1))
+- ✅ petitbac : aucune erreur JavaScript ()
+- ✅ kirukkal : annonce « Tom a rejoint la partie ! » sur la télé
+- ✅ kirukkal : annonce « Tom a quitté la partie » sur la télé
+- ✅ kirukkal : le téléphone affiche « Tu as quitté la partie »
+- ✅ kirukkal : les autres téléphones sont prévenus du départ
+- ✅ kirukkal : après rechargement, le joueur parti ne revient pas tout seul
+- ✅ kirukkal : « Revenir dans la partie » le remet dans le salon
+- ✅ kirukkal : salon — un téléphone fermé reste affiché (grisé) au lieu de disparaître
+- ✅ kirukkal : annonce « Priya a perdu la connexion. En attente de reconnexion… »
+- ✅ kirukkal : panneau organisateur — 4 connectés, 1 déconnecté (Connectés (4), Déconnectés (1), Ont quitté la partie (0))
+- ✅ kirukkal : « Relancer » fait vibrer le téléphone du joueur
+- ✅ kirukkal : en partie — annonce du départ volontaire
+- ✅ kirukkal : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (1), Ont quitté la partie (1))
 - ✅ kirukkal : aucune erreur JavaScript ()
+- ✅ bible : annonce « Tom a rejoint la partie ! » sur la télé
+- ✅ bible : annonce « Tom a quitté la partie » sur la télé
+- ✅ bible : le téléphone affiche « Tu as quitté la partie »
+- ✅ bible : les autres téléphones sont prévenus du départ
+- ✅ bible : après rechargement, le joueur parti ne revient pas tout seul
+- ✅ bible : « Revenir dans la partie » le remet dans le salon
+- ✅ bible : salon — un téléphone fermé reste affiché (grisé) au lieu de disparaître
+- ✅ bible : annonce « Priya a perdu la connexion. En attente de reconnexion… »
+- ✅ bible : panneau organisateur — 4 connectés, 1 déconnecté (Connectés (4), Déconnectés (1), Ont quitté la partie (0))
+- ✅ bible : « Relancer » fait vibrer le téléphone du joueur
+- ✅ bible : en partie — annonce du départ volontaire
+- ✅ bible : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (1), Ont quitté la partie (1))
+- ✅ bible : aucune erreur JavaScript ()
 
 </details>
 
-<details><summary><b>kirukkal-niveaux</b> : 28 / 28 réussies (74.8 s, 2026-12-16 17:52 UTC)</summary>
+<details><summary><b>regles-midgame</b> : 10 / 10 réussies (80.7 s, 2026-12-18 15:03 UTC)</summary>
+
+- ✅ chut : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie
+- ✅ chut : un joueur qui ferme sa page reste visible sur la TV
+- ✅ kallan : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie
+- ✅ kallan : un joueur qui ferme sa page reste visible sur la TV
+- ✅ petitbac : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie
+- ✅ petitbac : un joueur qui ferme sa page reste visible sur la TV
+- ✅ kirukkal : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie
+- ✅ kirukkal : un joueur qui ferme sa page reste visible sur la TV
+- ✅ bible : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie
+- ✅ bible : un joueur qui ferme sa page reste visible sur la TV
+
+</details>
+
+<details><summary><b>kirukkal-niveaux</b> : 28 / 28 réussies (73 s, 2026-12-18 15:54 UTC)</summary>
 
 - ✅ KIR-D01 base de mots sans erreur (0 erreur(s))
 - ✅ KIR-D02 au moins 1 000 mots (1526)
@@ -557,13 +899,13 @@ Scripts repris des livraisons précédentes (`tests/regles/`) et tests propres �
 - ✅ KIR-N02 niveau 5 choisi : les trois mots proposés sont de niveau 5 (5, 5, 5)
 - ✅ KIR-N03 le dessinateur voit le niveau et le multiplicateur de points (« Niv. 5 · Difficile · ×1,5 »)
 - ✅ KIR-N04 la télé affiche la catégorie et le niveau du mot en cours, sans le mot
-- ✅ KIR-N05 mélange : un mot des niveaux 1-3, un des niveaux 4-5, un des niveaux 6-8 (2, 5, 6)
+- ✅ KIR-N05 mélange : un mot des niveaux 1-3, un des niveaux 4-5, un des niveaux 6-8 (3, 4, 8)
 - ✅ KIR-N06 mode Enfants : uniquement des mots de niveau 1 ou 2 (1, 2, 2)
 - ✅ KIR-N07 partie complète de 6 manches jouée jusqu'au classement (6 manches)
 - ✅ KIR-N08 progression : le niveau monte au fil des manches (1 → 2 → 3 → 5 → 6 → 7, attendu 1 → 2 → 3 → 5 → 6 → 7)
 - ✅ KIR-N09 progression : deux mots du niveau en cours et un mot du niveau suivant
-- ✅ KIR-N10 aucun mot répété dans la partie (Nuit, Cahier, Sorcier, Guirlande de feuilles de manguier, S'entraîner, Intimité)
-- ✅ KIR-N11 scores cohérents en fin de partie (Papa 795, Léa 465, Arun 125)
+- ✅ KIR-N10 aucun mot répété dans la partie (Fourchette, Trottinette, Chaussette trouée, Sigiriya, Imagination, Secret de grand-mère)
+- ✅ KIR-N11 scores cohérents en fin de partie (Papa 815, Léa 415, Arun 155)
 - ✅ KIR-N12 les 6 mots joués sont mémorisés sur l'écran de la télé (6)
 - ✅ KIR-N13 nouveau salon sur le même écran : il repart avec la liste des 6 mots déjà joués
 - ✅ KIR-N14 niveau 8 : 30 s de dessin + 30 s de bonus (60 s)
@@ -580,9 +922,109 @@ Scripts repris des livraisons précédentes (`tests/regles/`) et tests propres �
 
 </details>
 
-<details><summary><b>bible</b> : 428 / 428 réussies (458.9 s, 2026-12-16 17:59 UTC)</summary>
+<details><summary><b>bible-quiz</b> : 83 / 83 réussies (105 s, 2026-12-18 16:03 UTC)</summary>
 
-- ✅ salon créé : QPEE
+- ✅ création de salle : code EEHQ
+- ✅ QR code affiché sur la TV
+- ✅ adresse de connexion affichée : localhost:8765/bible-games/
+- ✅ connexion des 6 téléphones
+- ✅ pas de choix de langue individuel sur le téléphone (choix par l'organisateur)
+- ✅ Démarrer bloqué tant que la langue n'est pas choisie
+- ✅ langue choisie : bilingue français / tamoul
+- ✅ répartition automatique équilibrée : 3 / 3
+- ✅ Q1 (qcm) : bonne réponse cachée aux téléphones
+- ✅ pause : le chrono est figé
+- ✅ pause visible sur les téléphones
+- ✅ Q1 : Mamie bonne réponse comptée correctement
+- ✅ Q1 : Papa bonne réponse comptée correctement
+- ✅ Q1 : Léa bonne réponse comptée correctement
+- ✅ Q1 : Arun mauvaise réponse comptée correctement
+- ✅ Q1 : Priya mauvaise réponse comptée correctement
+- ✅ Q1 : Tom sans réponse comptée correctement
+- ✅ Q1 : réponse envoyée deux fois → seule la première compte
+- ✅ Q1 : points de la bonne réponse dans le barème (150)
+- ✅ Q1 : réponse tardive ignorée
+- ✅ Q1 : explication + référence (Matthieu 4.18) envoyées après la révélation
+- ✅ Q2 (qcm) : bonne réponse cachée aux téléphones
+- ✅ déconnexion d'un téléphone détectée par la TV
+- ✅ reconnexion : le joueur retrouve sa place (toujours 6 joueurs)
+- ✅ Q2 : Mamie bonne réponse comptée correctement
+- ✅ Q2 : Papa bonne réponse comptée correctement
+- ✅ Q2 : Léa bonne réponse comptée correctement
+- ✅ Q2 : Arun mauvaise réponse comptée correctement
+- ✅ Q2 : Priya mauvaise réponse comptée correctement
+- ✅ Q2 : Tom sans réponse comptée correctement
+- ✅ Q2 : réponse envoyée deux fois → seule la première compte
+- ✅ Q2 : points de la bonne réponse dans le barème (150)
+- ✅ Q2 : réponse tardive ignorée
+- ✅ Q2 : explication + référence (Luc 10.38-42) envoyées après la révélation
+- ✅ Q3 (qcm) : bonne réponse cachée aux téléphones
+- ✅ Q3 : Mamie bonne réponse comptée correctement
+- ✅ Q3 : Papa bonne réponse comptée correctement
+- ✅ Q3 : Léa bonne réponse comptée correctement
+- ✅ Q3 : Arun mauvaise réponse comptée correctement
+- ✅ Q3 : Priya mauvaise réponse comptée correctement
+- ✅ Q3 : Tom sans réponse comptée correctement
+- ✅ Q3 : réponse envoyée deux fois → seule la première compte
+- ✅ Q3 : points de la bonne réponse dans le barème (150)
+- ✅ Q3 : réponse tardive ignorée
+- ✅ Q3 : explication + référence (Juges 7.3-7) envoyées après la révélation
+- ✅ Q4 (qcm) : bonne réponse cachée aux téléphones
+- ✅ Q4 : Mamie bonne réponse comptée correctement
+- ✅ Q4 : Papa bonne réponse comptée correctement
+- ✅ Q4 : Léa bonne réponse comptée correctement
+- ✅ Q4 : Arun mauvaise réponse comptée correctement
+- ✅ Q4 : Priya mauvaise réponse comptée correctement
+- ✅ Q4 : Tom sans réponse comptée correctement
+- ✅ Q4 : réponse envoyée deux fois → seule la première compte
+- ✅ Q4 : points de la bonne réponse dans le barème (150)
+- ✅ Q4 : réponse tardive ignorée
+- ✅ Q4 : explication + référence (Matthieu 27.20-21) envoyées après la révélation
+- ✅ Q5 (qcm) : bonne réponse cachée aux téléphones
+- ✅ Q5 : Mamie bonne réponse comptée correctement
+- ✅ Q5 : Papa bonne réponse comptée correctement
+- ✅ Q5 : Léa bonne réponse comptée correctement
+- ✅ Q5 : Arun mauvaise réponse comptée correctement
+- ✅ Q5 : Priya mauvaise réponse comptée correctement
+- ✅ Q5 : Tom sans réponse comptée correctement
+- ✅ Q5 : réponse envoyée deux fois → seule la première compte
+- ✅ Q5 : points de la bonne réponse dans le barème (300) — question bonus x2
+- ✅ Q5 : réponse tardive ignorée
+- ✅ Q5 : explication + référence (Ésaïe 6.8) envoyées après la révélation
+- ✅ fin de partie : écran final
+- ✅ score final de Mamie = 900 (attendu 900)
+- ✅ score final de Papa = 895 (attendu 895)
+- ✅ score final de Léa = 875 (attendu 875)
+- ✅ score final de Arun = 0 (attendu 0)
+- ✅ score final de Priya = 0 (attendu 0)
+- ✅ score final de Tom = 0 (attendu 0)
+- ✅ égalité de scores : même place au classement [["Mamie",900,1],["Papa",895,2],["Léa",875,3],["Arun",0,4],["Priya",0,4],["Tom",0,4]]
+- ✅ points par équipe = somme des joueurs : 900 / 1770
+- ✅ partie enregistrée dans les classements
+- ✅ Rejouer : la langue est redemandée avant la nouvelle partie
+- ✅ TV rechargée : même salle, partie reprise, 6 téléphones reconnectés
+- ✅ TV rechargée : la partie reprend en pause
+- ✅ retrait d'un joueur par l'animateur
+- ✅ TV affichée sur un écran 390×844 sans débordement horizontal
+- ✅ TV affichée sur un écran 844×390 sans débordement horizontal
+
+</details>
+
+<details><summary><b>bible-contenus</b> : 0 / 0 réussies (0.1 s, 2026-12-18 16:03 UTC)</summary>
+
+
+
+</details>
+
+<details><summary><b>kirukkal-mots</b> : 0 / 0 réussies (0 s, 2026-12-18 16:03 UTC)</summary>
+
+
+
+</details>
+
+<details><summary><b>bible</b> : 428 / 428 réussies (442.4 s, 2026-12-18 16:35 UTC)</summary>
+
+- ✅ salon créé : QSES
 - ✅ salon TV entièrement en français
 - ✅ téléphone (salon) entièrement en français
 - ✅ bible-quiz : langue non choisie → Démarrer bloqué
@@ -978,7 +1420,7 @@ Scripts repris des livraisons précédentes (`tests/regles/`) et tests propres �
 - ✅ HOME téléphone : question de confirmation exacte
 - ✅ HOME téléphone : boutons « Continuer la partie » / « Quitter et revenir à l'accueil »
 - ✅ HOME téléphone : « Continuer » garde le joueur dans la partie
-- ✅ HOME téléphone : retour à l'accueil général des jeux (jeux/)
+- ✅ HOME téléphone : retour à l'accueil général des jeux (jeux/, ou bienvenue pour un invité sans code)
 - ✅ un joueur parti ne casse pas la partie des autres
 - ✅ retour du joueur parti : il retrouve sa place (pas de doublon)
 - ✅ HOME TV : même confirmation
@@ -1010,292 +1452,5 @@ Scripts repris des livraisons précédentes (`tests/regles/`) et tests propres �
 - ✅ vrai-faux : partie lancée en mode Français uniquement
 - ✅ 20 réponses reçues et comptées (clôture automatique quand tout le monde a répondu)
 - ✅ 4 équipes équilibrées : 5 / 5 / 5 / 5
-
-</details>
-
-<details><summary><b>bible-quiz</b> : 83 / 83 réussies (107.3 s, 2026-12-16 18:01 UTC)</summary>
-
-- ✅ création de salle : code HYHQ
-- ✅ QR code affiché sur la TV
-- ✅ adresse de connexion affichée : localhost:8765/bible-games/
-- ✅ connexion des 6 téléphones
-- ✅ pas de choix de langue individuel sur le téléphone (choix par l'organisateur)
-- ✅ Démarrer bloqué tant que la langue n'est pas choisie
-- ✅ langue choisie : bilingue français / tamoul
-- ✅ répartition automatique équilibrée : 3 / 3
-- ✅ Q1 (qcm) : bonne réponse cachée aux téléphones
-- ✅ pause : le chrono est figé
-- ✅ pause visible sur les téléphones
-- ✅ Q1 : Mamie bonne réponse comptée correctement
-- ✅ Q1 : Papa bonne réponse comptée correctement
-- ✅ Q1 : Léa bonne réponse comptée correctement
-- ✅ Q1 : Arun mauvaise réponse comptée correctement
-- ✅ Q1 : Priya mauvaise réponse comptée correctement
-- ✅ Q1 : Tom sans réponse comptée correctement
-- ✅ Q1 : réponse envoyée deux fois → seule la première compte
-- ✅ Q1 : points de la bonne réponse dans le barème (150)
-- ✅ Q1 : réponse tardive ignorée
-- ✅ Q1 : explication + référence (Sommaire de la Bible (66 livres)) envoyées après la révélation
-- ✅ Q2 (qcm) : bonne réponse cachée aux téléphones
-- ✅ déconnexion d'un téléphone détectée par la TV
-- ✅ reconnexion : le joueur retrouve sa place (toujours 6 joueurs)
-- ✅ Q2 : Mamie bonne réponse comptée correctement
-- ✅ Q2 : Papa bonne réponse comptée correctement
-- ✅ Q2 : Léa bonne réponse comptée correctement
-- ✅ Q2 : Arun mauvaise réponse comptée correctement
-- ✅ Q2 : Priya mauvaise réponse comptée correctement
-- ✅ Q2 : Tom sans réponse comptée correctement
-- ✅ Q2 : réponse envoyée deux fois → seule la première compte
-- ✅ Q2 : points de la bonne réponse dans le barème (150)
-- ✅ Q2 : réponse tardive ignorée
-- ✅ Q2 : explication + référence (Matthieu 4.1-2) envoyées après la révélation
-- ✅ Q3 (indices) : bonne réponse cachée aux téléphones
-- ✅ Q3 : Mamie bonne réponse comptée correctement
-- ✅ Q3 : Papa bonne réponse comptée correctement
-- ✅ Q3 : Léa bonne réponse comptée correctement
-- ✅ Q3 : Arun mauvaise réponse comptée correctement
-- ✅ Q3 : Priya mauvaise réponse comptée correctement
-- ✅ Q3 : Tom sans réponse comptée correctement
-- ✅ Q3 : réponse envoyée deux fois → seule la première compte
-- ✅ Q3 : points de la bonne réponse dans le barème (150)
-- ✅ Q3 : réponse tardive ignorée
-- ✅ Q3 : explication + référence (Luc 19.1-10) envoyées après la révélation
-- ✅ Q4 (qcm) : bonne réponse cachée aux téléphones
-- ✅ Q4 : Mamie bonne réponse comptée correctement
-- ✅ Q4 : Papa bonne réponse comptée correctement
-- ✅ Q4 : Léa bonne réponse comptée correctement
-- ✅ Q4 : Arun mauvaise réponse comptée correctement
-- ✅ Q4 : Priya mauvaise réponse comptée correctement
-- ✅ Q4 : Tom sans réponse comptée correctement
-- ✅ Q4 : réponse envoyée deux fois → seule la première compte
-- ✅ Q4 : points de la bonne réponse dans le barème (150)
-- ✅ Q4 : réponse tardive ignorée
-- ✅ Q4 : explication + référence (Deutéronome 6.4-5) envoyées après la révélation
-- ✅ Q5 (qcm) : bonne réponse cachée aux téléphones
-- ✅ Q5 : Mamie bonne réponse comptée correctement
-- ✅ Q5 : Papa bonne réponse comptée correctement
-- ✅ Q5 : Léa bonne réponse comptée correctement
-- ✅ Q5 : Arun mauvaise réponse comptée correctement
-- ✅ Q5 : Priya mauvaise réponse comptée correctement
-- ✅ Q5 : Tom sans réponse comptée correctement
-- ✅ Q5 : réponse envoyée deux fois → seule la première compte
-- ✅ Q5 : points de la bonne réponse dans le barème (300) — question bonus x2
-- ✅ Q5 : réponse tardive ignorée
-- ✅ Q5 : explication + référence (1 Rois 12.16-20) envoyées après la révélation
-- ✅ fin de partie : écran final
-- ✅ score final de Mamie = 900 (attendu 900)
-- ✅ score final de Papa = 895 (attendu 895)
-- ✅ score final de Léa = 875 (attendu 875)
-- ✅ score final de Arun = 0 (attendu 0)
-- ✅ score final de Priya = 0 (attendu 0)
-- ✅ score final de Tom = 0 (attendu 0)
-- ✅ égalité de scores : même place au classement [["Mamie",900,1],["Papa",895,2],["Léa",875,3],["Arun",0,4],["Priya",0,4],["Tom",0,4]]
-- ✅ points par équipe = somme des joueurs : 1770 / 900
-- ✅ partie enregistrée dans les classements
-- ✅ Rejouer : la langue est redemandée avant la nouvelle partie
-- ✅ TV rechargée : même salle, partie reprise, 6 téléphones reconnectés
-- ✅ TV rechargée : la partie reprend en pause
-- ✅ retrait d'un joueur par l'animateur
-- ✅ TV affichée sur un écran 390×844 sans débordement horizontal
-- ✅ TV affichée sur un écran 844×390 sans débordement horizontal
-
-</details>
-
-<details><summary><b>bible-contenus</b> : 0 / 0 réussies (0.1 s, 2026-12-16 18:01 UTC)</summary>
-
-
-
-</details>
-
-<details><summary><b>kirukkal-mots</b> : 0 / 0 réussies (0.1 s, 2026-12-16 18:01 UTC)</summary>
-
-
-
-</details>
-
-<details><summary><b>regles-presence</b> : 65 / 65 réussies (131.8 s, 2026-12-16 18:12 UTC)</summary>
-
-- ✅ chut : annonce « Tom a rejoint la partie ! » sur la télé
-- ✅ chut : annonce « Tom a quitté la partie » sur la télé
-- ✅ chut : le téléphone affiche « Tu as quitté la partie »
-- ✅ chut : les autres téléphones sont prévenus du départ
-- ✅ chut : après rechargement, le joueur parti ne revient pas tout seul
-- ✅ chut : « Revenir dans la partie » le remet dans le salon
-- ✅ chut : salon — un téléphone fermé reste affiché (grisé) au lieu de disparaître
-- ✅ chut : annonce « Priya a perdu la connexion. En attente de reconnexion… »
-- ✅ chut : panneau organisateur — 4 connectés, 1 déconnecté (Connectés (4), Déconnectés (1), Ont quitté la partie (0))
-- ✅ chut : « Relancer » fait vibrer le téléphone du joueur
-- ✅ chut : en partie — annonce du départ volontaire
-- ✅ chut : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (0), Ont quitté la partie (1))
-- ✅ chut : aucune erreur JavaScript ()
-- ✅ kallan : annonce « Tom a rejoint la partie ! » sur la télé
-- ✅ kallan : annonce « Tom a quitté la partie » sur la télé
-- ✅ kallan : le téléphone affiche « Tu as quitté la partie »
-- ✅ kallan : les autres téléphones sont prévenus du départ
-- ✅ kallan : après rechargement, le joueur parti ne revient pas tout seul
-- ✅ kallan : « Revenir dans la partie » le remet dans le salon
-- ✅ kallan : salon — un téléphone fermé reste affiché (grisé) au lieu de disparaître
-- ✅ kallan : annonce « Priya a perdu la connexion. En attente de reconnexion… »
-- ✅ kallan : panneau organisateur — 4 connectés, 1 déconnecté (Connectés (4), Déconnectés (1), Ont quitté la partie (0))
-- ✅ kallan : « Relancer » fait vibrer le téléphone du joueur
-- ✅ kallan : en partie — annonce du départ volontaire
-- ✅ kallan : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (0), Ont quitté la partie (1))
-- ✅ kallan : aucune erreur JavaScript ()
-- ✅ petitbac : annonce « Tom a rejoint la partie ! » sur la télé
-- ✅ petitbac : annonce « Tom a quitté la partie » sur la télé
-- ✅ petitbac : le téléphone affiche « Tu as quitté la partie »
-- ✅ petitbac : les autres téléphones sont prévenus du départ
-- ✅ petitbac : après rechargement, le joueur parti ne revient pas tout seul
-- ✅ petitbac : « Revenir dans la partie » le remet dans le salon
-- ✅ petitbac : salon — un téléphone fermé reste affiché (grisé) au lieu de disparaître
-- ✅ petitbac : annonce « Priya a perdu la connexion. En attente de reconnexion… »
-- ✅ petitbac : panneau organisateur — 4 connectés, 1 déconnecté (Connectés (4), Déconnectés (1), Ont quitté la partie (0))
-- ✅ petitbac : « Relancer » fait vibrer le téléphone du joueur
-- ✅ petitbac : en partie — annonce du départ volontaire
-- ✅ petitbac : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (0), Ont quitté la partie (1))
-- ✅ petitbac : aucune erreur JavaScript ()
-- ✅ kirukkal : annonce « Tom a rejoint la partie ! » sur la télé
-- ✅ kirukkal : annonce « Tom a quitté la partie » sur la télé
-- ✅ kirukkal : le téléphone affiche « Tu as quitté la partie »
-- ✅ kirukkal : les autres téléphones sont prévenus du départ
-- ✅ kirukkal : après rechargement, le joueur parti ne revient pas tout seul
-- ✅ kirukkal : « Revenir dans la partie » le remet dans le salon
-- ✅ kirukkal : salon — un téléphone fermé reste affiché (grisé) au lieu de disparaître
-- ✅ kirukkal : annonce « Priya a perdu la connexion. En attente de reconnexion… »
-- ✅ kirukkal : panneau organisateur — 4 connectés, 1 déconnecté (Connectés (4), Déconnectés (1), Ont quitté la partie (0))
-- ✅ kirukkal : « Relancer » fait vibrer le téléphone du joueur
-- ✅ kirukkal : en partie — annonce du départ volontaire
-- ✅ kirukkal : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (1), Ont quitté la partie (1))
-- ✅ kirukkal : aucune erreur JavaScript ()
-- ✅ bible : annonce « Tom a rejoint la partie ! » sur la télé
-- ✅ bible : annonce « Tom a quitté la partie » sur la télé
-- ✅ bible : le téléphone affiche « Tu as quitté la partie »
-- ✅ bible : les autres téléphones sont prévenus du départ
-- ✅ bible : après rechargement, le joueur parti ne revient pas tout seul
-- ✅ bible : « Revenir dans la partie » le remet dans le salon
-- ✅ bible : salon — un téléphone fermé reste affiché (grisé) au lieu de disparaître
-- ✅ bible : annonce « Priya a perdu la connexion. En attente de reconnexion… »
-- ✅ bible : panneau organisateur — 4 connectés, 1 déconnecté (Connectés (4), Déconnectés (1), Ont quitté la partie (0))
-- ✅ bible : « Relancer » fait vibrer le téléphone du joueur
-- ✅ bible : en partie — annonce du départ volontaire
-- ✅ bible : panneau — Léa listée dans « Ont quitté la partie » (Connectés (3), Déconnectés (1), Ont quitté la partie (1))
-- ✅ bible : aucune erreur JavaScript ()
-
-</details>
-
-<details><summary><b>regles-midgame</b> : 10 / 10 réussies (80.7 s, 2026-12-16 18:13 UTC)</summary>
-
-- ✅ chut : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie
-- ✅ chut : un joueur qui ferme sa page reste visible sur la TV
-- ✅ kallan : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie
-- ✅ kallan : un joueur qui ferme sa page reste visible sur la TV
-- ✅ petitbac : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie
-- ✅ petitbac : un joueur qui ferme sa page reste visible sur la TV
-- ✅ kirukkal : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie
-- ✅ kirukkal : un joueur qui ferme sa page reste visible sur la TV
-- ✅ bible : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie
-- ✅ bible : un joueur qui ferme sa page reste visible sur la TV
-
-</details>
-
-<details><summary><b>regles-home</b> : 48 / 48 réussies (86.2 s, 2026-12-16 18:15 UTC)</summary>
-
-- ✅ chut : télé — boutons « 🏠 HOME » et « ⏹ Terminer la partie » visibles
-- ✅ chut : téléphone — bouton « 🏠 HOME » présent
-- ✅ chut : téléphone — HOME demande confirmation
-- ✅ chut : téléphone — HOME ouvre la page d'accueil des jeux (/jeux/)
-- ✅ chut : télé — le départ par HOME est annoncé
-- ✅ chut : télé — « Terminer la partie » demande confirmation
-- ✅ chut : télé — écran « Partie terminée »
-- ✅ chut : téléphones — « Le salon a été fermé par l'organisateur »
-- ✅ chut : la télé reste fermée après un rechargement de téléphone
-- ✅ chut : un nouveau téléphone ne peut plus entrer dans le salon fermé
-- ✅ chut : télé — « Revenir à l'accueil » ouvre la page des jeux
-- ✅ chut : aucune erreur JavaScript ()
-- ✅ kallan : télé — boutons « 🏠 HOME » et « ⏹ Terminer la partie » visibles
-- ✅ kallan : téléphone — bouton « 🏠 HOME » présent
-- ✅ kallan : téléphone — HOME demande confirmation
-- ✅ kallan : téléphone — HOME ouvre la page d'accueil des jeux (/jeux/)
-- ✅ kallan : télé — le départ par HOME est annoncé
-- ✅ kallan : télé — « Terminer la partie » demande confirmation
-- ✅ kallan : télé — écran « Partie terminée »
-- ✅ kallan : téléphones — « Le salon a été fermé par l'organisateur »
-- ✅ kallan : la télé reste fermée après un rechargement de téléphone
-- ✅ kallan : un nouveau téléphone ne peut plus entrer dans le salon fermé
-- ✅ kallan : télé — « Revenir à l'accueil » ouvre la page des jeux
-- ✅ kallan : aucune erreur JavaScript ()
-- ✅ petitbac : télé — boutons « 🏠 HOME » et « ⏹ Terminer la partie » visibles
-- ✅ petitbac : téléphone — bouton « 🏠 HOME » présent
-- ✅ petitbac : téléphone — HOME demande confirmation
-- ✅ petitbac : téléphone — HOME ouvre la page d'accueil des jeux (/jeux/)
-- ✅ petitbac : télé — le départ par HOME est annoncé
-- ✅ petitbac : télé — « Terminer la partie » demande confirmation
-- ✅ petitbac : télé — écran « Partie terminée »
-- ✅ petitbac : téléphones — « Le salon a été fermé par l'organisateur »
-- ✅ petitbac : la télé reste fermée après un rechargement de téléphone
-- ✅ petitbac : un nouveau téléphone ne peut plus entrer dans le salon fermé
-- ✅ petitbac : télé — « Revenir à l'accueil » ouvre la page des jeux
-- ✅ petitbac : aucune erreur JavaScript ()
-- ✅ kirukkal : télé — boutons « 🏠 HOME » et « ⏹ Terminer la partie » visibles
-- ✅ kirukkal : téléphone — bouton « 🏠 HOME » présent
-- ✅ kirukkal : téléphone — HOME demande confirmation
-- ✅ kirukkal : téléphone — HOME ouvre la page d'accueil des jeux (/jeux/)
-- ✅ kirukkal : télé — le départ par HOME est annoncé
-- ✅ kirukkal : télé — « Terminer la partie » demande confirmation
-- ✅ kirukkal : télé — écran « Partie terminée »
-- ✅ kirukkal : téléphones — « Le salon a été fermé par l'organisateur »
-- ✅ kirukkal : la télé reste fermée après un rechargement de téléphone
-- ✅ kirukkal : un nouveau téléphone ne peut plus entrer dans le salon fermé
-- ✅ kirukkal : télé — « Revenir à l'accueil » ouvre la page des jeux
-- ✅ kirukkal : aucune erreur JavaScript ()
-
-</details>
-
-<details><summary><b>regles-kirukkal</b> : 12 / 12 réussies (17.7 s, 2026-12-16 18:15 UTC)</summary>
-
-- ✅ Kirukkal ! : la télé crée une partie (code AHEG)
-- ✅ Kirukkal ! : QR code affiché
-- ✅ Kirukkal ! : 3 joueurs visibles sur la télé
-- ✅ Kirukkal ! : un dessinateur reçoit le choix de mots (Papa)
-- ✅ Kirukkal ! : les autres téléphones ne voient pas les mots proposés
-- ✅ Kirukkal ! : le dessinateur voit son mot (« Oncle »)
-- ✅ Kirukkal ! : le mot n'apparaît pas sur la télé
-- ✅ Kirukkal ! : le dessin du téléphone apparaît sur la télé (5457 pixels)
-- ✅ Kirukkal ! : bonne réponse → points pour celui qui devine et pour le dessinateur ; la mauvaise réponse ne rapporte rien
-- ✅ Kirukkal ! : aucun « undefined/NaN » sur la télé
-- ✅ Kirukkal ! : télé rechargée → partie reprise
-- ✅ Kirukkal ! : aucune erreur JavaScript ()
-
-</details>
-
-<details><summary><b>regles-hub</b> : 27 / 27 réussies (26 s, 2026-12-16 18:16 UTC)</summary>
-
-- ✅ Accueil tv : pas de débordement horizontal
-- ✅ Accueil tv : aucune erreur JS
-- ✅ Accueil tel-paysage : pas de débordement horizontal
-- ✅ Accueil tel-paysage : aucune erreur JS
-- ✅ Accueil tel-portrait : pas de débordement horizontal
-- ✅ Accueil tel-portrait : aucune erreur JS
-- ✅ Accueil tv-portrait : pas de débordement horizontal
-- ✅ Accueil tv-portrait : aucune erreur JS
-- ✅ Accueil : la carte chut ouvre /
-- ✅ Accueil : retour arrière depuis chut → accueil propre
-- ✅ Accueil : chut marqué « Dernier joué »
-- ✅ Accueil : la carte kallan ouvre /kallan/
-- ✅ Accueil : retour arrière depuis kallan → accueil propre
-- ✅ Accueil : kallan marqué « Dernier joué »
-- ✅ Accueil : la carte petit-bac ouvre /petit-bac/
-- ✅ Accueil : retour arrière depuis petit-bac → accueil propre
-- ✅ Accueil : petit-bac marqué « Dernier joué »
-- ✅ Accueil : la carte kirukkal ouvre /kirukkal/
-- ✅ Accueil : retour arrière depuis kirukkal → accueil propre
-- ✅ Accueil : kirukkal marqué « Dernier joué »
-- ✅ Accueil : la carte bible-games ouvre /bible-games/
-- ✅ Accueil : retour arrière depuis bible-games → accueil propre
-- ✅ Accueil : bible-games marqué « Dernier joué »
-- ✅ Accueil : la carte soiree ouvre /soiree/
-- ✅ Accueil : retour arrière depuis soiree → accueil propre
-- ✅ Accueil : soiree marqué « Dernier joué »
-- ✅ Accueil : flèches du clavier / télécommande (soiree → bible-games)
 
 </details>

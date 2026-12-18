@@ -1,6 +1,6 @@
 {
  "suite": "soiree",
- "date": "2026-12-16T17:49:45.666Z",
+ "date": "2026-12-18T15:36:18.137Z",
  "nature": "simulation locale (Chromium + relais MQTT local)",
  "rows": [
   {
@@ -10,9 +10,9 @@
    "scenario": "La télé crée une soirée",
    "joueurs": 0,
    "attendu": "code à 5 lettres, QR code, salon ouvert sans nombre de joueurs à saisir",
-   "obtenu": "soirée YBZVV créée, relais connecté",
+   "obtenu": "soirée BEHYK créée, relais connecté",
    "statut": "réussi",
-   "duree": 0.4,
+   "duree": 0.5,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-01-salon-vide.jpg"
   },
@@ -25,7 +25,7 @@
    "attendu": "chaque joueur apparaît sur la télé, une seule fois",
    "obtenu": "6 joueurs affichés, identifiants aléatoires de 12 caractères",
    "statut": "réussi",
-   "duree": 2.5,
+   "duree": 3.3,
    "anomalie": "",
    "preuve": ""
   },
@@ -38,7 +38,7 @@
    "attendu": "le second est renommé (« Léa 2 ») : pas de confusion dans les jeux",
    "obtenu": "renommé « Léa 2 »",
    "statut": "réussi",
-   "duree": 0.5,
+   "duree": 0.6,
    "anomalie": "",
    "preuve": ""
   },
@@ -51,7 +51,7 @@
    "attendu": "programme enregistré dans l'ordre choisi",
    "obtenu": "kirukkal → chut → petitbac → kallan → bible:bible-quiz",
    "statut": "réussi",
-   "duree": 0.7,
+   "duree": 0.9,
    "anomalie": "",
    "preuve": ""
   },
@@ -77,7 +77,7 @@
    "attendu": "réglages enregistrés avant le démarrage ; équipes équilibrées",
    "obtenu": "équipes 4 / 3 ; barème personnalisé accepté puis standard rétabli",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 1.1,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-06-salon-programme.jpg"
   },
@@ -90,7 +90,7 @@
    "attendu": "annonce du jeu 1 sur la télé et sur les téléphones",
    "obtenu": "jeu 1/5 annoncé partout",
    "statut": "réussi",
-   "duree": 0.3,
+   "duree": 0.4,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-07-annonce-jeu.jpg"
   },
@@ -101,9 +101,9 @@
    "scenario": "Lancer Chut ! : la télé ouvre le jeu, les téléphones suivent tout seuls",
    "joueurs": 7,
    "attendu": "salle créée automatiquement, tous les joueurs entrés sans retaper leur prénom",
-   "obtenu": "salle PJSF, 7 joueurs entrés avec leur identité de soirée",
+   "obtenu": "salle UYKD, 7 joueurs entrés avec leur identité de soirée",
    "statut": "réussi",
-   "duree": 2.6,
+   "duree": 6,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-08-chut-salon.jpg"
   },
@@ -116,7 +116,7 @@
    "attendu": "mêmes points pour tous selon les niveaux réussis ; téléphones revenus à la soirée",
    "obtenu": "2/6 niveaux → 3 point(s) chacun ; classement intermédiaire affiché",
    "statut": "réussi",
-   "duree": 16,
+   "duree": 16.5,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-09-classement-apres-chut.jpg"
   },
@@ -129,7 +129,7 @@
    "attendu": "même soirée, mêmes joueurs, mêmes points, téléphones toujours reliés",
    "obtenu": "soirée restaurée depuis la sauvegarde de la télé, 7 téléphones reconnectés",
    "statut": "réussi",
-   "duree": 4.7,
+   "duree": 3.5,
    "anomalie": "",
    "preuve": ""
   },
@@ -155,7 +155,7 @@
    "attendu": "il entre avec 0 point ; les points des autres ne changent pas",
    "obtenu": "Tardif inscrit avec 0 point, classement des autres inchangé",
    "statut": "réussi",
-   "duree": 0.5,
+   "duree": 1,
    "anomalie": "",
    "preuve": ""
   },
@@ -166,9 +166,9 @@
    "scenario": "Petit Bac : la télé est rechargée en pleine manche",
    "joueurs": 8,
    "attendu": "le pont reprend la même salle, la partie continue, les points arrivent au classement",
-   "obtenu": "salle DTPF reprise (manche en cours), partie finie, totaux exacts : {\"Arun\":13,\"Léa\":13,\"Léa 2\":13,\"Priya\":13,\"Tom\":13,\"Tardif\":10,\"Maman\":5,\"Papa\":5}",
+   "obtenu": "salle EFDF reprise (manche en cours), partie finie, totaux exacts : {\"Arun\":13,\"Léa\":13,\"Léa 2\":13,\"Priya\":13,\"Tom\":13,\"Tardif\":10,\"Maman\":5,\"Papa\":5}",
    "statut": "réussi",
-   "duree": 17.5,
+   "duree": 24.4,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-13-classement-apres-petit-bac.jpg"
   },
@@ -181,7 +181,7 @@
    "attendu": "le joueur rechargé retrouve sa place ; l'absent garde ses points de soirée",
    "obtenu": "joueur rechargé : une seule fiche ; Léa 2 absent pendant Kallan ! puis revenu avec ses 13 points",
    "statut": "réussi",
-   "duree": 45.8,
+   "duree": 50.2,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-14-classement-apres-kallan.jpg"
   },
@@ -205,9 +205,9 @@
    "scenario": "Kirukkal joué avec un seul relais en service",
    "joueurs": 8,
    "attendu": "tous les joueurs entrent, dessins et réponses fonctionnent, points ajoutés",
-   "obtenu": "8 dessins joués ; totaux exacts : {\"Léa\":29,\"Priya\":27,\"Arun\":24,\"Papa\":19,\"Tom\":18,\"Léa 2\":17,\"Tardif\":15,\"Maman\":12}",
+   "obtenu": "8 dessins joués ; totaux exacts : {\"Priya\":29,\"Tardif\":24,\"Papa\":21,\"Léa 2\":19,\"Léa\":18,\"Tom\":18,\"Arun\":15,\"Maman\":14}",
    "statut": "réussi",
-   "duree": 39.3,
+   "duree": 37.7,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-16-classement-apres-kirukkal.jpg"
   },
@@ -218,9 +218,9 @@
    "scenario": "La télé perd toute sa mémoire (stockage effacé) puis rouvre ?tv=CODE",
    "joueurs": 8,
    "attendu": "la soirée est récupérée depuis la copie gardée par les téléphones : mêmes joueurs, mêmes points, même étape",
-   "obtenu": "récupérée depuis un téléphone : 4 résultats, 8 joueurs, totaux identiques",
+   "obtenu": "récupérée depuis un téléphone en 18 s : 4 résultats, 8 joueurs, totaux identiques",
    "statut": "réussi",
-   "duree": 9.6,
+   "duree": 18.5,
    "anomalie": "",
    "preuve": ""
   },
@@ -233,7 +233,7 @@
    "attendu": "salle créée, langue « Français uniquement » déjà choisie, quiz joué, podium final",
    "obtenu": "10 questions ; dernier jeu → podium ; totaux exacts",
    "statut": "réussi",
-   "duree": 30.1,
+   "duree": 29.3,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-18-podium-final.jpg"
   },
@@ -244,9 +244,9 @@
    "scenario": "Classement général après 5 jeux",
    "joueurs": 8,
    "attendu": "podium, classement complet, équipes, détail par jeu ; total = somme des jeux ; aucun point en double",
-   "obtenu": "vainqueur : Priya (35) ; 8 joueurs classés",
+   "obtenu": "vainqueur : Priya (32) ; 8 joueurs classés",
    "statut": "réussi",
-   "duree": 0.2,
+   "duree": 0.1,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-19-detail-par-jeu.jpg"
   },
@@ -272,7 +272,7 @@
    "attendu": "tous les téléphones affichent « La soirée est terminée » ; la sauvegarde est effacée",
    "obtenu": "soirée fermée pour 8 téléphones, sauvegarde effacée",
    "statut": "réussi",
-   "duree": 0.2,
+   "duree": 1.5,
    "anomalie": "",
    "preuve": "tests/preuves/SOI-21-telephone-fin.jpg"
   },

@@ -1,11 +1,11 @@
 {
  "suite": "regles-kirukkal",
- "date": "2026-12-16T18:15:42.750Z",
- "duree": 17.7,
+ "date": "2026-12-18T14:53:48.109Z",
+ "duree": 17.3,
  "checks": [
   {
    "ok": true,
-   "what": "Kirukkal ! : la télé crée une partie (code AHEG)"
+   "what": "Kirukkal ! : la télé crée une partie (code JDNZ)"
   },
   {
    "ok": true,
@@ -17,7 +17,7 @@
   },
   {
    "ok": true,
-   "what": "Kirukkal ! : un dessinateur reçoit le choix de mots (Papa)"
+   "what": "Kirukkal ! : un dessinateur reçoit le choix de mots (Arun)"
   },
   {
    "ok": true,
@@ -25,7 +25,7 @@
   },
   {
    "ok": true,
-   "what": "Kirukkal ! : le dessinateur voit son mot (« Oncle »)"
+   "what": "Kirukkal ! : le dessinateur voit son mot (« Hibou »)"
   },
   {
    "ok": true,

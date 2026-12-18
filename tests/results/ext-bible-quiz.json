@@ -1,11 +1,11 @@
 {
  "suite": "bible-quiz",
- "date": "2026-12-16T18:01:46.112Z",
- "duree": 107.3,
+ "date": "2026-12-18T16:03:38.222Z",
+ "duree": 105,
  "checks": [
   {
    "ok": true,
-   "what": "création de salle : code HYHQ"
+   "what": "création de salle : code EEHQ"
   },
   {
    "ok": true,
@@ -85,7 +85,7 @@
   },
   {
    "ok": true,
-   "what": "Q1 : explication + référence (Sommaire de la Bible (66 livres)) envoyées après la révélation"
+   "what": "Q1 : explication + référence (Matthieu 4.18) envoyées après la révélation"
   },
   {
    "ok": true,
@@ -137,11 +137,11 @@
   },
   {
    "ok": true,
-   "what": "Q2 : explication + référence (Matthieu 4.1-2) envoyées après la révélation"
+   "what": "Q2 : explication + référence (Luc 10.38-42) envoyées après la révélation"
   },
   {
    "ok": true,
-   "what": "Q3 (indices) : bonne réponse cachée aux téléphones"
+   "what": "Q3 (qcm) : bonne réponse cachée aux téléphones"
   },
   {
    "ok": true,
@@ -181,7 +181,7 @@
   },
   {
    "ok": true,
-   "what": "Q3 : explication + référence (Luc 19.1-10) envoyées après la révélation"
+   "what": "Q3 : explication + référence (Juges 7.3-7) envoyées après la révélation"
   },
   {
    "ok": true,
@@ -225,7 +225,7 @@
   },
   {
    "ok": true,
-   "what": "Q4 : explication + référence (Deutéronome 6.4-5) envoyées après la révélation"
+   "what": "Q4 : explication + référence (Matthieu 27.20-21) envoyées après la révélation"
   },
   {
    "ok": true,
@@ -269,7 +269,7 @@
   },
   {
    "ok": true,
-   "what": "Q5 : explication + référence (1 Rois 12.16-20) envoyées après la révélation"
+   "what": "Q5 : explication + référence (Ésaïe 6.8) envoyées après la révélation"
   },
   {
    "ok": true,
@@ -305,7 +305,7 @@
   },
   {
    "ok": true,
-   "what": "points par équipe = somme des joueurs : 1770 / 900"
+   "what": "points par équipe = somme des joueurs : 900 / 1770"
   },
   {
    "ok": true,

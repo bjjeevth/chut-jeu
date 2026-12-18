@@ -57,6 +57,8 @@ async function start(suite, opt = {}){
     const ctx = await browser.newContext({...o, ...extra});
     await ctx.route(/cdn\.jsdelivr\.net/, rt => { const u = rt.request().url(), k = Object.keys(CDN).find(k => u.endsWith(k)); k ? rt.fulfill({body:CDN[k], contentType:'text/javascript'}) : rt.abort() });
     await ctx.route(/fonts\.(googleapis|gstatic)\.com|translate\.google/, r => r.abort());
+    if (opt.acces !== false) await require('./acces').session(ctx);   // pages gardées par le code d'accès (jeux/, famille/) : session déjà ouverte
+    if (api.trace) await ctx.addInitScript(() => { window.__canalTrace = [] });   // messages déchiffrés reçus par canal.js (tests de confidentialité)
     const page = await ctx.newPage();
     const d = {ctx, page, kind, errors:[]};
     page.on('pageerror', e => { d.errors.push(e.message); errors.push(kind + ' : ' + e.message) });
@@ -89,11 +91,22 @@ async function start(suite, opt = {}){
     console.log(`\n${suite} : ${ok} réussis, ${ko} échoués, ${rows.length - ok - ko} non exécutés`);
     process.exit(ko ? 1 : 0);
   }
-  /* Appareil « pirate » : un client MQTT qui n'est pas un joueur et publie ce qu'il veut. */
-  function rogue(){ const mqtt = require(find('mqtt')); const c = mqtt.connect(relays[relays.length - 1].url); let n = 0; return {pub:(topic, f, d) => new Promise(r => c.publish(topic, typeof d === 'string' && d.startsWith('RAW:') ? d.slice(4) : JSON.stringify({f, i:'r' + (++n), d}), {qos:1}, r)), end:() => c.end(true), ready:new Promise(r => c.on('connect', r))} }
+  /* Appareil « pirate » : un client MQTT qui n'est pas un joueur et publie ce qu'il veut (i : relais visé, le dernier par défaut). */
+  function rogue(i){ const mqtt = require(find('mqtt')); const c = mqtt.connect(relays[i == null ? relays.length - 1 : i].url); let n = 0; return {pub:(topic, f, d) => new Promise(r => c.publish(topic, typeof d === 'string' && d.startsWith('RAW:') ? d.slice(4) : JSON.stringify({f, i:'r' + (++n), d}), {qos:1}, r)), end:() => c.end(true), ready:new Promise(r => c.on('connect', r))} }
+  /* Intrus qui parle le protocole chiffré des jeux (canal.js chargé dans Node), comme un téléphone modifié.
+     o = {sujet, code, fragment} : fragment '#k=…' = il a scanné le QR code ; sans fragment = il a seulement le code. */
+  function intrus(o){
+    if (!globalThis.Canal){ globalThis.mqtt = require(find('mqtt')); require(path.join(ROOT, 'canal.js')) }
+    const mem = new Map(), st = {get:k => mem.has(k) ? mem.get(k) : null, set:(k, v) => mem.set(k, String(v)), del:k => mem.delete(k)};
+    const recus = [], f = o.f || ('intrus' + Math.random().toString(36).slice(2, 8)); let ouvert, nOuv = 0;
+    const ready = new Promise(r => { ouvert = r });
+    const c = globalThis.Canal.client({sujet:o.sujet, code:o.code, relais:o.relais || relays.map(r => r.url), stock:st, f, fragment:o.fragment || '', alerte:k => recus.push({alerte:k})},
+      d => recus.push(d), () => { nOuv++; ouvert(); if (o.ouvert) o.ouvert(x => c.envoyer(x)) });
+    return {f, recus, ready, envoyer:d => c.envoyer(d), etat:() => c.etat(), ouvertures:() => nOuv, end:() => c.end(), stock:st};
+  }
   const B = 'http://localhost:' + web;
   const api = {};
-  return Object.assign(api, {B, web, relays, relay, rogue, one, both, q1:'broker=' + encodeURIComponent(one), q2:'broker=' + encodeURIComponent(both), device, run, done, shot, errors, browser, rows, save});
+  return Object.assign(api, {B, web, relays, relay, rogue, intrus, one, both, q1:'broker=' + encodeURIComponent(one), q2:'broker=' + encodeURIComponent(both), device, run, done, shot, errors, browser, rows, save});
 }
 function assert(c, msg){ if (!c) throw new Error(msg) }
 async function until(fn, what, ms = 20000, step = 150){

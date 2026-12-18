@@ -30,7 +30,8 @@ const capture = (p, nom) => p.screenshot({path:path.join(CAPT, nom + '.jpg'), ty
   const {srv, base} = await serveur();
   const journal = {base:base.replace(/chut-jeu\/$/, ''), erreurs:[], externes:[]};
   const nav = await playwright.chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
-  const contexte = (o = {}) => nav.newContext({viewport:{width:1600, height:900}, serviceWorkers:'block', ...o});
+  // Code d'accès : session déjà ouverte (comme quelqu'un qui a tapé le code) ; voir tests/acces.test.js pour l'écran du code.
+  const contexte = async (o = {}) => { const c = await nav.newContext({viewport:{width:1600, height:900}, serviceWorkers:'block', ...o}); await require('../../tests/lib/acces').session(c); return c };
   const debut = Date.now();
   const erreursDe = url => journal.erreurs.filter(e => e.startsWith(url));
 
@@ -45,7 +46,7 @@ const capture = (p, nom) => p.screenshot({path:path.join(CAPT, nom + '.jpg'), ty
       verif(cartes.length === 5, `${cartes.length} cartes au lieu de 5`);
       for (const h of [...cartes, '../jeux/']){ const r = await p.request.get(new URL(h, url).href); verif(r.status() === 200, `${h} → ${r.status()}`) }
       const choix = await p.$$eval('.pages a', as => as.map(a => a.textContent));
-      verif(choix.length === 2 && /Page 1/.test(choix[0]) && /Page 2/.test(choix[1]), 'choix Page 1 / Page 2 absent');
+      verif(choix.length === 3 && /Page 1/.test(choix[0]) && /Page 2/.test(choix[1]) && /Accueil/.test(choix[2]), 'choix Page 1 / Page 2 (+ « Accueil ») absent : ' + choix.join(' | '));   // « 🏠 Accueil » ajouté en fin de menu (code d'accès, 18/12)
       await capture(p, '01-page2-paysage');
       await p.setViewportSize({width:390, height:844}); await attendre(300); await capture(p, '02-page2-portrait');
       verif(!erreursDe(url).length, erreursDe(url)[0]);
@@ -88,7 +89,7 @@ const capture = (p, nom) => p.screenshot({path:path.join(CAPT, nom + '.jpg'), ty
       const p = await ouvrir(ctx, url, journal); await attendre(1000);
       const cartes = await p.$$eval('#grid .card', cs => cs.map(c => c.dataset.id));
       const liens = await p.$$eval('#pages a', as => as.map(a => a.getAttribute('href')));
-      verif(liens.length === 2 && liens[1] === '../famille/', 'lien vers la Page 2 absent');
+      verif(liens.length === 3 && liens[1] === '../famille/' && liens[2] === '../', 'lien vers la Page 2 ou vers l\'accueil CHUT-JEU absent');
       verif(cartes.length >= 5 && ['chut', 'kallan', 'petit-bac', 'kirukkal', 'bible-games'].every(id => cartes.includes(id)), 'un jeu de la page 1 a disparu');
       await capture(p, '03-page1-avec-choix');
       await p.click('#pages a[href="../famille/"]'); await p.waitForURL(/\/famille\/$/);
@@ -408,7 +409,7 @@ const capture = (p, nom) => p.screenshot({path:path.join(CAPT, nom + '.jpg'), ty
 
   /* ================= HORS LIGNE ================= */
   {
-    const ctx = await nav.newContext({viewport:{width:1280, height:720}});
+    const ctx = await nav.newContext({viewport:{width:1280, height:720}}); await require('../../tests/lib/acces').session(ctx);
     await cas('Hors ligne', 'Après une première visite, la Page 2 et les 5 jeux s\'ouvrent sans réseau', async () => {
       const p = await ouvrir(ctx, base + 'famille/', journal);
       await p.waitForSelector('#horsligne.ok', {timeout:30000});

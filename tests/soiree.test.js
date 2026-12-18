@@ -21,15 +21,22 @@ const names = ['Papa', 'Maman', 'Léa', 'Arun', 'Priya', 'Tom', 'Inès', 'Ravi',
   const hub = d => /\/soiree\//.test(d.page.url());
   const totals = e => Object.fromEntries(C.standings(e).map(r => [r.name, r.total]));
   const tvClick = a => tv.page.click(`[data-a=${a}]`);
-  async function join(name, i){
+  /* Les joueurs entrent par le QR code (adresse + clé de la soirée après le #) ; avec parCode, en tapant seulement le code. */
+  const lienSoiree = () => tv.page.evaluate(() => window.__soiree && window.__soiree.net.lien ? window.__soiree.net.lien() : '').catch(() => '');
+  async function join(name, i, parCode){
     const d = await h.device(i % 5 === 4 ? 'iphone' : 'phone'); d.name = name; d.i = i;
-    await d.page.goto(h.B + '/soiree/?j=' + code + '&fast&' + h.q2);
+    const k = parCode ? '' : await lienSoiree();
+    if (!parCode) assert(/^#k=[\w-]{22}$/.test(k), 'QR code de la soirée sans clé : ' + k);
+    await d.page.goto(h.B + '/soiree/?j=' + code + '&fast&' + h.q2 + k);
     await d.page.fill('#n', name); await d.page.click(`.avpick button:nth-child(${(i % 30) + 1})`); await d.page.click('button[type=submit]');
     return d;
   }
   let code = '';
   if (process.env.DEBUG){ tv.page.on('framenavigated', f => f === tv.page.mainFrame() && console.error('  NAV', f.url().replace(/broker=[^&]*&?/, ''))); tv.page.on('console', m => /soiree|Soirée|error/i.test(m.text()) && console.error('  LOG', m.text().slice(0, 200))) }
-  h.onFail = async id => { console.error('TV', tv.page.url(), (await tv.txt()).slice(0, 600)); await h.shot(tv.page, 'ECHEC-' + id); console.error('TEL', phones[0].page.url(), (await phones[0].txt()).slice(0, 300)) };
+  h.onFail = async id => {
+    console.error('TV', tv.page.url(), (await tv.txt()).slice(0, 600)); await h.shot(tv.page, 'ECHEC-' + id);
+    for (const d of phones) console.error('TEL', d.name, d.page.url().replace(/broker=[^&]*&?/, '').slice(0, 70), await d.page.evaluate(() => JSON.stringify([...(window.Canal ? Canal.actifs : [])].map(a => a.etat()))).catch(() => '?'), (await d.txt()).replace(/\s+/g, ' ').slice(0, 120), await d.page.evaluate(() => (document.querySelector('.err') || {}).textContent || '').catch(() => ''));
+  };
 
   /* ---------- Création, salon, programme, réglages ---------- */
   await h.run('SOI-01', info('Création d\'une soirée', 'La télé crée une soirée', 'code à 5 lettres, QR code, salon ouvert sans nombre de joueurs à saisir', 0), async row => {
@@ -153,7 +160,7 @@ const names = ['Papa', 'Maman', 'Léa', 'Arun', 'Priya', 'Tom', 'Inès', 'Ravi',
   let late = null;
   await h.run('SOI-12', info('Arrivée tardive', 'Un nouveau joueur rejoint la soirée après le premier jeu', 'il entre avec 0 point ; les points des autres ne changent pas', N + 2), async () => {
     const before = totals(await E());
-    late = await join('Tardif', N + 1); phones.push(late);
+    late = await join('Tardif', N + 1, true); phones.push(late);      // celui-ci tape le code de la soirée au lieu de scanner
     const e = await waitE(e => e.players.some(p => p.name === 'Tardif'), 'retardataire');
     const got = totals(e); assert(got.Tardif === 0, 'points du retardataire : ' + got.Tardif);
     for (const k in before) assert(got[k] === before[k], 'points modifiés pour ' + k);
@@ -217,13 +224,21 @@ const names = ['Papa', 'Maman', 'Léa', 'Arun', 'Priya', 'Tom', 'Inès', 'Ravi',
     return `${r.rounds} dessins joués ; totaux exacts : ${JSON.stringify(totals(e))}`;
   });
   await h.run('SOI-17', info('Reprise après déconnexion de l\'organisateur', 'La télé perd toute sa mémoire (stockage effacé) puis rouvre ?tv=CODE', 'la soirée est récupérée depuis la copie gardée par les téléphones : mêmes joueurs, mêmes points, même étape', N + 2), async () => {
-    const before = await E();
+    const before = await E(), t0 = Date.now();
     await tv.page.evaluate(() => { localStorage.clear(); sessionStorage.clear() });
     await tv.page.goto(h.B + '/soiree/?tv=' + code + '&fast&' + h.q2);
-    const e = await waitE(e => e.phase === 'board' && e.idx === 3 && e.players.filter(p => p.on).length === phones.length, 'soirée récupérée', 40000);
+    // Avec le chiffrement, la nouvelle télé a une nouvelle clé : chaque téléphone remarque d'abord que l'ancienne télé
+    // se tait (12 s), puis redemande la clé avec le code de la soirée. Compter 20 à 30 s.
+    // DEBUG : état de chaque téléphone toutes les 5 s pendant la récupération
+    const suivi = process.env.DEBUG ? setInterval(async () => {
+      const l = await Promise.all(phones.map(d => d.page.evaluate(() => [...(window.Canal ? Canal.actifs : [])].map(a => { const x = a.etat(); return x.chemin + ':' + x.etape + (x.ouvert ? '+' : '-') }).join('|') + ' ' + document.body.innerText.replace(/\s+/g, ' ').slice(14, 40)).catch(() => '?')));
+      console.error('  ' + Math.round((Date.now() - t0) / 1000) + 's', l.join(' ; '));
+    }, 5000) : null;
+    const e = await waitE(e => e.phase === 'board' && e.idx === 3 && e.players.filter(p => p.on).length === phones.length, 'soirée récupérée', 60000).finally(() => clearInterval(suivi));
+    const duree = Math.round((Date.now() - t0) / 1000);
     assert(JSON.stringify(totals(e)) === JSON.stringify(totals(before)), 'totaux différents après récupération');
     assert(e.program.length === 5 && e.results.filter(Boolean).length === 4, 'programme ou résultats perdus');
-    return 'récupérée depuis un téléphone : 4 résultats, ' + e.players.length + ' joueurs, totaux identiques';
+    return 'récupérée depuis un téléphone en ' + duree + ' s : 4 résultats, ' + e.players.length + ' joueurs, totaux identiques';
   });
 
   /* Jeu 5 : Bible Quiz (Bible Family Games) */

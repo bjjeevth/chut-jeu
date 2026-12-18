@@ -9,8 +9,10 @@
  "KAL-CH-30": "Robot de test corrigé (il était trop lent) ; aucun changement dans le jeu.",
  "KIR-SEC-01": "Robot de test corrigé (clic avant l'affichage du bouton) ; aucun changement dans le jeu.",
  "KIR-SEC-04": "Robot de test corrigé (conséquence de KIR-SEC-01) ; aucun changement dans le jeu.",
- "CHU-RES-06": "Robot de test corrigé (il voulait faire jouer un téléphone fermé) ; aucun changement dans le jeu.",
+ "CHU-RES-06": "Robot de test corrigé (il voulait faire jouer un téléphone fermé) ; aucun changement dans le jeu. 18/12 (chiffrement) : échec aléatoire, une chance sur trois selon la donne : les cartes des 2 joueurs absents (navigateurs fermés par CHU-RES-04) bloquaient le niveau. Le robot les retire maintenant comme le ferait l'organisateur (bouton « Retirer » après 2 minutes d'absence, horloge avancée par le test). Aucun changement dans le jeu.",
  "CHU-RES-08": "Conséquence de l'échec de CHU-RES-06 dans la même salle ; rejoué avec succès.",
  "KAL-RES-09": "Conséquence de KAL-RES-08 ; rejoué avec succès.",
- "PBA-RES-09": "Conséquence de PBA-RES-08 ; rejoué avec succès."
+ "PBA-RES-09": "Conséquence de PBA-RES-08 ; rejoué avec succès.",
+ "PBA-RES-03": "Vrai défaut du chiffrement (lot 1, 18/12) : après une coupure de réseau, la télé envoyait « qui es-tu ? » sur l'ancienne liaison chiffrée et le téléphone ne se réinscrivait pas. Corrigé (canal.js prévient le jeu de chaque nouvelle liaison) ; rejoué avec succès.",
+ "SOI-17": "Vrai défaut du chiffrement (lot 1, 18/12) : un téléphone qui avait reçu la clé de salle avec le code (sans QR code) ne redemandait pas la nouvelle clé quand la télé était remplacée ; il restait bloqué. Corrigé dans canal.js (test CAN-36) ; la soirée garde aussi sa liaison pendant la récupération. SOI-18 à SOI-21 avaient échoué en cascade. Deuxième cause (téléphone bloqué au milieu de la poignée de main avec la télé effacée) corrigée dans canal.js (tests CAN-38 à CAN-40) ; soirée rejouée : 22/22."
 }

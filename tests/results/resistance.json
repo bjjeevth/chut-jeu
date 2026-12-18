@@ -1,6 +1,6 @@
 {
  "suite": "resistance",
- "date": "2026-12-16T15:15:33.813Z",
+ "date": "2026-12-18T15:46:31.037Z",
  "nature": "simulation locale (Chromium + relais MQTT local)",
  "rows": [
   {
@@ -12,7 +12,7 @@
    "attendu": "le joueur retrouve sa place, pas de doublon",
    "obtenu": "J02 revenu seul, 6 joueurs",
    "statut": "réussi",
-   "duree": 3.7,
+   "duree": 3.6,
    "anomalie": "",
    "preuve": ""
   },
@@ -38,7 +38,7 @@
    "attendu": "affiché « déconnecté » sans être éliminé ni retiré ; reconnexion automatique au retour du réseau",
    "obtenu": "détectée, joueur gardé (ni éliminé ni retiré), revenu automatiquement",
    "statut": "réussi",
-   "duree": 19,
+   "duree": 19.1,
    "anomalie": "",
    "preuve": ""
   },
@@ -62,9 +62,9 @@
    "scenario": "Page de la télé rechargée en pleine partie",
    "joueurs": 6,
    "attendu": "même salle, même partie, les téléphones se reconnectent seuls",
-   "obtenu": "salle TZBF reprise en phase « ready », 4 téléphones reconnectés",
+   "obtenu": "salle JMRE reprise en phase « ready », 4 téléphones reconnectés",
    "statut": "réussi",
-   "duree": 4.1,
+   "duree": 4,
    "anomalie": "",
    "preuve": ""
   },
@@ -75,10 +75,10 @@
    "scenario": "Un des deux relais tombe en panne en pleine partie ; partie jouée jusqu'au bout sur l'autre",
    "joueurs": 4,
    "attendu": "la partie se termine normalement",
-   "obtenu": "erreur",
-   "statut": "échoué",
-   "duree": 15.4,
-   "anomalie": "délai dépassé (12 s) : Chut : carte 63 posée par J06",
+   "obtenu": "relais 1 coupé : partie terminée par le relais 2 (lost), puis relais 1 rétabli",
+   "statut": "réussi",
+   "duree": 14.1,
+   "anomalie": "",
    "preuve": ""
   },
   {
@@ -88,10 +88,10 @@
    "scenario": "« Quitter la partie » sur un téléphone, puis « Revenir »",
    "joueurs": 4,
    "attendu": "statut « a quitté » distinct de « déconnecté », retour possible sans doublon",
-   "obtenu": "erreur",
-   "statut": "échoué",
-   "duree": 30,
-   "anomalie": "page.click: Timeout 30000ms exceeded.",
+   "obtenu": "départ annoncé, puis retour dans le salon",
+   "statut": "réussi",
+   "duree": 0.5,
+   "anomalie": "",
    "preuve": ""
   },
   {
@@ -101,10 +101,10 @@
    "scenario": "2 parties complètes de suite dans la même salle",
    "joueurs": 4,
    "attendu": "chaque partie se termine ; pas de joueur fantôme ; scores cohérents",
-   "obtenu": "erreur",
-   "statut": "échoué",
-   "duree": 30.1,
-   "anomalie": "délai dépassé (30 s) : salon prêt",
+   "obtenu": "parties 2 et 3 terminées (niveau 3 ; niveau 3)",
+   "statut": "réussi",
+   "duree": 28.8,
+   "anomalie": "",
    "preuve": ""
   },
   {
@@ -127,9 +127,9 @@
    "scenario": "Fermer puis recréer 4 salons de suite",
    "joueurs": 1,
    "attendu": "4 codes différents, chaque salon accepte un joueur",
-   "obtenu": "EPPS, VZTZ, YYCP, DSKR",
+   "obtenu": "SCBS, WZGC, EDEE, UAGC",
    "statut": "réussi",
-   "duree": 2.9,
+   "duree": 2.4,
    "anomalie": "",
    "preuve": ""
   },
@@ -142,7 +142,7 @@
    "attendu": "le joueur retrouve sa place, pas de doublon",
    "obtenu": "J02 revenu seul, 6 joueurs",
    "statut": "réussi",
-   "duree": 4.4,
+   "duree": 4,
    "anomalie": "",
    "preuve": ""
   },
@@ -153,7 +153,7 @@
    "scenario": "Téléphone rechargé en pleine partie",
    "joueurs": 6,
    "attendu": "même identité, mêmes données de jeu (cartes, rôle, points, équipe)",
-   "obtenu": "J01 : même identifiant, même rôle (good)",
+   "obtenu": "J01 : même identifiant, même rôle (under)",
    "statut": "réussi",
    "duree": 2.3,
    "anomalie": "",
@@ -168,7 +168,7 @@
    "attendu": "affiché « déconnecté » sans être éliminé ni retiré ; reconnexion automatique au retour du réseau",
    "obtenu": "détectée, joueur gardé (ni éliminé ni retiré), revenu automatiquement",
    "statut": "réussi",
-   "duree": 23.7,
+   "duree": 24.7,
    "anomalie": "",
    "preuve": ""
   },
@@ -181,7 +181,7 @@
    "attendu": "les 2 joueurs restent listés « déconnectés », la partie n'est pas bloquée pour les autres",
    "obtenu": "J05 et J06 gardés en « déconnectés » ; 4 joueurs actifs",
    "statut": "réussi",
-   "duree": 17.9,
+   "duree": 17.2,
    "anomalie": "",
    "preuve": ""
   },
@@ -192,9 +192,9 @@
    "scenario": "Page de la télé rechargée en pleine partie",
    "joueurs": 6,
    "attendu": "même salle, même partie, les téléphones se reconnectent seuls",
-   "obtenu": "salle RWWG reprise en phase « reveal », 4 téléphones reconnectés",
+   "obtenu": "salle KSTW reprise en phase « reveal », 4 téléphones reconnectés",
    "statut": "réussi",
-   "duree": 3.6,
+   "duree": 3.5,
    "anomalie": "",
    "preuve": ""
   },
@@ -207,7 +207,7 @@
    "attendu": "la partie se termine normalement",
    "obtenu": "relais 1 coupé : partie terminée par le relais 2 (end), puis relais 1 rétabli",
    "statut": "réussi",
-   "duree": 47.3,
+   "duree": 98.2,
    "anomalie": "",
    "preuve": ""
   },
@@ -231,10 +231,10 @@
    "scenario": "2 parties complètes de suite dans la même salle",
    "joueurs": 4,
    "attendu": "chaque partie se termine ; pas de joueur fantôme ; scores cohérents",
-   "obtenu": "erreur",
-   "statut": "échoué",
-   "duree": 30.1,
-   "anomalie": "délai dépassé (30 s) : salon prêt",
+   "obtenu": "parties 2 et 3 terminées (max 10 ; max 20)",
+   "statut": "réussi",
+   "duree": 48.1,
+   "anomalie": "",
    "preuve": ""
   },
   {
@@ -244,10 +244,10 @@
    "scenario": "« Terminer la partie » sur la télé",
    "joueurs": 4,
    "attendu": "tous les téléphones affichent « Le salon a été fermé par l'organisateur »",
-   "obtenu": "erreur",
-   "statut": "échoué",
-   "duree": 20.2,
-   "anomalie": "délai dépassé (20 s) : téléphones prévenus",
+   "obtenu": "salon fermé pour les 4 téléphones, aucune salle bloquée",
+   "statut": "réussi",
+   "duree": 0.3,
+   "anomalie": "",
    "preuve": ""
   },
   {
@@ -257,9 +257,9 @@
    "scenario": "Fermer puis recréer 4 salons de suite",
    "joueurs": 1,
    "attendu": "4 codes différents, chaque salon accepte un joueur",
-   "obtenu": "EWWB, YTDR, UZJQ, UGJY",
+   "obtenu": "KTVP, BAUZ, XPVB, HUGU",
    "statut": "réussi",
-   "duree": 3.5,
+   "duree": 3.8,
    "anomalie": "",
    "preuve": ""
   },
@@ -272,7 +272,7 @@
    "attendu": "le joueur retrouve sa place, pas de doublon",
    "obtenu": "J02 revenu seul, 6 joueurs",
    "statut": "réussi",
-   "duree": 3.7,
+   "duree": 3.6,
    "anomalie": "",
    "preuve": ""
   },
@@ -298,7 +298,7 @@
    "attendu": "affiché « déconnecté » sans être éliminé ni retiré ; reconnexion automatique au retour du réseau",
    "obtenu": "détectée, joueur gardé (ni éliminé ni retiré), revenu automatiquement",
    "statut": "réussi",
-   "duree": 24.9,
+   "duree": 27.3,
    "anomalie": "",
    "preuve": ""
   },
@@ -311,7 +311,7 @@
    "attendu": "les 2 joueurs restent listés « déconnectés », la partie n'est pas bloquée pour les autres",
    "obtenu": "J05 et J06 gardés en « déconnectés » ; 4 joueurs actifs",
    "statut": "réussi",
-   "duree": 21,
+   "duree": 18.7,
    "anomalie": "",
    "preuve": ""
   },
@@ -322,9 +322,9 @@
    "scenario": "Page de la télé rechargée en pleine partie",
    "joueurs": 6,
    "attendu": "même salle, même partie, les téléphones se reconnectent seuls",
-   "obtenu": "salle HUFP reprise en phase « play », 4 téléphones reconnectés",
+   "obtenu": "salle NTMA reprise en phase « play », 4 téléphones reconnectés",
    "statut": "réussi",
-   "duree": 2,
+   "duree": 5.8,
    "anomalie": "",
    "preuve": ""
   },
@@ -361,10 +361,10 @@
    "scenario": "2 parties complètes de suite dans la même salle",
    "joueurs": 4,
    "attendu": "chaque partie se termine ; pas de joueur fantôme ; scores cohérents",
-   "obtenu": "erreur",
-   "statut": "échoué",
-   "duree": 25.9,
-   "anomalie": "délai dépassé (20 s) : Petit Bac : champs affichés",
+   "obtenu": "parties 2 et 3 terminées (max 80 ; max 80)",
+   "statut": "réussi",
+   "duree": 23.4,
+   "anomalie": "",
    "preuve": ""
   },
   {
@@ -374,10 +374,10 @@
    "scenario": "« Terminer la partie » sur la télé",
    "joueurs": 4,
    "attendu": "tous les téléphones affichent « Le salon a été fermé par l'organisateur »",
-   "obtenu": "erreur",
-   "statut": "échoué",
-   "duree": 20.2,
-   "anomalie": "délai dépassé (20 s) : téléphones prévenus",
+   "obtenu": "salon fermé pour les 4 téléphones, aucune salle bloquée",
+   "statut": "réussi",
+   "duree": 0.2,
+   "anomalie": "",
    "preuve": ""
   },
   {
@@ -387,9 +387,9 @@
    "scenario": "Fermer puis recréer 4 salons de suite",
    "joueurs": 1,
    "attendu": "4 codes différents, chaque salon accepte un joueur",
-   "obtenu": "FNJZ, QVCM, RJJX, RXVE",
+   "obtenu": "PVHR, WSJX, WTJM, PWUD",
    "statut": "réussi",
-   "duree": 2.7,
+   "duree": 2.8,
    "anomalie": "",
    "preuve": ""
   },
@@ -402,7 +402,7 @@
    "attendu": "le joueur retrouve sa place, pas de doublon",
    "obtenu": "J02 revenu seul, 6 joueurs",
    "statut": "réussi",
-   "duree": 4.9,
+   "duree": 4.8,
    "anomalie": "",
    "preuve": ""
   },
@@ -441,7 +441,7 @@
    "attendu": "les 2 joueurs restent listés « déconnectés », la partie n'est pas bloquée pour les autres",
    "obtenu": "J05 et J06 gardés en « déconnectés » ; 4 joueurs actifs",
    "statut": "réussi",
-   "duree": 17.8,
+   "duree": 18,
    "anomalie": "",
    "preuve": ""
   },
@@ -452,9 +452,9 @@
    "scenario": "Page de la télé rechargée en pleine partie",
    "joueurs": 6,
    "attendu": "même salle, même partie, les téléphones se reconnectent seuls",
-   "obtenu": "salle HNGV reprise en phase « choose », 4 téléphones reconnectés",
+   "obtenu": "salle ACGK reprise en phase « choose », 4 téléphones reconnectés",
    "statut": "réussi",
-   "duree": 4.1,
+   "duree": 4,
    "anomalie": "",
    "preuve": ""
   },
@@ -467,7 +467,7 @@
    "attendu": "la partie se termine normalement",
    "obtenu": "relais 1 coupé : partie terminée par le relais 2 (end), puis relais 1 rétabli",
    "statut": "réussi",
-   "duree": 16.3,
+   "duree": 12,
    "anomalie": "",
    "preuve": ""
   },
@@ -491,7 +491,7 @@
    "scenario": "2 parties complètes de suite dans la même salle",
    "joueurs": 4,
    "attendu": "chaque partie se termine ; pas de joueur fantôme ; scores cohérents",
-   "obtenu": "parties 2 et 3 terminées (max 325 ; max 210)",
+   "obtenu": "parties 2 et 3 terminées (max 340 ; max 490)",
    "statut": "réussi",
    "duree": 33.2,
    "anomalie": "",
@@ -517,9 +517,9 @@
    "scenario": "Fermer puis recréer 4 salons de suite",
    "joueurs": 1,
    "attendu": "4 codes différents, chaque salon accepte un joueur",
-   "obtenu": "GVCB, CUDB, TMSF, REQE",
+   "obtenu": "PXXA, RNGK, ZDCA, VJDC",
    "statut": "réussi",
-   "duree": 6.3,
+   "duree": 6.6,
    "anomalie": "",
    "preuve": ""
   },
@@ -532,7 +532,7 @@
    "attendu": "le joueur retrouve sa place, pas de doublon",
    "obtenu": "J02 revenu seul, 6 joueurs",
    "statut": "réussi",
-   "duree": 4.5,
+   "duree": 4.8,
    "anomalie": "",
    "preuve": ""
   },
@@ -545,7 +545,7 @@
    "attendu": "même identité, mêmes données de jeu (cartes, rôle, points, équipe)",
    "obtenu": "J01 : même identifiant, mêmes données",
    "statut": "réussi",
-   "duree": 2,
+   "duree": 2.1,
    "anomalie": "",
    "preuve": ""
   },
@@ -558,7 +558,7 @@
    "attendu": "affiché « déconnecté » sans être éliminé ni retiré ; reconnexion automatique au retour du réseau",
    "obtenu": "détectée, joueur gardé (ni éliminé ni retiré), revenu automatiquement",
    "statut": "réussi",
-   "duree": 24,
+   "duree": 24.3,
    "anomalie": "",
    "preuve": ""
   },
@@ -571,7 +571,7 @@
    "attendu": "les 2 joueurs restent listés « déconnectés », la partie n'est pas bloquée pour les autres",
    "obtenu": "J05 et J06 gardés en « déconnectés » ; 4 joueurs actifs",
    "statut": "réussi",
-   "duree": 20.8,
+   "duree": 20.3,
    "anomalie": "",
    "preuve": ""
   },
@@ -582,9 +582,9 @@
    "scenario": "Page de la télé rechargée en pleine partie",
    "joueurs": 6,
    "attendu": "même salle, même partie, les téléphones se reconnectent seuls",
-   "obtenu": "salle ZENZ reprise en phase « play », 4 téléphones reconnectés",
+   "obtenu": "salle AVAR reprise en phase « play », 4 téléphones reconnectés",
    "statut": "réussi",
-   "duree": 2.7,
+   "duree": 2.9,
    "anomalie": "",
    "preuve": ""
   },
@@ -610,7 +610,59 @@
    "attendu": "statut « a quitté » distinct de « déconnecté », retour possible sans doublon",
    "obtenu": "départ annoncé, puis retour dans le salon",
    "statut": "réussi",
-   "duree": 0.8,
+   "duree": 0.7,
+   "anomalie": "",
+   "preuve": ""
+  },
+  {
+   "id": "BFG-RES-08",
+   "jeu": "BIBLE FAMILY",
+   "fonction": "Rejouer",
+   "scenario": "2 parties complètes de suite dans la même salle",
+   "joueurs": 4,
+   "attendu": "chaque partie se termine ; pas de joueur fantôme ; scores cohérents",
+   "obtenu": "parties 2 et 3 terminées (max 580 ; max 435)",
+   "statut": "réussi",
+   "duree": 44.3,
+   "anomalie": "",
+   "preuve": ""
+  },
+  {
+   "id": "BFG-RES-09",
+   "jeu": "BIBLE FAMILY",
+   "fonction": "Fermeture du salon",
+   "scenario": "« Terminer la partie » sur la télé",
+   "joueurs": 4,
+   "attendu": "tous les téléphones affichent « Le salon a été fermé par l'organisateur »",
+   "obtenu": "salon fermé pour les 4 téléphones, aucune salle bloquée",
+   "statut": "réussi",
+   "duree": 0.2,
+   "anomalie": "",
+   "preuve": ""
+  },
+  {
+   "id": "BFG-RES-10",
+   "jeu": "BIBLE FAMILY",
+   "fonction": "Création de salle",
+   "scenario": "Fermer puis recréer 4 salons de suite",
+   "joueurs": 1,
+   "attendu": "4 codes différents, chaque salon accepte un joueur",
+   "obtenu": "SFPN, SSZE, KGQF, KDEH",
+   "statut": "réussi",
+   "duree": 4.6,
+   "anomalie": "",
+   "preuve": ""
+  },
+  {
+   "id": "ALL-RES-JS",
+   "jeu": "TOUS",
+   "fonction": "Qualité",
+   "scenario": "Erreurs JavaScript pendant les tests de résistance",
+   "joueurs": "",
+   "attendu": "aucune",
+   "obtenu": "aucune",
+   "statut": "réussi",
+   "duree": 0,
    "anomalie": "",
    "preuve": ""
   }

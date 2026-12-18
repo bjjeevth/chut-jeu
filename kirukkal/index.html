@@ -332,6 +332,7 @@ canvas.board{display:block;background:#fff;border-radius:18px;aspect-ratio:4/3;b
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="words.js"></script>
 <script src="presence.js" data-home="../jeux/"></script>
+<script src="canal.js"></script>
 <script src="../soiree/bridge.js" data-game="kirukkal"></script>
 <script>
 {
@@ -538,20 +539,11 @@ requestAnimationFrame(tick);
 // Relais de test (développement uniquement, page servie en local) : ?broker=ws://localhost:PORT
 const TEST_BROKER = (() => { const b = params.get('broker') || ''; return b && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && b.split(',').every(u => /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w\/-]*)?$/.test(u)) ? b : '' })();
 const BQ = TEST_BROKER ? '&broker=' + encodeURIComponent(TEST_BROKER) : '';
-const BROKERS = TEST_BROKER ? TEST_BROKER.split(',') : ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'kirukkaljeu/v1/';
-function dedup(){ const seen = new Set(), q = []; return k => { if (seen.has(k)) return false; seen.add(k); q.push(k); if (q.length > 3000) seen.delete(q.shift()); return true } }
-function relays(subs, onMsg, onUp, onDown){
-  const cls = BROKERS.map(u => {
-    const cl = mqtt.connect(u, {reconnectPeriod:3000, connectTimeout:10000});
-    cl.on('connect', () => cl.subscribe(subs, e => { if (!e) onUp() }));
-    cl.on('message', (t, buf) => { let m; try { m = JSON.parse(buf) } catch(e){ return } onMsg(t, m) });
-    cl.on('offline', () => { if (cls.every(c => !c.connected)) onDown() });
-    cl.on('error', () => {});
-    return cl;
-  });
-  return (t, str) => cls.forEach(c => c.publish(t, str));
-}
-function makeHost(code, h){
+const BROKERS = TEST_BROKER ? TEST_BROKER.split(',') : ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'kirukkaljeu/v2/';   // v2 : messages chiffrés de bout en bout (canal.js)
+// Chiffrement de bout en bout : canal.js (clé de salle dans le QR code, une clé par téléphone,
+// identité de chaque joueur liée à son appareil, diffusion du dessin avec une clé commune à la salle).
+// Les relais ne voient plus que des messages illisibles. Doublons et rejeux écartés par canal.js.
+function makeHost(code, h, reprise){
   if (LOCAL){
     const bc = new BroadcastChannel(PREFIX+code), conns = {};
     bc.onmessage = e => {
@@ -562,22 +554,22 @@ function makeHost(code, h){
       h.msg(c, m.data);
     };
     setTimeout(h.ready, 0);
-    return {send:(id, d) => bc.postMessage({to:id, data:d}), all: d => bc.postMessage({to:'*', data:d})};
+    return {send:(id, d) => bc.postMessage({to:id, data:d}), all: d => bc.postMessage({to:'*', data:d}), lien: () => ''};
   }
-  const conns = {}, seen = {}, fresh = dedup(), HID = uid(); let n = 0, up = false;
-  const pub = relays(TOPIC+code+'/h', (t, m) => {
-    if (!m || typeof m.f !== 'string' || m.f.length > 24 || !fresh(m.f + '|' + m.i)) return;
+  const conns = {}, seen = {}; let up = false;
+  const r = Canal.hote({sujet:TOPIC, code, relais:BROKERS, stock:store, reprise:!!reprise, qos:0, ouverture:f => { delete conns[f] }}, m => {
+    if (typeof m.f !== 'string' || m.f.length > 24) return;
     let c = conns[m.f];
     if (m.d === '__bye'){ if (c){ delete conns[m.f]; h.close(c) } return }
     seen[m.f] = Date.now();
     if (!c){ c = conns[m.f] = {id:m.f}; h.open(c) }
     if (m.d === '__ping'){ send(m.f, '__pong'); return }
     h.msg(c, m.d);
-  }, () => { if (!up){ up = true; h.ready() } }, () => { up = false; h.error() });
-  const wrap = d => JSON.stringify({i: HID + (++n), d});
-  const send = (id, d) => pub(TOPIC+code+'/p/'+id, wrap(d));
+  }, () => { if (!up){ up = true; h.ready() } });
+  setInterval(() => { const u = r.up(); if (u !== up){ up = u; u ? h.ready() : h.error() } }, 2000);
+  const send = (id, d) => r.envoyer(id, d);
   setInterval(() => { for (const k in conns) if (Date.now() - seen[k] > 20000){ const c = conns[k]; delete conns[k]; h.close(c) } }, 3000);
-  return {send, all: d => pub(TOPIC+code+'/a', wrap(d))};
+  return {send, all: d => r.diffuser(d), lien: () => r.lien()};
 }
 function makeClient(code, me, h){
   if (LOCAL){
@@ -588,14 +580,12 @@ function makeClient(code, me, h){
     setTimeout(() => h.open(send), 0);
     return {send};
   }
-  let last = Date.now(), lost = false, n = 0, opened = false;
-  const fresh = dedup(), SID = uid();
-  const pub = relays([TOPIC+code+'/p/'+me, TOPIC+code+'/a'], (t, m) => {
-    if (!m || !fresh(m.i)) return;
-    if (!t.endsWith('/a')){ last = Date.now(); if (lost){ lost = false; h.back() } }
-    if (m.d !== '__pong') h.msg(m.d);
-  }, () => { if (!opened){ opened = true; h.open(send) } else send({t:'hi'}) }, () => {});
-  const send = d => pub(TOPIC+code+'/h', JSON.stringify({f:me, i:SID + (++n), d}));
+  let last = Date.now(), lost = false, opened = false;
+  const r = Canal.client({sujet:TOPIC, code, relais:BROKERS, stock:store, f:me, qos:0}, (d, tous) => {
+    if (!tous){ last = Date.now(); if (lost){ lost = false; h.back() } }
+    if (d !== '__pong') h.msg(d);
+  }, () => { if (!opened){ opened = true; h.open(send) } else send({t:'hi'}) });
+  const send = d => r.envoyer(d);
   setInterval(() => {
     send('__ping');
     if (!lost && Date.now() - last > 20000){ lost = true; h.lost() }
@@ -754,12 +744,12 @@ function startHost(resume){
   }
   S.settings = {...DEFAULTS, ...S.settings};
   if (LOCAL) window.__kirukkal = () => S;   // mode test : état lisible depuis la console
-  window.__game = {id:'kirukkal', code:S.code, state:() => S};   // lu par la soirée multijeux (soiree/bridge.js)
+  window.__game = {id:'kirukkal', code:S.code, state:() => S, lien:() => joinUrl()};   // lu par la soirée multijeux (soiree/bridge.js) et les tests
   if (S.R) BOARDS = S.R.strokes;
   const UI = {cfg:false, pts:false, qr:false};
   let net = null, netOk = LOCAL, netErr = '';
   const code = S.code;
-  const joinUrl = () => location.origin + location.pathname + '?c=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : '') + (sett().lang === 'fr' ? '&fr' : '') + BQ;
+  const joinUrl = () => location.origin + location.pathname + '?c=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : '') + (sett().lang === 'fr' ? '&fr' : '') + BQ + (net && net.lien ? net.lien() : '');   // clé de salle (après le #) : uniquement dans le QR code
   const P = id => S.players.find(p => p.id === id);
   const online = () => S.players.filter(p => p.on);
   const left = () => S.paused ? S.left : Math.max(0, S.end - Date.now());
@@ -1256,7 +1246,8 @@ function startHost(resume){
   }
   function connect(){
     if (!LOCAL && typeof mqtt === 'undefined'){ netErr = 'Pas de connexion internet'; renderTV(); return }
-    net = makeHost(code, handlers);
+    if (!LOCAL && !(window.Canal && Canal.disponible)){ netErr = 'Navigateur trop ancien pour la connexion chiffrée : mettez-le à jour'; renderTV(); return }
+    net = makeHost(code, handlers, !!resume);
   }
 
   /* --- Actions de l'animateur (télé, ou téléphone 👑 pour start/pause/hint/next) --- */
@@ -1356,7 +1347,7 @@ function startHost(resume){
   function qrSVG(){ const qr = qrcode(0, 'M'); qr.addData(joinUrl()); qr.make(); return qr.createSvgTag({cellSize:4, margin:0, scalable:true}) }
   function joinBox(){
     return `<div class="joinbox enter"><div class="how">${bi('Scannez pour jouer avec votre téléphone', 'விளையாட உங்கள் போனில் ஸ்கேன் செய்யுங்கள்')}</div>
-      <div class="qr">${qrSVG()}</div><div class="code">${netOk ? code : '····'}</div><div class="url">${esc(joinUrl())}</div></div>`;
+      <div class="qr">${qrSVG()}</div><div class="code">${netOk ? code : '····'}</div><div class="url">${esc(joinUrl().split('#')[0])}</div></div>`;
   }
   function pman(p){
     return `<div class="pman">${S.admin === p.id ? '<span class="crown">👑</span>' : ''}${avatar({...p, col:col(p)}, p.on ? 'enter' : 'off')}
@@ -1519,6 +1510,7 @@ function startClient(code){
     CL.step = 'join'; render();
     if (CL.send){ hello(); return }
     if (!LOCAL && typeof mqtt === 'undefined'){ toast('Pas de connexion internet'); return }
+    if (!LOCAL && !(window.Canal && Canal.disponible)){ toast('Navigateur trop ancien pour la connexion chiffrée : mettez-le à jour'); return }
     makeClient(code, CL.me, {
       open(send){ CL.send = send; hello() },
       lost(){ CL.lost = true; render() },

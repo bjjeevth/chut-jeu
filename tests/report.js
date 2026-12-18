@@ -10,10 +10,14 @@ const read = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch(
 const esc = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ').trim();
 const SUITES = [
   ['unit', 'Calculs de la soirée (tests unitaires)', 'node unit.test.js'],
+  ['canal', 'Chiffrement de bout en bout : brique canal.js (Node)', 'node canal.test.js'],
   ['charge', 'Charge : 2, 5, 10, 20, 30 joueurs et 31e joueur', 'node charge.test.js'],
   ['soiree', 'Soirée multijeux de bout en bout', 'node soiree.test.js'],
   ['resistance', 'Résistance : coupures, rechargements, doublons, pannes de relais', 'node resistance.test.js'],
   ['securite', 'Sécurité et cohérence : messages forgés, secrets', 'node securite.test.js'],
+  ['intrusion', 'Intrusion : écoute du relais, usurpation, rejeu (chiffrement)', 'node intrusion.test.js'],
+  ['acces', 'Code d\'accès et page de bienvenue', 'node acces.test.js'],
+  ['organisateur', 'Organisateur seul aux commandes : co-animateur, « Passer » (Chut !, Petit Bac)', 'node organisateur.test.js'],
   ['ecrans', 'Multi-écrans : télé, téléphones, tablette', 'node ecrans.test.js'],
   ['endurance', 'Endurance : parties enchaînées', 'node endurance.test.js'],
 ];
@@ -116,6 +120,10 @@ Statuts possibles : ⬜ non exécuté, ✅ réussi, ❌ échoué. Noter le nombr
 for (const [k, jeu] of M.JEUX){ const l = man.filter(r => r.bloc === 'jeu' && r.jeu === jeu); G += `\n### Grille fonctionnelle : ${jeu}\n\n` + head + l.map(line).join('') }
 G += `\n### Grilles des 8 jeux de Bible Family Games\n`;
 for (const [, name] of M.BIBLE){ const l = man.filter(r => r.jeu === 'Bible : ' + name); G += `\n#### ${name}\n\n` + head + l.map(line).join('') }
+const sec = man.filter(r => r.bloc === 'securite');
+if (sec.length) G += `\n### Chiffrement des échanges (tous les jeux, voir SECURITE.md)\n\n` + head + sec.map(line).join('');
+const acc = man.filter(r => r.bloc === 'acces');
+if (acc.length) G += `\n### Code d'accès et page de bienvenue (voir SECURITE.md § 6)\n\n` + head + acc.map(line).join('');
 const sr = man.filter(r => r.bloc === 'soiree');
 G += `\n### Checklist de la soirée multijeux\n\nUne case n'est cochée que si la ligne a été jouée en vrai.\n\n` + sr.map(r => `- [${r.statut === 'réussi' ? 'x' : ' '}] **${r.id}** ${r.fonction} : ${r.scenario}. Attendu : ${r.attendu}.${r.statut === 'échoué' ? ' ❌ ' + esc(r.anomalie) : ''}`).join('\n') + '\n\n' + head + sr.map(line).join('');
 fs.writeFileSync(path.join(ROOT, 'GRILLE_RECETTE.md'), G);

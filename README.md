@@ -1,3 +1,13 @@
+# CHUT-JEU
+
+Collection de jeux familiaux à jouer ensemble : https://bjjeevth.github.io/chut-jeu/
+
+- L'adresse du site ouvre la page **« Bienvenue sur CHUT-JEU »** : code d'accès, puis **« Choisis ton espace »** : Page 1, jeux avec la télé et les téléphones ([`jeux/`](jeux/)) ; Page 2, jeux en famille sur un seul écran ([`famille/`](famille/)).
+- Le code d'accès est une **barrière de courtoisie**, pas une vraie protection : voir [`SECURITE.md`](SECURITE.md), § 6. Changer le code, fermer l'accès de tout le monde ou remplacer un code oublié : page `acces/nouveau-code.html`.
+- Les invités n'ont pas besoin du code : ils rejoignent une partie en scannant le QR code affiché sur la télé.
+
+---
+
 # Chut !
 
 Jeu de cartes coopératif à jouer en groupe : la partie s'affiche sur la télé, chaque joueur rejoint avec son téléphone (QR code), sans compte ni appli.
@@ -6,15 +16,15 @@ Posez toutes les cartes (1 à 100) dans l'ordre croissant, sans parler. L'équip
 
 ## Jouer
 
-1. Ouvrir https://bjjeevth.github.io/chut-jeu/ sur l'appareil diffusé sur la télé (ordinateur en HDMI, ou téléphone en Chromecast / AirPlay / Smart View / duplication d'écran) et cliquer « Créer une partie sur cet écran ».
+1. Ouvrir https://bjjeevth.github.io/chut-jeu/chut/ (ou la carte Chut ! de la Page 1) sur l'appareil diffusé sur la télé (ordinateur en HDMI, ou téléphone en Chromecast / AirPlay / Smart View / duplication d'écran) et cliquer « Créer une partie sur cet écran ».
 2. Les joueurs scannent le QR code (ou tapent le code à 4 lettres) avec leur propre téléphone.
-3. Un joueur lance la partie. Avant chaque manche : « Je suis prêt », compte à rebours, puis silence.
+3. L'organisateur lance la partie depuis la télé (ou un co-animateur 👑 qu'il désigne dans le salon, depuis son téléphone). Avant chaque manche : « Je suis prêt », compte à rebours, puis silence. Si un joueur ne se met pas prêt pendant 45 secondes, la télé peut le « ⏭ Passer » (il garde ses cartes).
 
 ## Fonctionnement
 
-- Un seul fichier `index.html`, hébergé sur GitHub Pages.
+- Un seul fichier `chut/index.html`, hébergé sur GitHub Pages. (Jusqu'au 18/12/2026, Chut ! était à la racine du site : les anciens liens et QR codes `?p=CODE` y sont renvoyés automatiquement.)
 - La télé est l'arbitre : elle garde les cartes, les vies et les niveaux, et envoie à chaque téléphone uniquement ses propres cartes.
-- Les messages passent par deux relais MQTT publics en parallèle (HiveMQ et EMQX), ce qui marche même si les appareils ne sont pas sur le même Wi-Fi et même si l'un des deux relais tombe. Ils circulent en clair sur ces relais : voir `AUDIT_TECHNIQUE.md` pour les limites.
+- Les messages passent par deux relais MQTT publics en parallèle (HiveMQ et EMQX), ce qui marche même si les appareils ne sont pas sur le même Wi-Fi et même si l'un des deux relais tombe. Ils sont chiffrés de bout en bout (`canal.js`, clé de salle dans le QR code) : le relais ne voit que des messages illisibles. Détails et limites : [`SECURITE.md`](SECURITE.md).
 - Si la page de la télé est rechargée, « Reprendre la partie » restaure la partie et les téléphones se reconnectent seuls.
 - Musique et effets sonores générés dans le navigateur (aucun fichier audio), réglables dans « Réglages ».
 
@@ -29,7 +39,7 @@ Ajouter `?local` à l'adresse et ouvrir la télé et les joueurs dans plusieurs 
 Jeu d'imposteur bilingue tamoul-français, dans le dossier [`kallan/`](kallan/) : https://bjjeevth.github.io/chut-jeu/kallan/
 
 - L'écran TV (ordinateur ou téléphone partagé sur la télé) est l'hôte : il garde seul les rôles, les mots, les votes et les minuteurs. Rechargé, il reprend la partie (`?tv=CODE`).
-- Chaque téléphone échange avec la télé par un canal chiffré (ECDH P-256 + AES-GCM) via deux relais MQTT publics en parallèle (HiveMQ et EMQX).
+- Chaque téléphone échange avec la télé par un canal chiffré de bout en bout (`kallan/canal.js`, commun aux 5 jeux : ECDH P-256 + AES-GCM, identité liée à l'appareil) via deux relais MQTT publics en parallèle (HiveMQ et EMQX). Voir [`SECURITE.md`](SECURITE.md).
 - Mots : `kallan/words.js` (français | tamoul | prononciation | emoji ; « ! » = paire difficile). Page de vérification : `kallan/mots.html`.
 - Voix tamoule de secours : `kallan/audio/` (synthèse eSpeak NG, robotique), utilisée si le téléphone n'a pas de voix tamoule. Régénérer après modification des mots.
 - Consignes vocales des téléphones : `kallan/phrases.js`.
@@ -62,6 +72,7 @@ Dossier [`famille/`](famille/), https://bjjeevth.github.io/chut-jeu/famille/ (ap
 
 # Qualité et tests
 
+- [`SECURITE.md`](SECURITE.md) : chiffrement de bout en bout des échanges télé-téléphones, ce qu'il protège et ses limites.
 - [`AUDIT_TECHNIQUE.md`](AUDIT_TECHNIQUE.md) : architecture réelle, constats et limites de sécurité des relais publics.
 - [`PLAN_CORRECTIONS.md`](PLAN_CORRECTIONS.md) : anomalies classées et état des corrections.
 - [`RAPPORT_TESTS.md`](RAPPORT_TESTS.md) et [`GRILLE_RECETTE.md`](GRILLE_RECETTE.md) : résultats des tests automatisés (simulations) et grille de recette à remplir en test réel.

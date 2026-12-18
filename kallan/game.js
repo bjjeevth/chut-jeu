@@ -69,7 +69,13 @@ function validity(set, n){
   return {ok:true, under, white, good};
 }
 
-/* ---------- Chiffrement de bout en bout (Web Crypto) ---------- */
+/* ---------- Chiffrement de bout en bout (Web Crypto) ----------
+   Depuis le lot 1 de sécurisation, les échanges passent par canal.js (brique commune) :
+   clé de salle dans le QR code, échange de clés authentifié, identité liée à l'appareil.
+   Ce chiffrement-ci (ECDH non authentifié) ne sert plus qu'en mode ?local (onglets d'un
+   même navigateur) : avec canal.js, le téléphone n'envoie plus de clé et la télé ne
+   rechiffre pas (un seul chiffrement, messages plus légers). */
+const E2E = !LOCAL;   // canal.js actif (relais MQTT)
 const CR = window.crypto && crypto.subtle;
 const b64 = buf => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s) };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -116,22 +122,8 @@ requestAnimationFrame(tick);
 // Relais de test (développement uniquement, page servie en local) : ?broker=ws://localhost:PORT
 const TEST_BROKER = (() => { const b = params.get('broker') || ''; return b && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && b.split(',').every(u => /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w\/-]*)?$/.test(u)) ? b : '' })();
 const BQ = TEST_BROKER ? '&broker=' + encodeURIComponent(TEST_BROKER) : '';
-const BROKERS = TEST_BROKER ? TEST_BROKER.split(',') : ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'kallanjeu/v2/';
-function relays(sub, onMsg, onUp){
-  const cls = BROKERS.map(u => {
-    const cl = mqtt.connect(u, {reconnectPeriod:3000, connectTimeout:10000});
-    cl.on('connect', () => cl.subscribe(sub, {qos:1}, e => { if (!e) onUp() }));
-    cl.on('message', (t, buf) => { let m; try { m = JSON.parse(buf) } catch(e){ return } onMsg(m) });
-    cl.on('error', () => {});
-    return cl;
-  });
-  return {
-    up: () => cls.some(c => c.connected),
-    pub: (topic, msg) => cls.forEach(c => { if (c.connected) c.publish(topic, msg, {qos:1}) }),
-    end: () => cls.forEach(c => { try { c.end(true) } catch(e){} })
-  };
-}
-function makeHost(code, onMsg, onClose, onReady, onError){
+const BROKERS = TEST_BROKER ? TEST_BROKER.split(',') : ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], TOPIC = 'kallanjeu/v3/';   // v3 : canal.js (chiffrement de bout en bout authentifié)
+function makeHost(code, onMsg, onClose, onReady, onError, reprise){
   const conns = {}, seen = {}, dup = new Map();
   function inbound(f, i, d, reply){
     if (i != null){ const k = f + ':' + i; if (dup.has(k)) return; dup.set(k, 1); if (dup.size > 1500) dup.delete(dup.keys().next().value) }
@@ -147,14 +139,14 @@ function makeHost(code, onMsg, onClose, onReady, onError){
     const bc = new BroadcastChannel(PREFIX+code);
     bc.onmessage = e => { const m = e.data; if (m.to === 'host') inbound(m.from, m.i, m.data, d => bc.postMessage({to:m.from, data:d})) };
     setTimeout(onReady, 0);
-    return;
+    return {lien: () => ''};
   }
   let wasUp = false;
-  const r = relays(TOPIC+code+'/h', m => {
-    if (!m || typeof m.f !== 'string' || m.f.length > 20) return;
-    inbound(m.f, m.i, m.d, d => r.pub(TOPIC+code+'/p/'+m.f, JSON.stringify(d)));
+  const r = Canal.hote({sujet:TOPIC, code, relais:BROKERS, stock:store, reprise:!!reprise, ouverture:f => { delete conns[f] }}, m => {
+    inbound(m.f, m.i, m.d, d => r.envoyer(m.f, d));
   }, () => { if (!wasUp){ wasUp = true; onReady() } });
   setInterval(() => { const up = r.up(); if (up !== wasUp){ wasUp = up; up ? onReady() : onError() } }, 2000);
+  return r;
 }
 function makeClient(code, onMsg, onOpen, onClose){
   const me = uid();
@@ -166,8 +158,8 @@ function makeClient(code, onMsg, onOpen, onClose){
     send = d => bc.postMessage({to:'host', from:me, i:++n, data:d});
     setTimeout(() => onOpen(send), 0);
   } else {
-    send = d => r.pub(TOPIC+code+'/h', JSON.stringify({f:me, i:++n, d}));
-    r = relays(TOPIC+code+'/p/'+me, got, () => onOpen(send));   // chaque (re)connexion d'un relais refait la poignée de main
+    send = d => r.envoyer(d);
+    r = Canal.client({sujet:TOPIC, code, relais:BROKERS, stock:store, f:me}, got, () => onOpen(send));   // chaque (re)connexion refait la présentation du joueur
   }
   const iv = setInterval(() => {
     if (!r || r.up()) send('__ping');
@@ -365,19 +357,21 @@ async function startHost(resumeCode){
     pair:null, order:[], turn:0, votes:{}, cands:[], tie:false, luck:false, elim:null, lastVotes:{},
     guess:null, opts:[], winner:null, end:0, total:1, games:0
   };
+  let reprise = false;
   if (saved && saved.code === code && Date.now() - saved.t < 6*3600e3){
-    S = saved.S; S.players.forEach(p => { p.connected = false; p.conn = null });
+    S = saved.S; S.players.forEach(p => { p.connected = false; p.conn = null }); reprise = true;
   }
   const conns = new Map();
   const waiters = new Set();          // téléphones arrivés pendant la partie (annoncés une seule fois)
   let closed = false;                 // salon fermé par « Terminer la partie »
-  window.__game = {id:'kallan', code, state:() => S};   // lu par la soirée multijeux (soiree/bridge.js) et les tests
+  let net = null;                     // liaison chiffrée : la clé de salle part dans le QR code (après le #)
+  window.__game = {id:'kallan', code, state:() => S, lien:() => joinUrl()};   // lu par la soirée multijeux (soiree/bridge.js) et les tests
   const hostKP = await genKP(), hostPub = await pubOf(hostKP);
   let netOk = false, netErr = '', voiceOn = store.get('kallan-voice') !== '0', lastKey = '', modal = null, firstRender = true;
   let custom = store.json('kallan-custom', []), recent = store.json('kallan-recent', []), hist = store.json('kallan-history', []);
   const needTap = !!saved;
 
-  const joinUrl = () => location.origin + location.pathname + '?p=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : '') + (S.set.lang === 'fr' ? '&fr' : '') + BQ;
+  const joinUrl = () => location.origin + location.pathname + '?p=' + code + (LOCAL ? '&local' : '') + (FAST ? '&fast' : '') + (S.set.lang === 'fr' ? '&fr' : '') + BQ + (net ? net.lien() : '');
   const byId = id => S.players.find(p => p.id === id);
   const alive = () => S.players.filter(p => p.alive);
   const chef = () => S.players.find(p => p.connected) || null;
@@ -704,9 +698,10 @@ async function startHost(resumeCode){
       return;
     }
     if (m.t === 'join'){
-      c.keyP = deriveKey(hostKP, m.pub);
+      // Mode ?local : chiffrement propre au jeu. Avec canal.js, le téléphone n'envoie pas de clé : déjà chiffré de bout en bout.
+      c.keyP = m.pub ? deriveKey(hostKP, m.pub) : null;
       c.chain = null;
-      c.send({t:'hello', pub:hostPub});
+      if (m.pub) c.send({t:'hello', pub:hostPub});
       onMsg(c, m); return;
     }
     if (c.keyP) return;             // une fois chiffré, on refuse le texte en clair
@@ -813,7 +808,7 @@ async function startHost(resumeCode){
       body = `<div class="gofloat"><button class="gold" data-a="start" ${validity(S.set, n).ok ? '' : 'disabled'}>▶ Démarrer la partie · ${n} 👥</button></div><div class="lobby3">
         <div class="col">
           <div class="joinbox enter"><div class="qr">${qr.createSvgTag({cellSize:4, margin:0, scalable:true})}</div>
-            <div><div class="how">${bi('Scannez pour jouer', 'விளையாட ஸ்கேன் செய்யுங்கள்')}</div><div class="code">${netOk || LOCAL ? code : '····'}</div><div class="url">${esc(joinUrl())}</div></div></div>
+            <div><div class="how">${bi('Scannez pour jouer', 'விளையாட ஸ்கேன் செய்யுங்கள்')}</div><div class="code">${netOk || LOCAL ? code : '····'}</div><div class="url">${esc(joinUrl().split('#')[0])}</div></div></div>
           <div class="panel"><h3 style="margin-bottom:12px">${bi(`Joueurs connectés : ${n}`, `இணைந்தவர்கள்: ${n}`)}${nOff ? ` <span class="dim" style="font-size:.7em">· ${nOff} en reconnexion 📶</span>` : ''}</h3>
             ${S.players.length ? `<div class="pls ${S.players.length > 16 ? 'many' : ''}">${S.players.map(p => `<div style="position:relative">${p === ch ? '<span class="chef">👑</span>' : ''}${avatar(p, 'enter' + (p.connected ? '' : ' off'))}</div>`).join('')}</div>`
                 : `<p class="dim">${bi('En attente des joueurs…', 'விளையாட்டாளர்களுக்காக காத்திருக்கிறோம்…')}</p>`}
@@ -935,9 +930,10 @@ async function startHost(resumeCode){
     act(null, {t:a, k:b.dataset.k, v: b.dataset.v, s:S.seq});
   });
   function openNet(){
-    makeHost(code, onRaw, onClose,
+    net = makeHost(code, onRaw, onClose,
       () => { netOk = true; netErr = ''; render() },
-      () => { netErr = 'Connexion perdue, nouvelle tentative…'; netOk = false; render() });
+      () => { netErr = 'Connexion perdue, nouvelle tentative…'; netOk = false; render() },
+      reprise);
   }
   openNet(); render();
   if (S.end && Date.now() >= S.end){ S.end = 0; setTimeout(onTimeout, 500) }
@@ -1005,7 +1001,7 @@ async function startPlayer(code){
     const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = t; document.body.append(d);
     toastT = setTimeout(() => d.remove(), 2500);
   }
-  const join = () => { if (send) send({t:'join', id:myId, name, av, pub:myPub}) };
+  const join = () => { if (send) send(E2E ? {t:'join', id:myId, name, av} : {t:'join', id:myId, name, av, pub:myPub}) };
   function connect(){
     if (link) link.end();
     if (status !== 'lost' && status !== 'waiting') status = 'connecting';
@@ -1020,10 +1016,10 @@ async function startPlayer(code){
   }
   function onRaw(m){
     if (!m) return;
-    if (m.t === 'hello'){ if (m.pub === hostPubSeen && key) return; hostPubSeen = m.pub; lastPn = 0; rchain = rchain.then(async () => { key = await deriveKey(kp, m.pub) }); return }
+    if (m.t === 'hello'){ if (E2E) return; if (m.pub === hostPubSeen && key) return; hostPubSeen = m.pub; lastPn = 0; rchain = rchain.then(async () => { key = await deriveKey(kp, m.pub) }); return }
     if (m.t === 'who'){ join(); return }
     if (m.x){ rchain = rchain.then(async () => { if (!key) return; try { onMsg(await unseal(key, m.x)) } catch(e){} }); return }
-    if (!kp) onMsg(m);               // appareil sans chiffrement disponible
+    if (!kp || E2E) onMsg(m);        // canal.js (déjà chiffré de bout en bout), ou appareil sans chiffrement en mode local
   }
   function onMsg(m){
     if (m.t === 'closed'){ if (link) link.end(); link = null; send = null; clearTimeout(waitT); clearTimeout(retryT); store.del('kallan-left'); store.del('kallan-code'); status = 'closed'; render(); return }
@@ -1307,6 +1303,8 @@ function home(){
 
 if (!LOCAL && typeof mqtt === 'undefined'){
   $app.innerHTML = `<div class="screen home">${logo()}<p>${bi('La bibliothèque réseau n\'a pas pu se charger. Vérifiez Internet puis rechargez.', 'இணையத்தைச் சரிபார்த்து மீண்டும் ஏற்றுங்கள்.')}</p></div>`;
+} else if (!LOCAL && !(window.Canal && Canal.disponible)){
+  $app.innerHTML = `<div class="screen home">${logo()}<p>${bi('Ce navigateur ne permet pas la connexion chiffrée du jeu. Mettez-le à jour (ou essayez Chrome, Safari ou Firefox récents), puis rechargez.', 'உலாவியைப் புதுப்பித்து மீண்டும் ஏற்றுங்கள்.')}</p></div>`;
 } else if (!BASE_THEMES.length){
   $app.innerHTML = `<div class="screen home">${logo()}<p>Fichier des mots introuvable (words.js).</p></div>`;
 } else if (params.get('p')) startPlayer(params.get('p'));

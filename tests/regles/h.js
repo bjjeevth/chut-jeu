@@ -19,6 +19,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function ctx(browser,phone,opts={}){const c=await browser.newContext(phone?{...devices['Pixel 7'],...opts}:{viewport:{width:1600,height:900},...opts});
  await c.route(/cdn\.jsdelivr\.net/,rt=>{const u=rt.request().url();const k=Object.keys(CDN).find(k=>u.endsWith(k));k?rt.fulfill({body:CDN[k],contentType:'text/javascript'}):rt.abort()});
  await c.route(/fonts\.(googleapis|gstatic)\.com|translate\.google/,r=>r.abort());
+ await require('../lib/acces').session(c);
  c.errors=[];c.on('page',p=>{p.on('pageerror',e=>c.errors.push(e.message))});return c}
 async function done(browser){await browser.close();srv&&srv.close();
  const out=path.join(ROOT,'tests/results');fs.mkdirSync(out,{recursive:true});

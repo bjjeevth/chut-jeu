@@ -1,11 +1,11 @@
 {
  "suite": "bible",
- "date": "2026-12-16T17:59:58.829Z",
- "duree": 458.9,
+ "date": "2026-12-18T16:35:29.467Z",
+ "duree": 442.4,
  "checks": [
   {
    "ok": true,
-   "what": "salon créé : QPEE"
+   "what": "salon créé : QSES"
   },
   {
    "ok": true,
@@ -1589,7 +1589,7 @@
   },
   {
    "ok": true,
-   "what": "HOME téléphone : retour à l'accueil général des jeux (jeux/)"
+   "what": "HOME téléphone : retour à l'accueil général des jeux (jeux/, ou bienvenue pour un invité sans code)"
   },
   {
    "ok": true,

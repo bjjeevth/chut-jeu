@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#140a33">
+<title>CHUT-JEU · Changer le code d'accès</title>
+<script src="config.js"></script>
+<script src="acces.js"></script>
+<style>
+/* Page de l'organisateur : préparer un nouveau code d'accès (changement, révocation, code oublié).
+   Elle ne modifie rien elle-même : elle calcule l'empreinte du code dans ce navigateur et affiche
+   le contenu à coller dans acces/config.js sur GitHub. Le code n'est envoyé nulle part. */
+*{box-sizing:border-box;margin:0}
+body{font:18px/1.45 "Segoe UI",system-ui,sans-serif;color:#fff;background:radial-gradient(120% 90% at 50% 0%,#2a1160,#140a33 70%) fixed;min-height:100vh;padding:clamp(14px,3vw,40px)}
+main{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-size:clamp(26px,3vw,40px);line-height:1.1}
+h2{font-size:clamp(20px,2vw,26px);margin-bottom:8px}
+.carte{background:rgba(255,255,255,.08);border-radius:22px;padding:clamp(14px,2vw,26px);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+p,li{color:#e4def8}
+ol,ul{padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+label{display:block;font-weight:700;margin:10px 0 4px}
+.champ{display:flex;background:#fff;border-radius:14px;overflow:hidden}
+.champ:focus-within{box-shadow:0 0 0 4px #ffd447}
+input{flex:1;min-width:0;border:0;outline:none;font-family:inherit;font-weight:700;font-size:22px;line-height:1.2;padding:12px 14px;color:#1d0f45}
+button{font-family:inherit;font-weight:700;font-size:18px;line-height:1;border:0;border-radius:999px;padding:12px 20px;cursor:pointer;min-height:48px}
+button:focus-visible,a:focus-visible{outline:4px solid #ffd447;outline-offset:3px}
+.champ button{border-radius:0;background:transparent;font-size:24px;padding:0 14px}
+.or{background:linear-gradient(180deg,#ffe27a,#ffd447 55%,#ffb800);color:#3b2600}
+.clair{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.msg{min-height:1.4em;font-weight:700;margin-top:10px;color:#ffb4b4}
+.msg.ok{color:#a8ffcf}
+pre{background:#0d0624;color:#d7ffe9;border-radius:14px;padding:14px;overflow:auto;font:14px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+a{color:#ffd447}
+.note{font-size:16px;opacity:.9}
+.alerte{background:rgba(255,180,60,.16);border-left:5px solid #ffb800;padding:10px 14px;border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+  <h1>🔑 Changer le code d'accès de CHUT-JEU</h1>
+  <p>Cette page sert à <b>changer le code</b>, à <b>fermer l'accès de tout le monde</b> (révocation) ou à <b>remplacer un code oublié</b>. Dans les trois cas, la marche à suivre est la même : choisir un nouveau code, puis coller le texte préparé ici dans le fichier <code>acces/config.js</code> du dépôt GitHub.</p>
+  <p class="alerte">Le code lui-même n'est jamais envoyé ni écrit dans le dépôt : seule son empreinte l'est. N'écrivez pas le code dans GitHub (fichier, message de commit, ticket). Transmettez-le à la famille de vive voix ou par message privé.</p>
+
+  <section class="carte" aria-labelledby="e1">
+    <h2 id="e1">1. Choisir le nouveau code</h2>
+    <p class="note">Au moins <b>3 mots</b> (12 caractères ou plus), ou 16 caractères. Les majuscules, les accents, les espaces et les tirets ne comptent pas. Version actuelle du code sur ce site : <b id="version">?</b>.</p>
+    <label for="c1">Nouveau code</label>
+    <div class="champ"><input id="c1" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200"><button type="button" id="voir" aria-label="Afficher le code" aria-pressed="false">👁️</button></div>
+    <label for="c2">Le même code, une seconde fois</label>
+    <div class="champ"><input id="c2" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200"></div>
+    <div class="actions">
+      <button type="button" class="clair" id="hasard">🎲 Proposer un code au hasard (4 mots)</button>
+      <button type="button" class="or" id="preparer">Préparer le nouveau code</button>
+    </div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="carte" aria-labelledby="e2" id="etape2" hidden>
+    <h2 id="e2">2. Copier ce texte</h2>
+    <pre id="bloc"></pre>
+    <div class="actions"><button type="button" class="or" id="copier">📋 Copier le texte</button></div>
+    <p class="msg ok" id="copie" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="carte" aria-labelledby="e3">
+    <h2 id="e3">3. Le coller sur GitHub</h2>
+    <ol>
+      <li>Connectez-vous à GitHub, puis ouvrez <a href="https://github.com/bjjeevth/chut-jeu/edit/main/acces/config.js" target="_blank" rel="noopener">acces/config.js en modification</a> (icône crayon ✏️).</li>
+      <li>Effacez tout le contenu du fichier et collez le texte copié à l'étape 2.</li>
+      <li>Cliquez sur <b>Commit changes…</b> (message conseillé : « Nouveau code d'accès », sans le code).</li>
+      <li>Attendez 1 à 2 minutes la mise à jour du site (jusqu'à 10 minutes sur certains appareils), puis essayez le nouveau code sur la <a href="../">page de bienvenue</a>.</li>
+    </ol>
+    <p class="note" style="margin-top:10px">Dès que le site est à jour, <b>toutes les sessions ouvertes se ferment</b> (le numéro de version change) : chacun doit taper le nouveau code. Les parties en cours ne sont pas interrompues : les jeux et les QR codes d'invitation ne demandent pas de code.</p>
+  </section>
+
+  <section class="carte" aria-labelledby="e4">
+    <h2 id="e4">Bon à savoir</h2>
+    <ul>
+      <li><b>Code oublié</b> : pas besoin de l'ancien code. Préparez-en un nouveau ici : c'est le compte GitHub du projet qui décide (protégez-le avec la double authentification).</li>
+      <li><b>Révoquer l'accès de tout le monde</b> : préparez un nouveau code, même si l'ancien n'a pas fuité. Toutes les sessions se ferment.</li>
+      <li><b>Limites</b> : ce code est une barrière de courtoisie. Il empêche l'arrivée par hasard sur les pages d'accueil des jeux, pas l'ouverture d'un jeu par quelqu'un qui en connaît l'adresse. L'empreinte est publique : un code long (plusieurs mots) la rend très difficile à retrouver. Détails : SECURITE.md, § 6.</li>
+    </ul>
+  </section>
+  <p><a href="../">← Retour à la page de bienvenue</a></p>
+</main>
+<script>
+/* Mots simples pour le code au hasard (tirés de la base de mots de Kirukkal !, niveaux 1 à 5, sans accents). */
+const MOTS = `
+abeille acteur addition aeroport aigle aimant alphabet amazonie amitie amour ampoule ananas ancre ange araignee arbitre arbre archer argent armoire
+arroser assiette atome attendre attraper automne avion aviron avocat avvaiyar baasha bague baguette bailler balai balance balayer balcon baleine
+ballon banane banque banquier banquise bapteme barbe barque basket batman batterie bebe berceau berceuse beurre biberon billes biscuit bisou bocal
+boire bonbon bonda bonjour bosse bottes bouche bouchon bouclier bougie boulier boussole bowling boxe bras bresil brocoli buffle burger cactus cadeau
+cadenas cafe cahier caleche calin calme cameleon camion camping canada canape canard canicule canon cantine carotte carrom carte cascade castor cave
+cerf cerise cerveau chaine chaise chambre chameau chanter chanteur chapati chapeau chat chateau cheminee chenille cheval cheveux chevre chien chiffres
+chine chiot chocolat chorale chou chut cinema cirque ciseaux citron cloche cloture clown cobra cochon cocotier coiffeur colere collier compas concert
+conduire corbeau corde corvee coude coudre coupe courage courir couronne course courses cousin couteau crabe cravate crayon crepe creuser crevette
+cricket crier cuillere cuisiner curry cyborg cyclisme cyclone cygne danser danseur datte dauphin defaite degout dent dentier dentiste desert devoirs
+dictee dindon diplome division docteur doigt dormir douche douleur dragon drapeau echarpe echecs echelle eclair eclipse ecole ecrire ecrivain ecureuil
+eglise egypte election elephant eleve elfe enfant ennui enthiran epaule epee epices eponge equerre escalade escalier escargot escrime espagne etagere
+etang eternuer etoile eventail everest examen facteur fantome fatigue fenetre ferme feuille fierte fievre fille fils fleur flute fondue fontaine
+football foret forgeron foulard four fourmi fraise france frere frites fromage fusee galaxie gandhi gants garage gare gateau gaufre geant genie genou
+ghilli girafe glace glacier glacon glisser golf golu gombo gomme gopuram gorille goyave gravite grenade grenier grimper grotte grue guitare halwa
+hamecon henne herbe herisson heroine hibou hiver hockey honte hopital horloge hotel hutte iceberg idee inde italie jacquier jalousie jambe japon
+jardin jasmin joie jongleur jouer journal juge jumeaux jungle karaoke karate kaththi kebab kiwi koala lacet lait lancer langue lanterne lapin lave
+leopard lettre lezard licorne lion lire livre lotus louche loup luciole luge lune lunettes lutte macon magasin maharaja main mais maison malade maman
+mammouth manege manger mangue manteau maracas marathon marche marcher maree marelle mariage marie mariee mars marteau master matin mechant mediter
+melon menthe merci message metro microbe miel mine miroir mixeur moineau momie monstre montagne montre mosquee moto mouche mousse mousson mouton musee
+musicien myrtille nager natation neige ninja noix nouilles nounours nuage nuit oasis offrir oignon oiseau omelette oncle ongle orange oreille oreiller
+origami ours pain palmier panda panier pantalon paon papa papaye papillon paquebot parai parc parents parking parotta passoire pasteque patinage peche
+pecher pecheur peigne peindre peintre penalty petard peur phare phoque piano pied pierre pieuvre pigeon pile pilon pilote piment pingouin piqure
+pirate piscine pitie pizza plage planete planeur pleurer plombier plongee plongeur pluie plume podium poele poire poisson poivron policier pomme
+pompier pont port porte potier poubelle poule poumons poupee poussin prier prince prison puits puli punition puzzle racine radio radis raisin rasam
+recolte regle reine renard repasser requin reveil rhume rickshaw rideau rire riviere riziere robe robinet robot roja roller ronfler rose rosee roue
+royaume ruche rugby sable sablier sahara salade saliere saluer samoussa sandwich saucisse saut savon scie scooter scorpion seau sentir serpent serveur
+siffler sigiriya silambam singam singe sirene soldat soldes soleil solitude sonnette sorcier sorciere souhait soupe sourcil souris stade statue stress
+stylo sucette sucre suisse surf surprise sushi table tableau tablier tacos tamarin tambour tandem tante tapis tarte tasse taureau taxi temple tennis
+terre theatre theiere tigre timbre timidite toit tomate tomber tombola tongs tornade tortue toupie tousser tracteur train tramway travaux tresor
+tresse tribunal tricot trombone trompe tronc troupeau tsunami tunnel turban usine vache vague valise vallee velo vendeur venise vent ventre verre
+victoire vikram village ville violon voilier voiture volcan volley yacht yaourt yoga zebre
+`.trim().split(/\s+/);
+(() => {
+  const A = window.ChutAcces, CFG = window.CHUTJEU_ACCES || {};
+  const $ = id => document.getElementById(id);
+  const c1 = $('c1'), c2 = $('c2'), msg = $('msg');
+  const version = (+CFG.version || 0) + 1;
+  $('version').textContent = CFG.version ? String(CFG.version) : 'aucune';
+  const dire = (t, ok) => { msg.className = 'msg' + (ok ? ' ok' : ''); msg.textContent = t };
+  const voir = v => { c1.type = c2.type = v ? 'text' : 'password'; $('voir').textContent = v ? '🙈' : '👁️'; $('voir').setAttribute('aria-pressed', String(v)); $('voir').setAttribute('aria-label', v ? 'Masquer le code' : 'Afficher le code') };
+  $('voir').addEventListener('click', () => voir(c1.type === 'password'));
+  // Tirage sans biais : on rejette les valeurs qui favoriseraient les premiers mots.
+  const tirer = n => { const lim = Math.floor(0x100000000 / n) * n, t = new Uint32Array(1); do crypto.getRandomValues(t); while (t[0] >= lim); return t[0] % n };
+  $('hasard').addEventListener('click', () => {
+    const code = Array.from({length: 4}, () => MOTS[tirer(MOTS.length)]).join('-');
+    c1.value = c2.value = code; voir(true);
+    dire('Code proposé : notez-le avant de continuer (il ne sera plus affiché après la fermeture de la page).', true);
+  });
+  const b64 = a => btoa(String.fromCharCode.apply(null, a));
+  $('preparer').addEventListener('click', async () => {
+    if (!A || !A.disponible) return dire('Ce navigateur ne permet pas le calcul : utilisez un navigateur récent.');
+    const n = A.normaliser(c1.value);
+    if (!n) return dire('Tapez un code.');
+    if (n !== A.normaliser(c2.value)) return dire('Les deux codes ne sont pas identiques.');
+    if (!((n.length >= 12 && n.split('-').length >= 3) || n.length >= 16)) return dire('Code trop court : au moins 3 mots (12 caractères), ou 16 caractères.');
+    dire('Calcul de l\'empreinte…', true);
+    const sel = b64(crypto.getRandomValues(new Uint8Array(16))), iterations = 310000;
+    const empreinte = await A.empreinte(c1.value, sel, iterations);
+    $('bloc').textContent =
+`/* Code d'accès de CHUT-JEU : barrière de courtoisie (voir acces/acces.js et SECURITE.md, § 6).
+   Ce fichier ne contient PAS le code, seulement son empreinte (PBKDF2-SHA-256 avec un sel).
+   Pour changer le code, fermer l'accès de tout le monde ou remplacer un code oublié :
+   ouvrir acces/nouveau-code.html sur le site et suivre les étapes.
+   Ne jamais écrire le code lui-même dans le dépôt (fichier, message de commit, ticket). */
+window.CHUTJEU_ACCES = {
+  version: ${version},          // augmente à chaque nouveau code : toutes les sessions se ferment
+  sel: '${sel}',
+  empreinte: '${empreinte}',
+  iterations: ${iterations},
+  heures: ${+CFG.heures || 12}              // durée d'une session sur un appareil
+};
+`;
+    $('etape2').hidden = false; $('copie').textContent = '';
+    dire('✅ Texte prêt : passez à l\'étape 2.', true);
+    $('etape2').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  $('copier').addEventListener('click', async () => {
+    const t = $('bloc').textContent;
+    try { await navigator.clipboard.writeText(t); $('copie').textContent = '📋 Copié !' }
+    catch(e){ const r = document.createRange(); r.selectNodeContents($('bloc')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copie').textContent = 'Texte sélectionné : copiez-le avec Ctrl+C (ou appui long sur téléphone).' }
+  });
+})();
+</script>
+</body>
+</html>

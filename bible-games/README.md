@@ -70,10 +70,11 @@ bible-games/
 - GitHub Pages ne sert que des fichiers. **L'autorité de la salle est l'écran TV** : il garde l'état, vérifie
   chaque réponse (bonne phase, dans le temps, une seule fois), calcule les points et envoie à chaque téléphone sa vue.
 - Les téléphones ne reçoivent **jamais** la bonne réponse avant la révélation.
-- Chaque téléphone a son propre sujet MQTT (`biblefg/v1/<CODE>/p/<id>`) : les messages d'un joueur ne vont qu'à lui.
-- Limite connue : les relais sont publics ; quelqu'un qui connaîtrait le code et l'identifiant aléatoire d'un joueur
-  pourrait lire ses messages. Aucune donnée personnelle n'y passe (prénom + animal). Un relais privé pourra remplacer
-  les relais publics plus tard (une seule ligne à changer dans `shared/net.js`).
+- Les échanges sont chiffrés de bout en bout par `shared/canal.js` (brique commune aux 5 jeux, voir `SECURITE.md` à la
+  racine) : clé de salle dans le QR code, une clé par téléphone, identité de chaque joueur liée à son appareil. Les
+  relais publics ne voient que des messages illisibles ; les messages d'un joueur ne peuvent être lus que par la télé.
+- Limite connue : un joueur qui tape le code à la main le fait passer sur le relais pendant la demande de clé (voir
+  `SECURITE.md`). Un relais privé pourra remplacer les relais publics plus tard (une ligne dans `shared/net.js`).
 
 ### Ajouter un jeu
 

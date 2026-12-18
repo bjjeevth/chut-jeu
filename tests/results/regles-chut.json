@@ -1,11 +1,11 @@
 {
  "suite": "regles-chut",
- "date": "2026-12-16T14:13:07.146Z",
- "duree": 18.9,
+ "date": "2026-12-18T14:49:10.583Z",
+ "duree": 18.3,
  "checks": [
   {
    "ok": true,
-   "what": "Chut ! : la télé crée une partie (code XKSP)"
+   "what": "Chut ! : la télé crée une partie (code VQHP)"
   },
   {
    "ok": true,
@@ -17,7 +17,15 @@
   },
   {
    "ok": true,
-   "what": "Chut ! : niveau 1, une carte par joueur [[11],[59],[52]]"
+   "what": "Chut ! : pas de bouton « Lancer » sur un téléphone non désigné (seul l'organisateur lance)"
+  },
+  {
+   "ok": true,
+   "what": "Chut ! : la télé désigne Papa co-animateur 👑, il reçoit le bouton « Lancer »"
+  },
+  {
+   "ok": true,
+   "what": "Chut ! : niveau 1, une carte par joueur [[86],[90],[56]]"
   },
   {
    "ok": true,
@@ -29,7 +37,7 @@
   },
   {
    "ok": true,
-   "what": "Chut ! : carte posée trop tôt → vie perdue, manche relancée (« 92 Oups ! Une vie de perdue. Je suis prêt »)"
+   "what": "Chut ! : carte posée trop tôt → vie perdue, manche relancée (« Oups ! Une vie de perdue. Plus de cartes pour toi Les autres »)"
   },
   {
    "ok": true,

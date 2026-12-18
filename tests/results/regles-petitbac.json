@@ -1,11 +1,11 @@
 {
  "suite": "regles-petitbac",
- "date": "2026-12-16T14:14:32.010Z",
- "duree": 62.5,
+ "date": "2026-12-18T14:59:38.454Z",
+ "duree": 61.1,
  "checks": [
   {
    "ok": true,
-   "what": "Petit Bac : la télé crée une partie via un vrai relais MQTT local (code DCYP)"
+   "what": "Petit Bac : la télé crée une partie via un vrai relais MQTT local (code HAFH)"
   },
   {
    "ok": true,
@@ -17,7 +17,7 @@
   },
   {
    "ok": true,
-   "what": "Petit Bac : lettre E tirée, 8 catégories sur chaque téléphone"
+   "what": "Petit Bac : lettre J tirée, 8 catégories sur chaque téléphone"
   },
   {
    "ok": true,

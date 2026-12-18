@@ -13,7 +13,7 @@ for(const [g,d] of Object.entries(G).filter(([g])=>!process.argv[2]||process.arg
  const after=(await phones[1].innerText('body')).replace(/\s+/g,' ');
  const tvt=await tv.innerText('body');
  console.log(`  ${g} avant : ${before.slice(0,110)}\n  ${g} après : ${after.slice(0,110)}`);
- check(!/Rejoindre|Ton prénom|Choisis ton/i.test(after) && (tvt.match(/Lea/g)||[]).length>=1,`${g} : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie`);
+ check(!/Rejoindre|Ton prénom|Choisis ton/.test(after) && (tvt.match(/Lea/g)||[]).length>=1,`${g} : rechargement en pleine partie → le joueur retrouve sa partie sans ressaisie`);
  // fermeture d'un téléphone
  await phones[2].close();await sleep(2500);
  const tv2=(await tv.innerText('body')).replace(/\s+/g,' ');

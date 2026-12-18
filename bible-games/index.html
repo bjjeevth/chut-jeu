@@ -17,6 +17,7 @@
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="shared/presence.js"></script>
+<script src="shared/canal.js"></script>
 <script src="../soiree/bridge.js" data-game="bible"></script>
 <script src="shared/core.js"></script>
 <script src="shared/net.js"></script>
@@ -222,6 +223,8 @@ function intro(done){
 
 if (!BFG.LOCAL && typeof mqtt === 'undefined'){
   $app.innerHTML = `<div class="screen site" style="justify-content:center;align-items:center;text-align:center">${BFG.logo()}<p>La bibliothèque réseau n'a pas pu se charger. Vérifiez Internet puis rechargez la page.</p></div>`;
+} else if (!BFG.LOCAL && !(window.Canal && Canal.disponible)){
+  $app.innerHTML = `<div class="screen site" style="justify-content:center;align-items:center;text-align:center">${BFG.logo()}<p>Ce navigateur ne permet pas la connexion chiffrée du jeu. Mettez à jour le navigateur (ou essayez Chrome, Safari ou Firefox récents), puis rechargez la page.</p></div>`;
 } else if (P.get('p')) BFG.startPlayer(P.get('p'));
 else if (P.get('host') && BFG.GAMES[P.get('host')]) intro(() => startHostOnClick(P.get('host')));
 else intro(render);

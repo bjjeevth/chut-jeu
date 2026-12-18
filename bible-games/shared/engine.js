@@ -58,7 +58,8 @@ BFG.startHost = function(opts = {}){
   const online = () => S.players.filter(p => p.connected);
   const chef = () => online()[0] || null;
   const evLast = () => !!(S.evening && S.evening.idx >= S.evening.list.length - 1);
-  const joinUrl = () => location.origin + location.pathname.replace(/games\/[^/]+\/(index\.html)?$/, '').replace(/index\.html$/, '') + '?p=' + S.code + (BFG.LOCAL ? '&local' : '') + (BFG.customBroker ? '&broker=' + encodeURIComponent(BFG.customBroker) : '');
+  let canalLien = () => '';   // clé de salle (après le #) : uniquement dans le QR code
+  const joinUrl = () => location.origin + location.pathname.replace(/games\/[^/]+\/(index\.html)?$/, '').replace(/index\.html$/, '') + '?p=' + S.code + (BFG.LOCAL ? '&local' : '') + (BFG.customBroker ? '&broker=' + encodeURIComponent(BFG.customBroker) : '') + canalLien();
   const secs = s => (BFG.FAST ? Math.min(s, 3) : s) * 1000;
   const sets = () => S.settings[S.gameId] || (S.settings[S.gameId] = {...(game() && game().defaults)});
 
@@ -457,7 +458,8 @@ BFG.startHost = function(opts = {}){
   function openNet(){
     net = BFG.makeHost(S.code, {msg:onMsg, close:onClose,
       ready:() => { netOk = true; netErr = ''; render() },
-      error:() => { netErr = 'Connexion perdue, nouvelle tentative…'; netOk = false; render() }});
+      error:() => { netErr = 'Connexion perdue, nouvelle tentative…'; netOk = false; render() }}, !!opts.resume);
+    canalLien = () => net && net.lien ? net.lien() : '';
   }
   
   openNet(); A().unlock(); A().music(S.phase === 'play' ? 'quiz' : 'calm');
@@ -465,6 +467,6 @@ BFG.startHost = function(opts = {}){
   if (opts.resume && S.phase === 'play') setTimeout(() => BFG.toast('↩️ Salle reprise : la partie est en pause. Touchez ▶ pour continuer.'), 400);
   push();
   BFG.keepAwake();
-  window.__bfgHost = {get S(){ return S }, ctx, push, askHome, closeRoom, hostLeave};   // pour les tests automatiques
+  window.__bfgHost = {get S(){ return S }, ctx, push, askHome, closeRoom, hostLeave, lien:() => joinUrl()};   // pour les tests automatiques
 };
 })();

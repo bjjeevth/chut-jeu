@@ -5,14 +5,15 @@
    l'autre continue. Les messages reçus en double sont ignorés (numéro par expéditeur).
    Sujet propre à Bible Family Games : aucun lien avec les autres jeux.
 
-   - La TV écoute  biblefg/v1/<CODE>/h                 (messages des téléphones)
-   - Chaque téléphone écoute biblefg/v1/<CODE>/p/<id>  (messages pour lui seul)
-   Les informations d'un joueur ne passent donc que sur son propre sujet.
+   Chiffrement de bout en bout (shared/canal.js, copie de la brique commune) :
+   clé de salle dans le QR code (après le #), sujets masqués, une clé par
+   téléphone, identité de chaque joueur liée à son appareil. Les relais ne
+   voient plus que des messages illisibles (avant : biblefg/v1/<CODE>/… en clair).
    Mode ?local : BroadcastChannel entre onglets d'un même navigateur (tests sans Internet).
    ===================================================================== */
 (function(){
 const BFG = window.BFG;
-const PREFIX = 'biblefg-', TOPIC = 'biblefg/v1/';
+const PREFIX = 'biblefg-', TOPIC = 'biblefg/v2/';
 let BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
 // ?broker=ws://localhost:xxxx n'est accepté que pour les tests automatiques sur l'ordinateur.
 const custom = BFG.params.get('broker');
@@ -21,23 +22,8 @@ if (custom && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && custom.spl
 BFG.BROKERS = BROKERS;
 BFG.customBroker = custom && BROKERS.join(',') === custom ? custom : null;
 
-function relays(sub, onMsg, onUp){
-  const cls = BROKERS.map(u => {
-    const cl = mqtt.connect(u, {reconnectPeriod:3000, connectTimeout:10000, keepalive:30});
-    cl.on('connect', () => cl.subscribe(sub, {qos:1}, e => { if (!e) onUp() }));
-    cl.on('message', (t, buf) => { let m; try { m = JSON.parse(buf) } catch(e){ return } onMsg(m) });
-    cl.on('error', () => {});
-    return cl;
-  });
-  return {
-    up: () => cls.some(c => c.connected),
-    pub: (topic, msg) => cls.forEach(c => { if (c.connected) c.publish(topic, msg, {qos:1}) }),
-    end: () => cls.forEach(c => { try { c.end(true) } catch(e){} })
-  };
-}
-
-/* Côté TV (autorité). cb = {msg(conn, data), close(conn), ready(), error()} */
-BFG.makeHost = function(code, cb){
+/* Côté TV (autorité). cb = {msg(conn, data), close(conn), ready(), error()} ; reprise = salle reprise après un rechargement */
+BFG.makeHost = function(code, cb, reprise){
   const conns = {}, seen = {}, dup = new Map();
   function inbound(f, i, d, reply){
     if (typeof f !== 'string' || f.length > 40) return;
@@ -54,15 +40,14 @@ BFG.makeHost = function(code, cb){
     const bc = new BroadcastChannel(PREFIX+code);
     bc.onmessage = e => { const m = e.data; if (m && m.to === 'host') inbound(m.from, m.i, m.data, d => bc.postMessage({to:m.from, data:d})) };
     setTimeout(cb.ready, 0);
-    return {end(){ bc.close() }};
+    return {end(){ bc.close() }, lien: () => ''};
   }
   let wasUp = false;
-  const r = relays(TOPIC+code+'/h', m => {
-    if (!m) return;
-    inbound(m.f, m.i, m.d, d => r.pub(TOPIC+code+'/p/'+m.f, JSON.stringify(d)));
+  const r = Canal.hote({sujet:TOPIC, code, relais:BROKERS, stock:BFG.store, reprise:!!reprise, ouverture:f => { delete conns[f] }}, m => {
+    inbound(m.f, m.i, m.d, d => r.envoyer(m.f, d));
   }, () => { if (!wasUp){ wasUp = true; cb.ready() } });
   setInterval(() => { const up = r.up(); if (up !== wasUp){ wasUp = up; up ? cb.ready() : cb.error() } }, 2000);
-  return {end(){ r.end() }};
+  return {end(){ r.end() }, lien: () => r.lien()};
 };
 
 /* Côté téléphone. cb = {msg(data), open(send), lost()} — reconnexion automatique. */
@@ -80,8 +65,8 @@ BFG.makeClient = function(code, cb){
     send = d => bc.postMessage({to:'host', from:me, i:++n, data:d});
     setTimeout(() => cb.open(send), 0);
   } else {
-    send = d => r.pub(TOPIC+code+'/h', JSON.stringify({f:me, i:++n, d}));
-    r = relays(TOPIC+code+'/p/'+me, got, () => cb.open(send));
+    send = d => r.envoyer(d);
+    r = Canal.client({sujet:TOPIC, code, relais:BROKERS, stock:BFG.store, f:me}, got, () => cb.open(send));
   }
   const iv = setInterval(() => {
     if (!r || r.up()) send('__ping');

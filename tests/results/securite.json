@@ -1,6 +1,6 @@
 {
  "suite": "securite",
- "date": "2026-12-16T17:51:05.002Z",
+ "date": "2026-12-18T15:47:51.685Z",
  "nature": "simulation locale (Chromium + relais MQTT local)",
  "rows": [
   {
@@ -10,7 +10,7 @@
    "scenario": "Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ?",
    "joueurs": 4,
    "attendu": "chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun",
-   "obtenu": "chaque téléphone ne reçoit que sa propre main (les autres : seulement le nombre de cartes). Messages lisibles en clair par qui écouterait le relais",
+   "obtenu": "chaque téléphone ne reçoit que sa propre main (les autres : seulement le nombre de cartes) ; sur le relais, 44 messages tous chiffrés : aucune main lisible",
    "statut": "réussi",
    "duree": 0.9,
    "anomalie": "",
@@ -62,7 +62,7 @@
    "scenario": "Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ?",
    "joueurs": 4,
    "attendu": "chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun",
-   "obtenu": "30 messages chiffrés (AES-GCM), aucun mot secret ni rôle lisible sur le relais",
+   "obtenu": "chaque téléphone ne reçoit que son propre mot (4 états vérifiés sur les téléphones) ; 44 messages sur le relais, aucun mot ni rôle lisible",
    "statut": "réussi",
    "duree": 1.3,
    "anomalie": "",
@@ -90,7 +90,7 @@
    "attendu": "la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété",
    "obtenu": "télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours)",
    "statut": "réussi",
-   "duree": 2.5,
+   "duree": 2.6,
    "anomalie": "",
    "preuve": ""
   },
@@ -103,7 +103,7 @@
    "attendu": "une réponse ne compte qu'une fois ; une réponse tardive est ignorée",
    "obtenu": "au plus un vote par joueur (3 votes au dernier tour) ; rien ne bouge après la fin",
    "statut": "réussi",
-   "duree": 24.4,
+   "duree": 24.6,
    "anomalie": "",
    "preuve": ""
   },
@@ -114,9 +114,9 @@
    "scenario": "Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ?",
    "joueurs": 4,
    "attendu": "chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun",
-   "obtenu": "la réponse de J01 n'est envoyée à aucun autre téléphone avant la correction (1 envoi(s) vers la télé, lisible(s) en clair sur le relais)",
+   "obtenu": "la réponse de J01 n'est envoyée à aucun autre téléphone avant la correction ; illisible sur le relais (chiffrée)",
    "statut": "réussi",
-   "duree": 8.3,
+   "duree": 8.2,
    "anomalie": "",
    "preuve": ""
   },
@@ -142,7 +142,7 @@
    "attendu": "la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété",
    "obtenu": "télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours)",
    "statut": "réussi",
-   "duree": 2.5,
+   "duree": 2.6,
    "anomalie": "",
    "preuve": ""
   },
@@ -166,10 +166,10 @@
    "scenario": "Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ?",
    "joueurs": 4,
    "attendu": "chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun",
-   "obtenu": "erreur",
-   "statut": "échoué",
-   "duree": 0.3,
-   "anomalie": "page.evaluate: TypeError: Cannot read properties of null (reading 'click')",
+   "obtenu": "le mot « Eau » n'est envoyé qu'au dessinateur ; illisible sur le relais (chiffré)",
+   "statut": "réussi",
+   "duree": 1.4,
+   "anomalie": "",
    "preuve": ""
   },
   {
@@ -181,7 +181,7 @@
    "attendu": "aucun secret (cartes, mots, rôles, réponses) visible sur la télé",
    "obtenu": "mot à deviner absent de la télé",
    "statut": "réussi",
-   "duree": 0.3,
+   "duree": 0.2,
    "anomalie": "",
    "preuve": "tests/preuves/KIR-SEC-02-tv.jpg"
   },
@@ -194,7 +194,7 @@
    "attendu": "la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété",
    "obtenu": "télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours)",
    "statut": "réussi",
-   "duree": 2.5,
+   "duree": 2.6,
    "anomalie": "",
    "preuve": ""
   },
@@ -205,10 +205,10 @@
    "scenario": "Même réponse envoyée plusieurs fois ; réponse envoyée après la fin",
    "joueurs": 4,
    "attendu": "une réponse ne compte qu'une fois ; une réponse tardive est ignorée",
-   "obtenu": "erreur",
-   "statut": "échoué",
-   "duree": 0,
-   "anomalie": "Cannot read properties of null (reading 'fr')",
+   "obtenu": "bonne réponse rejouée 5 fois : 95 points une seule fois ; réponse après la fin du dessin ignorée",
+   "statut": "réussi",
+   "duree": 2.3,
+   "anomalie": "",
    "preuve": ""
   },
   {
@@ -218,7 +218,7 @@
    "scenario": "Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ?",
    "joueurs": 4,
    "attendu": "chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun",
-   "obtenu": "12 états envoyés pendant la question : ni bonne réponse, ni explication avant la révélation",
+   "obtenu": "12 états reçus par les téléphones pendant la question : ni bonne réponse, ni explication avant la révélation ; rien de lisible sur le relais (chiffré)",
    "statut": "réussi",
    "duree": 4.2,
    "anomalie": "",
@@ -233,7 +233,7 @@
    "attendu": "aucun secret (cartes, mots, rôles, réponses) visible sur la télé",
    "obtenu": "bonne réponse non marquée avant la révélation",
    "statut": "réussi",
-   "duree": 0.2,
+   "duree": 0.1,
    "anomalie": "",
    "preuve": "tests/preuves/BFG-SEC-02-tv.jpg"
   },
@@ -244,9 +244,9 @@
    "scenario": "Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML",
    "joueurs": 4,
    "attendu": "la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété",
-   "obtenu": "télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours)",
+   "obtenu": "télé stable, scores et joueurs intacts, HTML non interprété ; 3 intrus mis en attente ou ajoutés selon la règle d'arrivée tardive du jeu",
    "statut": "réussi",
-   "duree": 2.5,
+   "duree": 2.6,
    "anomalie": "",
    "preuve": ""
   },

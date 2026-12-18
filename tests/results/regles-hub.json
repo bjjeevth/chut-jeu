@@ -1,7 +1,7 @@
 {
  "suite": "regles-hub",
- "date": "2026-12-16T18:16:08.928Z",
- "duree": 26,
+ "date": "2026-12-18T14:53:10.698Z",
+ "duree": 25,
  "checks": [
   {
    "ok": true,
@@ -37,7 +37,7 @@
   },
   {
    "ok": true,
-   "what": "Accueil : la carte chut ouvre /"
+   "what": "Accueil : la carte chut ouvre /chut/"
   },
   {
    "ok": true,

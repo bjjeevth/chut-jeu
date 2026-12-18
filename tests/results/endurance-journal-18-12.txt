@@ -1,0 +1,32 @@
+[0.0 min] CHUT ! : salle RVAA ouverte, 5 joueurs
+[0.1 min] KALLAN ! : salle UTKP ouverte, 5 joueurs
+[0.2 min] PETIT BAC : salle SRGG ouverte, 5 joueurs
+[0.4 min] KIRUKKAL : salle HTDS ouverte, 5 joueurs
+[0.6 min] BIBLE FAMILY : salle PBPR ouverte, 5 joueurs
+[0.9 min] CHUT ! partie 1 réussie en 16 s, mémoire télé 15 Mo
+[1.4 min] KALLAN ! partie 1 réussie en 29 s, mémoire télé 15 Mo
+[1.6 min] PETIT BAC partie 1 réussie en 12 s, mémoire télé 15 Mo
+[1.9 min] KIRUKKAL partie 1 réussie en 21 s, mémoire télé 18 Mo
+[2.3 min] BIBLE FAMILY partie 1 réussie en 23 s, mémoire télé 18 Mo
+[2.7 min] CHUT ! partie 2 réussie en 23 s (incident : offline), mémoire télé 15 Mo
+[3.5 min] KALLAN ! partie 2 réussie en 49 s (incident : tv), mémoire télé 15 Mo
+[3.8 min] PETIT BAC partie 2 réussie en 12 s (incident : reload), mémoire télé 15 Mo
+[4.1 min] KIRUKKAL partie 2 réussie en 21 s (incident : offline), mémoire télé 18 Mo
+[4.6 min] BIBLE FAMILY partie 2 réussie en 30 s (incident : tv), mémoire télé 18 Mo
+[4.9 min] CHUT ! partie 3 réussie en 16 s, mémoire télé 15 Mo
+[5.6 min] KALLAN ! partie 3 réussie en 42 s, mémoire télé 15 Mo
+[5.8 min] PETIT BAC partie 3 réussie en 13 s, mémoire télé 15 Mo
+[6.1 min] KIRUKKAL partie 3 réussie en 21 s, mémoire télé 18 Mo
+[6.5 min] BIBLE FAMILY partie 3 réussie en 25 s, mémoire télé 18 Mo
+[6.9 min] CHUT ! partie 4 réussie en 24 s (incident : tv), mémoire télé 15 Mo
+[7.2 min] KALLAN ! partie 4 réussie en 15 s (incident : reload), mémoire télé 15 Mo
+[7.5 min] PETIT BAC partie 4 réussie en 17 s (incident : offline), mémoire télé 15 Mo
+[7.9 min] KIRUKKAL partie 4 réussie en 27 s (incident : tv), mémoire télé 18 Mo
+[8.3 min] BIBLE FAMILY partie 4 réussie en 24 s (incident : reload), mémoire télé 18 Mo
+[8.6 min] CHUT ! partie 5 réussie en 16 s, mémoire télé 15 Mo
+[8.8 min] KALLAN ! partie 5 réussie en 14 s, mémoire télé 15 Mo
+[9.0 min] PETIT BAC partie 5 réussie en 12 s, mémoire télé 15 Mo
+[9.4 min] KIRUKKAL partie 5 réussie en 21 s, mémoire télé 18 Mo
+[9.7 min] BIBLE FAMILY partie 5 réussie en 23 s, mémoire télé 18 Mo
+[10.0 min] CHUT ! partie 6 réussie en 15 s (incident : reload), mémoire télé 15 Mo
+[10.5 min] KALLAN ! partie 6 réussie en 33 s (incident : offline), mémoire télé 15 Mo

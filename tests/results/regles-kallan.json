@@ -1,11 +1,11 @@
 {
  "suite": "regles-kallan",
- "date": "2026-12-16T14:13:29.316Z",
- "duree": 22,
+ "date": "2026-12-18T14:53:30.679Z",
+ "duree": 19.8,
  "checks": [
   {
    "ok": true,
-   "what": "Kallan ! : la télé crée une partie (code UGEA)"
+   "what": "Kallan ! : la télé crée une partie (code DVUN)"
   },
   {
    "ok": true,

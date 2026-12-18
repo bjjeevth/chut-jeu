@@ -306,3 +306,65 @@ body.fx-en-jeu #app{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 .fx-lite .fx-fond i{display:none}
 .fx-lite .panneau,.fx-lite .fx-voile,.fx-lite .fx-banniere{backdrop-filter:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+
+/* =====================================================================
+   Musique d'ambiance, façons de jouer, téléphones (ajouts du 18/12)
+   ===================================================================== */
+.fx-musique.coupee,.fx-tel-btn.coupee{position:relative;opacity:.55}
+.fx-musique.coupee::after,.fx-tel-btn.coupee::after{content:"";position:absolute;left:22%;right:22%;top:50%;height:3px;background:var(--corail);transform:rotate(-35deg);border-radius:3px}
+.fx-tel-btn{position:relative}
+.fx-tel-nb{position:absolute;top:-6px;right:-6px;min-width:1.5em;height:1.5em;border-radius:999px;background:var(--menthe);color:var(--encre);font-size:.7em;display:grid;place-items:center;padding:0 .3em}
+.fx-tel-mini{font-size:.8em;margin-right:.2em}
+
+/* Choix : en équipes / chacun pour soi */
+.fx-mode{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,22px);width:min(1100px,100%)}
+.fx-mode button{justify-content:flex-start;text-align:left;border-radius:var(--rayon);background:rgba(255,255,255,.1);box-shadow:0 5px 0 rgba(0,0,0,.3);font-size:var(--t-l);padding:.4em .8em;min-height:clamp(70px,9vh,120px)}
+.fx-mode button .em{font-size:1.5em}
+.fx-mode button small{display:block;font-size:.55em;font-weight:600;color:var(--dim)}
+.fx-mode button[aria-pressed=true]{background:linear-gradient(180deg,#ffe07a,var(--or2));color:var(--encre);box-shadow:0 0 0 4px #fff,0 6px 0 rgba(0,0,0,.3)}
+.fx-mode button[aria-pressed=true] small{color:rgba(20,22,61,.75)}
+.fx-persos{display:flex;flex-wrap:wrap;gap:clamp(8px,1vw,16px);justify-content:center;width:100%}
+.fx-perso{display:flex;align-items:center;gap:.4em;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,transparent),rgba(8,10,40,.55));border:3px solid var(--c);border-radius:999px;padding:.2em 1em .2em .4em;font-size:var(--t-l);animation:fx-pop .4s}
+.fx-perso .em{font-size:1.3em}
+
+/* Beaucoup de joueurs « chacun pour soi » : bandeau des scores sur deux lignes */
+.fx-scores.nombreux{gap:6px}
+.fx-scores.nombreux .fx-score{padding:2px 10px;gap:.3em}
+.fx-scores.nombreux .fx-score .em{font-size:var(--t-m)}
+.fx-scores.nombreux .fx-score .nom{font-size:var(--t-s)}
+.fx-scores.nombreux .fx-score .nom small{display:none}
+.fx-scores.nombreux .fx-score .pts{font-size:var(--t-l)}
+.fx-scores.nombreux .fx-score.tour::before{font-size:.8em;top:-.7em}
+.fx-buzzers.nombreux button{font-size:var(--t-s);min-height:clamp(44px,5.5vh,70px)}
+body.fx-solo .fx-score.tour::before{content:"À toi !"}
+.fx-tel-eq{font-size:var(--t-s);opacity:.9}
+
+/* Panneau des téléphones (QR code) */
+.fx-tel-panneau{display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.06);border:2px dashed rgba(255,255,255,.22);border-radius:var(--rayon);padding:clamp(10px,1.2vw,18px)}
+.fx-tel-qr{display:flex;gap:clamp(10px,1.4vw,22px);align-items:center}
+.fx-tel-qr .qr{flex:none;width:clamp(130px,13vw,250px);aspect-ratio:1;background:#fff;border-radius:16px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.fx-tel-qr.grand .qr{width:clamp(200px,24vh,320px)}
+.fx-tel-qr .qr svg{display:block;width:100%;height:100%}
+.fx-tel-qr .txt{display:flex;flex-direction:column;gap:6px;font-size:var(--t-s)}
+.fx-tel-qr .txt b{font-size:var(--t-m)}
+.fx-tel-code{font-size:var(--t-m)}
+.fx-tel-code b{letter-spacing:.15em;background:#fff;color:var(--encre);border-radius:10px;padding:0 .4em}
+.fx-tel-liste{display:flex;flex-wrap:wrap;gap:6px}
+.fx-tel-puce{display:inline-flex;align-items:center;gap:4px;background:rgba(62,224,143,.2);border-radius:999px;padding:2px 4px 2px 12px;font-weight:700;font-size:var(--t-s)}
+.fx-tel-puce.absent{background:rgba(255,255,255,.08);color:var(--dim)}
+.fx-tel-puce.attente{background:rgba(255,212,71,.18)}
+.fx-tel-puce button{min-height:30px;width:30px;padding:0;font-size:14px;background:rgba(0,0,0,.25);box-shadow:none}
+.fx-tel-off{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:var(--t-s)}
+.fx-tel-resume{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:var(--t-s);background:rgba(255,255,255,.08);border-radius:999px;padding:4px 6px 4px 16px}
+@media (max-aspect-ratio:1/1){.fx-mode{grid-template-columns:1fr}.fx-tel-qr .qr{width:clamp(110px,30vw,170px)}}
+
+/* Vidéo du téléphone affichée sur la télé */
+.fx-video{position:fixed;z-index:30;right:clamp(10px,2vw,30px);bottom:clamp(90px,16vh,170px);width:min(44vw,62vh);aspect-ratio:4/3;border-radius:var(--rayon);overflow:hidden;background:#000;
+  box-shadow:0 0 0 4px #fff,0 20px 60px rgba(0,0,0,.6);animation:fx-pop .4s}
+.fx-video video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.fx-video.dos video{transform:none}
+body.fx-avec-video .fx-scene{padding-right:calc(min(44vw,62vh) + clamp(10px,2vw,30px))}
+.fx-video .lab{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);border-radius:999px;padding:2px 12px;font-weight:800;font-size:var(--t-s)}
+.fx-video [data-fermer]{position:absolute;right:8px;top:8px;min-height:40px;width:40px;padding:0;background:rgba(0,0,0,.55)}
+.fx-video.attente::after{content:"📹";position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(40px,8vw,110px);animation:fx-pouls 1s ease-in-out infinite alternate}
+@media (max-aspect-ratio:1/1){.fx-video{width:min(70vw,40vh);bottom:clamp(110px,22vh,220px)}body.fx-avec-video .fx-scene{padding-right:0}}

@@ -31,7 +31,10 @@ const capture = (p, nom) => p.screenshot({path:path.join(CAPT, nom + '.jpg'), ty
   const journal = {base:base.replace(/chut-jeu\/$/, ''), erreurs:[], externes:[]};
   const nav = await playwright.chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
   // Code d'accès : session déjà ouverte (comme quelqu'un qui a tapé le code) ; voir tests/acces.test.js pour l'écran du code.
-  const contexte = async (o = {}) => { const c = await nav.newContext({viewport:{width:1600, height:900}, serviceWorkers:'block', ...o}); await require('../../tests/lib/acces').session(c); return c };
+  /* Ces tests vérifient le jeu « télé seule » (comme avant les téléphones) : téléphones désactivés par défaut.
+     Les téléphones ont leur propre suite (tests/famille-telephones.test.js, relais locaux). */
+  const sansTel = c => c.addInitScript(() => { try { const p = JSON.parse(localStorage.getItem('famille-prefs') || '{}'); if (typeof p.telephones !== 'boolean'){ p.telephones = false; localStorage.setItem('famille-prefs', JSON.stringify(p)) } } catch(e){} });
+  const contexte = async (o = {}) => { const c = await nav.newContext({viewport:{width:1600, height:900}, serviceWorkers:'block', ...o}); await require('../../tests/lib/acces').session(c); await sansTel(c); return c };
   const debut = Date.now();
   const erreursDe = url => journal.erreurs.filter(e => e.startsWith(url));
 
@@ -153,7 +156,8 @@ const capture = (p, nom) => p.screenshot({path:path.join(CAPT, nom + '.jpg'), ty
     for (const n of TAILLES){
       await cas('Joueurs et équipes', `Équipes automatiques et commandes, ${n} joueurs`, async () => {
         const p = await ouvrir(ctx, url, journal);
-        await p.evaluate(liste => { localStorage.clear(); localStorage.setItem('famille-joueurs', JSON.stringify(liste)) }, joueurs(n));
+        // Mode « en équipes » choisi (depuis le 18/12, 2 ou 3 joueurs démarrent en « chacun pour soi » par défaut)
+        await p.evaluate(liste => { localStorage.clear(); localStorage.setItem('famille-joueurs', JSON.stringify(liste)); localStorage.setItem('famille-mode', JSON.stringify('equipes')) }, joueurs(n));
         await p.reload(); await p.click('[data-a=nouvelle]'); await p.click('[data-a=suite]');
         const lire = () => p.evaluate(() => Famille.__etat().equipes);
         const equilibre = (eq, k) => {
@@ -409,7 +413,7 @@ const capture = (p, nom) => p.screenshot({path:path.join(CAPT, nom + '.jpg'), ty
 
   /* ================= HORS LIGNE ================= */
   {
-    const ctx = await nav.newContext({viewport:{width:1280, height:720}}); await require('../../tests/lib/acces').session(ctx);
+    const ctx = await nav.newContext({viewport:{width:1280, height:720}}); await require('../../tests/lib/acces').session(ctx); await sansTel(ctx);
     await cas('Hors ligne', 'Après une première visite, la Page 2 et les 5 jeux s\'ouvrent sans réseau', async () => {
       const p = await ouvrir(ctx, base + 'famille/', journal);
       await p.waitForSelector('#horsligne.ok', {timeout:30000});

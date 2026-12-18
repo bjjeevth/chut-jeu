@@ -67,7 +67,8 @@ async function preparer(p, id, n, {cfg = {}, nbEquipes} = {}){
   await p.evaluate(({id, liste, cfg}) => {
     localStorage.clear();
     localStorage.setItem('famille-joueurs', JSON.stringify(liste));
-    localStorage.setItem('famille-prefs', JSON.stringify({volume:.8, muet:false, lite:false}));
+    localStorage.setItem('famille-prefs', JSON.stringify({volume:.8, muet:false, lite:false, telephones:false}));
+    localStorage.setItem('famille-mode', JSON.stringify('equipes'));       // parties en équipes (les modes solo / chacun pour soi ont leurs propres tests)
     localStorage.setItem('famille-cfg-' + id, JSON.stringify(cfg));
   }, {id, liste:joueurs(n), cfg});
   await p.reload();

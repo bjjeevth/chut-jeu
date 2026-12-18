@@ -1,6 +1,6 @@
 # Rapport de tests
 
-Généré par `tests/report.js` à partir des résultats enregistrés dans `tests/results/`. Dernière exécution prise en compte : 2026-12-18 16:35 UTC.
+Généré par `tests/report.js` à partir des résultats enregistrés dans `tests/results/`. Dernière exécution prise en compte : 2026-12-18 19:09 UTC.
 
 ## À lire d'abord
 
@@ -14,7 +14,7 @@ Généré par `tests/report.js` à partir des résultats enregistrés dans `test
 | Suite | Commande | Résultat |
 |---|---|---|
 | Calculs de la soirée (tests unitaires) | `node unit.test.js` | 22 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
-| Chiffrement de bout en bout : brique canal.js (Node) | `node canal.test.js` | 40 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
+| Chiffrement de bout en bout : brique canal.js (Node) | `node canal.test.js` | 41 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
 | Charge : 2, 5, 10, 20, 30 joueurs et 31e joueur | `node charge.test.js` | 29 réussis, 0 échoués, 1 non applicables, 0 non exécutés |
 | Soirée multijeux de bout en bout | `node soiree.test.js` | 22 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
 | Résistance : coupures, rechargements, doublons, pannes de relais | `node resistance.test.js` | 51 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
@@ -22,11 +22,12 @@ Généré par `tests/report.js` à partir des résultats enregistrés dans `test
 | Intrusion : écoute du relais, usurpation, rejeu (chiffrement) | `node intrusion.test.js` | 35 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
 | Code d'accès et page de bienvenue | `node acces.test.js` | 16 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
 | Organisateur seul aux commandes : co-animateur, « Passer » (Chut !, Petit Bac) | `node organisateur.test.js` | 9 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
+| Page 2 : téléphones (QR, buzzers, mot secret, vidéo), modes de jeu, musique | `node famille-telephones.test.js` | 17 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
 | Multi-écrans : télé, téléphones, tablette | `node ecrans.test.js` | 126 réussis, 0 échoués, 0 non applicables, 1 non exécutés |
 | Endurance : parties enchaînées | `node endurance.test.js` | 7 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
 | Règles des jeux, présence, tests propres à Kirukkal et à Bible (16 scripts) | `node run.js regles kirukkal-niveaux bible bible-quiz` | 790 vérifications réussies, 0 échouées |
 
-Total des tests identifiés : **377 réussis, 0 échoués, 1 non applicables, 1 non exécutés** (379 tests), plus 790 vérifications de règles.
+Total des tests identifiés : **395 réussis, 0 échoués, 1 non applicables, 1 non exécutés** (397 tests), plus 790 vérifications de règles.
 
 ### Par jeu
 
@@ -39,9 +40,14 @@ Total des tests identifiés : **377 réussis, 0 échoués, 1 non applicables, 1 
 | PETIT BAC | 50 | 0 | 0 | 0 |
 | BIBLE FAMILY GAMES | 46 | 0 | 0 | 0 |
 | SOIRÉE | 76 | 0 | 0 | 0 |
-| TOUS (canal.js) | 40 | 0 | 0 | 0 |
 | ACCÈS | 16 | 0 | 0 | 0 |
 | ACCUEIL | 4 | 0 | 0 | 0 |
+| TOUS (canal.js) | 41 | 0 | 0 | 0 |
+| Page 2 | 8 | 0 | 0 | 0 |
+| Logo Mystère | 3 | 0 | 0 | 0 |
+| Le Grand Quiz | 1 | 0 | 0 | 0 |
+| Œil de Lynx | 1 | 0 | 0 | 0 |
+| Devine-moi ! | 4 | 0 | 0 | 0 |
 
 ### Tests en échec
 
@@ -181,41 +187,42 @@ Lecture : le nombre de messages ne change presque pas ; le volume augmente de 20
 | CAN-03 | TOUS (canal.js) | copie kallan/canal.js identique à canal.js (racine) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
 | CAN-04 | TOUS (canal.js) | copie bible-games/shared/canal.js identique à canal.js (racine) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
 | CAN-05 | TOUS (canal.js) | copie soiree/canal.js identique à canal.js (racine) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-06 | TOUS (canal.js) | télé prête (2 relais) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-07 | TOUS (canal.js) | lien QR : #k=Enc… |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-08 | TOUS (canal.js) | A : canal ouvert par QR ({"role":"telephone","chemin":"qr","ouvert":true,"f":"fArc7bv","s":"pYB5eF44Iu","etape":"ok"}) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-09 | TOUS (canal.js) | télé : join de A reçu, déchiffré |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-10 | TOUS (canal.js) | join de A reçu une seule fois malgré 2 relais |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-11 | TOUS (canal.js) | 30 messages aller-retour, dans l'ordre, sans doublon (30) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-12 | TOUS (canal.js) | B : canal ouvert avec le code seul ({"role":"telephone","chemin":"code","ouvert":true,"f":"fBioe9v","s":"Wo04RzYmt6","etape":"ok"}) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-13 | TOUS (canal.js) | B : clé de salle gardée pour une reconnexion |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-14 | TOUS (canal.js) | écoute : aucun message lisible (join, echo, prénom) sur le relais (148 messages) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-15 | TOUS (canal.js) | écoute : le code n'apparaît que sur le sujet de demande de clé (chemin sans QR) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-16 | TOUS (canal.js) | écoute : avec le QR seul, le code n'apparaît jamais |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-17 | TOUS (canal.js) | intrus X : canal ouvert (il a scanné le QR) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-18 | TOUS (canal.js) | intrus X : son « join » avec l'identifiant de A est refusé par la télé |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-19 | TOUS (canal.js) | A revient (nouvelle connexion, même appareil) : accepté |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-20 | TOUS (canal.js) | intrus Y avec l'identifiant de connexion de A : connexion refusée (refus, refus, refus, refus) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-21 | TOUS (canal.js) | refus traité une seule fois, sans relance en boucle (2 refus en 3,5 s) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-22 | TOUS (canal.js) | faux message et message rejoué au nom de A : ignorés (0 reçu) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-23 | TOUS (canal.js) | diffusion chiffrée reçue par A et B |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-24 | TOUS (canal.js) | diffusion illisible sur le relais |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-25 | TOUS (canal.js) | interception : la fausse télé a répondu (2 fois) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-26 | TOUS (canal.js) | interception : l'attaquant a déchiffré la confirmation du téléphone (signature de connexion) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-27 | TOUS (canal.js) | interception détectée par le téléphone (2 alerte(s)) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-28 | TOUS (canal.js) | signature volée rejouée auprès de la vraie télé : refusée (essai true, accepté false) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-29 | TOUS (canal.js) | contrôle : avec sa propre clé et une signature valide, la connexion est acceptée (le refus précédent vient bien de la signature) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-30 | TOUS (canal.js) | fausse télé partie : le téléphone se connecte à la vraie télé (ouvert pendant l'attaque : 0 fois) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-31 | TOUS (canal.js) | reprise : même clé de salle (même QR code) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-32 | TOUS (canal.js) | reprise : A refait la poignée de main tout seul |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-33 | TOUS (canal.js) | reprise : A peut rejouer (identifiant toujours lié à son appareil) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-34 | TOUS (canal.js) | reprise : l'intrus ne peut toujours pas prendre l'identifiant de A |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-35 | TOUS (canal.js) | nouvelle salle : nouvelle clé de salle |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-36 | TOUS (canal.js) | nouvelle télé : A (QR) et B (code) se reconnectent seuls en 18 s ({"role":"telephone","chemin":"code","ouvert":true,"f":"fBioe9v","s":"y6yTgxwSJl","etape":"ok"}) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-37 | TOUS (canal.js) | nouvelle télé : messages de A et B reçus avec la nouvelle clé |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-38 | TOUS (canal.js) | poignée de main interrompue : D attend la confirmation ({"role":"telephone","chemin":"qr","ouvert":false,"f":"fD4ufyv","s":"UB5IUPKiNe","etape":"c"}) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-39 | TOUS (canal.js) | télé remplacée pendant la poignée de main : D se connecte à la nouvelle télé en 16 s ({"role":"telephone","chemin":"code","ouvert":true,"f":"fD4ufyv","s":"mfWQ98aPDb","etape":"ok"}) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
-| CAN-40 | TOUS (canal.js) | nouvelle télé : message de D reçu |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-06 | TOUS (canal.js) | copie famille/commun/canal.js identique à canal.js (racine) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-07 | TOUS (canal.js) | télé prête (2 relais) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-08 | TOUS (canal.js) | lien QR : #k=SJY… |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-09 | TOUS (canal.js) | A : canal ouvert par QR ({"role":"telephone","chemin":"qr","ouvert":true,"f":"fAlh0h7","s":"FtghxHS0Qn","etape":"ok"}) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-10 | TOUS (canal.js) | télé : join de A reçu, déchiffré |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-11 | TOUS (canal.js) | join de A reçu une seule fois malgré 2 relais |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-12 | TOUS (canal.js) | 30 messages aller-retour, dans l'ordre, sans doublon (30) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-13 | TOUS (canal.js) | B : canal ouvert avec le code seul ({"role":"telephone","chemin":"code","ouvert":true,"f":"fBsqktm","s":"kgeTIac62B","etape":"ok"}) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-14 | TOUS (canal.js) | B : clé de salle gardée pour une reconnexion |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-15 | TOUS (canal.js) | écoute : aucun message lisible (join, echo, prénom) sur le relais (148 messages) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-16 | TOUS (canal.js) | écoute : le code n'apparaît que sur le sujet de demande de clé (chemin sans QR) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-17 | TOUS (canal.js) | écoute : avec le QR seul, le code n'apparaît jamais |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-18 | TOUS (canal.js) | intrus X : canal ouvert (il a scanné le QR) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-19 | TOUS (canal.js) | intrus X : son « join » avec l'identifiant de A est refusé par la télé |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-20 | TOUS (canal.js) | A revient (nouvelle connexion, même appareil) : accepté |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-21 | TOUS (canal.js) | intrus Y avec l'identifiant de connexion de A : connexion refusée (refus, refus, refus, refus) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-22 | TOUS (canal.js) | refus traité une seule fois, sans relance en boucle (2 refus en 3,5 s) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-23 | TOUS (canal.js) | faux message et message rejoué au nom de A : ignorés (0 reçu) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-24 | TOUS (canal.js) | diffusion chiffrée reçue par A et B |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-25 | TOUS (canal.js) | diffusion illisible sur le relais |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-26 | TOUS (canal.js) | interception : la fausse télé a répondu (2 fois) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-27 | TOUS (canal.js) | interception : l'attaquant a déchiffré la confirmation du téléphone (signature de connexion) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-28 | TOUS (canal.js) | interception détectée par le téléphone (2 alerte(s)) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-29 | TOUS (canal.js) | signature volée rejouée auprès de la vraie télé : refusée (essai true, accepté false) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-30 | TOUS (canal.js) | contrôle : avec sa propre clé et une signature valide, la connexion est acceptée (le refus précédent vient bien de la signature) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-31 | TOUS (canal.js) | fausse télé partie : le téléphone se connecte à la vraie télé (ouvert pendant l'attaque : 0 fois) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-32 | TOUS (canal.js) | reprise : même clé de salle (même QR code) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-33 | TOUS (canal.js) | reprise : A refait la poignée de main tout seul |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-34 | TOUS (canal.js) | reprise : A peut rejouer (identifiant toujours lié à son appareil) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-35 | TOUS (canal.js) | reprise : l'intrus ne peut toujours pas prendre l'identifiant de A |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-36 | TOUS (canal.js) | nouvelle salle : nouvelle clé de salle |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-37 | TOUS (canal.js) | nouvelle télé : A (QR) et B (code) se reconnectent seuls en 17 s ({"role":"telephone","chemin":"code","ouvert":true,"f":"fBsqktm","s":"xXfV0SiyJz","etape":"ok"}) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-38 | TOUS (canal.js) | nouvelle télé : messages de A et B reçus avec la nouvelle clé |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-39 | TOUS (canal.js) | poignée de main interrompue : D attend la confirmation ({"role":"telephone","chemin":"qr","ouvert":false,"f":"fD9aa0o","s":"GQ3tIAffwt","etape":"c"}) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-40 | TOUS (canal.js) | télé remplacée pendant la poignée de main : D se connecte à la nouvelle télé en 16 s ({"role":"telephone","chemin":"code","ouvert":true,"f":"fD9aa0o","s":"VFO8RrvTYY","etape":"ok"}) |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
+| CAN-41 | TOUS (canal.js) | nouvelle télé : message de D reçu |  | conforme | conforme | ✅ réussi | 0 s |  | `tests/canal.test.js` |
 
 ### Charge : 2, 5, 10, 20, 30 joueurs et 31e joueur
 
@@ -434,6 +441,28 @@ Lecture : le nombre de messages ne change presque pas ; le volume augmente de 20
 | ORG-PBA-02 | PETIT BAC | La télé désigne J01 co-animateur ; J01 démarre depuis son téléphone | 3 | J01 voit 👑 et le bouton ; la manche commence | J01 co-animateur (👑) ; manche lancée depuis son téléphone | ✅ réussi | 0.3 s |  |  |
 | ORG-PBA-03 | PETIT BAC | Correction : J02 (non désigné) envoie « catégorie suivante » ; puis le co-animateur J01 avance | 3 | J02 ignoré ; J01 fait avancer la correction | « catégorie suivante » de J02 ignoré (catégorie 1 toujours affichée) ; J01 avance (catégorie 2) | ✅ réussi | 10.3 s |  |  |
 | ORG-PBA-04 | PETIT BAC | La télé termine la correction ; podium : J02 envoie « rejouer » | 3 | J02 ignoré ; la télé (ou J01) garde la main | « rejouer » de J02 ignoré ; bouton « Rejouer » seulement chez le co-animateur J01 | ✅ réussi | 3.4 s |  |  |
+
+### Page 2 : téléphones (QR, buzzers, mot secret, vidéo), modes de jeu, musique
+
+| ID | Jeu | Scénario | Joueurs | Résultat attendu | Résultat obtenu | Statut | Durée | Anomalie | Preuve |
+|---|---|---|---|---|---|---|---|---|---|
+| TEL-01 | Page 2 | La télé affiche le QR code dès l'écran des joueurs ; un téléphone le suit et choisit son nom | 3 | QR + code sur la télé ; téléphone reconnu ; 📱 à côté du nom sur la télé | code MJBP, lien ?c=…#k=… ; Bruno reconnu, 📱 affiché | ✅ réussi | 1.7 s |  |  |
+| TEL-02 | Page 2 | Un joueur absent de la liste s'ajoute depuis son téléphone | 2 | nouveau joueur dans la liste de la télé, téléphone prêt | Zoé ajoutée par son téléphone | ✅ réussi | 1.2 s |  |  |
+| TEL-03 | Page 2 | 1 joueur = solo ; 5 joueurs « chacun pour soi » ; 17 joueurs = équipes obligatoires | 1 / 5 / 17 | solo : 1 score ; chacun pour soi : 5 scores ; 17 : équipes | 1 → solo (1) ; 5 → solo (5) ; 17 → equipes (4) | ✅ réussi | 4.3 s |  |  |
+| TEL-04 | Logo Mystère | Chacun pour soi, 3 joueurs dont 2 avec téléphone : buzzer sur les téléphones, deux appuis en même temps | 3 | un seul buzz retenu ; les autres téléphones voient qui a buzzé ; points au bon joueur | Alice a buzzé en premier (2 appuis simultanés) ; scores 125/0/0 | ✅ réussi | 4.4 s |  |  |
+| TEL-05 | Logo Mystère | Équipes : un téléphone pour l'équipe 1 et le téléphone personnel d'un joueur de l'équipe 2 | 4 | chaque téléphone buzze pour sa propre équipe | Chloé (téléphone perso) → équipe 2 ; téléphone d'équipe → équipe 1 (seconde chance), équipe bloquée sans buzzer | ✅ réussi | 4.1 s |  |  |
+| TEL-06 | Le Grand Quiz | Équipes, un téléphone par équipe : l'équipe qui a la main répond A B C D sur son téléphone | 4 | seul le téléphone de l'équipe qui a la main propose les réponses ; la réponse touchée est jouée par la télé | réponse A fausse ; rebond de l'autre équipe sur son téléphone (3 réponses proposées) | ✅ réussi | 3.8 s |  |  |
+| TEL-07 | Œil de Lynx | Chacun pour soi, 2 joueurs avec téléphone : buzz puis réponse A B C D sur le téléphone, jusqu'au podium | 2 | réponse jouée par la télé ; podium affiché sur les téléphones | 2 réponse(s) touchée(s) sur le téléphone ; podium sur le téléphone d'Alice : 🏆 🏆 Victoire ! 1er 🦊 Alice 325 2e 🐬 Bruno 0 | ✅ réussi | 23.3 s |  |  |
+| TEL-08 | Devine-moi ! | Équipes, un téléphone par équipe : le mot à mimer s'affiche seulement sur le téléphone de l'équipe qui joue | 4 | mot absent de la télé, de l'autre téléphone et du relais (chiffré) ; « Trouvé » sur le téléphone donne les points | « Fromage » seulement sur le téléphone de l'équipe 1 (absent de la télé, de l'autre téléphone et du relais) ; Trouvé → 150/0 | ✅ réussi | 4.5 s |  |  |
+| TEL-09 | Devine-moi ! | Chacun pour soi, 3 joueurs, un seul téléphone partagé : il affiche le mot de celui dont c'est le tour | 3 | « Passe le téléphone à … » puis mot sur le téléphone ; télé sans le mot | tour de Alice sur le téléphone partagé, « Pendaison de crémaillère » absent de la télé | ✅ réussi | 3.6 s |  |  |
+| TEL-10 | Devine-moi ! | Manche Dessin : le joueur dessine sur son téléphone, le dessin apparaît en direct sur la télé ; chrono stable | 2 | traits visibles sur la télé ; le chrono du téléphone ne repart pas à zéro | 4265 points d'encre sur la télé ; chrono 105 → 97 s en 6,5 s | ✅ réussi | 12.4 s |  |  |
+| TEL-11 | Page 2 | La télé passe de Devine-moi au Grand Quiz : le téléphone suit sans rescanner | 4 | même téléphone, même identité, nouveau jeu affiché, ancien écran privé effacé | code AUYR gardé ; 1 téléphone(s) revenu(s) sans rescanner | ✅ réussi | 0.8 s |  |  |
+| TEL-12 | Devine-moi ! | Le téléphone du mimeur filme (fausse caméra) : la vidéo s'affiche sur la télé, puis se ferme à la fin du tour | 2 | vidéo « en direct » sur la télé ; fermée après « Trouvé » | vidéo en direct (WebRTC local), fermée à la fin du tour, caméra coupée | ✅ réussi | 6.2 s |  |  |
+| TEL-13 | Page 2 | Un appareil qui a scanné le QR forge des messages : buzz hors buzzer, réponse d'un ancien écran, réponse à la place d'une autre équipe ; avec le code seul | 4 | tout est refusé ou ignoré ; avec le code seul, impossible de prendre l'identité d'un autre téléphone | buzz hors buzzer refusé ; réponse forgée (autre équipe, sans recevoir son écran privé) ignorée ; code seul : identité d'un autre téléphone refusée (compteur 📱 2 → 2) | ✅ réussi | 9.6 s |  |  |
+| TEL-14 | Logo Mystère | La télé se met en pause pendant que le buzzer est ouvert | 2 | « Pause » sur le téléphone ; buzz refusé pendant la pause | pause affichée sur le téléphone, buzzer masqué puis revenu | ✅ réussi | 3.6 s |  |  |
+| TEL-15 | Page 2 | « Jouer sans téléphone » puis télé sans Internet | 3 | aucune connexion au relais ; bouton pour réactiver ; sans Internet : message clair, jeu utilisable | réglage « sans téléphone » : aucune connexion au relais (ni MQTT ni canal chargés) ; sans Internet : message et partie lancée | ✅ réussi | 3.3 s |  |  |
+| TEL-16 | Page 2 | Chaque jeu a sa musique ; bouton 🎵 ; Blind Test : musique coupée pendant les extraits | 2 | musique composée après le premier appui ; 🎵 la coupe et le choix est gardé ; Blind Test sans musique pendant la partie | logo-mystere ♪ ; blind-test ♪ ; coupée pendant le Blind Test ; grand-quiz ♪ ; 🎵 coupe et garde le choix ; devine-moi ♪ ; oeil-de-lynx ♪ | ✅ réussi | 9.8 s |  |  |
+| TEL-17 | Page 2 | Manette sur petit écran (320 px), iPhone et téléphone en paysage | 2 | rien ne déborde, boutons assez grands | small 320×568 OK ; iphone 390×664 OK ; landscape 915×412 OK | ✅ réussi | 1.9 s |  |  |
 
 ### Multi-écrans : télé, téléphones, tablette
 

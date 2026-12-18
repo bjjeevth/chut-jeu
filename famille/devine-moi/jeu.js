@@ -94,8 +94,8 @@ function carteMot(m, {bi, manche, defi, ecoute = false, petit = false} = {}){
 /* ---------- Ardoise de dessin (souris, doigt ou stylet) ---------- */
 const COULEURS = ['#1d1d35', '#ff3b5c', '#ff9f1c', '#ffd447', '#2ecc71', '#3fb6ff', '#9b5de5', '#8d5524'];
 const TAILLES = [.005, .011, .022];
-function ardoise(zone){
-  zone.innerHTML = `<div class="dm-ardoise"><div class="dm-toile"><canvas aria-label="Ardoise de dessin"></canvas></div>
+function ardoise(zone, {distant = false, qui = ''} = {}){
+  zone.innerHTML = `<div class="dm-ardoise ${distant ? 'distant' : ''}">${distant ? `<div class="dm-direct">📱 ${esc(qui)} dessine sur son téléphone…</div>` : ''}<div class="dm-toile"><canvas aria-label="Ardoise de dessin"></canvas></div>
     <div class="dm-outils">
       ${COULEURS.map((c, i) => `<button class="pastel ${i === 0 ? 'on' : ''}" data-c="${c}" style="--c:${c}" aria-label="Couleur" tabindex="-1"></button>`).join('')}
       <span class="sep"></span>
@@ -144,7 +144,17 @@ function ardoise(zone){
   const ro = window.ResizeObserver ? new ResizeObserver(dim) : null;
   if (ro) ro.observe(cv.parentElement); else window.addEventListener('resize', dim);
   dim();
+  /* Traits dessinés sur le téléphone du joueur : d = début d'un trait, s = suite, u = annuler, x = tout effacer. */
+  let dist = null;
+  const recevoir = tr => {
+    if (fige) return;
+    if (tr.a === 'd'){ dist = {c:tr.c, e:tr.e, g:tr.g, p:tr.p.slice()}; traits.push(dist); trace(dist) }
+    else if (tr.a === 's' && dist){ const n = dist.p.length; dist.p.push(...tr.p); trace(dist, n) }
+    else if (tr.a === 'u'){ const i = traits.lastIndexOf(dist); if (i >= 0) traits.splice(i, 1); else traits.pop(); dist = null; redessine() }
+    else if (tr.a === 'x'){ traits.length = 0; dist = null; redessine() }
+  };
   return {
+    distant:recevoir,
     figer(){ fige = true; cour = null; zone.querySelector('.dm-ardoise').classList.add('fige') },
     image(){ try { return traits.length ? cv.toDataURL('image/png') : '' } catch(e){ return '' } },
     detruire(){ off(); if (ro) ro.disconnect(); else window.removeEventListener('resize', dim) },
@@ -165,48 +175,103 @@ async function unTour(api, t, num, nbTours, ctx){
   const defi = t.m === 'defi' ? DEFIS[F.entre(0, DEFIS.length - 1)] : null;
   const duree = Math.max(15, M.duree + ajustTemps(cfg.temps));
   api.tour(eq); api.bloquer([]);
-  api.qui(`${E.em} <b>${esc(joueur)}</b> fait deviner ${seul ? 'aux autres équipes' : 'à son équipe'}`, eq);
+  api.qui(`${E.em} <b>${esc(joueur)}</b> fait deviner ${seul ? api.mots().auxAutres : 'à son équipe'}`, eq);
 
-  /* 1. Annonce : seul le joueur regarde l'écran */
-  s.innerHTML = `<div class="dm-annonce" style="--c:${E.c}">
-    <div class="dm-manche">${M.em} ${esc(M.nom)}</div>
-    <div class="dm-joueur">${E.em} ${esc(joueur)}</div>
-    <div class="dm-equipe">${esc(E.nom)}</div>
-    <div class="dm-yeux">🙈 Les autres joueurs : ne regardez pas l'écran !${bi ? `<div class="ta" lang="ta">மற்றவர்கள் திரையைப் பார்க்க வேண்டாம்!</div><div class="tr">Matravargal thiraiyaip paarkka vendaam!</div>` : ''}</div>
-    ${consigne(M, bi)}
-  </div>`;
-  api.aide([['Entrée', 'Voir le mot'], ['Échap', 'Pause']]);
-  await api.actions([{id:'voir', label:`👀 ${esc(joueur)} : voir le mot`, cls:'or', primaire:true}]);
-
-  /* 2. Le mot est visible : on le mémorise, puis on le cache */
+  /* Téléphones : le mot va sur le téléphone du joueur (le sien, sinon celui de son équipe, sinon le téléphone qu'on se passe). */
+  let tel = api.tel.pour({eq, joueur, partage:true});
+  const nomTel = tel.length ? api.tel.nom(tel) : '';
+  const carteTel = (petite) => ({badges:[`${(NOM_CAT[mot.cat] || {}).e || ''} ${(NOM_CAT[mot.cat] || {}).fr || ''}`, `${NIV[mot.niv].em} ${NIV[mot.niv].nom}`], em:mot.em,
+    mot:{fr:mot.fr, ta:bi ? mot.ta : '', tr:bi ? mot.tr : ''},
+    interdits:t.m === 'interdits' && interditsDe(mot) ? interditsDe(mot).fr.map((f, k) => ({fr:f, ta:bi && interditsDe(mot).ta[k] ? interditsDe(mot).ta[k].ta : ''})) : [],
+    defi:defi ? {em:defi.em, fr:defi.fr, ta:bi ? defi.ta : ''} : null, petite});
+  const versTele = () => { api.tel.liberer(tel); tel = []; F.toast('📺 Le mot s\'affiche sur la télé : les autres ne regardent pas !') };
   let autre = cfg.autre !== false, cache = false;
-  while (!cache){
-    s.innerHTML = `<div class="dm-centre">${carteMot(mot, {bi, manche:t.m, defi})}</div>`;
-    api.aide([['Entrée', 'Cacher le mot'], ...(autre ? [['A', 'Autre mot']] : [])]);
-    const r = await api.actions([autre && {id:'autre', label:'🔄 Autre mot', touche:'a', toucheTxt:'A'}, {id:'cacher', label:'🙈 Cacher le mot', cls:'or', primaire:true}]);
-    if (r === 'autre'){
-      autre = false; exclus.add(mot.id);
-      const m2 = tirerMot(cfg, t.m, t.niv, exclus);
-      if (m2){ mot = m2; ctx.exclus.push(mot.id) }
-      continue;
+
+  if (tel.length){
+    /* 1. Annonce : on passe le téléphone au joueur, la télé montre une animation (aucun mot à l'écran) */
+    s.innerHTML = `<div class="dm-annonce dm-attente" style="--c:${E.c}">
+      <div class="dm-manche">${M.em} ${esc(M.nom)}</div>
+      <div class="dm-joueur">${E.em} ${esc(joueur)}</div>
+      <div class="dm-tel"><span class="onde"></span><span class="onde o2"></span><span class="ic">📱</span></div>
+      <div class="dm-yeux ok">📱 ${esc(joueur)}, prends ${nomTel && nomTel !== joueur ? `le téléphone « ${esc(nomTel)} »` : 'ton téléphone'} : ton mot est dessus !</div>
+      ${consigne(M, bi)}
+    </div>`;
+    api.tel.vue(tel, {type:'message', em:M.em, titre:`C'est ton tour, ${joueur} !`, texte:`${M.nom} : ${M.fr} Cache bien l'écran aux autres.`, boutons:[{id:'voir', label:'👀 Voir mon mot', cls:'or', plein:true}], alerte:true});
+    api.aide([['Échap', 'Pause'], ['T', 'Montrer le mot sur la télé']]);
+    const r0 = await api.course([api.tel.action(tel, ['voir']).then(() => 'voir'), api.actions([{id:'tv', label:'📺 Montrer le mot sur la télé', cls:'fantome', touche:'t', toucheTxt:'T'}])]);
+    if (r0 === 'tv') versTele();
+  }
+  if (tel.length){
+    /* 2. Le joueur lit son mot sur le téléphone ; la télé fait patienter les autres */
+    s.innerHTML = `<div class="dm-cache dm-attente" style="--c:${E.c}"><div class="dm-masques"><span>🎭</span><span>🤫</span><span>🎭</span></div>
+      <div class="dm-titre">${esc(joueur)} découvre son mot en secret…</div>
+      <div class="dm-consigne"><div class="fr">Les autres : préparez-vous à deviner !</div></div>${carteDefi(defi, bi)}</div>`;
+    while (!cache && tel.length){
+      api.tel.vue(tel, {type:'carte', titre:'Ton mot (ne le montre pas !)', carte:carteTel(false), boutons:[autre && {id:'autre', label:'🔄 Autre mot'}, {id:'go', label:`▶ C'est parti ! (${duree} s)`, cls:'menthe', plein:true}].filter(Boolean)});
+      api.aide([['Entrée', 'Lancer le chrono'], ['T', 'Montrer le mot sur la télé']]);
+      const r = await api.course([api.tel.action(tel, ['autre', 'go']).then(x => x.id), api.actions([{id:'tv', label:'📺 Mot sur la télé', cls:'fantome', touche:'t', toucheTxt:'T'}, {id:'go', label:`▶ Lancer le chrono (${duree} s)`, cls:'menthe', primaire:true}])]);
+      if (r === 'tv'){ versTele(); break }
+      if (r === 'autre'){
+        autre = false; exclus.add(mot.id);
+        const m2 = tirerMot(cfg, t.m, t.niv, exclus);
+        if (m2){ mot = m2; ctx.exclus.push(mot.id) }
+        continue;
+      }
+      cache = true;
     }
-    /* 3. Mot caché : il a complètement disparu de l'écran */
-    s.innerHTML = `<div class="dm-cache"><div class="dm-chut">🤫</div><div class="dm-titre">Mot caché</div>${consigne(M, bi)}${carteDefi(defi, bi)}</div>`;
-    api.aide([['Entrée', 'Lancer le chrono'], ['M', 'Revoir le mot']]);
-    const r2 = await api.actions([{id:'revoir', label:'👁 Revoir le mot', touche:'m', toucheTxt:'M'}, {id:'go', label:`▶ C'est parti ! (${duree} s)`, cls:'menthe', primaire:true}]);
-    if (r2 === 'go') cache = true;
+  }
+  if (!tel.length){
+    /* 1. Annonce : seul le joueur regarde l'écran */
+    s.innerHTML = `<div class="dm-annonce" style="--c:${E.c}">
+      <div class="dm-manche">${M.em} ${esc(M.nom)}</div>
+      <div class="dm-joueur">${E.em} ${esc(joueur)}</div>
+      <div class="dm-equipe">${esc(E.nom)}</div>
+      <div class="dm-yeux">🙈 Les autres joueurs : ne regardez pas l'écran !${bi ? `<div class="ta" lang="ta">மற்றவர்கள் திரையைப் பார்க்க வேண்டாம்!</div><div class="tr">Matravargal thiraiyaip paarkka vendaam!</div>` : ''}</div>
+      ${consigne(M, bi)}
+    </div>`;
+    api.aide([['Entrée', 'Voir le mot'], ['Échap', 'Pause']]);
+    await api.actions([{id:'voir', label:`👀 ${esc(joueur)} : voir le mot`, cls:'or', primaire:true}]);
+
+    /* 2. Le mot est visible : on le mémorise, puis on le cache */
+    while (!cache){
+      s.innerHTML = `<div class="dm-centre">${carteMot(mot, {bi, manche:t.m, defi})}</div>`;
+      api.aide([['Entrée', 'Cacher le mot'], ...(autre ? [['A', 'Autre mot']] : [])]);
+      const r = await api.actions([autre && {id:'autre', label:'🔄 Autre mot', touche:'a', toucheTxt:'A'}, {id:'cacher', label:'🙈 Cacher le mot', cls:'or', primaire:true}]);
+      if (r === 'autre'){
+        autre = false; exclus.add(mot.id);
+        const m2 = tirerMot(cfg, t.m, t.niv, exclus);
+        if (m2){ mot = m2; ctx.exclus.push(mot.id) }
+        continue;
+      }
+      /* 3. Mot caché : il a complètement disparu de l'écran */
+      s.innerHTML = `<div class="dm-cache"><div class="dm-chut">🤫</div><div class="dm-titre">Mot caché</div>${consigne(M, bi)}${carteDefi(defi, bi)}</div>`;
+      api.aide([['Entrée', 'Lancer le chrono'], ['M', 'Revoir le mot']]);
+      const r2 = await api.actions([{id:'revoir', label:'👁 Revoir le mot', touche:'m', toucheTxt:'M'}, {id:'go', label:`▶ C'est parti ! (${duree} s)`, cls:'menthe', primaire:true}]);
+      if (r2 === 'go') cache = true;
+    }
   }
 
-  /* 4. On joue : chrono, « Trouvé ! » */
-  let ard = null;
-  if (t.m === 'dessin') ard = ardoise(s);
+  /* 4. On joue : chrono, « Trouvé ! » (sur la télé ou sur le téléphone du joueur) */
+  let ard = null, offTraits = null;
+  if (t.m === 'dessin'){
+    ard = ardoise(s, {distant:!!tel.length, qui:joueur});
+    if (tel.length) offTraits = api.tel.traits(tel, tr => ard.distant(tr));
+  }
   else s.innerHTML = `<div class="dm-cache joue"><div class="dm-chut">${M.em}</div><div class="dm-titre">${esc(joueur)} fait deviner…</div>${consigne(M, bi)}${carteDefi(defi, bi)}</div>`;
-  api.aide([['O', 'Trouvé !'], ...(t.m === 'interdits' ? [['X', 'Mot interdit prononcé']] : []), ['N', 'Abandonner'], ...(ard ? [['Z', 'Annuler le dernier trait']] : []), ['Échap', 'Pause']]);
+  const finTel = [{id:'trouve', label:'✅ Trouvé !', cls:'menthe', plein:true}, t.m === 'interdits' && {id:'interdit', label:'🚫 Mot interdit'}, {id:'rate', label:'⏭ Passer'}].filter(Boolean);
+  if (tel.length){
+    if (t.m === 'dessin') api.tel.vue(tel, {type:'dessin', carte:{mot:{fr:mot.fr}}, chrono:duree, cle:mot.id + ':' + num, boutons:finTel});
+    else api.tel.vue(tel, {type:'carte', carte:carteTel(true), petite:true, chrono:duree, camera:true, texte:t.m === 'mime' || t.m === 'defi' ? 'Mime ! Pas un bruit 🤫' : '', boutons:finTel});
+  }
+  api.aide([['O', 'Trouvé !'], ...(t.m === 'interdits' ? [['X', 'Mot interdit prononcé']] : []), ['N', 'Abandonner'], ...(ard && !tel.length ? [['Z', 'Annuler le dernier trait']] : []), ['Échap', 'Pause']]);
   const mt = api.minuteur(duree);
   const r = await api.course([
     api.actions([{id:'trouve', label:'✅ Trouvé !', cls:'menthe', touche:'o', toucheTxt:'O', primaire:!ard}, t.m === 'interdits' && {id:'interdit', label:'🚫 Mot interdit !', cls:'', touche:'x', toucheTxt:'X'}, {id:'rate', label:'⏭ Abandonner', cls:'fantome', touche:'n', toucheTxt:'N'}]),
     mt.fin.then(() => 'temps'),
+    api.tel.action(tel, ['trouve', 'interdit', 'rate']).then(x => x.id),
   ]);
+  if (offTraits) offTraits();
+  if (tel.length){ F.tel && F.tel.fermerVideo(); api.tel.vue(tel, {type:'message', em:r === 'trouve' ? '🎉' : '⏳', titre:r === 'trouve' ? 'Bravo !' : 'Fin du tour', texte:`Le mot était : ${mot.fr}`}) }
   const ecoule = mt.ecoule(); mt.cacher();
   let image = '';
   if (ard){ ard.figer(); image = ard.image(); ard.detruire() }
@@ -215,7 +280,7 @@ async function unTour(api, t, num, nbTours, ctx){
     let devin = eq;
     if (seul){
       const autres = api.equipes.map((e, i) => i).filter(i => i !== eq);
-      devin = autres.length === 1 ? autres[0] : await api.choisirEquipe('Quelle équipe a trouvé ?', autres);
+      devin = autres.length === 1 ? autres[0] : await api.choisirEquipe(`${api.mots().quelle} a trouvé ?`, autres);
       if (devin == null) devin = autres[0];
     }
     const base = b.trouve ?? 100, rapide = (b.rapide ?? 50) > 0 && ecoule <= (b.seuil ?? 15) * 1000;
@@ -254,11 +319,12 @@ async function unTour(api, t, num, nbTours, ctx){
     id = await api.actions(boutons());
   }
   F.taire();
+  api.tel.liberer(tel);
 }
 
 /* ---------- Déclaration du jeu ---------- */
 F.jeu({
-  id:'devine-moi', titre:'Devine-moi !', sousTitre:'என்னைக் கண்டுபிடி!', emoji:'🎭', deco:['🤫', '🎨', '🤪'], bilingue:true,
+  id:'devine-moi', titre:'Devine-moi !', sousTitre:'என்னைக் கண்டுபிடி!', emoji:'🎭', deco:['🤫', '🎨', '🤪'], bilingue:true, minJoueurs:2,
   degrade:'linear-gradient(135deg,#f857a6,#ff5858)', couleurs:['#f857a6', '#ffb347', '#7f5af0'],
   desc:'Mime, mots interdits, une seule phrase, dessin à l\'écran et défis fous : faites deviner des mots à votre équipe, en français ou en tamoul.',
   reglages:[
@@ -286,7 +352,8 @@ F.jeu({
         'Il appuie sur <b>« Voir le mot »</b>, le mémorise, puis sur <b>« Cacher le mot »</b> : le mot disparaît complètement de l\'écran.',
         '<b>« C\'est parti ! »</b> lance le chrono. Dès que l\'équipe trouve, l\'organisateur appuie sur <b>« Trouvé ! »</b> (touche O).',
         bi ? 'Le mot s\'affiche en français, en tamoul et en lettres latines : chacun le fait deviner dans la langue de son choix.' : 'Les mots sont en français.',
-        ...(seuls ? ['Une équipe d\'un seul joueur fait deviner <b>aux autres équipes</b> : celle qui trouve marque les mêmes points.'] : []),
+        ...(S.mode === 'solo' ? ['Chacun pour soi : le joueur fait deviner <b>à tous les autres</b>. Celui qui trouve marque les mêmes points que lui.'] : seuls ? ['Une équipe d\'un seul joueur fait deviner <b>aux autres équipes</b> : celle qui trouve marque les mêmes points.'] : []),
+        ...(F.tel && F.tel.actif() ? ['📱 <b>Avec un téléphone</b> (le sien, celui de l\'équipe ou un téléphone qu\'on se passe) : le mot s\'affiche <b>sur le téléphone</b>, jamais sur la télé. Le joueur peut se filmer : la télé montre son mime en direct. Dans la manche Dessin, il dessine sur le téléphone.'] : []),
       ],
       manches:manches.map(m => `${MANCHES[m].em} ${MANCHES[m].nom} (${Math.max(15, MANCHES[m].duree + ajustTemps(cfg.temps))} s) : ${MANCHES[m].fr} ${tours * n} tour${tours * n > 1 ? 's' : ''}.`),
       points:[['Mot trouvé', (b.trouve ?? 100) + ' pts'], [`Trouvé en moins de ${b.seuil ?? 15} s`, '+' + (b.rapide ?? 50) + ' pts'], ...(manches.includes('defi') ? [['Défi fou respecté', '+' + (b.defi ?? 50) + ' pts']] : []), ['Temps écoulé ou abandon', '0 pt']],

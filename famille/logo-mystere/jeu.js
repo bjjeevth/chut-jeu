@@ -157,7 +157,7 @@ async function unLogo(api, logo, num, total){
     F.son('faux'); bloques.push(eq); api.bloquer(bloques);
     if (vu || !cfg.seconde || bloques.length >= api.n || reste < 1500) break;
     etape = Math.min(3, etape + 1); montrer();
-    api.tour(null); api.qui('❌ Raté ! <b>Seconde chance</b> pour les autres équipes…');
+    api.tour(null); api.qui(`❌ Raté ! <b>Seconde chance</b> pour ${api.mots().autres}…`);
     mt = api.minuteur(Math.max(8, Math.ceil(reste / 1000)));
   }
   mt.cacher(); api.bloquer([]); api.tour(null);
@@ -192,16 +192,17 @@ F.jeu({
   ],
   verifierReglages(cfg){ const ids = choisir(cfg); return ids.length ? '' : 'Aucun logo ne correspond à ces catégories et à cette difficulté.' },
   presentation(cfg){
-    const b = cfg.bareme || {};
+    const b = cfg.bareme || {}, solo = F.etat.mode === 'solo';
     return {
       regles:[
         'Un logo de marque apparaît, <b>caché</b> : flou, zoomé, pixelisé, sous des tuiles ou en silhouette.',
         `Il se dévoile peu à peu (${+cfg.auto ? `un indice toutes les ${cfg.auto} secondes` : 'indice suivant avec la touche I'}). Au 3e indice : le secteur, au 4e : les lettres du nom.`,
-        'Dès qu\'une équipe reconnaît la marque, elle <b>buzze</b> et donne sa réponse à voix haute.',
+        solo ? 'Dès qu\'un joueur reconnaît la marque, il <b>buzze</b> et donne sa réponse à voix haute.' : 'Dès qu\'une équipe reconnaît la marque, elle <b>buzze</b> et donne sa réponse à voix haute.',
+        ...(F.tel && F.tel.actif() ? [`📱 <b>Avec un téléphone</b> : ${solo ? 'chaque joueur' : 'chaque équipe'} a son buzzer sur le téléphone (ou buzze sur la télé : Espace, touches 1 à 9).`] : []),
         'L\'organisateur valide. En cas de doute, « 🔎 Vérifier » montre la réponse avant de valider.',
-        cfg.seconde ? 'Mauvaise réponse : l\'équipe est bloquée pour ce logo, les autres ont une <b>seconde chance</b>.' : 'Mauvaise réponse : le logo est révélé.',
+        cfg.seconde ? `Mauvaise réponse : ${solo ? 'le joueur est bloqué' : 'l\'équipe est bloquée'} pour ce logo, les autres ont une <b>seconde chance</b>.` : 'Mauvaise réponse : le logo est révélé.',
       ],
-      manches:[`${cfg.nb} logos${cfg.niveau === 'prog' ? ' : un tiers faciles, un tiers moyens, un tiers difficiles' : ''}.`, 'Le logo complet est révélé à la fin de chaque tour.', 'L\'équipe qui a le plus de points gagne.'],
+      manches:[`${cfg.nb} logos${cfg.niveau === 'prog' ? ' : un tiers faciles, un tiers moyens, un tiers difficiles' : ''}.`, 'Le logo complet est révélé à la fin de chaque tour.', solo ? 'Le joueur qui a le plus de points gagne.' : 'L\'équipe qui a le plus de points gagne.'],
       points:[['Réponse sans indice', (b.p0 ?? 100) + ' pts'], ['Après un premier indice', (b.p1 ?? 75) + ' pts'], ['Après plusieurs indices', (b.p2 ?? 50) + ' pts'], [`Bonus de rapidité (moins de ${b.delai ?? 5} s)`, '+' + (b.bonus ?? 25) + ' pts']],
       commandes:[['I', 'Indice suivant'], ['S', 'Passer le logo'], ['O / N', 'Bonne / mauvaise réponse'], ['V', 'Vérifier la réponse']],
     };

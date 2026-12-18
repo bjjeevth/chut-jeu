@@ -2,14 +2,14 @@
 
 Générée par `tests/report.js`. Deux parties, à ne pas confondre :
 
-1. **Recette automatisée (simulation)** : ce qui a réellement tourné sur une machine, avec des navigateurs simulant la télé et les téléphones et des relais locaux. Dernière exécution : 2026-12-18 16:35 UTC.
+1. **Recette automatisée (simulation)** : ce qui a réellement tourné sur une machine, avec des navigateurs simulant la télé et les téléphones et des relais locaux. Dernière exécution : 2026-12-18 19:09 UTC.
 2. **Recette réelle** : ce qu'il faut jouer avec de vrais téléphones, une vraie télé et les relais publics. **Rien n'y est coché tant qu'un test réel n'a pas eu lieu.** À ce jour : 208 lignes sur 208 non exécutées.
 
 Pour enregistrer un test réel : ajouter la ligne dans `tests/recette-reelle.json` puis relancer `node tests/report.js`.
 
 ## 1. Recette automatisée (simulation)
 
-Bilan : 377 réussis, 0 échoués, 1 non applicables, 1 non exécutés.
+Bilan : 395 réussis, 0 échoués, 1 non applicables, 1 non exécutés.
 
 ### CHUT !
 
@@ -379,53 +379,6 @@ Bilan : 377 réussis, 0 échoués, 1 non applicables, 1 non exécutés.
 | ALL-END-01 | TOUS | Endurance | Durée d'endurance réellement tenue (demandée : 10 min) | 10 minutes de jeu continu | 10.5 minutes, 27 parties, 6 tours des 5 jeux ; 15268 messages et 12 Mo sur le relais 1 | 25 | ✅ réussi |  | `tests/results/endurance.json` |  |
 | ALL-END-02 | TOUS | Endurance | Erreurs JavaScript pendant toute la durée | aucune | aucune | 25 | ✅ réussi |  | `tests/results/endurance.json` |  |
 
-### TOUS (canal.js)
-
-40 réussis, 0 échoués, 0 non applicables, 0 non exécutés.
-
-| ID | Jeu | Fonctionnalité | Scénario | Résultat attendu | Résultat obtenu | Nombre de joueurs | Statut | Anomalie | Preuve | Correction apportée |
-|---|---|---|---|---|---|---|---|---|---|---|
-| CAN-01 | TOUS (canal.js) | Chiffrement de bout en bout | copie petit-bac/canal.js identique à canal.js (racine) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-02 | TOUS (canal.js) | Chiffrement de bout en bout | copie kirukkal/canal.js identique à canal.js (racine) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-03 | TOUS (canal.js) | Chiffrement de bout en bout | copie kallan/canal.js identique à canal.js (racine) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-04 | TOUS (canal.js) | Chiffrement de bout en bout | copie bible-games/shared/canal.js identique à canal.js (racine) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-05 | TOUS (canal.js) | Chiffrement de bout en bout | copie soiree/canal.js identique à canal.js (racine) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-06 | TOUS (canal.js) | Chiffrement de bout en bout | télé prête (2 relais) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-07 | TOUS (canal.js) | Chiffrement de bout en bout | lien QR : #k=Enc… | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-08 | TOUS (canal.js) | Chiffrement de bout en bout | A : canal ouvert par QR ({"role":"telephone","chemin":"qr","ouvert":true,"f":"fArc7bv","s":"pYB5eF44Iu","etape":"ok"}) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-09 | TOUS (canal.js) | Chiffrement de bout en bout | télé : join de A reçu, déchiffré | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-10 | TOUS (canal.js) | Chiffrement de bout en bout | join de A reçu une seule fois malgré 2 relais | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-11 | TOUS (canal.js) | Chiffrement de bout en bout | 30 messages aller-retour, dans l'ordre, sans doublon (30) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-12 | TOUS (canal.js) | Chiffrement de bout en bout | B : canal ouvert avec le code seul ({"role":"telephone","chemin":"code","ouvert":true,"f":"fBioe9v","s":"Wo04RzYmt6","etape":"ok"}) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-13 | TOUS (canal.js) | Chiffrement de bout en bout | B : clé de salle gardée pour une reconnexion | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-14 | TOUS (canal.js) | Chiffrement de bout en bout | écoute : aucun message lisible (join, echo, prénom) sur le relais (148 messages) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-15 | TOUS (canal.js) | Chiffrement de bout en bout | écoute : le code n'apparaît que sur le sujet de demande de clé (chemin sans QR) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-16 | TOUS (canal.js) | Chiffrement de bout en bout | écoute : avec le QR seul, le code n'apparaît jamais | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-17 | TOUS (canal.js) | Chiffrement de bout en bout | intrus X : canal ouvert (il a scanné le QR) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-18 | TOUS (canal.js) | Chiffrement de bout en bout | intrus X : son « join » avec l'identifiant de A est refusé par la télé | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-19 | TOUS (canal.js) | Chiffrement de bout en bout | A revient (nouvelle connexion, même appareil) : accepté | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-20 | TOUS (canal.js) | Chiffrement de bout en bout | intrus Y avec l'identifiant de connexion de A : connexion refusée (refus, refus, refus, refus) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-21 | TOUS (canal.js) | Chiffrement de bout en bout | refus traité une seule fois, sans relance en boucle (2 refus en 3,5 s) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-22 | TOUS (canal.js) | Chiffrement de bout en bout | faux message et message rejoué au nom de A : ignorés (0 reçu) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-23 | TOUS (canal.js) | Chiffrement de bout en bout | diffusion chiffrée reçue par A et B | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-24 | TOUS (canal.js) | Chiffrement de bout en bout | diffusion illisible sur le relais | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-25 | TOUS (canal.js) | Chiffrement de bout en bout | interception : la fausse télé a répondu (2 fois) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-26 | TOUS (canal.js) | Chiffrement de bout en bout | interception : l'attaquant a déchiffré la confirmation du téléphone (signature de connexion) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-27 | TOUS (canal.js) | Chiffrement de bout en bout | interception détectée par le téléphone (2 alerte(s)) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-28 | TOUS (canal.js) | Chiffrement de bout en bout | signature volée rejouée auprès de la vraie télé : refusée (essai true, accepté false) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-29 | TOUS (canal.js) | Chiffrement de bout en bout | contrôle : avec sa propre clé et une signature valide, la connexion est acceptée (le refus précédent vient bien de la signature) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-30 | TOUS (canal.js) | Chiffrement de bout en bout | fausse télé partie : le téléphone se connecte à la vraie télé (ouvert pendant l'attaque : 0 fois) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-31 | TOUS (canal.js) | Chiffrement de bout en bout | reprise : même clé de salle (même QR code) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-32 | TOUS (canal.js) | Chiffrement de bout en bout | reprise : A refait la poignée de main tout seul | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-33 | TOUS (canal.js) | Chiffrement de bout en bout | reprise : A peut rejouer (identifiant toujours lié à son appareil) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-34 | TOUS (canal.js) | Chiffrement de bout en bout | reprise : l'intrus ne peut toujours pas prendre l'identifiant de A | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-35 | TOUS (canal.js) | Chiffrement de bout en bout | nouvelle salle : nouvelle clé de salle | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-36 | TOUS (canal.js) | Chiffrement de bout en bout | nouvelle télé : A (QR) et B (code) se reconnectent seuls en 18 s ({"role":"telephone","chemin":"code","ouvert":true,"f":"fBioe9v","s":"y6yTgxwSJl","etape":"ok"}) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-37 | TOUS (canal.js) | Chiffrement de bout en bout | nouvelle télé : messages de A et B reçus avec la nouvelle clé | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-38 | TOUS (canal.js) | Chiffrement de bout en bout | poignée de main interrompue : D attend la confirmation ({"role":"telephone","chemin":"qr","ouvert":false,"f":"fD4ufyv","s":"UB5IUPKiNe","etape":"c"}) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-39 | TOUS (canal.js) | Chiffrement de bout en bout | télé remplacée pendant la poignée de main : D se connecte à la nouvelle télé en 16 s ({"role":"telephone","chemin":"code","ouvert":true,"f":"fD4ufyv","s":"mfWQ98aPDb","etape":"ok"}) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-| CAN-40 | TOUS (canal.js) | Chiffrement de bout en bout | nouvelle télé : message de D reçu | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
-
 ### ACCÈS
 
 16 réussis, 0 échoués, 0 non applicables, 0 non exécutés.
@@ -459,6 +412,106 @@ Bilan : 377 réussis, 0 échoués, 1 non applicables, 1 non exécutés.
 | ACC-ECR-1366 | ACCUEIL | TV et mobile | Accueil des jeux, Ordinateur 1366 × 768 | les 5 jeux et la soirée visibles, aucun débordement | sans débordement, boutons atteignables — défilement vertical 432 px |  | ✅ réussi |  | [capture](tests/preuves/ACC-ECR-1366.jpg) |  |
 | ACC-ECR-PORT | ACCUEIL | TV et mobile | Accueil des jeux, TV diffusée depuis un téléphone en portrait | les 5 jeux et la soirée visibles, aucun débordement | sans débordement, boutons atteignables — défilement vertical 1021 px |  | ✅ réussi |  | [capture](tests/preuves/ACC-ECR-PORT.jpg) |  |
 | ACC-ECR-PAYS | ACCUEIL | TV et mobile | Accueil des jeux, TV diffusée depuis un téléphone en paysage | les 5 jeux et la soirée visibles, aucun débordement | sans débordement, boutons atteignables — défilement vertical 261 px |  | ✅ réussi |  | [capture](tests/preuves/ACC-ECR-PAYS.jpg) |  |
+
+### TOUS (canal.js)
+
+41 réussis, 0 échoués, 0 non applicables, 0 non exécutés.
+
+| ID | Jeu | Fonctionnalité | Scénario | Résultat attendu | Résultat obtenu | Nombre de joueurs | Statut | Anomalie | Preuve | Correction apportée |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CAN-01 | TOUS (canal.js) | Chiffrement de bout en bout | copie petit-bac/canal.js identique à canal.js (racine) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-02 | TOUS (canal.js) | Chiffrement de bout en bout | copie kirukkal/canal.js identique à canal.js (racine) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-03 | TOUS (canal.js) | Chiffrement de bout en bout | copie kallan/canal.js identique à canal.js (racine) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-04 | TOUS (canal.js) | Chiffrement de bout en bout | copie bible-games/shared/canal.js identique à canal.js (racine) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-05 | TOUS (canal.js) | Chiffrement de bout en bout | copie soiree/canal.js identique à canal.js (racine) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-06 | TOUS (canal.js) | Chiffrement de bout en bout | copie famille/commun/canal.js identique à canal.js (racine) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-07 | TOUS (canal.js) | Chiffrement de bout en bout | télé prête (2 relais) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-08 | TOUS (canal.js) | Chiffrement de bout en bout | lien QR : #k=SJY… | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-09 | TOUS (canal.js) | Chiffrement de bout en bout | A : canal ouvert par QR ({"role":"telephone","chemin":"qr","ouvert":true,"f":"fAlh0h7","s":"FtghxHS0Qn","etape":"ok"}) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-10 | TOUS (canal.js) | Chiffrement de bout en bout | télé : join de A reçu, déchiffré | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-11 | TOUS (canal.js) | Chiffrement de bout en bout | join de A reçu une seule fois malgré 2 relais | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-12 | TOUS (canal.js) | Chiffrement de bout en bout | 30 messages aller-retour, dans l'ordre, sans doublon (30) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-13 | TOUS (canal.js) | Chiffrement de bout en bout | B : canal ouvert avec le code seul ({"role":"telephone","chemin":"code","ouvert":true,"f":"fBsqktm","s":"kgeTIac62B","etape":"ok"}) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-14 | TOUS (canal.js) | Chiffrement de bout en bout | B : clé de salle gardée pour une reconnexion | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-15 | TOUS (canal.js) | Chiffrement de bout en bout | écoute : aucun message lisible (join, echo, prénom) sur le relais (148 messages) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-16 | TOUS (canal.js) | Chiffrement de bout en bout | écoute : le code n'apparaît que sur le sujet de demande de clé (chemin sans QR) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-17 | TOUS (canal.js) | Chiffrement de bout en bout | écoute : avec le QR seul, le code n'apparaît jamais | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-18 | TOUS (canal.js) | Chiffrement de bout en bout | intrus X : canal ouvert (il a scanné le QR) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-19 | TOUS (canal.js) | Chiffrement de bout en bout | intrus X : son « join » avec l'identifiant de A est refusé par la télé | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-20 | TOUS (canal.js) | Chiffrement de bout en bout | A revient (nouvelle connexion, même appareil) : accepté | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-21 | TOUS (canal.js) | Chiffrement de bout en bout | intrus Y avec l'identifiant de connexion de A : connexion refusée (refus, refus, refus, refus) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-22 | TOUS (canal.js) | Chiffrement de bout en bout | refus traité une seule fois, sans relance en boucle (2 refus en 3,5 s) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-23 | TOUS (canal.js) | Chiffrement de bout en bout | faux message et message rejoué au nom de A : ignorés (0 reçu) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-24 | TOUS (canal.js) | Chiffrement de bout en bout | diffusion chiffrée reçue par A et B | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-25 | TOUS (canal.js) | Chiffrement de bout en bout | diffusion illisible sur le relais | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-26 | TOUS (canal.js) | Chiffrement de bout en bout | interception : la fausse télé a répondu (2 fois) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-27 | TOUS (canal.js) | Chiffrement de bout en bout | interception : l'attaquant a déchiffré la confirmation du téléphone (signature de connexion) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-28 | TOUS (canal.js) | Chiffrement de bout en bout | interception détectée par le téléphone (2 alerte(s)) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-29 | TOUS (canal.js) | Chiffrement de bout en bout | signature volée rejouée auprès de la vraie télé : refusée (essai true, accepté false) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-30 | TOUS (canal.js) | Chiffrement de bout en bout | contrôle : avec sa propre clé et une signature valide, la connexion est acceptée (le refus précédent vient bien de la signature) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-31 | TOUS (canal.js) | Chiffrement de bout en bout | fausse télé partie : le téléphone se connecte à la vraie télé (ouvert pendant l'attaque : 0 fois) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-32 | TOUS (canal.js) | Chiffrement de bout en bout | reprise : même clé de salle (même QR code) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-33 | TOUS (canal.js) | Chiffrement de bout en bout | reprise : A refait la poignée de main tout seul | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-34 | TOUS (canal.js) | Chiffrement de bout en bout | reprise : A peut rejouer (identifiant toujours lié à son appareil) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-35 | TOUS (canal.js) | Chiffrement de bout en bout | reprise : l'intrus ne peut toujours pas prendre l'identifiant de A | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-36 | TOUS (canal.js) | Chiffrement de bout en bout | nouvelle salle : nouvelle clé de salle | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-37 | TOUS (canal.js) | Chiffrement de bout en bout | nouvelle télé : A (QR) et B (code) se reconnectent seuls en 17 s ({"role":"telephone","chemin":"code","ouvert":true,"f":"fBsqktm","s":"xXfV0SiyJz","etape":"ok"}) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-38 | TOUS (canal.js) | Chiffrement de bout en bout | nouvelle télé : messages de A et B reçus avec la nouvelle clé | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-39 | TOUS (canal.js) | Chiffrement de bout en bout | poignée de main interrompue : D attend la confirmation ({"role":"telephone","chemin":"qr","ouvert":false,"f":"fD9aa0o","s":"GQ3tIAffwt","etape":"c"}) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-40 | TOUS (canal.js) | Chiffrement de bout en bout | télé remplacée pendant la poignée de main : D se connecte à la nouvelle télé en 16 s ({"role":"telephone","chemin":"code","ouvert":true,"f":"fD9aa0o","s":"VFO8RrvTYY","etape":"ok"}) | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+| CAN-41 | TOUS (canal.js) | Chiffrement de bout en bout | nouvelle télé : message de D reçu | conforme | conforme |  | ✅ réussi |  | `tests/canal.test.js` |  |
+
+### Page 2
+
+8 réussis, 0 échoués, 0 non applicables, 0 non exécutés.
+
+| ID | Jeu | Fonctionnalité | Scénario | Résultat attendu | Résultat obtenu | Nombre de joueurs | Statut | Anomalie | Preuve | Correction apportée |
+|---|---|---|---|---|---|---|---|---|---|---|
+| TEL-01 | Page 2 | QR code | La télé affiche le QR code dès l'écran des joueurs ; un téléphone le suit et choisit son nom | QR + code sur la télé ; téléphone reconnu ; 📱 à côté du nom sur la télé | code MJBP, lien ?c=…#k=… ; Bruno reconnu, 📱 affiché | 3 | ✅ réussi |  |  |  |
+| TEL-02 | Page 2 | Ajout depuis le téléphone | Un joueur absent de la liste s'ajoute depuis son téléphone | nouveau joueur dans la liste de la télé, téléphone prêt | Zoé ajoutée par son téléphone | 2 | ✅ réussi |  |  |  |
+| TEL-03 | Page 2 | Modes | 1 joueur = solo ; 5 joueurs « chacun pour soi » ; 17 joueurs = équipes obligatoires | solo : 1 score ; chacun pour soi : 5 scores ; 17 : équipes | 1 → solo (1) ; 5 → solo (5) ; 17 → equipes (4) | 1 / 5 / 17 | ✅ réussi |  |  |  |
+| TEL-11 | Page 2 | Salon unique | La télé passe de Devine-moi au Grand Quiz : le téléphone suit sans rescanner | même téléphone, même identité, nouveau jeu affiché, ancien écran privé effacé | code AUYR gardé ; 1 téléphone(s) revenu(s) sans rescanner | 4 | ✅ réussi |  |  |  |
+| TEL-13 | Page 2 | Sécurité | Un appareil qui a scanné le QR forge des messages : buzz hors buzzer, réponse d'un ancien écran, réponse à la place d'une autre équipe ; avec le code seul | tout est refusé ou ignoré ; avec le code seul, impossible de prendre l'identité d'un autre téléphone | buzz hors buzzer refusé ; réponse forgée (autre équipe, sans recevoir son écran privé) ignorée ; code seul : identité d'un autre téléphone refusée (compteur 📱 2 → 2) | 4 | ✅ réussi |  |  |  |
+| TEL-15 | Page 2 | Sans téléphone | « Jouer sans téléphone » puis télé sans Internet | aucune connexion au relais ; bouton pour réactiver ; sans Internet : message clair, jeu utilisable | réglage « sans téléphone » : aucune connexion au relais (ni MQTT ni canal chargés) ; sans Internet : message et partie lancée | 3 | ✅ réussi |  |  |  |
+| TEL-16 | Page 2 | Musique d'ambiance | Chaque jeu a sa musique ; bouton 🎵 ; Blind Test : musique coupée pendant les extraits | musique composée après le premier appui ; 🎵 la coupe et le choix est gardé ; Blind Test sans musique pendant la partie | logo-mystere ♪ ; blind-test ♪ ; coupée pendant le Blind Test ; grand-quiz ♪ ; 🎵 coupe et garde le choix ; devine-moi ♪ ; oeil-de-lynx ♪ | 2 | ✅ réussi |  |  |  |
+| TEL-17 | Page 2 | Écrans du téléphone | Manette sur petit écran (320 px), iPhone et téléphone en paysage | rien ne déborde, boutons assez grands | small 320×568 OK ; iphone 390×664 OK ; landscape 915×412 OK | 2 | ✅ réussi |  |  |  |
+
+### Logo Mystère
+
+3 réussis, 0 échoués, 0 non applicables, 0 non exécutés.
+
+| ID | Jeu | Fonctionnalité | Scénario | Résultat attendu | Résultat obtenu | Nombre de joueurs | Statut | Anomalie | Preuve | Correction apportée |
+|---|---|---|---|---|---|---|---|---|---|---|
+| TEL-04 | Logo Mystère | Buzzer | Chacun pour soi, 3 joueurs dont 2 avec téléphone : buzzer sur les téléphones, deux appuis en même temps | un seul buzz retenu ; les autres téléphones voient qui a buzzé ; points au bon joueur | Alice a buzzé en premier (2 appuis simultanés) ; scores 125/0/0 | 3 | ✅ réussi |  |  |  |
+| TEL-05 | Logo Mystère | Buzzer d'équipe | Équipes : un téléphone pour l'équipe 1 et le téléphone personnel d'un joueur de l'équipe 2 | chaque téléphone buzze pour sa propre équipe | Chloé (téléphone perso) → équipe 2 ; téléphone d'équipe → équipe 1 (seconde chance), équipe bloquée sans buzzer | 4 | ✅ réussi |  |  |  |
+| TEL-14 | Logo Mystère | Pause | La télé se met en pause pendant que le buzzer est ouvert | « Pause » sur le téléphone ; buzz refusé pendant la pause | pause affichée sur le téléphone, buzzer masqué puis revenu | 2 | ✅ réussi |  |  |  |
+
+### Le Grand Quiz
+
+1 réussis, 0 échoués, 0 non applicables, 0 non exécutés.
+
+| ID | Jeu | Fonctionnalité | Scénario | Résultat attendu | Résultat obtenu | Nombre de joueurs | Statut | Anomalie | Preuve | Correction apportée |
+|---|---|---|---|---|---|---|---|---|---|---|
+| TEL-06 | Le Grand Quiz | Réponse sur téléphone | Équipes, un téléphone par équipe : l'équipe qui a la main répond A B C D sur son téléphone | seul le téléphone de l'équipe qui a la main propose les réponses ; la réponse touchée est jouée par la télé | réponse A fausse ; rebond de l'autre équipe sur son téléphone (3 réponses proposées) | 4 | ✅ réussi |  |  |  |
+
+### Œil de Lynx
+
+1 réussis, 0 échoués, 0 non applicables, 0 non exécutés.
+
+| ID | Jeu | Fonctionnalité | Scénario | Résultat attendu | Résultat obtenu | Nombre de joueurs | Statut | Anomalie | Preuve | Correction apportée |
+|---|---|---|---|---|---|---|---|---|---|---|
+| TEL-07 | Œil de Lynx | Buzzer + réponse | Chacun pour soi, 2 joueurs avec téléphone : buzz puis réponse A B C D sur le téléphone, jusqu'au podium | réponse jouée par la télé ; podium affiché sur les téléphones | 2 réponse(s) touchée(s) sur le téléphone ; podium sur le téléphone d'Alice : 🏆 🏆 Victoire ! 1er 🦊 Alice 325 2e 🐬 Bruno 0 | 2 | ✅ réussi |  |  |  |
+
+### Devine-moi !
+
+4 réussis, 0 échoués, 0 non applicables, 0 non exécutés.
+
+| ID | Jeu | Fonctionnalité | Scénario | Résultat attendu | Résultat obtenu | Nombre de joueurs | Statut | Anomalie | Preuve | Correction apportée |
+|---|---|---|---|---|---|---|---|---|---|---|
+| TEL-08 | Devine-moi ! | Mot secret | Équipes, un téléphone par équipe : le mot à mimer s'affiche seulement sur le téléphone de l'équipe qui joue | mot absent de la télé, de l'autre téléphone et du relais (chiffré) ; « Trouvé » sur le téléphone donne les points | « Fromage » seulement sur le téléphone de l'équipe 1 (absent de la télé, de l'autre téléphone et du relais) ; Trouvé → 150/0 | 4 | ✅ réussi |  |  |  |
+| TEL-09 | Devine-moi ! | Téléphone qu'on se passe | Chacun pour soi, 3 joueurs, un seul téléphone partagé : il affiche le mot de celui dont c'est le tour | « Passe le téléphone à … » puis mot sur le téléphone ; télé sans le mot | tour de Alice sur le téléphone partagé, « Pendaison de crémaillère » absent de la télé | 3 | ✅ réussi |  |  |  |
+| TEL-10 | Devine-moi ! | Ardoise sur le téléphone | Manche Dessin : le joueur dessine sur son téléphone, le dessin apparaît en direct sur la télé ; chrono stable | traits visibles sur la télé ; le chrono du téléphone ne repart pas à zéro | 4265 points d'encre sur la télé ; chrono 105 → 97 s en 6,5 s | 2 | ✅ réussi |  |  |  |
+| TEL-12 | Devine-moi ! | Vidéo du mime | Le téléphone du mimeur filme (fausse caméra) : la vidéo s'affiche sur la télé, puis se ferme à la fin du tour | vidéo « en direct » sur la télé ; fermée après « Trouvé » | vidéo en direct (WebRTC local), fermée à la fin du tour, caméra coupée | 2 | ✅ réussi |  |  |  |
 
 ## 2. Recette réelle (vrais appareils) : à faire
 

@@ -34,6 +34,7 @@
 .bt-manche{font-size:clamp(20px,min(5cqh,2.8cqw),46px);font-weight:800}
 .bt-joueur{font-size:clamp(40px,min(14cqh,8cqw),150px);font-weight:800;line-height:1;color:var(--c);animation:fx-pop .6s cubic-bezier(.2,1.4,.4,1)}
 .bt-yeux{font-size:clamp(17px,min(3.6cqh,2cqw),32px);font-weight:800;background:rgba(255,93,115,.18);border:2px solid rgba(255,93,115,.55);border-radius:18px;padding:.35em .9em}
+.bt-yeux.ok{background:rgba(62,224,143,.16);border-color:rgba(62,224,143,.6)}
 .bt-consigne{font-size:clamp(16px,min(3.4cqh,1.9cqw),30px);max-width:min(1000px,94%);opacity:.92}
 .bt-carte{background:linear-gradient(160deg,#fff,#efeaff);color:var(--encre);border-radius:28px;padding:clamp(14px,3cqh,36px) clamp(20px,4cqw,60px);box-shadow:0 20px 60px rgba(0,0,0,.5);animation:fx-entre .45s cubic-bezier(.2,1.3,.4,1);max-width:94%}
 .bt-carte .bt-cat{font-weight:700;opacity:.75;font-size:clamp(15px,min(3cqh,1.7cqw),26px)}
@@ -58,6 +59,8 @@ label.bouton:focus-within{outline:4px solid #fff}
 <div id="app"><noscript><p style="padding:40px;font-size:24px">Ce jeu a besoin de JavaScript. Activez-le dans les réglages du navigateur.</p></noscript></div>
 <script>if (!window.Promise || !window.fetch || !window.CSS || !CSS.supports('display', 'grid')) document.getElementById('app').innerHTML = '<p style="padding:40px;font-size:26px">Ce navigateur est trop ancien pour ce jeu. Utilisez une version récente de Chrome, Edge, Firefox ou Safari.</p>';</script>
 <script src="../commun/famille.js"></script>
+<script src="../commun/musique.js"></script>
+<script src="../commun/telephones.js"></script>
 <script src="melodies.js"></script>
 <script src="titres.js"></script>
 <script src="audio/extraits.js"></script>

@@ -275,7 +275,7 @@ async function uneEcoute(api, t, num, nbQ){
     while (bloques.length < api.n){
       const libres = api.equipes.map((e, i) => i).filter(i => !bloques.includes(i));
       api.bloquer(bloques); api.tour(null);
-      api.qui(derniereChance ? '⏳ <b>Dernière chance</b> pour buzzer !' : bloques.length ? '🔁 Une autre équipe ? <b>Buzzez !</b>' : '🔔 Vous reconnaissez ? <b>Buzzez !</b>');
+      api.qui(derniereChance ? '⏳ <b>Dernière chance</b> pour buzzer !' : bloques.length ? `🔁 ${api.mots().uneAutre} ? <b>Buzzez !</b>` : '🔔 Vous reconnaissez ? <b>Buzzez !</b>');
       api.aide([['Espace / 1-4', 'Buzzer'], ['L', 'Lecture / pause'], ['R', 'Réécouter'], ['S', 'Personne']]);
       const reec = ecoutes <= reecoutesMax;
       const mt = derniereChance ? api.minuteur(10) : null;
@@ -352,33 +352,59 @@ async function unFredonnement(api, t, num, nbQ, ctx){
   const tirer = () => { const p = pool.filter(x => !ctx.vus.includes(x.titre)); const x = p.length ? F.hasard(p) : F.hasard(TITRES); ctx.vus.push(x.titre); return x };
   let titre = tirer();
   api.tour(eq); api.bloquer([]);
-  api.qui(`${E.em} <b>${esc(joueur)}</b> fredonne ${seul ? 'pour les autres équipes' : 'pour son équipe'}`, eq);
-  s.innerHTML = `<div class="bt-annonce" style="--c:${E.c}"><div class="bt-manche">${M.em} ${M.nom}</div><div class="bt-joueur">${E.em} ${esc(joueur)}</div><div class="bt-yeux">🙈 Les autres joueurs : ne regardez pas l'écran !</div><p class="bt-consigne">${esc(M.txt)}</p></div>`;
-  api.aide([['Entrée', 'Voir le titre']]);
-  await api.actions([{id:'voir', label:`👀 ${esc(joueur)} : voir le titre`, cls:'or', primaire:true}]);
+  api.qui(`${E.em} <b>${esc(joueur)}</b> fredonne ${seul ? api.mots().pourAutres : 'pour son équipe'}`, eq);
+  /* Téléphones : le titre s'affiche sur le téléphone du joueur (le sien, celui de son équipe ou le téléphone qu'on se passe). */
+  let tel = api.tel.pour({eq, joueur, partage:true});
+  const nomTel = tel.length ? api.tel.nom(tel) : '';
+  const carteTel = petite => ({badges:[NOM_CAT[titre.cat] || '🎵'], em:'🎤', mot:{fr:titre.titre, ta:'', tr:titre.artiste || ''}, petite});
   let autre = true;
-  for (;;){
-    s.innerHTML = `<div class="bt-annonce"><div class="bt-carte"><div class="bt-cat">${esc(NOM_CAT[titre.cat] || '')}</div><div class="bt-nom">${esc(titre.titre)}</div>${titre.artiste ? `<div class="bt-artiste">${esc(titre.artiste)}</div>` : ''}</div><p class="bt-consigne">Mémorisez le titre, puis cachez-le.</p></div>`;
-    api.aide([['Entrée', 'Cacher le titre'], ...(autre ? [['A', 'Autre titre']] : [])]);
-    const r = await api.actions([autre && {id:'autre', label:'🔄 Autre titre', touche:'a', toucheTxt:'A'}, {id:'cacher', label:'🙈 Cacher le titre', cls:'or', primaire:true}]);
-    if (r === 'autre'){ autre = false; titre = tirer(); continue }
-    s.innerHTML = `<div class="bt-annonce"><div class="bt-chut">🤫</div><div class="bt-manche">Titre caché</div><p class="bt-consigne">Fredonnez bouche fermée, sans paroles !</p></div>`;
-    api.aide([['Entrée', 'Lancer le chrono'], ['M', 'Revoir le titre']]);
-    const r2 = await api.actions([{id:'revoir', label:'👁 Revoir le titre', touche:'m', toucheTxt:'M'}, {id:'go', label:'▶ C\'est parti ! (30 s)', cls:'menthe', primaire:true}]);
-    if (r2 === 'go') break;
+  if (tel.length){
+    s.innerHTML = `<div class="bt-annonce" style="--c:${E.c}"><div class="bt-manche">${M.em} ${M.nom}</div><div class="bt-joueur">${E.em} ${esc(joueur)}</div><div class="bt-yeux ok">📱 ${esc(joueur)}, prends ${nomTel && nomTel !== joueur ? `le téléphone « ${esc(nomTel)} »` : 'ton téléphone'} : ton titre est dessus !</div><p class="bt-consigne">${esc(M.txt)}</p></div>`;
+    api.tel.vue(tel, {type:'message', em:'🎤', titre:`C'est ton tour, ${joueur} !`, texte:'Tu vas lire un titre en secret, puis le fredonner bouche fermée.', boutons:[{id:'voir', label:'👀 Voir mon titre', cls:'or', plein:true}], alerte:true});
+    api.aide([['T', 'Montrer le titre sur la télé']]);
+    const r0 = await api.course([api.tel.action(tel, ['voir']).then(() => 'voir'), api.actions([{id:'tv', label:'📺 Montrer le titre sur la télé', cls:'fantome', touche:'t', toucheTxt:'T'}])]);
+    if (r0 === 'tv'){ api.tel.liberer(tel); tel = [] }
   }
-  s.innerHTML = `<div class="bt-annonce"><div class="bt-chut bat">🎤</div><div class="bt-manche">${esc(joueur)} fredonne…</div><p class="bt-consigne">${seul ? 'Les autres équipes devinent.' : 'Son équipe devine.'}</p></div>`;
+  if (tel.length){
+    s.innerHTML = `<div class="bt-annonce"><div class="bt-chut">🤫</div><div class="bt-manche">${esc(joueur)} lit son titre en secret…</div><p class="bt-consigne">Les autres : tendez l'oreille !</p></div>`;
+    for (;;){
+      api.tel.vue(tel, {type:'carte', titre:'Ton titre (ne le montre pas !)', carte:carteTel(false), texte:'Fredonne bouche fermée, sans paroles !', boutons:[autre && {id:'autre', label:'🔄 Autre titre'}, {id:'go', label:'▶ C\'est parti ! (30 s)', cls:'menthe', plein:true}].filter(Boolean)});
+      api.aide([['Entrée', 'Lancer le chrono'], ['T', 'Titre sur la télé']]);
+      const r = await api.course([api.tel.action(tel, ['autre', 'go']).then(x => x.id), api.actions([{id:'tv', label:'📺 Titre sur la télé', cls:'fantome', touche:'t', toucheTxt:'T'}, {id:'go', label:'▶ Lancer le chrono (30 s)', cls:'menthe', primaire:true}])]);
+      if (r === 'autre'){ autre = false; titre = tirer(); continue }
+      if (r === 'tv'){ api.tel.liberer(tel); tel = [] }
+      break;
+    }
+  }
+  if (!tel.length){
+    s.innerHTML = `<div class="bt-annonce" style="--c:${E.c}"><div class="bt-manche">${M.em} ${M.nom}</div><div class="bt-joueur">${E.em} ${esc(joueur)}</div><div class="bt-yeux">🙈 Les autres joueurs : ne regardez pas l'écran !</div><p class="bt-consigne">${esc(M.txt)}</p></div>`;
+    api.aide([['Entrée', 'Voir le titre']]);
+    await api.actions([{id:'voir', label:`👀 ${esc(joueur)} : voir le titre`, cls:'or', primaire:true}]);
+    for (;;){
+      s.innerHTML = `<div class="bt-annonce"><div class="bt-carte"><div class="bt-cat">${esc(NOM_CAT[titre.cat] || '')}</div><div class="bt-nom">${esc(titre.titre)}</div>${titre.artiste ? `<div class="bt-artiste">${esc(titre.artiste)}</div>` : ''}</div><p class="bt-consigne">Mémorisez le titre, puis cachez-le.</p></div>`;
+      api.aide([['Entrée', 'Cacher le titre'], ...(autre ? [['A', 'Autre titre']] : [])]);
+      const r = await api.actions([autre && {id:'autre', label:'🔄 Autre titre', touche:'a', toucheTxt:'A'}, {id:'cacher', label:'🙈 Cacher le titre', cls:'or', primaire:true}]);
+      if (r === 'autre'){ autre = false; titre = tirer(); continue }
+      s.innerHTML = `<div class="bt-annonce"><div class="bt-chut">🤫</div><div class="bt-manche">Titre caché</div><p class="bt-consigne">Fredonnez bouche fermée, sans paroles !</p></div>`;
+      api.aide([['Entrée', 'Lancer le chrono'], ['M', 'Revoir le titre']]);
+      const r2 = await api.actions([{id:'revoir', label:'👁 Revoir le titre', touche:'m', toucheTxt:'M'}, {id:'go', label:'▶ C\'est parti ! (30 s)', cls:'menthe', primaire:true}]);
+      if (r2 === 'go') break;
+    }
+  }
+  s.innerHTML = `<div class="bt-annonce"><div class="bt-chut bat">🎤</div><div class="bt-manche">${esc(joueur)} fredonne…</div><p class="bt-consigne">${seul ? (api.individuel ? 'Les autres joueurs devinent.' : 'Les autres équipes devinent.') : 'Son équipe devine.'}</p></div>`;
   api.aide([['O', 'Trouvé !'], ['N', 'Raté']]);
+  if (tel.length) api.tel.vue(tel, {type:'carte', carte:carteTel(true), petite:true, chrono:30, texte:'Fredonne ! 🎤', boutons:[{id:'ok', label:'✅ Trouvé !', cls:'menthe', plein:true}, {id:'non', label:'❌ Raté'}]});
   const mt = api.minuteur(30);
-  const r = await api.course([api.actions([{id:'ok', label:'✅ Trouvé !', cls:'menthe', touche:'o', toucheTxt:'O', primaire:true}, {id:'non', label:'❌ Raté', touche:'n', toucheTxt:'N'}]), mt.fin.then(() => 'temps')]);
+  const r = await api.course([api.actions([{id:'ok', label:'✅ Trouvé !', cls:'menthe', touche:'o', toucheTxt:'O', primaire:true}, {id:'non', label:'❌ Raté', touche:'n', toucheTxt:'N'}]), mt.fin.then(() => 'temps'), api.tel.action(tel, ['ok', 'non']).then(x => x.id)]);
   mt.cacher();
+  if (tel.length) api.tel.vue(tel, {type:'message', em:r === 'ok' ? '🎉' : '⏳', titre:r === 'ok' ? 'Bravo !' : 'Fin du tour', texte:`Le titre était : ${titre.titre}`});
   let gain = 0;
   if (r === 'ok'){
     gain = b.fredonne ?? 150;
     api.points(eq, gain, {label:titre.titre});
     if (seul){
       const autres = api.equipes.map((e, i) => i).filter(i => i !== eq);
-      const d = autres.length === 1 ? autres[0] : await api.choisirEquipe('Quelle équipe a trouvé ?', autres);
+      const d = autres.length === 1 ? autres[0] : await api.choisirEquipe(`${api.mots().quelle} a trouvé ?`, autres);
       if (d != null) api.points(d, gain, {label:titre.titre + ' (deviné)'});
     }
     F.son('bon'); api.confettis(40);
@@ -389,6 +415,7 @@ async function unFredonnement(api, t, num, nbQ, ctx){
   api.qui(r === 'ok' ? `✅ Bravo ${E.em} <b>${esc(E.nom)}</b> ! (+${gain})` : r === 'temps' ? '⏰ Temps écoulé !' : 'Pas trouvé…', r === 'ok' ? eq : null);
   api.aide([['Entrée', num < nbQ ? 'Tour suivant' : 'Suite']]);
   await api.actions([{id:'suite', label:num < nbQ ? 'Tour suivant →' : 'Suite →', cls:'or', primaire:true}]);
+  api.tel.liberer(tel);
 }
 
 /* ----- Déclaration du jeu ----- */
@@ -425,12 +452,13 @@ F.jeu({
     return '';
   },
   presentation(cfg, S){
-    const b = cfg.bareme || {}, n = +cfg.questions || 4, nb = catalogue(cfg).length;
+    const b = cfg.bareme || {}, n = +cfg.questions || 4, nb = catalogue(cfg).length, solo = F.etat.mode === 'solo';
     const manches = ORDRE.filter(m => (cfg.manches || ORDRE).includes(m));
     return {
       regles:[
-        'Toutes les équipes écoutent <b>en même temps</b>. La première qui <b>buzze</b> (Espace, ou touches 1 à 4) arrête la musique et répond à voix haute.',
-        'L\'organisateur valide : <b>titre</b> (O), <b>titre + artiste</b> (A) ou <b>raté</b> (N). Raté : l\'équipe est bloquée, la musique reprend pour les autres.',
+        solo ? 'Tous les joueurs écoutent <b>en même temps</b>. Le premier qui <b>buzze</b> (Espace, ou touches 1 à 9) arrête la musique et répond à voix haute.' : 'Toutes les équipes écoutent <b>en même temps</b>. La première qui <b>buzze</b> (Espace, ou touches 1 à 4) arrête la musique et répond à voix haute.',
+        `L'organisateur valide : <b>titre</b> (O), <b>titre + artiste</b> (A) ou <b>raté</b> (N). Raté : ${solo ? 'le joueur est bloqué' : 'l\'équipe est bloquée'}, la musique reprend pour les autres.`,
+        ...(F.tel && F.tel.actif() ? [`📱 <b>Avec un téléphone</b> : le buzzer est sur le téléphone.${manches.includes('fredonne') ? ' Pour « Devine en fredonnant », le titre s\'affiche sur le téléphone de celui qui fredonne, jamais sur la télé.' : ''}`] : []),
         `Fin de l'extrait : encore 10 secondes pour buzzer. ${nb} musique${nb > 1 ? 's' : ''} disponible${nb > 1 ? 's' : ''} avec ces réglages.`,
         'Avant de commencer : appuyez sur <b>🎵 Test sonore</b> et réglez le volume de la télévision.',
       ],
@@ -442,12 +470,15 @@ F.jeu({
         if (!p) return;
         if (lecteur) lecteur.stop();
         lecteur = creerLecteur(p, {duree:5, instrument:cfg.instrument || 'piano'}); lecteur.jouer();
+        if (F.musique){ F.musique.suspendre('test'); setTimeout(() => F.musique.reprendre('test'), 5800) }
         F.toast('🎵 Vous devez entendre l\'« Hymne à la joie ». Réglez le volume de la télévision. Pas de son ? Bouton 🔊 en haut.', 'ok', 6000);
       },
     };
   },
   bilan(){ return [`${MELODIES.length} mélodies du jeu${EXTRAITS.length ? ` et ${EXTRAITS.length} extraits personnels` : ''}`] },
   async demarrer(api, etat){
+    /* La musique d'ambiance se tait pendant la partie : on écoute les extraits et les fredonnements. Elle revient au podium. */
+    if (F.musique) F.musique.suspendre('blind-test');
     await chargerExtraits();
     api.surPause(() => { if (lecteur && lecteur.enCours){ lecteur.pause(); lecteur.__pause = true } });
     api.surReprise(() => { if (lecteur && lecteur.__pause){ lecteur.__pause = false; lecteur.reprendre() } });
@@ -469,7 +500,7 @@ F.jeu({
         if (t.m === 'fredonne') await unFredonnement(api, t, i + 1, plan.length, ctx);
         else await uneEcoute(api, t, i + 1, plan.length);
       }
-    } finally { if (lecteur){ lecteur.stop(); lecteur = null } }
+    } finally { if (lecteur){ lecteur.stop(); lecteur = null } if (F.musique) F.musique.reprendre('blind-test') }
   },
 });
 F.__blindTest = {MELODIES, TITRES, partition, creerLecteur, catalogue, extraits:() => EXTRAITS};

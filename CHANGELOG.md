@@ -2,7 +2,21 @@
 
 Les versions publiées sont celles fusionnées sur `main` (GitHub Pages). Une ligne « non fusionné » décrit une Pull Request en attente d'accord.
 
-## Non fusionné : nouveaux titres des cartes Page 1 et Page 2 (branche `claude/project-thread-v1myle`)
+## 18/12/2026 : Page 2, musique d'ambiance, modes de jeu et téléphones (PR #19, fusionnée)
+
+Ajouts (Page 2 « Jeux en famille » seulement)
+
+- **Musique d'ambiance** dans chacun des 5 jeux, composée en direct par le navigateur (aucun fichier, aucun droit) : un style par jeu. Bouton 🎵 pour la couper (choix gardé), curseur « Musique » dans 🔊. Coupée pendant le Blind Test (pour entendre les extraits).
+- **Modes de jeu** : « 👤 Chacun pour soi » (un score par joueur, jusqu'à 16 ; « Solo » avec un seul joueur) ou « 👥 En équipes » (comme avant). Tous les jeux se jouent seul ou à plusieurs, sauf Devine-moi ! (2 joueurs au moins).
+- **Téléphones en option** : QR code dès l'écran des joueurs ; un téléphone par joueur, par équipe, ou un seul qu'on se passe ; nouvelle page `famille/manette/`. Un seul scan pour la soirée : les téléphones suivent la télé d'un jeu à l'autre. Buzzer sur le téléphone (Logo Mystère, Blind Test, Œil de Lynx, rebond du Grand Quiz) ; réponses A B C D sur le téléphone (Grand Quiz, Œil de Lynx) ; **mot secret sur le téléphone** dans Devine-moi ! (et titre à fredonner dans le Blind Test), la télé montrant une animation ; **vidéo du mime** filmée par le téléphone et affichée sur la télé ; **dessin sur le téléphone** affiché en direct sur la télé.
+- Liaison chiffrée de bout en bout (`famille/commun/canal.js`, copie identique de la brique commune) sur les relais HiveMQ + EMQX ; vidéo de pair à pair (WebRTC), même Wi-Fi conseillé.
+- Nouvelle suite de tests : `tests/famille-telephones.test.js` (17 scénarios, simulation).
+
+Sans changement
+
+- Sans téléphone (ou « 🚫 Jouer sans téléphone »), les jeux se jouent sur la télé exactement comme avant, hors ligne compris. Règles des jeux inchangées ; seuls les textes s'adaptent au mode (« joueur » au lieu d'« équipe ») et les règles affichées mentionnent les téléphones. Aucun fichier de la Page 1 ni d'un autre jeu modifié.
+
+## 18/12/2026 : nouveaux titres des cartes Page 1 et Page 2 (PR #18, fusionnée)
 
 - Page « Choisis ton espace », titres choisis par Jackson : carte Page 1 « JEUX INTERACTIFS » (au lieu de « JEUX EXISTANTS ») et carte Page 2 « JEUX EN ÉQUIPES » (au lieu de « JEUX EN FAMILLE »). Seuls ces deux titres changent : les adresses, les jeux et le nom des pages elles-mêmes (en-tête de la Page 2, choix sur `jeux/`) restent identiques.
 

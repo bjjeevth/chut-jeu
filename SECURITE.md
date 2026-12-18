@@ -17,7 +17,7 @@ Les jeux passent par deux relais MQTT publics et gratuits (HiveMQ et EMQX), ouve
 
 ## 2. Ce qui a changé
 
-Une brique commune, `canal.js`, chiffre tous les échanges. Elle est copiée telle quelle dans chaque dossier de jeu (`canal.js` pour Chut, `petit-bac/`, `kirukkal/`, `kallan/`, `bible-games/shared/`, `soiree/`) pour que chaque jeu reste indépendant. Un test vérifie que les copies sont identiques.
+Une brique commune, `canal.js`, chiffre tous les échanges. Elle est copiée telle quelle dans chaque dossier de jeu (`canal.js` pour Chut, `petit-bac/`, `kirukkal/`, `kallan/`, `bible-games/shared/`, `soiree/`, `famille/commun/`) pour que chaque jeu reste indépendant. Un test vérifie que les copies sont identiques.
 
 - **Clé de salle dans le QR code.** La télé tire au hasard une clé de 128 bits. Elle est ajoutée au QR code après le `#` de l'adresse (`…?p=ABCD#k=…`). Cette partie de l'adresse n'est jamais envoyée par le navigateur à un serveur ni au relais. Le texte de l'adresse affiché sous le QR code ne la montre pas.
 - **Sujets masqués.** Les sujets MQTT sont dérivés de la clé : le code de la partie n'apparaît plus sur le relais quand on entre par le QR code.
@@ -57,7 +57,7 @@ Commande : `cd tests && npm install && node run.js canal intrusion securite orga
 - Télé : `Canal.hote({sujet, code, relais, stock, reprise, ouverture}, m => …, onUp)` ; `r.envoyer(f, d)`, `r.diffuser(d)`, `r.lien()` (à ajouter à l'adresse du QR code).
 - Téléphone : `Canal.client({sujet, code, relais, stock, f}, (d, tous) => …, onUp)` ; `r.envoyer(d)`.
 - Après une modification de `canal.js` à la racine, recopier le fichier dans les 5 dossiers et lancer `node tests/canal.test.js`.
-- Sujets : `chutjeu/v2/`, `petitbacjeu/v3/`, `kirukkaljeu/v2/`, `kallanjeu/v3/`, `biblefg/v2/`, `soireejeu/v2/`. Les anciennes versions ne se parlent pas avec les nouvelles : une télé et des téléphones doivent avoir la même version de la page (recharger les pages après une mise à jour).
+- Sujets : `chutjeu/v2/`, `petitbacjeu/v3/`, `kirukkaljeu/v2/`, `kallanjeu/v3/`, `biblefg/v2/`, `soireejeu/v2/`, `famillejeu/v1/` (téléphones de la Page 2, copie `famille/commun/canal.js` ; la vidéo du mime passe de pair à pair en WebRTC, chiffrée par le navigateur, seule sa mise en relation passe par le canal). Les anciennes versions ne se parlent pas avec les nouvelles : une télé et des téléphones doivent avoir la même version de la page (recharger les pages après une mise à jour).
 
 ## 6. Code d'accès au site (barrière de courtoisie)
 

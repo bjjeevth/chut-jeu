@@ -1,0 +1,9 @@
+Bibliothèques tierces servies localement (Page 2 « Jeux en famille »)
+Elles ne sont chargées que lorsque les téléphones sont activés.
+
+- mqtt.min.js : MQTT.js 5.10.1 (fichier dist/mqtt.min.js du paquet npm « mqtt »), licence MIT,
+  https://github.com/mqttjs/MQTT.js — même version que celle chargée par les jeux de la Page 1.
+- qrcode.js : qrcode-generator 2.0.4 (dist/qrcode.js), licence MIT, Copyright (c) 2009 Kazuhiko Arase,
+  https://github.com/kazuhikoarase/qrcode-generator — « QR Code » est une marque de DENSO WAVE.
+
+Fichiers copiés tels quels, sans modification.

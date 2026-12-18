@@ -2,7 +2,7 @@
 
 Les versions publiées sont celles fusionnées sur `main` (GitHub Pages). Une ligne « non fusionné » décrit une Pull Request en attente d'accord.
 
-## Non fusionné : Page 2, musique d'ambiance, modes de jeu et téléphones (branche `claude/project-thread-ucm1hp`)
+## 18/12/2026 : Page 2, musique d'ambiance, modes de jeu et téléphones (PR #19, fusionnée)
 
 Ajouts (Page 2 « Jeux en famille » seulement)
 

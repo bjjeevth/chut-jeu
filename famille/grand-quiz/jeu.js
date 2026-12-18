@@ -72,7 +72,7 @@ async function uneQuestion(api, q, niv, eq, num, total){
   const choix = q.t === 'vf' ? q.choix : F.melanger(q.choix);
   const bon = choix.findIndex(c => c.ok);
   api.tour(eq); api.bloquer([]);
-  api.qui(`${api.equipes[eq].em} <b>${esc(api.equipes[eq].nom)}</b> : à vous de répondre !`, eq);
+  api.qui(`${api.equipes[eq].em} <b>${esc(api.equipes[eq].nom)}</b> : ${api.mots().aVous} de répondre !`, eq);
   const s = api.scene;
   s.innerHTML = `<div class="gq">
     <div class="gq-badges"><span class="pastille niv">${NIVEAUX[niv].em} ${esc(NIVEAUX[niv].nom)}${niv === 4 ? ' · points doublés' : ''}</span><span class="pastille">${esc(NOM_CAT[q.c] || '')}</span><span class="pastille ${q.t === 'piege' ? 'piege' : ''}">${TYPES[q.t]}</span></div>
@@ -120,8 +120,17 @@ async function uneQuestion(api, q, niv, eq, num, total){
     return p;
   };
   const passer = () => api.actions([{id:'passer', label:'⏭ Passer', touche:'s', toucheTxt:'S'}]);
+  /* Téléphones de l'équipe (ou du joueur) qui a la main : ils affichent A B C D et peuvent répondre. */
+  const surTel = (ids, permis, secondes) => {
+    if (!ids.length) return [];
+    api.tel.vue(ids, {type:'choix', titre:'Ta réponse ?', texte:q.q.fr, chrono:secondes, alerte:true,
+      options:permis.map(i => ({id:'c' + i, l:LETTRES[i], t:choix[i].fr, ta:bi && choix[i].ta !== choix[i].fr ? choix[i].ta : ''}))});
+    return [api.tel.action(ids, permis.map(i => 'c' + i)).then(x => x.id)];
+  };
+  const telEq = api.tel.equipe(eq);
   const mt = api.minuteur(reflexion);
-  let r = await api.course([repondre([0, 1, 2, 3].slice(0, choix.length)), passer(), mt.fin.then(() => 'temps')]);
+  let r = await api.course([repondre([0, 1, 2, 3].slice(0, choix.length)), passer(), mt.fin.then(() => 'temps'), ...surTel(telEq, [0, 1, 2, 3].slice(0, choix.length), reflexion)]);
+  api.tel.liberer(telEq);
   const ecoule = mt.ecoule(); mt.cacher();
   let gagnant = null, faux = -1;
   if (r && r[0] === 'c'){
@@ -137,7 +146,7 @@ async function uneQuestion(api, q, niv, eq, num, total){
   if (gagnant == null && r !== 'passer' && cfg.rebond && api.n > 1 && choix.length > 2){
     const autres = api.equipes.map((e, i) => i).filter(i => i !== eq);
     api.tour(null); api.bloquer([eq]);
-    api.qui('🔁 <b>Rebond !</b> Une autre équipe connaît la réponse ? Buzzez !');
+    api.qui(`🔁 <b>Rebond !</b> ${api.mots().uneAutre} connaît la réponse ? Buzzez !`);
     api.aide([['Espace / 1-4', 'Buzzer'], ['S', 'Personne']]);
     const t2 = api.minuteur(12);
     const rb = await api.course([api.buzzer({equipes:autres}), t2.fin.then(() => null), api.actions([{id:'personne', label:'🙅 Personne', touche:'s', toucheTxt:'S'}]).then(() => null)]);
@@ -146,7 +155,9 @@ async function uneQuestion(api, q, niv, eq, num, total){
       api.tour(rb); api.qui(`${api.equipes[rb].em} <b>${esc(api.equipes[rb].nom)}</b> tente le rebond : quelle réponse ?`, rb);
       api.aide([['A B C D', 'Réponse'], ['Échap', 'Pause']]);
       const permis = [0, 1, 2, 3].slice(0, choix.length).filter(i => i !== faux);
-      const r2 = await api.course([repondre(permis), api.actions([{id:'non', label:'Aucune réponse', touche:'s', toucheTxt:'S'}])]);
+      const telRb = api.tel.equipe(rb);
+      const r2 = await api.course([repondre(permis), api.actions([{id:'non', label:'Aucune réponse', touche:'s', toucheTxt:'S'}]), ...surTel(telRb, permis, 0)]);
+      api.tel.liberer(telRb);
       if (r2 && r2[0] === 'c' && +r2.slice(1) === bon){ gagnant = rb; api.points(rb, Math.round(base * (b.rebond ?? 50) / 100), {label:q.q.fr + ' (rebond)'}) }
       else if (r2 && r2[0] === 'c'){ tuiles[+r2.slice(1)].classList.add('faux'); F.son('faux') }
     }
@@ -194,10 +205,11 @@ F.jeu({
     const nivs = (cfg.niveaux || [1, 2, 3]).map(Number).sort();
     return {
       regles:[
-        'Chaque question est posée à <b>une équipe</b>, à tour de rôle. Elle répond à voix haute ; l\'organisateur appuie sur <b>A, B, C ou D</b>.',
+        S.mode === 'solo' ? 'Chaque question est posée à <b>un joueur</b>, à tour de rôle. Il répond à voix haute ; l\'organisateur appuie sur <b>A, B, C ou D</b>.' : 'Chaque question est posée à <b>une équipe</b>, à tour de rôle. Elle répond à voix haute ; l\'organisateur appuie sur <b>A, B, C ou D</b>.',
+        ...(F.tel && F.tel.actif() ? ['📱 <b>Avec un téléphone</b> : la réponse A, B, C ou D se touche directement sur le téléphone de celui (ou de l\'équipe) qui a la main. Au rebond, le buzzer est sur les téléphones.'] : []),
         `La question s'affiche en français${cfg.langue !== 'fr' ? ', en tamoul et en lettres latines (prononciation)' : ''}. Les boutons 🔊 la lisent à voix haute.`,
         `${cfg.lecture ? `Un temps de lecture de ${cfg.lecture} s, puis ` : ''}${cfg.temps} secondes pour répondre.`,
-        cfg.rebond ? 'Mauvaise réponse : <b>rebond</b> ! Les autres équipes peuvent buzzer pour gagner la moitié des points.' : 'Mauvaise réponse : la bonne réponse est révélée.',
+        cfg.rebond ? `Mauvaise réponse : <b>rebond</b> ! ${S.mode === 'solo' ? 'Les autres joueurs' : 'Les autres équipes'} peuvent buzzer pour gagner la moitié des points.` : 'Mauvaise réponse : la bonne réponse est révélée.',
         'Types de questions : choix multiples, vrai ou faux, image mystère et questions pièges ⚠️.',
       ],
       manches:[...nivs.map(v => `${NIVEAUX[v].em} Niveau ${NIVEAUX[v].nom} : ${tours * n} questions`), ...(cfg.finale ? [`🏆 Grande finale : ${n} questions difficiles, points doublés`] : [])],

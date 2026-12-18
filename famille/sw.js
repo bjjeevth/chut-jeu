@@ -3,18 +3,23 @@
    Stratégie : réseau d'abord (pour recevoir les mises à jour), copie gardée sur l'appareil si le réseau
    ne répond pas. Tous les fichiers des 5 jeux sont téléchargés dès la première visite.
    La liste et la version sont régénérées par : node famille/outils/generer-sw.js */
-const VERSION = 'chut-jeu-famille-a59d6265f2';
+const VERSION = 'chut-jeu-famille-0a57bf9da8';
 const FICHIERS = [
   './blind-test/audio/extraits.js',
   './blind-test/',
   './blind-test/jeu.js',
   './blind-test/melodies.js',
   './blind-test/titres.js',
+  './commun/canal.js',
   './commun/famille.css',
   './commun/famille.js',
+  './commun/lib/mqtt.min.js',
+  './commun/lib/qrcode.js',
+  './commun/musique.js',
   './commun/polices/baloo-thambi-2-latin-ext.woff2',
   './commun/polices/baloo-thambi-2-latin.woff2',
   './commun/polices/baloo-thambi-2-tamil.woff2',
+  './commun/telephones.js',
   './devine-moi/contenus.js',
   './devine-moi/',
   './devine-moi/jeu.js',
@@ -26,6 +31,8 @@ const FICHIERS = [
   './logo-mystere/',
   './logo-mystere/jeu.js',
   './logo-mystere/logos.js',
+  './manette/',
+  './manette/manette.js',
   './oeil-de-lynx/',
   './oeil-de-lynx/jeu.js',
   './oeil-de-lynx/objets.js',

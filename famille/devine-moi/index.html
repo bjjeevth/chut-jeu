@@ -55,7 +55,24 @@
 .dm-res{font-size:clamp(17px,min(3.4cqh,1.9cqw),30px);font-weight:800;border-radius:18px;padding:.3em .9em;animation:fx-pop .4s}
 .dm-res.ok{background:rgba(62,224,143,.18);border:2px solid rgba(62,224,143,.6)}
 .dm-res.ko{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2)}
+/* Téléphones : animation d'attente sur la télé pendant que le joueur lit son mot sur son téléphone */
+.dm-yeux.ok{background:rgba(62,224,143,.16);border-color:rgba(62,224,143,.6)}
+.dm-tel{position:relative;width:clamp(90px,min(22cqh,13cqw),200px);aspect-ratio:1;display:grid;place-items:center}
+.dm-tel .ic{font-size:clamp(50px,min(14cqh,8cqw),120px);animation:dm-secoue 2.4s ease-in-out infinite;position:relative;z-index:1}
+.dm-tel .onde{position:absolute;inset:0;border-radius:50%;border:4px solid var(--c,#fff);opacity:0;animation:dm-onde 2.4s ease-out infinite}
+.dm-tel .onde.o2{animation-delay:1.2s}
+@keyframes dm-onde{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+@keyframes dm-secoue{0%,100%{transform:rotate(0)}10%{transform:rotate(-12deg)}20%{transform:rotate(10deg)}30%{transform:rotate(-6deg)}40%{transform:rotate(0)}}
+.dm-masques{display:flex;gap:clamp(10px,3cqw,50px);font-size:clamp(60px,min(20cqh,11cqw),190px);line-height:1}
+.dm-masques span{animation:fx-flotte 2.2s ease-in-out infinite}
+.dm-masques span:nth-child(2){animation-delay:-.7s;font-size:.8em}
+.dm-masques span:nth-child(3){animation-delay:-1.4s;transform:scaleX(-1)}
+.dm-direct{position:absolute;left:50%;top:6px;translate:-50% 0;z-index:2;background:rgba(0,0,0,.6);border-radius:999px;padding:2px 14px;font-weight:800;font-size:clamp(14px,min(2.8cqh,1.6cqw),24px)}
+.dm-ardoise.distant{position:relative;justify-content:center}
+.dm-ardoise.distant .dm-toile{flex:none;height:100%;max-width:100%;aspect-ratio:4/3}
+.dm-ardoise.distant .dm-outils{display:none}
 @media (max-aspect-ratio:1/1){
+  .dm-ardoise.distant .dm-toile{height:auto;width:100%}
   .dm-revele{flex-direction:column}.dm-dessin{flex:0 1 30%}.dm-dessin img{max-height:24cqh}.dm-dessin figcaption{display:none}
   .dm-revele.avec-dessin .dm-carte{min-width:0;padding:8px 14px}.dm-revele.avec-dessin .dm-picto{font-size:min(9cqh,60px)}
   .dm-ardoise{flex-direction:column}.dm-outils{grid-template-columns:repeat(8,auto)}.dm-outils .sep{display:none}
@@ -67,6 +84,8 @@
 <div id="app"><noscript><p style="padding:40px;font-size:24px">Ce jeu a besoin de JavaScript. Activez-le dans les réglages du navigateur.</p></noscript></div>
 <script>if (!window.Promise || !window.fetch || !window.CSS || !CSS.supports('display', 'grid')) document.getElementById('app').innerHTML = '<p style="padding:40px;font-size:26px">Ce navigateur est trop ancien pour ce jeu. Utilisez une version récente de Chrome, Edge, Firefox ou Safari.</p>';</script>
 <script src="../commun/famille.js"></script>
+<script src="../commun/musique.js"></script>
+<script src="../commun/telephones.js"></script>
 <script src="mots.js"></script>
 <script src="contenus.js"></script>
 <script src="jeu.js"></script>

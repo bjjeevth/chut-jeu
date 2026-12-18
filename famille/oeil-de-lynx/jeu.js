@@ -185,7 +185,7 @@ async function duel(api, ctx, {bon, nbChoix = 4, mode = 'choix', niv, temps, lab
   while (bloques.length < api.n){
     const libres = api.equipes.map((e, i) => i).filter(i => !bloques.includes(i));
     api.tour(null); api.bloquer(bloques);
-    api.qui(bloques.length ? '🔁 Une autre équipe ? <b>Buzzez !</b>' : '🔔 Dès que vous savez : <b>buzzez !</b>');
+    api.qui(bloques.length ? `🔁 ${api.mots().uneAutre} ? <b>Buzzez !</b>` : '🔔 Dès que vous savez : <b>buzzez !</b>');
     api.aide([['Espace / 1-4', 'Buzzer'], ['S', 'Personne ne sait'], ['Échap', 'Pause']]);
     const mt = api.minuteur(Math.max(3, Math.round(reste / 1000)));
     const r = await api.course([api.buzzer({equipes:libres}), mt.fin.then(() => 'temps'), api.actions([{id:'personne', label:'🙅 Personne ne sait', touche:'s', toucheTxt:'S'}])]);
@@ -199,7 +199,15 @@ async function duel(api, ctx, {bon, nbChoix = 4, mode = 'choix', niv, temps, lab
     if (mode === 'case'){ const c = s.querySelector('.ol-g.droite .ol-case'); if (c) setTimeout(() => c.isConnected && c.focus({preventScroll:true}), 60) }
     const permis = [0, 1, 2, 3].slice(0, nbChoix).filter(i => !tentes.includes(i));
     const ma = api.minuteur(+(b.reponse ?? 12) || 12);
-    const rep = await api.course([attendreChoix(api, s, permis, mode), ma.fin.then(() => null), api.actions([{id:'non', label:'Aucune réponse', touche:'s', toucheTxt:'S'}]).then(() => null)]);
+    /* Téléphone de celui qui a buzzé : il peut toucher sa réponse A B C D (les cases de la manche Différence se touchent sur la télé). */
+    const telEq = mode === 'choix' ? api.tel.equipe(eq) : [];
+    if (telEq.length){
+      const tuiles = [...s.querySelectorAll('.ol-choix button')];
+      api.tel.vue(telEq, {type:'choix', titre:'Ta réponse ?', texte:(s.querySelector('.ol-q .fr') || {}).textContent || '', chrono:+(b.reponse ?? 12) || 12, alerte:true,
+        options:permis.map(i => ({id:'c' + i, l:LETTRES[i], t:tuiles[i] ? (tuiles[i].querySelector('.ol-num, .ol-obj span span') || {}).textContent || '' : ''}))});
+    }
+    const rep = await api.course([attendreChoix(api, s, permis, mode), ma.fin.then(() => null), api.actions([{id:'non', label:'Aucune réponse', touche:'s', toucheTxt:'S'}]).then(() => null), ...(telEq.length ? [api.tel.action(telEq, permis.map(i => 'c' + i)).then(x => +x.id.slice(1))] : [])]);
+    api.tel.liberer(telEq);
     ma.cacher();
     if (rep != null && rep === bon){
       gagnant = eq;
@@ -324,14 +332,15 @@ F.jeu({
   ],
   verifierReglages(cfg){ return (cfg.manches || []).length ? '' : 'Choisissez au moins une manche.' },
   presentation(cfg, S){
-    const b = cfg.bareme || {}, bi = cfg.langue !== 'fr', n = +cfg.questions || 3;
+    const b = cfg.bareme || {}, bi = cfg.langue !== 'fr', n = +cfg.questions || 3, solo = F.etat.mode === 'solo';
     const manches = ORDRE.filter(m => (cfg.manches || ORDRE).includes(m));
     return {
       regles:[
-        'Toutes les équipes jouent <b>en même temps</b> : la première qui <b>buzze</b> (Espace, ou touches 1 à 4) répond.',
-        'Mauvaise réponse : l\'équipe est bloquée et les autres peuvent buzzer.',
+        solo ? 'Tous les joueurs jouent <b>en même temps</b> : le premier qui <b>buzze</b> (Espace, ou touches 1 à 9) répond.' : 'Toutes les équipes jouent <b>en même temps</b> : la première qui <b>buzze</b> (Espace, ou touches 1 à 4) répond.',
+        ...(F.tel && F.tel.actif() ? ['📱 <b>Avec un téléphone</b> : on buzze sur le téléphone, puis on touche sa réponse A B C D sur le même téléphone (la case qui a changé se touche sur la télé).'] : []),
+        `Mauvaise réponse : ${solo ? 'le joueur est bloqué' : 'l\'équipe est bloquée'} et les autres peuvent buzzer.`,
         'Réponses : touches <b>A B C D</b> ou toucher la réponse. Pour la différence : toucher la case qui a changé (ou flèches + Entrée).',
-        '🔥 <b>Combo</b> : une équipe qui gagne plusieurs questions d\'affilée reçoit un bonus.',
+        `🔥 <b>Combo</b> : ${solo ? 'un joueur' : 'une équipe'} qui gagne plusieurs questions d'affilée reçoit un bonus.`,
         bi ? 'Les consignes s\'affichent aussi en tamoul et en lettres latines ; le jeu est surtout visuel.' : 'Le jeu est surtout visuel : tout le monde peut jouer, même les petits.',
       ],
       manches:manches.map(m => `${MANCHES[m].em} ${MANCHES[m].nom} : ${MANCHES[m].fr} (${n} questions)`),

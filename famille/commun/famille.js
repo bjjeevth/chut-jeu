@@ -182,6 +182,7 @@ F.confirmer = (titre, texte, oui = 'Oui', non = 'Annuler') => new Promise(res =>
 function fenetreSon(){
   const f = fenetre(`<h2>🔊 Son et affichage</h2>
     <label class="fx-reglage"><span class="lab">Volume : <b id="fxv">${Math.round(prefs.volume * 100)} %</b></span><input type="range" min="0" max="1" step="0.05" value="${prefs.volume}" id="fxvol"></label>
+    ${F.musique ? `<label class="fx-reglage"><span class="lab">🎵 Musique d'ambiance : <b id="fxmv">${prefs.musiqueOff ? 'coupée' : Math.round(prefs.musique * 100) + ' %'}</b></span><input type="range" min="0" max="1" step="0.05" value="${prefs.musiqueOff ? 0 : prefs.musique}" id="fxmus"></label>` : ''}
     <div class="grille">
       <button class="ciel" data-a="test">🎵 Test sonore</button>
       <button class="fantome" data-a="muet">${prefs.muet ? '🔈 Remettre le son' : '🔇 Couper le son'}</button>
@@ -193,6 +194,8 @@ function fenetreSon(){
   const r = $('#fxvol', f.boite);
   r.addEventListener('input', () => { prefs.volume = +r.value; prefs.muet = false; majVolume(); $('#fxv', f.boite).textContent = Math.round(prefs.volume * 100) + ' %'; sauverPrefs() });
   r.addEventListener('change', () => F.son('points'));
+  const rm = $('#fxmus', f.boite);
+  if (rm) rm.addEventListener('input', () => { F.musique.volume(+rm.value); if (+rm.value === 0 && !prefs.musiqueOff) F.musique.basculer(); $('#fxmv', f.boite).textContent = prefs.musiqueOff ? 'coupée' : Math.round(prefs.musique * 100) + ' %' });
   f.boite.addEventListener('click', e => {
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
     if (a === 'ok') return f.fermer();
@@ -288,6 +291,15 @@ const MODELES = [
 ];
 F.MODELES = MODELES;
 const conseil = n => n <= 5 ? [2] : n <= 8 ? [2, 3] : n <= 12 ? [3] : [4];
+/* Chacun pour soi (ou seul) : chaque joueur est son propre camp, avec sa couleur et son animal. */
+const PERSOS = [['🦊', '#ff8c42'], ['🐬', '#3fb6ff'], ['🐸', '#3ee08f'], ['🦁', '#ffc83d'], ['🦄', '#f7a8ff'], ['🐯', '#ff5d73'], ['🐨', '#b8c8ff'], ['🐢', '#c8f26b'],
+  ['🐙', '#ff9fb3'], ['🐧', '#6bf2e0'], ['🦉', '#ffb86b'], ['🐝', '#ffe08a'], ['🐵', '#e0b48a'], ['🦖', '#a3f7bf'], ['🐞', '#ff7a7a'], ['🐳', '#90e8ff']];
+const MAX_SOLO = F.MAX_SOLO = 16;
+F.individuels = joueurs => joueurs.map((j, i) => ({nom:j, em:PERSOS[i % PERSOS.length][0], c:PERSOS[i % PERSOS.length][1], joueurs:[j], solo:true}));
+F.individuel = () => S.mode === 'solo';
+/* Mots qui changent selon le mode : « équipe » ou « joueur ». */
+F.mots = () => S.mode === 'solo' ? {equipe:'joueur', Equipe:'Joueur', equipes:'joueurs', autres:'les autres joueurs', auxAutres:'aux autres joueurs', pourAutres:'pour les autres joueurs', quelle:'Quel joueur', uneAutre:'Un autre joueur', vous:'toi', aVous:'à toi'}
+  : {equipe:'équipe', Equipe:'Équipe', equipes:'équipes', autres:'les autres équipes', auxAutres:'aux autres équipes', pourAutres:'pour les autres équipes', quelle:'Quelle équipe', uneAutre:'Une autre équipe', vous:'vous', aVous:'à vous'};
 F.conseilEquipes = conseil;
 F.repartir = (joueurs, nb) => {
   const eq = MODELES.slice(0, nb).map(m => ({...m, joueurs:[]}));
@@ -295,8 +307,9 @@ F.repartir = (joueurs, nb) => {
   return eq;
 };
 
-const S = F.etat = {ecran:null, def:null, joueurs:[], equipes:[], cfg:{}, langue:'bi', scores:[], histo:[], stats:{bons:[]}, etatJeu:null, api:null, termine:false};
+const S = F.etat = {ecran:null, def:null, joueurs:[], equipes:[], mode:'', cfg:{}, langue:'bi', scores:[], histo:[], stats:{bons:[]}, etatJeu:null, api:null, termine:false, tour:null, bloques:[], buzz:null};
 let app;
+let rafraichir = null;    // redessine l'écran de préparation affiché (joueur ajouté depuis un téléphone)
 
 F.jeu = def => {
   S.def = def;
@@ -320,6 +333,8 @@ function barre(extra = ''){
   return `<header class="fx-barre">
     <button class="fx-home" data-nav="page2" title="Revenir aux jeux en famille">🏠<span class="lbl"> Jeux en famille</span></button>
     <div class="titre"><span class="em">${S.def.emoji}</span>${esc(S.def.titre)}${extra}</div>
+    ${F.tel ? F.tel.bouton() : ''}
+    ${F.musique ? `<button class="fantome fx-musique${prefs.musiqueOff ? ' coupee' : ''}" data-nav="musique" aria-pressed="${!prefs.musiqueOff}" title="${prefs.musiqueOff ? 'Remettre' : 'Couper'} la musique d'ambiance">🎵</button>` : ''}
     <button class="fantome" data-nav="son" title="Son et affichage">🔊</button>
     ${S.ecran === 'jeu' ? '<button class="or" data-nav="pause">⏸ Pause <span class="kbd">Échap</span></button>' : ''}
   </header>`;
@@ -330,9 +345,12 @@ function rendre(html){
   app.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => nav(b.dataset.nav)));
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   setTimeout(() => { const p = app.querySelector('[data-primaire]:not([disabled])') || (S.ecran !== 'jeu' && app.querySelector('main ' + FOCUSABLE.split(',').join(', main '))); if (p && !app.contains(document.activeElement)) p.focus({preventScroll:true}) }, 40);
+  if (F.tel) F.tel.apresRendu();
 }
 async function nav(a){
   if (a === 'son') return fenetreSon();
+  if (a === 'musique') return F.musique && F.musique.basculer();
+  if (a === 'tel') return F.tel && F.tel.fenetre();
   if (a === 'pause') return S.api && S.api.pause();
   if (a === 'page2' || a === 'accueil'){
     if (S.ecran === 'jeu' && !S.termine){
@@ -344,12 +362,12 @@ async function nav(a){
   }
 }
 const ETAPES = ['Joueurs', 'Équipes', 'Réglages', 'Présentation'];
-const etapes = i => `<div class="fx-etapes">${ETAPES.map((e, j) => `<span class="${j < i ? 'ok' : j === i ? 'ici' : ''}">${j < i ? '✓' : (j + 1) + '.'} ${e}</span>`).join('')}</div>`;
+const etapes = i => `<div class="fx-etapes">${ETAPES.map(e => e === 'Équipes' && S.mode === 'solo' ? (S.joueurs.length === 1 ? 'Solo' : 'Chacun pour soi') : e).map((e, j) => `<span class="${j < i ? 'ok' : j === i ? 'ici' : ''}">${j < i ? '✓' : (j + 1) + '.'} ${e}</span>`).join('')}</div>`;
 
 /* ----- 0. Accueil du jeu ----- */
 function cleSession(){ return 'famille-partie-' + S.def.id }
 function ecranIntro(){
-  S.ecran = 'intro';
+  S.ecran = 'intro'; rafraichir = null;
   const d = S.def, sv = store.get(cleSession());
   const recent = sv && sv.v === 1 && Date.now() - sv.t < 14 * 864e5 ? sv : null;
   const age = recent ? Math.max(1, Math.round((Date.now() - recent.t) / 60000)) : 0;
@@ -359,9 +377,9 @@ function ecranIntro(){
     <div class="texte">
       <h1>${esc(d.titre)}${d.sousTitre ? `<small>${esc(d.sousTitre)}</small>` : ''}</h1>
       <p class="desc">${esc(d.desc)}</p>
-      <div class="rangee"><span class="pastille">${d.bilingue ? '🇫🇷 Français + தமிழ் Tamoul' : '🇫🇷 Français'}</span><span class="pastille">👥 2 joueurs et plus</span><span class="pastille">📺 Un seul écran</span></div>
+      <div class="rangee"><span class="pastille">${d.bilingue ? '🇫🇷 Français + தமிழ் Tamoul' : '🇫🇷 Français'}</span><span class="pastille">${(d.minJoueurs || 1) > 1 ? '👥 2 joueurs et plus' : '👤 Seul, chacun pour soi ou en équipes'}</span><span class="pastille">📺 Un seul écran${F.tel ? ' · 📱 téléphones en option' : ''}</span></div>
       ${recent ? `<div class="fx-reprise"><b>⏯ Une partie est en cours (${esc(recent.resume || '')}, ${ageTxt})</b>
-        <div class="dim">${recent.equipes.map((e, i) => `${e.em} ${esc(e.nom)} : ${recent.scores[i]} pts`).join(' · ')}</div>
+        <div class="dim">${recent.equipes.slice(0, 8).map((e, i) => `${e.em} ${esc(e.nom)} : ${recent.scores[i]} pts`).join(' · ')}${recent.equipes.length > 8 ? ' …' : ''}</div>
         <div class="rangee"><button class="or" data-a="reprendre" data-primaire>⏯ Reprendre la partie</button><button class="fantome petit" data-a="effacer">🗑 Effacer</button></div></div>` : ''}
       <div class="boutons">
         <button class="${recent ? 'ciel' : 'or'} geant" data-a="nouvelle" ${recent ? '' : 'data-primaire'}>▶ Nouvelle partie</button>
@@ -380,6 +398,24 @@ function ecranIntro(){
 
 /* ----- 1. Joueurs ----- */
 const MAX_JOUEURS = 40;
+const minJoueurs = () => S.def.minJoueurs || 1;
+/* Joueur ajouté depuis son téléphone (avant le lancement de la partie seulement). Renvoie le nom retenu, ou null. */
+F.ajouterJoueur = nom => {
+  nom = String(nom || '').replace(/\s+/g, ' ').trim().slice(0, 18);
+  if (!nom || !S.def || S.ecran === 'jeu' || S.ecran === 'fin') return null;
+  const deja = S.joueurs.find(j => j.toLowerCase() === nom.toLowerCase());
+  if (deja) return deja;
+  const prepa = S.ecran === 'equipes' || S.ecran === 'reglages' || S.ecran === 'presentation';
+  if (S.joueurs.length >= MAX_JOUEURS || (prepa && S.mode === 'solo' && S.joueurs.length >= MAX_SOLO)) return null;
+  S.joueurs.push(nom); store.set('famille-joueurs', S.joueurs);
+  if (prepa && S.equipes.length){
+    if (S.mode === 'solo') S.equipes = F.individuels(S.joueurs);
+    else { const e = S.equipes.reduce((a, b) => b.joueurs.length < a.joueurs.length ? b : a); e.joueurs.push(nom); store.set('famille-equipes', S.equipes) }
+  }
+  F.son('pop'); toast(`📱 ${nom} a rejoint la partie`, 'ok', 2600);
+  if (rafraichir) rafraichir();
+  return nom;
+};
 function ecranJoueurs(){
   S.ecran = 'joueurs';
   const derniers = store.get('famille-derniers-joueurs', []);
@@ -394,20 +430,26 @@ function ecranJoueurs(){
         </div>
         <div id="fxClavier"></div>
         <p class="dim" style="font-size:var(--t-s)">Astuce : tapez un prénom puis Entrée. Cliquez sur ✏️ pour corriger un nom, sur ✖ pour retirer un joueur.</p>
+        ${F.tel ? F.tel.panneau() : ''}
       </div>
       <div class="panneau" style="display:flex;flex-direction:column;gap:12px;min-height:30vh">
         <div class="rangee"><span class="fx-compte">${S.joueurs.length} joueur${S.joueurs.length > 1 ? 's' : ''}</span>${S.joueurs.length ? '<button class="fantome petit" data-a="vider" style="margin-left:auto">🗑 Tout effacer</button>' : ''}</div>
-        <div class="fx-liste" id="fxListe">${S.joueurs.map((j, i) => `<span class="fx-joueur" data-i="${i}"><span class="n">${esc(j)}</span><button data-a="edit" aria-label="Modifier ${esc(j)}">✏️</button><button data-a="suppr" aria-label="Retirer ${esc(j)}">✖</button></span>`).join('') || '<span class="dim">Ajoutez au moins 2 joueurs.</span>'}</div>
+        <div class="fx-liste" id="fxListe">${S.joueurs.map((j, i) => `<span class="fx-joueur" data-i="${i}"><span class="n">${F.tel && F.tel.aUnTel(j) ? '<span class="fx-tel-mini" title="Joue avec son téléphone">📱</span>' : ''}${esc(j)}</span><button data-a="edit" aria-label="Modifier ${esc(j)}">✏️</button><button data-a="suppr" aria-label="Retirer ${esc(j)}">✖</button></span>`).join('') || `<span class="dim">${minJoueurs() > 1 ? 'Ajoutez au moins 2 joueurs.' : 'Ajoutez les joueurs (un seul suffit pour jouer en solo).'}</span>`}</div>
       </div>
     </div>
-    <div class="fx-actions"><button class="fantome" data-retour data-a="retour">← Retour</button><button class="or geant" data-a="suite" ${S.joueurs.length >= 2 ? 'data-primaire' : 'disabled'}>Suivant : les équipes →</button></div>
+    <div class="fx-actions"><button class="fantome" data-retour data-a="retour">← Retour</button><button class="or geant" data-a="suite" ${S.joueurs.length >= minJoueurs() ? 'data-primaire' : 'disabled'}>${S.joueurs.length === 1 ? 'Suivant : jouer en solo →' : 'Suivant : les équipes →'}</button></div>
   </main>`;
   let clavierOuvert = false;
   const maj = (focus = '#fxNom') => {
     rendre(html());
     if (clavierOuvert) dessinerClavier();
-    const f = $(focus, app); if (f) setTimeout(() => f.focus(), 50);
+    const f = focus && $(focus, app); if (f) setTimeout(() => f.focus(), 50);
     $('#fxForm', app).addEventListener('submit', e => { e.preventDefault(); ajouter($('#fxNom', app).value) });
+  };
+  /* Un joueur arrive depuis son téléphone : on redessine sans perdre la saisie en cours. */
+  rafraichir = () => {
+    const inp = $('#fxNom', app), v = inp ? inp.value : '', foc = document.activeElement === inp;
+    maj(foc ? '#fxNom' : null); const i2 = $('#fxNom', app); if (i2) i2.value = v;
   };
   const sauver = () => store.set('famille-joueurs', S.joueurs);
   function ajouter(nom){
@@ -448,43 +490,61 @@ function ecranJoueurs(){
     }
     if (a === 'retour') ecranIntro();
     if (a === 'suite'){
-      if (S.joueurs.length < 2) return toast('Il faut au moins 2 joueurs.', 'err');
+      if (S.joueurs.length < minJoueurs()) return toast(minJoueurs() > 1 ? 'Il faut au moins 2 joueurs pour ce jeu.' : 'Ajoutez au moins un joueur.', 'err');
       store.set('famille-derniers-joueurs', S.joueurs);
       ecranEquipes();
     }
   };
 }
 
-/* ----- 2. Équipes ----- */
+/* ----- 2. Équipes ou chacun pour soi ----- */
 function ecranEquipes(garder){
-  S.ecran = 'equipes';
+  S.ecran = 'equipes'; rafraichir = () => ecranEquipes(true);
   const n = S.joueurs.length;
-  const memes = (eqs) => eqs && eqs.length && eqs.flatMap(e => e.joueurs).sort().join('|') === [...S.joueurs].sort().join('|');
-  if (!garder){
+  if (n <= 1) S.mode = 'solo';
+  else if (!S.mode) S.mode = store.get('famille-mode', '') || (n <= 3 ? 'solo' : 'equipes');
+  if (S.mode === 'solo' && n > MAX_SOLO) S.mode = 'equipes';
+  const memes = (eqs) => eqs && eqs.length && !eqs.some(e => e.solo) && eqs.flatMap(e => e.joueurs).sort().join('|') === [...S.joueurs].sort().join('|');
+  if (S.mode === 'solo') S.equipes = F.individuels(S.joueurs);
+  else if (!garder || !memes(S.equipes)){
     const prec = store.get('famille-equipes');
     if (memes(S.equipes)){ /* on garde la répartition actuelle */ }
     else if (memes(prec)) S.equipes = prec;
     else S.equipes = F.repartir(S.joueurs, Math.min(conseil(n)[0], n));
   }
-  const nb = S.equipes.length, reco = conseil(n);
-  rendre(`${barre()}<main class="fx-ecran">${etapes(1)}
-    <h1 class="fx-h1">Les équipes</h1>
-    <div class="fx-nb"><span class="fx-h2" style="font-size:var(--t-m)">Nombre d'équipes :</span>
+  const solo = S.mode === 'solo', nb = S.equipes.length, reco = conseil(n);
+  const choixMode = n > 1 ? `<div class="fx-mode" role="group" aria-label="Façon de jouer">
+      <button data-mode="equipes" aria-pressed="${!solo}"><span class="em">👥</span><span>En équipes<small>On s'entraide, les points sont pour l'équipe</small></span></button>
+      <button data-mode="solo" aria-pressed="${solo}" ${n > MAX_SOLO ? 'disabled' : ''}><span class="em">🙋</span><span>Chacun pour soi<small>${n > MAX_SOLO ? MAX_SOLO + ' joueurs au maximum' : 'Pas d\'équipe : chacun son score'}</small></span></button></div>` : '';
+  const corps = solo
+    ? `${n === 1 ? '<p class="fx-aide" style="font-size:var(--t-m)">🙋 Partie en solo : marquez un maximum de points et essayez de battre votre record !</p>' : ''}
+       <div class="fx-persos">${S.equipes.map(e => `<div class="fx-perso" style="--c:${e.c}"><span class="em">${e.em}</span><b>${esc(e.nom)}</b>${F.tel && F.tel.aUnTel(e.nom) ? '<span class="fx-tel-mini" title="Joue avec son téléphone">📱</span>' : ''}</div>`).join('')}</div>
+       <p class="fx-aide">Chaque joueur a sa couleur et son score.${F.tel && F.tel.actif() ? ' Avec un téléphone, chacun a son propre buzzer.' : ''}</p>`
+    : `<div class="fx-nb"><span class="fx-h2" style="font-size:var(--t-m)">Nombre d'équipes :</span>
       ${[2, 3, 4].map(k => `<button class="fantome" data-nb="${k}" aria-pressed="${k === nb}" ${k > n ? 'disabled' : ''}>${k} équipes${reco.includes(k) ? '<span class="reco">conseillé</span>' : ''}</button>`).join('')}
       <button class="ciel" data-a="melange">🔀 Mélanger</button></div>
     <div class="fx-equipes" style="--n:${nb}">${S.equipes.map((e, i) => `<section class="fx-eq" style="--c:${e.c}">
       <div class="nom"><span class="em">${e.em}</span><input value="${esc(e.nom)}" maxlength="22" data-nom="${i}" aria-label="Nom de l'équipe ${i + 1}"></div>
-      <div class="membres">${e.joueurs.map(j => `<button data-j="${esc(j)}" title="Changer d'équipe">${esc(j)}</button>`).join('') || '<span class="vide">Équipe vide</span>'}</div>
-      <div class="dim" style="font-size:var(--t-s);margin-top:auto">${e.joueurs.length} joueur${e.joueurs.length > 1 ? 's' : ''}</div></section>`).join('')}</div>
-    <p class="fx-aide">Cliquez sur un joueur (ou Entrée) pour l'envoyer dans l'équipe suivante. Cliquez sur un nom d'équipe pour le changer.</p>
+      <div class="membres">${e.joueurs.map(j => `<button data-j="${esc(j)}" title="Changer d'équipe">${F.tel && F.tel.aUnTel(j) ? '📱 ' : ''}${esc(j)}</button>`).join('') || '<span class="vide">Équipe vide</span>'}</div>
+      <div class="dim" style="font-size:var(--t-s);margin-top:auto">${e.joueurs.length} joueur${e.joueurs.length > 1 ? 's' : ''}${F.tel ? F.tel.resumeEquipe(i) : ''}</div></section>`).join('')}</div>
+    <p class="fx-aide">Cliquez sur un joueur (ou Entrée) pour l'envoyer dans l'équipe suivante. Cliquez sur un nom d'équipe pour le changer.</p>`;
+  rendre(`${barre()}<main class="fx-ecran">${etapes(1)}
+    <h1 class="fx-h1">${solo ? (n === 1 ? 'Partie en solo' : 'Chacun pour soi') : 'Les équipes'}</h1>
+    ${choixMode}${corps}
     <div class="fx-actions"><button class="fantome" data-retour data-a="retour">← Joueurs</button><button class="or geant" data-a="suite" data-primaire>Suivant →</button></div></main>`);
-  const sauver = () => store.set('famille-equipes', S.equipes);
+  const sauver = () => { if (!solo) store.set('famille-equipes', S.equipes) };
   app.querySelectorAll('[data-nom]').forEach(inp => {
     inp.addEventListener('input', () => { S.equipes[+inp.dataset.nom].nom = inp.value.trim() || MODELES[+inp.dataset.nom].nom; sauver() });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); inp.blur(); $('[data-primaire]', app).focus() } });
   });
   app.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.mode){
+      if (b.dataset.mode === S.mode) return;
+      S.mode = b.dataset.mode; store.set('famille-mode', S.mode); F.son('whoosh');
+      if (S.mode === 'equipes'){ const prec = store.get('famille-equipes'); S.equipes = memes(prec) ? prec : F.repartir(S.joueurs, Math.min(conseil(n)[0], n)) }
+      ecranEquipes(true); setTimeout(() => $(`[data-mode="${S.mode}"]`, app)?.focus(), 60); return;
+    }
     if (b.dataset.nb){ const k = +b.dataset.nb; S.equipes = F.repartir(S.joueurs, k).map((e, i) => ({...e, nom:S.equipes[i] ? S.equipes[i].nom : e.nom})); sauver(); F.son('whoosh'); return ecranEquipes(true) }
     if (b.dataset.a === 'melange'){ S.equipes = F.repartir(S.joueurs, nb).map((e, i) => ({...e, nom:S.equipes[i].nom})); sauver(); F.son('whoosh'); ecranEquipes(true); setTimeout(() => $('[data-a=melange]', app)?.focus(), 60); return }
     if (b.dataset.j !== undefined){
@@ -496,7 +556,8 @@ function ecranEquipes(garder){
     }
     if (b.dataset.a === 'retour') ecranJoueurs();
     if (b.dataset.a === 'suite'){
-      if (S.equipes.some(e => !e.joueurs.length)) return toast('Chaque équipe doit avoir au moins un joueur.', 'err');
+      if (!solo && S.equipes.some(e => !e.joueurs.length)) return toast('Chaque équipe doit avoir au moins un joueur.', 'err');
+      if (S.def.verifierMode){ const m = S.def.verifierMode(S); if (m) return toast(m, 'err') }
       sauver(); (S.def.reglages && S.def.reglages.length || S.def.bilingue) ? ecranReglages() : ecranPresentation();
     }
   };
@@ -504,7 +565,7 @@ function ecranEquipes(garder){
 
 /* ----- 3. Réglages ----- */
 function ecranReglages(){
-  S.ecran = 'reglages';
+  S.ecran = 'reglages'; rafraichir = null;
   const regs = [...(S.def.bilingue ? [{id:'langue', label:'Langue du contenu', aide:'Les boutons et menus restent toujours en français.', type:'choix', options:[{v:'bi', label:'🇫🇷 + தமிழ் Bilingue'}, {v:'fr', label:'🇫🇷 Français uniquement'}]}] : []), ...(S.def.reglages || [])];
   const ligne = r => {
     const v = S.cfg[r.id];
@@ -545,13 +606,15 @@ function ecranReglages(){
 }
 
 /* ----- 4. Présentation ----- */
-const CMD_BASE = [['Flèches', 'Se déplacer'], ['Entrée', 'Valider'], ['Échap', 'Pause / retour'], ['Espace', 'Buzzer (puis choisir l\'équipe)'], ['1 2 3 4', 'Buzzer direct de l\'équipe 1, 2, 3 ou 4']];
+const CMD_BASE = () => [['Flèches', 'Se déplacer'], ['Entrée', 'Valider'], ['Échap', 'Pause / retour'],
+  ...(S.equipes.length > 1 ? [['Espace', S.mode === 'solo' ? 'Buzzer (puis choisir le joueur)' : 'Buzzer (puis choisir l\'équipe)'], [S.equipes.length > 4 ? '1 à ' + Math.min(9, S.equipes.length) : '1 2 3 4', S.mode === 'solo' ? 'Buzzer direct du joueur 1, 2, 3…' : 'Buzzer direct de l\'équipe 1, 2, 3 ou 4']] : [['Espace', 'Buzzer']])];
 function ecranPresentation(){
-  S.ecran = 'presentation';
+  S.ecran = 'presentation'; rafraichir = () => ecranPresentation();
   const p = S.def.presentation(S.cfg, S);
-  const cmd = [...CMD_BASE, ...(p.commandes || [])];
+  const cmd = [...CMD_BASE(), ...(p.commandes || [])];
   rendre(`${barre()}<main class="fx-ecran">${etapes(3)}<h1 class="fx-h1">${S.def.emoji} ${esc(S.def.titre)}</h1>
-    <div class="fx-mini-eq">${S.equipes.map(e => `<span style="--c:${e.c}">${e.em} ${esc(e.nom)} · ${e.joueurs.map(esc).join(', ')}</span>`).join('')}</div>
+    <div class="fx-mini-eq">${S.equipes.map(e => `<span style="--c:${e.c}">${e.em} ${esc(e.nom)}${e.solo ? '' : ' · ' + e.joueurs.map(esc).join(', ')}</span>`).join('')}</div>
+    ${F.tel ? F.tel.resume() : ''}
     <div class="fx-pres">
       <div style="display:flex;flex-direction:column;gap:clamp(10px,1.6vh,20px)">
         <div class="panneau"><h3>📜 Règles</h3><ul>${p.regles.map(r => `<li>${r}</li>`).join('')}</ul></div>
@@ -575,24 +638,26 @@ function ecranPresentation(){
 /* ----- 5. Partie ----- */
 function restaurer(sv){
   S.equipes = sv.equipes; S.cfg = sv.cfg; S.langue = sv.cfg.langue || 'fr';
+  S.mode = sv.mode || (sv.equipes.every(e => e.solo) ? 'solo' : 'equipes');
   S.joueurs = sv.equipes.flatMap(e => e.joueurs);
   lancer(sv);
 }
 let jetonCourant = null;
 function lancer(sv){
   if (jetonCourant) tuer(jetonCourant);
-  S.ecran = 'jeu'; S.termine = false;
+  S.ecran = 'jeu'; S.termine = false; rafraichir = null; S.tour = null; S.bloques = []; S.buzz = null;
   S.scores = sv ? sv.scores.slice() : S.equipes.map(() => 0);
   S.histo = sv ? (sv.histo || []) : [];
   S.stats = sv ? (sv.stats || {bons:S.equipes.map(() => 0)}) : {bons:S.equipes.map(() => 0)};
   S.etatJeu = sv ? sv.etat : null;
   S.resume = sv ? sv.resume : '';
-  const n = S.equipes.length;
+  const n = S.equipes.length, cols = n <= 4 ? n : Math.ceil(n / 2);
+  document.body.classList.toggle('fx-solo', S.mode === 'solo');
   rendre(barre('<small id="fxManche"></small>') + `<main class="fx-jeu">
-    <div class="fx-scores" style="--n:${n}">${S.equipes.map((e, i) => `<div class="fx-score" data-eq="${i}" style="--c:${e.c}"><span class="em">${e.em}</span><span class="nom">${esc(e.nom)}<small>${e.joueurs.map(esc).join(', ')}</small></span><span class="pts">${S.scores[i]}</span></div>`).join('')}</div>
+    <div class="fx-scores ${n > 4 ? 'nombreux' : ''}" style="--n:${cols}">${S.equipes.map((e, i) => `<div class="fx-score" data-eq="${i}" style="--c:${e.c}"><span class="em">${e.em}</span><span class="nom">${esc(e.nom)}<small>${e.solo ? '' : e.joueurs.map(esc).join(', ')}</small></span><span class="fx-tel-eq" hidden title="Téléphone connecté">📱</span><span class="pts">${S.scores[i]}</span></div>`).join('')}</div>
     <div class="fx-info"><span class="manche" id="fxEtape"></span><span class="qui" id="fxQui"></span><span id="fxChrono"></span></div>
     <section class="fx-scene" id="fxScene"></section>
-    <div class="fx-buzzers n${n}" id="fxBuzz" style="--n:${n}" hidden></div>
+    <div class="fx-buzzers n${Math.min(n, 4)} ${n > 4 ? 'nombreux' : ''}" id="fxBuzz" style="--n:${cols}" hidden></div>
     <div class="fx-bas" id="fxBas"></div>
     <div class="fx-aidecmd" id="fxAide"></div>
   </main>`);
@@ -611,7 +676,7 @@ function lancer(sv){
     }
   })();
 }
-function tuer(j){ j.mort = true; [...j.rejets].forEach(r => r()); j.rejets.clear(); liaisons.length = 0; F.taire(); if (enPause){ cumulPause += performance.now() - debutPause; enPause = false; document.body.classList.remove("fx-pause") } }
+function tuer(j){ j.mort = true; [...j.rejets].forEach(r => r()); j.rejets.clear(); liaisons.length = 0; F.taire(); S.buzz = null; S.tour = null; if (F.tel) F.tel.liberer(); if (enPause){ cumulPause += performance.now() - debutPause; enPause = false; document.body.classList.remove("fx-pause") } }
 
 function creerApi(jeton){
   const scene = $('#fxScene'), bas = $('#fxBas'), zoneBuzz = $('#fxBuzz');
@@ -643,10 +708,14 @@ function creerApi(jeton){
     qui(html, eq){ const q = $('#fxQui'); q.innerHTML = html || ''; q.style.setProperty('--c', eq != null ? S.equipes[eq].c : 'var(--or)') },
     aide(liste){ $('#fxAide').innerHTML = (liste || []).map(([k, t]) => `<span><span class="kbd">${esc(k)}</span> ${esc(t)}</span>`).join('') },
     tour(eq){
+      S.tour = eq == null ? null : eq;
+      if (eq == null && S.buzz && !S.buzz.ouvert) S.buzz = null;      // fin d'un tour : le « X a buzzé » des téléphones s'efface
       $$('.fx-score').forEach((el, i) => el.classList.toggle('tour', i === eq));
-      if (eq != null) api.qui(`${S.equipes[eq].em} <b>${esc(S.equipes[eq].nom)}</b>, à vous de jouer !`, eq);
+      if (eq != null) api.qui(`${S.equipes[eq].em} <b>${esc(S.equipes[eq].nom)}</b>, ${F.mots().aVous} de jouer !`, eq);
     },
-    bloquer(liste){ $$('.fx-score').forEach((el, i) => el.classList.toggle('bloque', (liste || []).includes(i))) },
+    bloquer(liste){ S.bloques = (liste || []).slice(); $$('.fx-score').forEach((el, i) => el.classList.toggle('bloque', (liste || []).includes(i))) },
+    mots:() => F.mots(),
+    get individuel(){ return S.mode === 'solo' },
     points(eq, n, {bon = n > 0, label = ''} = {}){
       if (!n) return;
       S.scores[eq] += n; if (bon) S.stats.bons[eq] = (S.stats.bons[eq] || 0) + 1;
@@ -697,19 +766,23 @@ function creerApi(jeton){
     buzzer({equipes = S.equipes.map((e, i) => i)} = {}){
       return attente((ok, sur) => {
         zoneBuzz.hidden = false;
-        zoneBuzz.innerHTML = S.equipes.map((e, i) => `<button data-b="${i}" style="--c:${e.c}" ${equipes.includes(i) ? '' : 'disabled'}>🔔 ${e.em} ${esc(e.nom)} <span class="kbd">${i + 1}</span></button>`).join('');
-        const buzz = i => { if (!equipes.includes(i)) return; flash(i); ok(i) };
+        zoneBuzz.innerHTML = S.equipes.map((e, i) => `<button data-b="${i}" style="--c:${e.c}" ${equipes.includes(i) ? '' : 'disabled'}>🔔 ${e.em} ${esc(e.nom)}${i < 9 ? ` <span class="kbd">${i + 1}</span>` : ''}</button>`).join('');
+        let fini = false;
+        const buzz = (i, parTel) => { if (fini || !equipes.includes(i) || enPause) return; fini = true; S.buzz = {ouvert:false, equipes:equipes.slice(), qui:i, tel:!!parTel}; flash(i); ok(i) };
         zoneBuzz.onclick = e => { const b = e.target.closest('[data-b]'); if (b) buzz(+b.dataset.b) };
-        const off = F.lier(['1', '2', '3', '4', ' '], k => {
+        const off = F.lier(['1', '2', '3', '4', '5', '6', '7', '8', '9', ' '], k => {
           if (k === ' '){
             if (equipes.length === 1) return buzz(equipes[0]);
             F.son('buzz');
-            choisirEquipe('🔔 Quelle équipe a buzzé ?', equipes).then(i => { if (i != null) buzz(i) });
+            choisirEquipe(`🔔 ${F.mots().quelle} a buzzé ?`, equipes).then(i => { if (i != null) buzz(i) });
             return;
           }
           buzz(+k - 1);
         });
-        sur(off); sur(() => { zoneBuzz.hidden = true; zoneBuzz.innerHTML = '' });
+        S.buzz = {ouvert:true, equipes:equipes.slice(), qui:null};
+        /* Téléphones : chaque joueur (ou équipe) qui a un téléphone buzze depuis l'appareil. */
+        if (F.tel) sur(F.tel.buzzer(equipes, i => buzz(i, true)));
+        sur(off); sur(() => { zoneBuzz.hidden = true; zoneBuzz.innerHTML = ''; if (S.buzz && S.buzz.ouvert) S.buzz = null });
       });
     },
     choisirEquipe:(titre, equipes, aucun) => attente(ok => choisirEquipe(titre, equipes, aucun).then(ok)),
@@ -729,10 +802,23 @@ function creerApi(jeton){
       });
     },
     bi:(o, opt) => F.bi(o, opt),
+    /* Téléphones (facultatifs) : un jeu peut afficher une « vue » sur le téléphone d'un joueur ou d'une équipe
+       (mot secret, réponses A B C D, ardoise…) et attendre qu'il touche un bouton. Sans téléphone : liste vide. */
+    tel:{
+      pour:o => F.tel ? F.tel.pour(o) : [],
+      equipe:eq => F.tel ? F.tel.pour({eq}) : [],
+      vue:(ids, v) => { if (F.tel && ids && ids.length) F.tel.vue(ids, v) },
+      liberer:ids => { if (F.tel && ids && ids.length) F.tel.vue(ids, null) },
+      nom:ids => F.tel ? F.tel.nom(ids) : '',
+      /* Attend un bouton touché sur l'un de ces téléphones ; résout avec {id, v, f}. */
+      action:(ids, permis) => attente((ok, sur) => { if (F.tel && ids && ids.length) sur(F.tel.ecouter(ids, permis || null, ok)) }),
+      /* Reçoit les traits dessinés sur le téléphone (manche Dessin). */
+      traits:(ids, fn) => { if (!F.tel || !ids || !ids.length) return () => {}; const off = F.tel.traits(ids, fn); jeton.rejets.add(off); return off },
+    },
     sauver(etat){
       S.etatJeu = etat;
       if (S.termine) return;
-      store.set(cleSession(), {v:1, t:Date.now(), id:S.def.id, equipes:S.equipes, cfg:S.cfg, scores:S.scores, histo:S.histo.slice(-40), stats:S.stats, etat, resume:S.resume});
+      store.set(cleSession(), {v:1, t:Date.now(), id:S.def.id, mode:S.mode, equipes:S.equipes, cfg:S.cfg, scores:S.scores, histo:S.histo.slice(-40), stats:S.stats, etat, resume:S.resume});
     },
     surPause(f){ jeton.pauseCb.push(f) }, surReprise(f){ jeton.repriseCb.push(f) },
     pause(silencieux){
@@ -779,9 +865,9 @@ function revoirRegles(){
 }
 function choisirEquipe(titre, equipes = S.equipes.map((e, i) => i), aucun){
   return new Promise(res => {
-    const f = fenetre(`<h2>${esc(titre)}</h2><div class="fx-buzzers n${Math.min(equipes.length + (aucun ? 1 : 0), 4)}" style="--n:${Math.min(equipes.length + (aucun ? 1 : 0), 4)}">${equipes.map((i, k) => `<button data-e="${i}" style="--c:${S.equipes[i].c}" ${k === 0 ? 'data-primaire' : ''}>${S.equipes[i].em} ${esc(S.equipes[i].nom)} <span class="kbd">${i + 1}</span></button>`).join('')}${aucun ? `<button data-e="-1" style="--c:#ddd">${esc(aucun)}</button>` : ''}</div>`, {onFerme:v => res(v == null ? null : v)});
+    const f = fenetre(`<h2>${esc(titre)}</h2><div class="fx-buzzers n${Math.min(equipes.length + (aucun ? 1 : 0), 4)}" style="--n:${Math.min(equipes.length + (aucun ? 1 : 0), 4)}">${equipes.map((i, k) => `<button data-e="${i}" style="--c:${S.equipes[i].c}" ${k === 0 ? 'data-primaire' : ''}>${S.equipes[i].em} ${esc(S.equipes[i].nom)}${i < 9 ? ` <span class="kbd">${i + 1}</span>` : ''}</button>`).join('')}${aucun ? `<button data-e="-1" style="--c:#ddd">${esc(aucun)}</button>` : ''}</div>`, {onFerme:v => res(v == null ? null : v)});
     const fin = v => { off(); f.fermer(v) };
-    const off = F.lier(['1', '2', '3', '4'], k => { const i = +k - 1; if (equipes.includes(i)) fin(i) }, {modal:true});
+    const off = F.lier(['1', '2', '3', '4', '5', '6', '7', '8', '9'], k => { const i = +k - 1; if (equipes.includes(i)) fin(i) }, {modal:true});
     f.boite.addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (b){ const v = +b.dataset.e; fin(v < 0 ? null : v) } });
     const o = f.fermer; f.fermer = v => { off(); o.call(f, v) };
   });
@@ -823,27 +909,29 @@ function confettis(n = 140){
 
 /* ----- 6. Fin de partie : podium ----- */
 function finPartie(){
-  S.termine = true; S.ecran = 'fin'; store.del(cleSession()); F.taire();
+  S.termine = true; S.ecran = 'fin'; store.del(cleSession()); F.taire(); rafraichir = null;
   if (jetonCourant) tuer(jetonCourant);
   const ordre = S.equipes.map((e, i) => ({...e, i, s:S.scores[i], bons:S.stats.bons[i] || 0})).sort((a, b) => b.s - a.s);
   let rang = 0; ordre.forEach((e, k) => { if (k === 0 || e.s < ordre[k - 1].s) rang = k + 1; e.rang = rang });
   const premiers = ordre.filter(e => e.rang === 1);
-  const titre = premiers.length > 1 ? `🤝 Égalité : ${premiers.map(e => e.em + ' ' + e.nom).join(' et ')} !` : (/^Les /i.test(premiers[0].nom) ? `🏆 Victoire des ${premiers[0].nom.slice(4)} !` : `🏆 Victoire : ${premiers[0].em} ${premiers[0].nom} !`);
+  const titre = premiers.length > 1 ? `🤝 Égalité : ${premiers.map(e => e.em + ' ' + e.nom).join(' et ')} !` : ordre.length === 1 ? `🏆 Bravo ${premiers[0].nom} : ${premiers[0].s} points !` : (!premiers[0].solo && /^Les /i.test(premiers[0].nom) ? `🏆 Victoire des ${premiers[0].nom.slice(4)} !` : `🏆 Victoire : ${premiers[0].em} ${premiers[0].nom} !`);
   const max = Math.max(1, ...ordre.map(e => e.s));
   const pod = [ordre[1], ordre[0], ordre[2]].filter(Boolean);
   const extra = S.def.bilan ? S.def.bilan(S) : [];
   rendre(barre() + `<main class="fx-fin">
     <h1 class="fx-gagnant">${esc(titre)}</h1>
-    <div class="fx-podium">${pod.map(e => `<div class="fx-marche" style="--c:${e.c};--h:${Math.round(28 + 62 * Math.max(0, e.s) / max)}%;--d:${e.rang === 1 ? 1.1 : e.rang === 2 ? .55 : 0}"><div class="col"><div class="qui"><span class="em">${e.em}</span>${esc(e.nom)}<small>${e.joueurs.map(esc).join(', ')}</small></div><div class="bloc"><span class="rang">${e.rang === 1 ? '🥇' : e.rang === 2 ? '🥈' : '🥉'}</span><span class="pts">${e.s} pts</span></div></div></div>`).join('')}</div>
+    <div class="fx-podium">${pod.map(e => `<div class="fx-marche" style="--c:${e.c};--h:${Math.round(28 + 62 * Math.max(0, e.s) / max)}%;--d:${e.rang === 1 ? 1.1 : e.rang === 2 ? .55 : 0}"><div class="col"><div class="qui"><span class="em">${e.em}</span>${esc(e.nom)}<small>${e.solo ? '' : e.joueurs.map(esc).join(', ')}</small></div><div class="bloc"><span class="rang">${e.rang === 1 ? '🥇' : e.rang === 2 ? '🥈' : '🥉'}</span><span class="pts">${e.s} pts</span></div></div></div>`).join('')}</div>
     <div class="fx-classement">${ordre.map(e => `<div style="--c:${e.c}"><b>${e.rang}${e.rang === 1 ? 'er' : 'e'}</b><span>${e.em} ${esc(e.nom)}</span><i>${e.bons} bonne${e.bons > 1 ? 's' : ''} réponse${e.bons > 1 ? 's' : ''}</i><b>${e.s} pts</b></div>`).join('')}</div>
     ${extra.length ? `<div class="dim" style="text-align:center">${extra.map(esc).join(' · ')}</div>` : ''}
     <div class="fx-actions"><button class="or geant" data-a="rejouer" data-primaire>🔁 Rejouer</button><button class="ciel" data-nav="page2">🎲 Jeux en famille</button><button class="fantome" data-nav="accueil">🏠 Accueil principal</button></div>
   </main>`);
+  S.classement = ordre.map(e => ({i:e.i, rang:e.rang, s:e.s}));
   F.son('fanfare'); setTimeout(() => confettis(), 900);
   app.onclick = e => { if (e.target.closest('[data-a=rejouer]')) ecranPresentation() };
 }
 F.finPartie = () => { if (S.api && jetonCourant) { tuer(jetonCourant); finPartie() } };
 
 /* Utilitaire pour les tests automatisés : état courant (lecture seule). */
-F.__etat = () => ({ecran:S.ecran, scores:S.scores.slice(), equipes:S.equipes.map(e => ({nom:e.nom, joueurs:e.joueurs.slice()})), cfg:{...S.cfg}, langue:S.langue, etat:S.etatJeu, enPause});
+F.__etat = () => ({ecran:S.ecran, mode:S.mode, scores:S.scores.slice(), equipes:S.equipes.map(e => ({nom:e.nom, joueurs:e.joueurs.slice()})), cfg:{...S.cfg}, langue:S.langue, etat:S.etatJeu, enPause, tour:S.tour, buzz:S.buzz});
+F.enPause = () => enPause;
 })();

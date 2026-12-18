@@ -46,7 +46,7 @@ function save(){
 (async () => {
   // ---------- Copies de canal.js dans les jeux ----------
   const ref = fs.readFileSync(path.join(ROOT, 'canal.js'), 'utf8');
-  for (const c of ['petit-bac/canal.js', 'kirukkal/canal.js', 'kallan/canal.js', 'bible-games/shared/canal.js', 'soiree/canal.js']){
+  for (const c of ['petit-bac/canal.js', 'kirukkal/canal.js', 'kallan/canal.js', 'bible-games/shared/canal.js', 'soiree/canal.js', 'famille/commun/canal.js']){
     const p = path.join(ROOT, c);
     check(fs.existsSync(p) && fs.readFileSync(p, 'utf8') === ref, 'copie ' + c + ' identique à canal.js (racine)');
   }

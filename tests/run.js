@@ -16,6 +16,7 @@ const SUITES = [
   ['intrusion', 'intrusion.test.js', []],
   ['acces', 'acces.test.js', []],
   ['organisateur', 'organisateur.test.js', []],
+  ['famille-telephones', 'famille-telephones.test.js', []],
   ['ecrans', 'ecrans.test.js', []],
   ['endurance', 'endurance.test.js', rapide ? ['MIN=3'] : []],
   ['kirukkal-niveaux', '../kirukkal/tests/niveaux.test.js', []],

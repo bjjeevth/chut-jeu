@@ -7,11 +7,13 @@ const {spawnSync} = require('child_process'), path = require('path'), fs = requi
 const args = process.argv.slice(2), rapide = args.includes('rapide'), only = args.filter(a => a !== 'rapide');
 const SUITES = [
   ['unit', 'unit.test.js', []],
+  ['canal', 'canal.test.js', []],
   ['regles', null, []],
   ['charge', 'charge.test.js', rapide ? ['N=2,5,10'] : []],
   ['soiree', 'soiree.test.js', []],
   ['resistance', 'resistance.test.js', []],
   ['securite', 'securite.test.js', []],
+  ['intrusion', 'intrusion.test.js', []],
   ['ecrans', 'ecrans.test.js', []],
   ['endurance', 'endurance.test.js', rapide ? ['MIN=3'] : []],
   ['kirukkal-niveaux', '../kirukkal/tests/niveaux.test.js', []],

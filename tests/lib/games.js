@@ -34,11 +34,21 @@ async function joinAll(h, G, code, n, opt = {}){
 
 const G = {};
 
+/* Clé de salle du QR code (canal.js) : les téléphones de test entrent comme en scannant le QR code.
+   h.sansQR = true : ils entrent avec le code seul (chemin « code tapé à la main »). */
+async function lien(h, tv, code){
+  const l = await tv.page.evaluate(() => { const g = window.__game || window.__bfgHost; return g && g.lien ? g.lien() : '' }).catch(() => '');
+  const k = /#k=[\w-]{22}/.exec(l || '');
+  (h.liens = h.liens || {})[code] = k ? k[0] : '';
+  return code;
+}
+const frag = (h, code) => h.sansQR ? '' : ((h.liens || {})[code] || '');
+
 /* ---------------- CHUT ! ---------------- */
 G.chut = {
   label:'CHUT !', min:2, end:S => S.phase === 'won' || S.phase === 'lost', lobby:S => S.phase === 'lobby',
-  tv: h => '/?' + h.q2, phone: (h, code) => '/?p=' + code + '&' + h.q2,
-  async open(h, tv){ await tv.page.goto(h.B + this.tv(h)); await tv.page.click('#tv'); await tv.page.waitForSelector('.code'); return (await tv.page.textContent('.code')).trim() },
+  tv: h => '/?' + h.q2, phone: (h, code) => '/?p=' + code + '&' + h.q2 + frag(h, code),
+  async open(h, tv){ await tv.page.goto(h.B + this.tv(h)); await tv.page.click('#tv'); await tv.page.waitForSelector('.code'); return lien(h, tv, (await tv.page.textContent('.code')).trim()) },
   async join(d, name){ await d.page.fill('#n', name); await d.page.click('button[type=submit]') },
   async start(tv){ await tv.page.click('#go') },
   score: p => 0,
@@ -57,13 +67,31 @@ G.chut = {
     for (;;){
       const S = await state(tv); if (S.phase !== 'playing') return S;
       const next = S.players.filter(p => p.hand.length && phones.some(d => d.name === p.name)).sort((a, b) => a.hand[0] - b.hand[0])[0];   // seuls les téléphones présents jouent
-      if (!next) return S;
+      if (!next){ if (await this.retirerAbsents(tv, phones)) continue; return S }
       await this.playCard(tv, phones, next.name, next.hand[0]);
     }
   },
+  /* Niveau bloqué par les cartes d'un joueur absent (navigateur fermé) : comme le ferait l'organisateur,
+     on le retire depuis le panneau 👥 (« Retirer », possible après 2 minutes d'absence : le test avance
+     cette horloge de 2 minutes). Ses cartes sont écartées et le niveau continue. Règle du jeu inchangée. */
+  async retirerAbsents(tv, phones){
+    const ids = await tv.page.evaluate(names => {
+      const S = window.__game.state(), l = S.players.filter(p => p.hand.length && !names.includes(p.name) && !p.connected);
+      l.forEach(p => { p.offAt = Date.now() - 121000 }); return l.map(p => p.id);
+    }, phones.map(d => d.name));
+    if (!ids.length) return false;
+    for (const id of ids){
+      await tv.page.click('#pls');
+      const b = tv.page.locator(`[data-pr-kick="${id}"]`); await b.click(); await b.click();     // « Retirer » puis « Confirmer ? »
+      await tv.page.evaluate(() => { const c = document.querySelector('[data-pr-close]'); c && c.click() });
+    }
+    await waitS(tv, S => !S.players.some(p => ids.includes(p.id)), 'Chut : joueurs absents retirés', 10000);
+    return true;
+  },
   async blunder(tv, phones){                          // la plus grosse carte d'abord : une vie perdue
     let S = await state(tv); if (S.phase === 'ready') S = await this.ready(tv, phones);
-    const worst = S.players.filter(p => p.hand.length && phones.some(d => d.name === p.name)).sort((a, b) => b.hand[0] - a.hand[0])[0]; if (!worst) return S;
+    const worst = S.players.filter(p => p.hand.length && phones.some(d => d.name === p.name)).sort((a, b) => b.hand[0] - a.hand[0])[0];
+    if (!worst){ if (S.phase === 'playing' && await this.retirerAbsents(tv, phones)) return state(tv); return S }
     await this.playCard(tv, phones, worst.name, worst.hand[0]);
     return state(tv);
   },
@@ -86,8 +114,10 @@ G.chut = {
 /* ---------------- KALLAN ! ---------------- */
 G.kallan = {
   label:'KALLAN !', min:3, end:S => S.phase === 'end', lobby:S => S.phase === 'lobby',
-  tv: h => '/kallan/?fast&' + h.q2, phone: (h, code) => '/kallan/?p=' + code + '&fast&' + h.q2,
-  async open(h, tv){ await tv.page.goto(h.B + this.tv(h)); await tv.page.click('#tv'); return (await waitS(tv, S => S.__code, 'Kallan : salle créée')).__code },
+  tv: h => '/kallan/?fast&' + h.q2, phone: (h, code) => '/kallan/?p=' + code + '&fast&' + h.q2 + frag(h, code),
+  async open(h, tv){ await tv.page.goto(h.B + this.tv(h)); await tv.page.click('#tv'); const code = (await waitS(tv, S => S.__code, 'Kallan : salle créée')).__code;
+    await until(() => tv.page.evaluate(() => /#k=/.test(window.__game.lien())), 'Kallan : lien du QR code', 5000).catch(() => {});
+    return lien(h, tv, code) },
   async join(d, name, i){ const a = d.page.locator('[data-av]'); await a.nth(i % (await a.count())).click(); await d.page.fill('#n', name); await d.page.click('#go') },
   async start(tv){ await tv.page.locator('[data-a=start]').first().click() },
   score: p => p.score || 0,
@@ -119,8 +149,8 @@ G.kallan = {
 /* ---------------- PETIT BAC ---------------- */
 G.petitbac = {
   label:'PETIT BAC', min:2, end:S => S.phase === 'final', lobby:S => S.phase === 'lobby',
-  tv: h => '/petit-bac/?' + h.q2, phone: (h, code) => '/petit-bac/?p=' + code + '&' + h.q2,
-  async open(h, tv){ await tv.page.goto(h.B + this.tv(h)); await tv.page.click('#host'); await tv.page.waitForFunction(() => /^[A-Z]{4}$/.test((document.querySelector('.bigcode') || {}).textContent || '')); return (await tv.page.textContent('.bigcode')).trim() },
+  tv: h => '/petit-bac/?' + h.q2, phone: (h, code) => '/petit-bac/?p=' + code + '&' + h.q2 + frag(h, code),
+  async open(h, tv){ await tv.page.goto(h.B + this.tv(h)); await tv.page.click('#host'); await tv.page.waitForFunction(() => /^[A-Z]{4}$/.test((document.querySelector('.bigcode') || {}).textContent || '')); return lien(h, tv, (await tv.page.textContent('.bigcode')).trim()) },
   async join(d, name){ await d.page.fill('#n', name); await d.page.locator('#f button[type=submit], #f button').last().click() },
   async start(tv, opt = {}){ await tv.page.evaluate(r => { window.__pb.S.rounds = r }, opt.rounds || 1); await tv.page.click('#go') },
   score: p => p.score || 0,
@@ -165,8 +195,8 @@ G.petitbac = {
 /* ---------------- KIRUKKAL ! ---------------- */
 G.kirukkal = {
   label:'KIRUKKAL', min:2, end:S => S.phase === 'end', lobby:S => S.phase === 'lobby',
-  tv: h => '/kirukkal/?fast&' + h.q2, phone: (h, code) => '/kirukkal/?c=' + code + '&fast&' + h.q2,
-  async open(h, tv){ await tv.page.goto(h.B + this.tv(h)); await tv.page.click('[data-a=host]'); return (await waitS(tv, S => S.__code, 'Kirukkal : salle créée')).__code },
+  tv: h => '/kirukkal/?fast&' + h.q2, phone: (h, code) => '/kirukkal/?c=' + code + '&fast&' + h.q2 + frag(h, code),
+  async open(h, tv){ await tv.page.goto(h.B + this.tv(h)); await tv.page.click('[data-a=host]'); return lien(h, tv, (await waitS(tv, S => S.__code, 'Kirukkal : salle créée')).__code) },
   async join(d, name, i){
     await d.page.locator('[data-a=lang][data-v=fr]').click();
     const a = d.page.locator('[data-a=av]'); await a.first().waitFor(); await a.nth(i % (await a.count())).click();
@@ -199,10 +229,12 @@ G.kirukkal = {
 /* ---------------- BIBLE FAMILY GAMES (Bible Quiz pour la charge) ---------------- */
 G.bible = {
   label:'BIBLE FAMILY', min:1, end:S => S.phase === 'final', lobby:S => S.phase === 'lobby' || S.phase === 'setup',
-  tv: h => '/bible-games/?fast&' + h.q1, phone: (h, code) => '/bible-games/?p=' + code + '&fast&' + h.q1,
+  tv: h => '/bible-games/?fast&' + h.q1, phone: (h, code) => '/bible-games/?p=' + code + '&fast&' + h.q1 + frag(h, code),
   async open(h, tv){
     await tv.page.goto(h.B + '/bible-games/?fast&' + h.q1); await tv.page.evaluate(() => sessionStorage.setItem('bfg-intro', '1')); await tv.page.goto(h.B + this.tv(h));
-    await tv.page.click('[data-a=create]'); return (await waitS(tv, S => S.__code, 'Bible : salle créée')).__code;
+    await tv.page.click('[data-a=create]'); const code = (await waitS(tv, S => S.__code, 'Bible : salle créée')).__code;
+    await until(() => tv.page.evaluate(() => /#k=/.test(window.__bfgHost && window.__bfgHost.lien ? window.__bfgHost.lien() : '')), 'Bible : lien du QR code', 5000).catch(() => {});
+    return lien(h, tv, code);
   },
   async join(d, name, i){ await d.page.fill('#nm', name); await d.page.click(`.avpick button:nth-child(${(i % 16) + 1})`); await d.page.click('[data-a=go]') },
   async start(tv, opt = {}){
@@ -241,4 +273,4 @@ G.bible.close = async tv => { await tv.page.evaluate(() => window.__bfgHost.clos
 /* Bouton « Quitter la partie » d'un téléphone. */
 const quitPhone = async d => { await d.page.evaluate(() => document.querySelector('[data-pr-quit]').click()); await d.page.click('.pr-confirm [data-yes]') };
 G.chut.quit = G.kallan.quit = G.petitbac.quit = G.kirukkal.quit = G.bible.quit = quitPhone;
-module.exports = {G, state, waitS, all, isOn, names, joinAll};
+module.exports = {G, state, waitS, all, isOn, names, joinAll, lien, frag};

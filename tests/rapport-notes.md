@@ -40,6 +40,30 @@ Ce que ce test ne dit pas : il ne mesure ni la tenue des relais publics pendant 
 
 Les contenus de Kirukkal (PR 12) et de Bible Family Games (PR 13) ont été fusionnés pendant la campagne. Après ces fusions ont été rejoués : la soirée de bout en bout, la charge de Kirukkal et de Bible à 5, 10 et 20 joueurs, la résistance de ces deux jeux, la sécurité, les écrans, les règles, ainsi que les tests propres à ces deux jeux (28 et 428 vérifications, contrôles automatiques des contenus). Les tests à 30 joueurs de Kirukkal et de Bible, le 31e joueur et l'endurance ont tourné avant la fusion des contenus bibliques et n'ont pas été rejoués après.
 
+## Sécurisation du 18/12/2026 (lot 1 : chiffrement de bout en bout)
+
+Branche `audit-corrections-securisation`, partie du commit `6bcda3f` (point de restauration). Tout ce qui suit est **simulation** (Chromium + relais MQTT locaux), comme le reste de ce rapport.
+
+- **Référence avant modification** (`6bcda3f`, même campagne) : 277 réussis, 0 échec ; 788 vérifications de règles.
+- **Nouvelles suites** : `canal` (brique de chiffrement seule : poignée de main, ordre, rejeux, faux messages, fausse télé, copies identiques) et `intrusion` (attaques SEC-1 à SEC-4 de l'audit rejouées contre les 5 jeux : elles échouent toutes).
+- **Vrai défaut trouvé et corrigé** : `PBA-RES-03` (Petit Bac, téléphone coupé 25 s) : après la coupure, la télé répondait sur l'ancienne session chiffrée du téléphone, qui ne se réinscrivait jamais. Corrigé dans `canal.js` (option `ouverture`, utilisée par les 5 jeux).
+- **Défaut de la brique corrigé avant livraison** : un téléphone refusé (identité usurpée) relançait sa connexion en boucle (environ 2 000 refus en 10 s, vu par `KIR-INT-03`). Corrigé ; tests `CAN-20` et `CAN-21` ajoutés.
+- **Vrai défaut trouvé et corrigé** : `SOI-17` (soirée, la télé perd toute sa mémoire puis rouvre la soirée) : un téléphone qui avait reçu la clé de salle en tapant le code (et non par le QR code) ne redemandait jamais la nouvelle clé de la télé remplacée ; il restait déconnecté. Reproduit seul (8 téléphones, 1 sur 8 bloqué), corrigé dans `canal.js`, test `CAN-36` ajouté. La soirée garde aussi sa liaison ouverte pendant la récupération ; délai accordé 60 s (les téléphones constatent d'abord 12 s de silence), durée mesurée affichée.
+- **Échec venant du test** : `CHU-RES-06` échouait au hasard (1 fois sur 3) avant toute modification : les joueurs absents qui gardent les plus hautes cartes bloquent le niveau. Le robot les retire maintenant comme le ferait l'organisateur. Aucune règle de Chut ! modifiée.
+- **Échec non reproduit** : `KIR-N01` (niveaux de Kirukkal, mode `?local` sans chiffrement) a échoué une fois pendant la campagne, au moment où les copies de `canal.js` étaient remplacées ; relancée seule : 28/28.
+
+### Trafic avec le chiffrement (simulation, un relais, une partie courte, 30 joueurs)
+
+| Jeu | Avant (`6bcda3f`) | Après (lot 1) |
+|---|---|---|
+| Chut ! | 6 390 messages, 13,9 Mo | 5 810 messages, 16,9 Mo |
+| Petit Bac | 1 809 messages, 3,3 Mo | 1 988 messages, 4,5 Mo |
+| Kirukkal ! | 6 751 messages, 12,3 Mo | 6 332 messages, 15,1 Mo |
+| Bible Quiz | 12 223 messages, 46,9 Mo | 13 136 messages, 68,9 Mo |
+| Kallan ! | (292 Mo à l'audit du 17/12) | 47 565 messages, 303 Mo |
+
+Lecture : le nombre de messages ne change presque pas ; le volume augmente de 20 à 45 % (texte chiffré encodé en base64, numéros et signatures). Le problème de volume de Kallan ! à 20-30 joueurs (déjà signalé) reste entier : il est traité dans un lot à part.
+
 ## Ce qui n'a pas été testé
 
 | Sujet | Statut | Pourquoi |

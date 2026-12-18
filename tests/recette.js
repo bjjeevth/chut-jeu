@@ -69,6 +69,15 @@ const SOIREE = [
   ['Podium final', 'Terminer la soirée', 'podium, égalités signalées, pas de point compté deux fois'],
   ['Soirée interne Bible', 'Lancer la « soirée familiale » de Bible Family Games, hors soirée multijeux', 'fonctionne comme avant'],
 ];
+// Chiffrement de bout en bout (lot 1 du 18/12/2026, voir SECURITE.md) : à vérifier en vrai sur les relais publics.
+const SECURITE = [
+  ['Clé dans le QR code', 'Scanner le QR code d\'un jeu et regarder l\'adresse ouverte sur le téléphone', 'l\'adresse se termine par « #k=… » ; le texte affiché sous le QR code sur la télé ne la montre pas'],
+  ['Relais publics', 'Jouer une partie de chaque jeu sur les relais publics (HiveMQ et EMQX), Android et iPhone', 'connexion et partie aussi rapides qu\'avant le chiffrement'],
+  ['Pages mises à jour', 'Après la publication, ouvrir la télé et recharger les pages des téléphones déjà ouvertes', 'tout le monde se connecte ; une page d\'avant la mise à jour ne trouve pas la partie'],
+  ['Veille longue', 'Verrouiller un téléphone 2 minutes en pleine partie puis le rallumer', 'le joueur revient seul à sa place, sans rescanner'],
+  ['Navigateur trop ancien', 'Ouvrir un jeu sur un navigateur ancien, ou sur une adresse en http (pas https)', 'une explication s\'affiche ; aucune partie ne se lance sans chiffrement'],
+  ['Télé remplacée', 'Pendant une soirée, rouvrir la soirée (?tv=CODE) sur un autre ordinateur ou après avoir effacé les données du navigateur de la télé, avec des joueurs entrés par le QR code et d\'autres par le code', 'tous les téléphones reviennent seuls en moins d\'une minute, points conservés'],
+];
 const rows = [];
 for (const [k, jeu, bi] of JEUX){
   let n = 0; const add = ([f, s, a]) => rows.push({id:`R-${k}-${String(++n).padStart(2, '0')}`, jeu, fonction:f, scenario:s, attendu:a, bloc:'jeu'});
@@ -76,4 +85,5 @@ for (const [k, jeu, bi] of JEUX){
 }
 BIBLE.forEach(([id, name], i) => BIBLE_SC.forEach(([f, s, a], j) => rows.push({id:`R-BIB${i + 1}-${String(j + 1).padStart(2, '0')}`, jeu:'Bible : ' + name, fonction:f, scenario:s, attendu:a, bloc:'bible'})));
 SOIREE.forEach(([f, s, a], j) => rows.push({id:`R-SOI-${String(j + 1).padStart(2, '0')}`, jeu:'SOIRÉE', fonction:f, scenario:s, attendu:a, bloc:'soiree'}));
+SECURITE.forEach(([f, s, a], j) => rows.push({id:`R-SEC-${String(j + 1).padStart(2, '0')}`, jeu:'TOUS LES JEUX', fonction:f, scenario:s, attendu:a, bloc:'securite'}));
 module.exports = {rows, BIBLE, JEUX};

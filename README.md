@@ -27,6 +27,7 @@ Posez toutes les cartes (1 à 100) dans l'ordre croissant, sans parler. L'équip
 - Les messages passent par deux relais MQTT publics en parallèle (HiveMQ et EMQX), ce qui marche même si les appareils ne sont pas sur le même Wi-Fi et même si l'un des deux relais tombe. Ils sont chiffrés de bout en bout (`canal.js`, clé de salle dans le QR code) : le relais ne voit que des messages illisibles. Détails et limites : [`SECURITE.md`](SECURITE.md).
 - Si la page de la télé est rechargée, « Reprendre la partie » restaure la partie et les téléphones se reconnectent seuls.
 - Musique et effets sonores générés dans le navigateur (aucun fichier audio), réglables dans « Réglages ».
+- Le fichier vide `.nojekyll` à la racine demande à GitHub Pages de publier les fichiers tels quels (sans Jekyll, qui ignore les fichiers commençant par `_`, comme `bible-games/content/_lib.js`). Ne pas le supprimer.
 
 ## Tester sur un seul ordinateur
 

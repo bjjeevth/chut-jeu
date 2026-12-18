@@ -2,7 +2,14 @@
 
 Les versions publiées sont celles fusionnées sur `main` (GitHub Pages). Une ligne « non fusionné » décrit une Pull Request en attente d'accord.
 
-## Non fusionné : audit correctif et sécurisation (branche `audit-corrections-securisation`)
+## Non fusionné : contenus enrichis de Bible Family Games visibles en ligne (branche `claude/project-thread-v1myle`)
+
+Correction
+
+- **Bible Family Games en ligne** : GitHub Pages passe le site dans Jekyll, qui ne publie pas les fichiers dont le nom commence par `_`. `bible-games/content/_lib.js` (ajouté le 16/12 avec la PR #13) n'était donc pas servi : en ligne, les contenus enrichis ne se chargeaient pas (13 erreurs JavaScript ; par exemple 40 émojis au lieu de 184, 32 Vrai/Faux au lieu de 215). Ajout d'un fichier vide `.nojekyll` à la racine : GitHub Pages publie alors les fichiers tels quels. Aucun fichier de jeu modifié, aucun renommage.
+- Effet secondaire, sans lien avec les jeux : les copies HTML que Jekyll fabriquait à partir des documents `.md` (par exemple `CHANGELOG.html`) disparaissent ; les `.md` restent publiés tels quels.
+
+## 18/12/2026 : audit correctif et sécurisation (PR #16, fusionnée)
 
 Lot 1 : chiffrement des échanges
 

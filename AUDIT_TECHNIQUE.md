@@ -88,6 +88,8 @@ Aucun constat bloquant : dans la simulation, les 5 jeux vont au bout d'une parti
 
 ## 4. Limites réelles de sécurité des relais MQTT publics
 
+> **Mise à jour du 18/12/2026 (branche `audit-corrections-securisation`, non fusionnée)** : les 5 jeux et la soirée chiffrent désormais leurs échanges de bout en bout et lient l'identité de chaque joueur à son appareil (A-01, A-02, A-21). Ce qui suit décrit la situation avant ce changement. Situation après, et limites qui restent : `SECURITE.md`.
+
 Il faut le dire clairement : **le système n'est pas sécurisé au sens strict et ne doit pas être présenté comme tel.**
 
 - Le transport est chiffré (TLS) entre chaque appareil et le relais, mais le relais lui-même voit tout, et tout abonné au bon canal aussi.

@@ -14,7 +14,7 @@ Posez toutes les cartes (1 à 100) dans l'ordre croissant, sans parler. L'équip
 
 - Un seul fichier `index.html`, hébergé sur GitHub Pages.
 - La télé est l'arbitre : elle garde les cartes, les vies et les niveaux, et envoie à chaque téléphone uniquement ses propres cartes.
-- Les messages passent par deux relais MQTT publics en parallèle (HiveMQ et EMQX), ce qui marche même si les appareils ne sont pas sur le même Wi-Fi et même si l'un des deux relais tombe. Ils circulent en clair sur ces relais : voir `AUDIT_TECHNIQUE.md` pour les limites.
+- Les messages passent par deux relais MQTT publics en parallèle (HiveMQ et EMQX), ce qui marche même si les appareils ne sont pas sur le même Wi-Fi et même si l'un des deux relais tombe. Ils sont chiffrés de bout en bout (`canal.js`, clé de salle dans le QR code) : le relais ne voit que des messages illisibles. Détails et limites : [`SECURITE.md`](SECURITE.md).
 - Si la page de la télé est rechargée, « Reprendre la partie » restaure la partie et les téléphones se reconnectent seuls.
 - Musique et effets sonores générés dans le navigateur (aucun fichier audio), réglables dans « Réglages ».
 
@@ -29,7 +29,7 @@ Ajouter `?local` à l'adresse et ouvrir la télé et les joueurs dans plusieurs 
 Jeu d'imposteur bilingue tamoul-français, dans le dossier [`kallan/`](kallan/) : https://bjjeevth.github.io/chut-jeu/kallan/
 
 - L'écran TV (ordinateur ou téléphone partagé sur la télé) est l'hôte : il garde seul les rôles, les mots, les votes et les minuteurs. Rechargé, il reprend la partie (`?tv=CODE`).
-- Chaque téléphone échange avec la télé par un canal chiffré (ECDH P-256 + AES-GCM) via deux relais MQTT publics en parallèle (HiveMQ et EMQX).
+- Chaque téléphone échange avec la télé par un canal chiffré de bout en bout (`kallan/canal.js`, commun aux 5 jeux : ECDH P-256 + AES-GCM, identité liée à l'appareil) via deux relais MQTT publics en parallèle (HiveMQ et EMQX). Voir [`SECURITE.md`](SECURITE.md).
 - Mots : `kallan/words.js` (français | tamoul | prononciation | emoji ; « ! » = paire difficile). Page de vérification : `kallan/mots.html`.
 - Voix tamoule de secours : `kallan/audio/` (synthèse eSpeak NG, robotique), utilisée si le téléphone n'a pas de voix tamoule. Régénérer après modification des mots.
 - Consignes vocales des téléphones : `kallan/phrases.js`.
@@ -62,6 +62,7 @@ Dossier [`famille/`](famille/), https://bjjeevth.github.io/chut-jeu/famille/ (ap
 
 # Qualité et tests
 
+- [`SECURITE.md`](SECURITE.md) : chiffrement de bout en bout des échanges télé-téléphones, ce qu'il protège et ses limites.
 - [`AUDIT_TECHNIQUE.md`](AUDIT_TECHNIQUE.md) : architecture réelle, constats et limites de sécurité des relais publics.
 - [`PLAN_CORRECTIONS.md`](PLAN_CORRECTIONS.md) : anomalies classées et état des corrections.
 - [`RAPPORT_TESTS.md`](RAPPORT_TESTS.md) et [`GRILLE_RECETTE.md`](GRILLE_RECETTE.md) : résultats des tests automatisés (simulations) et grille de recette à remplir en test réel.

@@ -31,6 +31,8 @@ Modifications apportées aux jeux existants (toutes isolées, aucune règle de j
 
 ## 2. À décider par Jackson (non modifié)
 
+> **Mise à jour du 18/12/2026** : A-01 et A-02 sont traités sur la branche `audit-corrections-securisation` (chiffrement de bout en bout `canal.js`, identité liée à l'appareil), en attente de fusion. Détails et limites : `SECURITE.md`.
+
 Ces points changent une règle, un choix d'architecture ou le périmètre d'un autre fil. Rien n'a été touché.
 
 | ID | Gravité | Sujet | Proposition | Effort | Risque si on ne fait rien |

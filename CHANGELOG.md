@@ -2,6 +2,23 @@
 
 Les versions publiées sont celles fusionnées sur `main` (GitHub Pages). Une ligne « non fusionné » décrit une Pull Request en attente d'accord.
 
+## Non fusionné : sécurisation des échanges (branche `audit-corrections-securisation`)
+
+Corrections de sécurité
+
+- **Chiffrement de bout en bout** des échanges télé-téléphones dans Chut !, Petit Bac, Kirukkal, Kallan !, Bible Family Games et la soirée de jeux : brique commune `canal.js` (copiée dans chaque dossier). Clé de salle dans le QR code (après le `#`), sujets masqués, une clé par téléphone, messages numérotés. Les relais publics ne voient plus ni le code (entrée par QR code), ni les cartes, mots, réponses ou prénoms.
+- **Identité liée à l'appareil** : rejouer l'identifiant d'un autre joueur ne donne plus sa place.
+- Navigateur sans Web Crypto : explication affichée au lieu de jouer sans chiffrement.
+- Documentation : `SECURITE.md` (ce qui est protégé, limites réelles).
+
+Tests
+
+- Nouvelles suites : `tests/canal.test.js` (brique seule, Node) et `tests/intrusion.test.js` (attaques de l'audit rejouées sur les 5 jeux). Simulations uniquement.
+
+Sans changement
+
+- Aucune règle de jeu, aucun contenu, aucune adresse de jeu modifiés. Mode `?local` inchangé. Une télé et des téléphones doivent avoir la même version des pages (recharger après la mise à jour).
+
 ## Non fusionné : Page 2 « Jeux en famille »
 
 Ajouts

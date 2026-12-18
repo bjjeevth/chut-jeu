@@ -59,16 +59,17 @@ L'état de la soirée (programme, joueurs, équipes, résultats, étape) vit sur
 
 ### Réseau
 
-Même principe que les jeux : deux relais MQTT publics en parallèle (HiveMQ et EMQX), messages dédoublonnés.
+Même principe que les jeux : deux relais MQTT publics en parallèle (HiveMQ et EMQX), messages chiffrés de bout en bout par `soiree/canal.js` (voir `SECURITE.md`). La clé de la soirée est dans le QR code de la soirée (après le `#`) ; un joueur qui tape le code la demande à la télé.
 
-- `soireejeu/v1/CODE/h` : téléphones vers la télé (`hello`, `hi` toutes les 5 s, `leave`, `get`).
-- `soireejeu/v1/CODE/p/<joueur>` : télé vers un téléphone.
-- `soireejeu/v1/CODE/a` : télé vers tous (état complet à chaque changement, battement toutes les 4 s).
+- Messages des téléphones vers la télé : `hello`, `hi` toutes les 5 s, `leave`, `get`.
+- Télé vers un téléphone : état, `who`, `refused`, `closed`, `recover`.
+- Télé vers tous : état complet à chaque changement, battement toutes les 4 s.
+- Sujets masqués sous `soireejeu/v2/` : le code de la soirée n'y apparaît pas quand on entre par le QR code.
 
 ### Passage d'un jeu à l'autre
 
 1. « Lancer » : la soirée passe en phase `game`, la télé ouvre `…/<jeu>/?soiree=CODE`.
-2. Le pont crée la salle du jeu (ou la reprend si la télé a été rechargée), puis publie son code dans l'état de la soirée.
+2. Le pont crée la salle du jeu (ou la reprend si la télé a été rechargée), puis publie son code et sa clé (celle du QR code du jeu) dans l'état de la soirée, qui ne circule que chiffré.
 3. Chaque téléphone ouvre `…/<jeu>/?p=SALLE&soiree=CODE`. Le pont y recopie l'identité de la soirée (identifiant, prénom, avatar) dans le stockage du jeu, avant que le jeu ne démarre : le joueur entre sans rien retaper, et son identifiant dans le jeu **est** son identifiant de soirée.
 4. À la fin, le pont lit le classement du jeu, l'enregistre, ferme la salle du jeu et la télé revient à `soiree/?tv=CODE`. Les téléphones voient la soirée quitter la phase `game` et reviennent seuls.
 
@@ -92,7 +93,7 @@ Chaque téléphone garde un identifiant aléatoire de 12 caractères (`soiree-id
 
 - **Persistance** : `localStorage` de l'appareil de la télé, plus une copie sur chaque téléphone. Il n'y a pas de base de données. Si la télé et tous les téléphones perdent leur stockage (navigation privée, données effacées), la soirée est perdue. La sauvegarde de la télé expire après 24 h.
 - **Récupération depuis un téléphone** : elle fait confiance à la copie du téléphone. Un joueur de mauvaise foi pourrait fournir une copie modifiée. Acceptable en famille, à savoir.
-- **Relais publics** : les messages de la soirée circulent en clair sur des relais ouverts à tous. Ils ne contiennent aucun secret de jeu (prénoms, avatars, points), mais quelqu'un qui connaîtrait le code pourrait lire le classement ou se faire passer pour un joueur. Voir `AUDIT_TECHNIQUE.md`, partie sécurité.
+- **Relais publics** : les messages de la soirée sont chiffrés de bout en bout ; les relais ne voient ni les prénoms, ni les points, ni le code (entrée par le QR code). Un joueur qui tape le code à la main le fait passer sur le relais pendant la demande de clé. Détails et limites : `SECURITE.md`.
 - **Une seule télé à la fois** : ouvrir la même soirée sur deux écrans en même temps n'est pas prévu.
 - **Son** : la salle du jeu est créée automatiquement, sans clic. Certains navigateurs ne lancent la musique du jeu qu'après le premier toucher sur la télé.
 - **Joueur entré dans un jeu sans passer par la soirée** (QR code du jeu scanné directement) : il joue, mais ne reçoit pas de points de soirée ; son prénom est signalé « hors soirée ».

@@ -497,6 +497,8 @@ function ecranJoueurs(){
   };
 }
 
+/* Remet le focus sur un bouton après un nouvel affichage, sauf si l'organisateur est déjà en train d'écrire (nom d'équipe). */
+const focusLibre = el => { const a = document.activeElement; if (el && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName))) el.focus() };
 /* ----- 2. Équipes ou chacun pour soi ----- */
 function ecranEquipes(garder){
   S.ecran = 'equipes'; rafraichir = () => ecranEquipes(true);
@@ -543,15 +545,15 @@ function ecranEquipes(garder){
       if (b.dataset.mode === S.mode) return;
       S.mode = b.dataset.mode; store.set('famille-mode', S.mode); F.son('whoosh');
       if (S.mode === 'equipes'){ const prec = store.get('famille-equipes'); S.equipes = memes(prec) ? prec : F.repartir(S.joueurs, Math.min(conseil(n)[0], n)) }
-      ecranEquipes(true); setTimeout(() => $(`[data-mode="${S.mode}"]`, app)?.focus(), 60); return;
+      ecranEquipes(true); setTimeout(() => focusLibre($(`[data-mode="${S.mode}"]`, app)), 60); return;
     }
     if (b.dataset.nb){ const k = +b.dataset.nb; S.equipes = F.repartir(S.joueurs, k).map((e, i) => ({...e, nom:S.equipes[i] ? S.equipes[i].nom : e.nom})); sauver(); F.son('whoosh'); return ecranEquipes(true) }
-    if (b.dataset.a === 'melange'){ S.equipes = F.repartir(S.joueurs, nb).map((e, i) => ({...e, nom:S.equipes[i].nom})); sauver(); F.son('whoosh'); ecranEquipes(true); setTimeout(() => $('[data-a=melange]', app)?.focus(), 60); return }
+    if (b.dataset.a === 'melange'){ S.equipes = F.repartir(S.joueurs, nb).map((e, i) => ({...e, nom:S.equipes[i].nom})); sauver(); F.son('whoosh'); ecranEquipes(true); setTimeout(() => focusLibre($('[data-a=melange]', app)), 60); return }
     if (b.dataset.j !== undefined){
       const j = b.dataset.j, from = S.equipes.findIndex(e => e.joueurs.includes(j)), to = (from + 1) % nb;
       S.equipes[from].joueurs = S.equipes[from].joueurs.filter(x => x !== j); S.equipes[to].joueurs.push(j); sauver(); F.son('clic');
       ecranEquipes(true);
-      setTimeout(() => { const nb2 = [...app.querySelectorAll('[data-j]')].find(x => x.dataset.j === j); nb2 && nb2.focus() }, 50);
+      setTimeout(() => focusLibre([...app.querySelectorAll('[data-j]')].find(x => x.dataset.j === j)), 50);
       return;
     }
     if (b.dataset.a === 'retour') ecranJoueurs();

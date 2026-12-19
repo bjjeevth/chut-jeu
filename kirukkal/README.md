@@ -20,7 +20,7 @@ Points : 100 / 75 / 50 / 25 selon la rapidité (niveaux 3-4 ×1,25, niveaux 5-6 
 
 ## Mots et traductions
 
-- 1 526 mots dans 26 catégories : inventaire, critères des niveaux et tests dans [CONTENUS_KIRUKKAL.md](../CONTENUS_KIRUKKAL.md).
+- 1 739 mots dans 26 catégories : inventaire, critères des niveaux et tests dans [CONTENUS_KIRUKKAL.md](../CONTENUS_KIRUKKAL.md).
 - Fichier `words.js` : une ligne par mot, `niveau|emoji|français|tamoul|phonétique|statut`, niveau de 1 à 8, plusieurs réponses séparées par des virgules. Le statut dit où en est la traduction tamoule : `t` à traduire, `a` traduit automatiquement, `r` à relire (par défaut), `v` validé par un locuteur.
 - Page **Gérer les mots et traductions** (`kirukkal/?admin`) : ajouter, corriger, supprimer des mots, écouter le tamoul, puis **Télécharger words.js** pour remplacer le fichier du site.
 - Les traductions tamoules et la phonétique ont été écrites par Claude : toutes sont au statut « à relire ». Une personne qui parle tamoul peut les marquer « validées » une à une dans la page **Gérer les mots**.

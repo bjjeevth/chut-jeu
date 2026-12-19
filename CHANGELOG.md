@@ -2,6 +2,18 @@
 
 Les versions publiées sont celles fusionnées sur `main` (GitHub Pages). Une ligne « non fusionné » décrit une Pull Request en attente d'accord.
 
+## 19/12/2026 : plus de mots dans les jeux (non fusionné)
+
+Aucune règle de jeu ne change.
+
+- **Kallan !** : 163 → **395 paires** (paires difficiles 23 → 112), environ 15 paires de plus par thème et 2 thèmes nouveaux, « 🌳 Nature & météo » et « 🗺️ Lieux & voyages ». La grille des thèmes garde le même nombre de lignes à l'écran. **408 voix tamoules de secours** créées (eSpeak NG), avec l'outil `kallan/outils/generer-audio.js` pour les régénérer. Version des scripts `words.js` et `audio/index.js` passée à `?v=3` pour que les navigateurs prennent la nouvelle liste.
+- **Kirukkal !** : 1 526 → **1 739 mots** (mode Enfants 304 → 343), surtout des mots faciles à dessiner et les catégories les moins fournies (films tamouls, famille, maison, cuisine, mots insolites). Le vérificateur ne signale aucune erreur et aucun avertissement nouveau.
+- **Petit Bac** : **16 catégories en option** (36 au lieu de 20), par exemple Couleur, Fruit ou légume, Dessin animé, Mot anglais, Chose qui vole, Lieu biblique. Elles apparaissent en touchant « + 16 autres idées » dans l'onglet Catégories : par défaut l'écran reste exactement comme avant (même hauteur en 1920×1080, 1366×768 et 1280×720). Les préréglages Classique, Famille et Expert ne changent pas. Tout reste en français.
+- **Page 2, Devine-moi !** : 729 → **867 mots** (mots repris de Kirukkal ! régénérés, 35 films et dessins animés en plus), 148 → **230 fiches « mots interdits »**, 22 → **39 défis fous**.
+- **Page 2, Œil de Lynx** : 90 → **147 objets**, dont deux familles nouvelles (oiseaux, instruments de musique).
+- Tout le tamoul ajouté a été écrit par Claude et porte le statut « à relire » : il n'est validé nulle part.
+- Ajouts de contenu seulement, à une exception près : ce bouton « + 16 autres idées » de Petit Bac (quelques lignes dans `petit-bac/index.html`).
+
 ## 18/12/2026 : Page 2, musique d'ambiance, modes de jeu et téléphones (PR #19, fusionnée)
 
 Ajouts (Page 2 « Jeux en famille » seulement)

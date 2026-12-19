@@ -1,13 +1,13 @@
 # Kirukkal ! : inventaire et organisation des contenus
 
 Document de référence de la base de mots du jeu de dessin Kirukkal ! (dossier `kirukkal/`).
-État au 16/12/2026, branche `claude/project-thread-ztonjd`.
+État au 16/12/2026, branche `claude/project-thread-ztonjd`. Le 19/12/2026 : 213 mots ajoutés (surtout des mots faciles pour le mode Enfants et les catégories les moins fournies), même format, tous « à relire ».
 
 ## 1. En bref
 
 | | Avant | Maintenant |
 |---|---:|---:|
-| Mots | 218 | **1 526** |
+| Mots | 218 | **1 739** |
 | Catégories | 14 | **26** |
 | Niveaux de difficulté | 3 | **8** |
 | Réglages de difficulté | Mélange, Facile, Moyen, Difficile | Mélange, **Progression**, niveaux 1 à 8 |
@@ -78,33 +78,33 @@ Les « mots à pièges » sont des mots dont le dessin évident trompe : mots à
 
 | Catégorie | Total | N1 | N2 | N3 | N4 | N5 | N6 | N7 | N8 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 🐘 Animaux (`animaux`) | 98 | 15 | 24 | 27 | 15 | 9 | 3 | 3 | 2 |
-| 🍛 Nourriture (`nourriture`) | 77 | 10 | 15 | 19 | 15 | 11 | 4 | 2 | 1 |
-| 🥭 Fruits et légumes (`fruits`) | 65 | 9 | 10 | 19 | 14 | 8 | 3 | 2 | 0 |
-| 🔑 Objets du quotidien (`objets`) | 75 | 9 | 17 | 24 | 13 | 7 | 3 | 2 | 0 |
-| 👩‍⚕️ Métiers (`metiers`) | 68 | 1 | 6 | 14 | 21 | 15 | 6 | 3 | 2 |
-| ⚽ Sports (`sports`) | 59 | 1 | 8 | 17 | 16 | 9 | 5 | 2 | 1 |
-| 🦸 Personnages (`personnages`) | 55 | 3 | 12 | 17 | 10 | 6 | 4 | 2 | 1 |
-| 🚗 Transports (`transports`) | 62 | 3 | 13 | 17 | 13 | 8 | 4 | 3 | 1 |
-| 🎬 Films tamouls (`films`) | 29 | 0 | 0 | 0 | 0 | 10 | 15 | 4 | 0 |
-| 🪔 Culture tamoule (`culture`) | 49 | 0 | 3 | 10 | 10 | 15 | 7 | 2 | 2 |
-| 💬 Expressions (`expressions`) | 68 | 0 | 0 | 0 | 7 | 11 | 19 | 17 | 14 |
-| 👨‍👩‍👧 Famille (`famille`) | 42 | 1 | 6 | 12 | 10 | 7 | 3 | 2 | 1 |
-| 🏃 Actions et verbes (`actions`) | 87 | 4 | 13 | 17 | 16 | 16 | 10 | 7 | 4 |
-| 🗺️ Lieux (`lieux`) | 77 | 3 | 12 | 20 | 16 | 15 | 6 | 3 | 2 |
-| 🏠 Maison (`maison`) | 48 | 5 | 9 | 12 | 11 | 6 | 3 | 2 | 0 |
-| 🍳 Cuisine (`cuisine`) | 42 | 5 | 6 | 9 | 10 | 7 | 3 | 2 | 0 |
-| 🌿 Nature et météo (`nature`) | 63 | 9 | 10 | 13 | 13 | 8 | 5 | 3 | 2 |
-| 🌍 Pays, villes et monuments (`pays`) | 52 | 0 | 4 | 10 | 14 | 14 | 6 | 3 | 1 |
-| 🎒 École et apprentissage (`ecole`) | 44 | 4 | 5 | 9 | 9 | 7 | 5 | 3 | 2 |
-| 🎸 Loisirs et musique (`loisirs`) | 59 | 4 | 9 | 13 | 14 | 9 | 5 | 3 | 2 |
-| 🧍 Corps et vêtements (`corps`) | 69 | 10 | 12 | 13 | 14 | 10 | 5 | 3 | 2 |
-| 🕗 Vie quotidienne (`quotidien`) | 41 | 2 | 5 | 9 | 8 | 7 | 5 | 3 | 2 |
-| 🔭 Culture générale (`savoir`) | 55 | 0 | 3 | 10 | 11 | 11 | 8 | 7 | 5 |
-| 💭 Émotions et idées (`emotions`) | 57 | 0 | 4 | 5 | 8 | 11 | 9 | 10 | 10 |
-| 🤪 Mots insolites (`insolites`) | 36 | 0 | 0 | 4 | 8 | 9 | 7 | 5 | 3 |
-| 🪤 Mots à pièges (`pieges`) | 49 | 0 | 0 | 4 | 13 | 12 | 9 | 6 | 5 |
-| **Total** | **1526** | **98** | **206** | **324** | **309** | **258** | **162** | **104** | **65** |
+| 🐘 Animaux (`animaux`) | 111 | 16 | 28 | 29 | 18 | 12 | 3 | 3 | 2 |
+| 🍛 Nourriture (`nourriture`) | 88 | 12 | 20 | 19 | 17 | 13 | 4 | 2 | 1 |
+| 🥭 Fruits et légumes (`fruits`) | 73 | 10 | 10 | 22 | 16 | 10 | 3 | 2 | 0 |
+| 🔑 Objets du quotidien (`objets`) | 87 | 9 | 17 | 30 | 17 | 9 | 3 | 2 | 0 |
+| 👩‍⚕️ Métiers (`metiers`) | 76 | 1 | 6 | 15 | 25 | 17 | 7 | 3 | 2 |
+| ⚽ Sports (`sports`) | 67 | 1 | 8 | 19 | 19 | 12 | 5 | 2 | 1 |
+| 🦸 Personnages (`personnages`) | 64 | 3 | 12 | 18 | 13 | 8 | 6 | 3 | 1 |
+| 🚗 Transports (`transports`) | 68 | 3 | 14 | 18 | 16 | 9 | 4 | 3 | 1 |
+| 🎬 Films tamouls (`films`) | 39 | 0 | 0 | 0 | 0 | 12 | 20 | 7 | 0 |
+| 🪔 Culture tamoule (`culture`) | 57 | 0 | 3 | 10 | 12 | 17 | 11 | 2 | 2 |
+| 💬 Expressions (`expressions`) | 75 | 0 | 0 | 0 | 7 | 11 | 21 | 20 | 16 |
+| 👨‍👩‍👧 Famille (`famille`) | 52 | 1 | 8 | 15 | 12 | 10 | 3 | 2 | 1 |
+| 🏃 Actions et verbes (`actions`) | 97 | 5 | 17 | 21 | 17 | 16 | 10 | 7 | 4 |
+| 🗺️ Lieux (`lieux`) | 84 | 3 | 12 | 24 | 19 | 15 | 6 | 3 | 2 |
+| 🏠 Maison (`maison`) | 55 | 5 | 9 | 13 | 15 | 8 | 3 | 2 | 0 |
+| 🍳 Cuisine (`cuisine`) | 50 | 5 | 6 | 11 | 14 | 9 | 3 | 2 | 0 |
+| 🌿 Nature et météo (`nature`) | 71 | 9 | 13 | 16 | 14 | 8 | 6 | 3 | 2 |
+| 🌍 Pays, villes et monuments (`pays`) | 58 | 0 | 4 | 10 | 17 | 16 | 6 | 4 | 1 |
+| 🎒 École et apprentissage (`ecole`) | 52 | 4 | 10 | 9 | 9 | 10 | 5 | 3 | 2 |
+| 🎸 Loisirs et musique (`loisirs`) | 68 | 4 | 12 | 15 | 15 | 12 | 5 | 3 | 2 |
+| 🧍 Corps et vêtements (`corps`) | 78 | 11 | 18 | 15 | 14 | 10 | 5 | 3 | 2 |
+| 🕗 Vie quotidienne (`quotidien`) | 49 | 2 | 5 | 13 | 9 | 9 | 6 | 3 | 2 |
+| 🔭 Culture générale (`savoir`) | 59 | 0 | 3 | 10 | 11 | 13 | 9 | 8 | 5 |
+| 💭 Émotions et idées (`emotions`) | 61 | 0 | 4 | 5 | 10 | 12 | 9 | 11 | 10 |
+| 🤪 Mots insolites (`insolites`) | 46 | 0 | 0 | 4 | 10 | 14 | 10 | 5 | 3 |
+| 🪤 Mots à pièges (`pieges`) | 54 | 0 | 0 | 4 | 13 | 14 | 11 | 7 | 5 |
+| **Total** | **1739** | **104** | **239** | **365** | **359** | **306** | **184** | **115** | **67** |
 
 | Statut de la traduction tamoule | Mots |
 |---|---:|
@@ -122,11 +122,11 @@ Le tableau ci-dessus est produit par `node kirukkal/tools/verifier-mots.js --md`
 
 | Réglage | Mots disponibles | Parties de 16 manches avant répétition |
 |---|---:|---:|
-| Mélange, toutes catégories | 1 526 | environ 95 |
-| Niveau 3 seul | 324 | 20 |
-| Niveau 7 seul | 104 | 6 |
-| Niveau 8 seul | 65 | 4 |
-| Mode Enfants (niveaux 1 et 2) | 304 | 19 |
+| Mélange, toutes catégories | 1 739 | environ 108 |
+| Niveau 3 seul | 365 | 22 |
+| Niveau 7 seul | 115 | 7 |
+| Niveau 8 seul | 67 | 4 |
+| Mode Enfants (niveaux 1 et 2) | 343 | 21 |
 
 - **Points** : l'écart maximal entre un mot de niveau 1 et un mot de niveau 8 trouvé à la même vitesse est de ×2. Le dessinateur touche le même multiplicateur. Les bonus (sans indice, série, premier) ne sont pas multipliés, ce qui limite les écarts.
 - **Temps** : +15 s au niveau 6, +30 s aux niveaux 7 et 8, en plus du temps choisi par l'organisateur.
@@ -161,7 +161,7 @@ Le moteur du jeu lit ce fichier tel quel : **ajouter des mots ne demande aucune 
 
 ## 8. Traductions tamoules : rien n'est validé
 
-Les 1 526 traductions tamoules et leur phonétique ont été écrites par Claude. **Aucune n'a été relue par une personne qui parle tamoul** : elles portent toutes le statut « à relire », et le test KIR-D04 échoue si l'une d'elles est marquée « validée » dans cette livraison.
+Les 1 739 traductions tamoules et leur phonétique ont été écrites par Claude. **Aucune n'a été relue par une personne qui parle tamoul** : elles portent toutes le statut « à relire », et le test KIR-D04 échoue si l'une d'elles est marquée « validée » dans cette livraison.
 
 Points à relire en priorité :
 
@@ -216,6 +216,6 @@ Non-régression avec les tests existants de la plateforme : 47 vérifications Ki
 
 ## 12. Reste à faire
 
-- Relecture du tamoul par un locuteur (1 526 mots, à faire par catégorie).
+- Relecture du tamoul par un locuteur (1 739 mots, à faire par catégorie).
 - Essai réel en famille pour ajuster les niveaux des mots et le temps bonus.
 - Les mots personnels ajoutés avant cette version sur un appareil sont convertis automatiquement (ancien niveau 2 → 3, ancien 3 → 5) : à vérifier une fois sur l'appareil concerné.

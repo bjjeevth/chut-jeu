@@ -55,23 +55,23 @@ Ajouter un extrait publié : déposer le fichier dans `blind-test/audio/` et une
 | Catégories | géographie 20, culture tamoule 16, animaux 20, cuisine 16, sciences 22, cinéma et musique 16, histoire 15, Bible et culture générale 13, logique 18, culture française 11 |
 | Rédaction | questions, réponses et explications écrites par Claude ; à relire (faits et tamoul) |
 
-## 🎭 Devine-moi ! — 729 mots
+## 🎭 Devine-moi ! — 867 mots
 
 | Contenu | Nombre | Origine |
 |---|---|---|
-| Mots (`devine-moi/mots.js`, généré) | 691 : animaux 98, métiers 68, actions 87, objets et maison 123, cuisine 119, école 44, personnages 55, expressions 68, films 29 | repris de la banque de Kirukkal ! (`kirukkal/words.js`, lu sans être modifié), niveaux ramenés à 3 |
-| Mots en plus (`devine-moi/contenus.js`) | 38 titres de films et dessins animés (noms seulement) | écrits par Claude |
-| Mots interdits | 148 listes de 3 mots, en français et en tamoul | écrits par Claude |
-| Défis fous | 22 | écrits par Claude |
+| Mots (`devine-moi/mots.js`, généré) | 794 : animaux 111, métiers 76, actions 97, objets et maison 142, cuisine 138, école 52, personnages 64, expressions 75, films 39 | repris de la banque de Kirukkal ! (`kirukkal/words.js`, lu sans être modifié), niveaux ramenés à 3 |
+| Mots en plus (`devine-moi/contenus.js`) | 73 titres de films et dessins animés (noms seulement) | écrits par Claude |
+| Mots interdits | 230 listes de 3 mots, en français et en tamoul | écrits par Claude |
+| Défis fous | 39 | écrits par Claude |
 
 Les prononciations tamoules en lettres latines viennent de Kirukkal ! ; quand la version de Kirukkal était un mot anglais
-alors que le tamoul ne l'est pas, une prononciation est calculée par `outils/translit-ta.js` (24 mots). Régénérer après une
+alors que le tamoul ne l'est pas, une prononciation est calculée par `outils/translit-ta.js` (25 mots). Régénérer après une
 modification de Kirukkal : `node famille/outils/generer-mots.js` puis `node famille/outils/generer-sw.js`.
 
 ## 👁️ Œil de Lynx
 
 Images construites à partir d'**emojis** du système (aucune image téléchargée) et de formes dessinées en SVG.
-`oeil-de-lynx/objets.js` : 90 objets classés par familles qui se ressemblent, 6 formes, 6 couleurs, avec leur nom en français
+`oeil-de-lynx/objets.js` : 147 objets classés par 29 familles qui se ressemblent, 6 formes, 6 couleurs, avec leur nom en français
 et en tamoul (tamoul à relire). Les questions sont tirées au hasard à chaque partie.
 
 ## Police

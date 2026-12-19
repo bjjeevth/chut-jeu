@@ -94,6 +94,63 @@ window.LYNX_OBJETS = `
 🍦|repas|glace|ஐஸ்கிரீம்|Aiskireem
 🍩|repas|beignet|டோனட்|Tonat
 🍪|repas|biscuit|பிஸ்கட்|Biskat
+🥦|vert|brocoli|ப்ரோக்கோலி|Prokkoli
+🥒|vert|concombre|வெள்ளரிக்காய்|Vellarikkaai
+🥝|vert|kiwi|கிவி|Kivi
+🍐|vert|poire|பேரிக்காய்|Perikkaai
+🥑|vert|avocat|வெண்ணெய்ப் பழம்|Venneip pazham
+🌶️|rouge|piment|மிளகாய்|Milagaai
+🍑|fruit|pêche|பீச் பழம்|Peech pazham
+🍈|fruit|melon|முலாம்பழம்|Mulaampazham
+🐆|felin|léopard|சிறுத்தை|Siruththai
+🐩|chien|caniche|பூடில் நாய்|Poodil naai
+🐿️|rongeur|écureuil|அணில்|Anil
+🐑|ferme|mouton|செம்மறியாடு|Semmariyaadu
+🐐|ferme|chèvre|ஆடு|Aadu
+🐴|ferme|cheval|குதிரை|Kuthirai
+🦀|mer|crabe|நண்டு|Nandu
+🐳|mer|baleine|திமிங்கலம்|Thimingalam
+🦈|mer|requin|சுறா|Suraa
+🐜|insecte|fourmi|எறும்பு|Erumbu
+🐛|insecte|chenille|கம்பளிப்பூச்சி|Kambalippoochi
+🦉|oiseau|hibou|ஆந்தை|Aanthai
+🦜|oiseau|perroquet|கிளி|Kili
+🦚|oiseau|paon|மயில்|Mayil
+🐧|oiseau|pingouin|பென்குயின்|Penguin
+🦢|oiseau|cygne|அன்னம்|Annam
+🦆|oiseau|canard|வாத்து|Vaaththu
+🦛|grand|hippopotame|நீர்யானை|Neeryaanai
+🦏|grand|rhinocéros|காண்டாமிருகம்|Kaandaamirugam
+🏈|balle|ballon de rugby|ரக்பி பந்து|Ragbi panthu
+⚾|balle|balle de baseball|பேஸ்பால் பந்து|Pesbaal panthu
+🎸|musique|guitare|கிட்டார்|Kittaar
+🎹|musique|piano|பியானோ|Piyaano
+🥁|musique|tambour|மேளம்|Melam
+🎺|musique|trompette|ட்ரம்பெட்|Trampet
+🎻|musique|violon|வயலின்|Vayalin
+🔦|objet|lampe de poche|டார்ச் லைட்|Taarch lait
+📷|objet|appareil photo|கேமரா|Kemaraa
+⌚|objet|montre|கைக்கடிகாரம்|Kaikkadigaaram
+🧲|objet|aimant|காந்தம்|Kaantham
+📏|ecole|règle|அளவுகோல்|Alavukol
+🎒|ecole|cartable|புத்தகப் பை|Puththagap pai
+🖍️|ecole|crayon de couleur|வண்ணப் பென்சில்|Vannap pensil
+👑|habit|couronne|கிரீடம்|Kireedam
+🧣|habit|écharpe|கழுத்துக்குட்டை|Kazhuththukkuttai
+🧤|habit|gants|கையுறை|Kaiyurai
+🚒|auto|camion de pompiers|தீயணைப்பு வண்டி|Theeyanaippu vandi
+🚚|auto|camion|லாரி|Laari
+🚁|ciel|hélicoptère|ஹெலிகாப்டர்|Helikaaptar
+🛸|ciel|soucoupe volante|பறக்கும் தட்டு|Parakkum thattu
+🪂|ciel|parachute|பாராசூட்|Paaraashoot
+🪐|astre|planète|கிரகம்|Kiragam
+⚡|meteo|éclair|மின்னல்|Minnal
+🌪️|meteo|tornade|சூறாவளி|Sooraavali
+🍔|repas|burger|பர்கர்|Bargar
+🍟|repas|frites|பிரெஞ்சு ஃப்ரைஸ்|French fries
+🌭|repas|hot-dog|ஹாட் டாக்|Haat daag
+🧁|repas|cupcake|கப்கேக்|Kapkek
+🍭|repas|sucette|லாலிபாப்|Laalipaap
 `;
 
 /* Formes et couleurs de la manche « Séquence » : id | français | tamoul | prononciation */

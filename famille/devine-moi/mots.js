@@ -29,6 +29,7 @@ animaux|1|🐴|Cheval|குதிரை|Kuthirai|r
 animaux|1|🐑|Mouton|செம்மறியாடு|Semmariyaadu|r
 animaux|1|🐝|Abeille|தேனீ|Thenee|r
 animaux|1|🕷️|Araignée|சிலந்தி|Silanthi|r
+animaux|1|🐱|Chaton|பூனைக்குட்டி|Poonaikkutti|r
 animaux|1|🐍|Serpent|பாம்பு|Paambu|r
 animaux|1|🐄|Vache|பசு|Pasu|r
 animaux|1|🐔|Poule|கோழி|Kozhi|r
@@ -53,6 +54,10 @@ animaux|1|🦊|Renard|நரி|Nari|r
 animaux|1|🐺|Loup|ஓநாய்|Onaai|r
 animaux|1|🐼|Panda|பாண்டா|Panda|r
 animaux|1|🦕|Dinosaure|டைனோசர்|Dinosaur|r
+animaux|1|🐹|Hamster|வெள்ளெலி|Vellelli|r
+animaux|1|🐘|Bébé éléphant|குட்டி யானை|Kutti yaanai|r
+animaux|1|🐴|Poney|குட்டிக் குதிரை|Kutti kuthirai|r
+animaux|1|🐻‍❄️|Ours polaire|பனிக்கரடி|Panikkaradi|r
 animaux|1|🐒|Singe|குரங்கு|Kurangu|r
 animaux|1|🦚|Paon|மயில்|Mayil|r
 animaux|1|🐪|Chameau|ஒட்டகம்|Ottagam|r
@@ -80,6 +85,8 @@ animaux|1|🦐|Crevette|இறால்|Iraal|r
 animaux|1|🕊️|Pigeon|புறா|Puraa|r
 animaux|1|🐥|Poussin|கோழிக்குஞ்சு|Kozhikkunju|r
 animaux|1|🕸️|Toile d'araignée|சிலந்தி வலை|Silanthi valai|r
+animaux|1|🦙|Lama|லாமா|Laamaa|r
+animaux|1|🐠|Poisson-clown|கோமாளி மீன்|Komaali meen|r
 animaux|2|🦇|Chauve-souris|வௌவால்|Vavvaal|r
 animaux|2|🦔|Hérisson|முள்ளம்பன்றி|Mullampandri|r
 animaux|2|🐂|Taureau|காளை|Kaalai|r
@@ -95,6 +102,9 @@ animaux|2|🐠|Hippocampe|கடற்குதிரை|Kadarkuthirai|r
 animaux|2|🌟|Étoile de mer|நட்சத்திர மீன்|Natchaththira meen|r
 animaux|2|🪺|Nid d'oiseau|பறவைக் கூடு|Paravai koodu|r
 animaux|2|🐝|Ruche|தேன்கூடு|Thenkoodu|r
+animaux|2|🦝|Raton laveur|ரக்கூன்|Rakkoon|r
+animaux|2|🦬|Bison|காட்டெருமை|Kaatterumai|r
+animaux|2|🦥|Paresseux|ஸ்லோத்|Sloth|r
 animaux|2|🦎|Caméléon|பச்சோந்தி|Pachonthi|r
 animaux|2|🦡|Mangouste|கீரி|Keeri|r
 animaux|2|✨|Luciole|மின்மினிப்பூச்சி|Minminippoochi|r
@@ -104,6 +114,9 @@ animaux|2|🦫|Castor|நீர்நாய்|Neernaai|r
 animaux|2|🦣|Mammouth|மாமத்|Mammoth|r
 animaux|2|🐜|Fourmilière|எறும்புப் புற்று|Erumbu putru|r
 animaux|2|🐑|Troupeau|மந்தை|Manthai|r
+animaux|2|🐛|Ver à soie|பட்டுப்புழு|Pattuppuzhu|r
+animaux|2|🐚|Bernard-l'ermite|துறவி நண்டு|Thuravi nandu|r
+animaux|2|🐟|Poisson volant|பறக்கும் மீன்|Parakkum meen|r
 animaux|3|🐸|Têtard|தலைப்பிரட்டை|Thalaippirattai|r
 animaux|3|🐕|Animal de compagnie|செல்லப்பிராணி|Chellappiraani|r
 animaux|3|🦴|Squelette de dinosaure|டைனோசர் எலும்புக்கூடு|Dinosaur elumbukkoodu|r
@@ -133,6 +146,7 @@ metiers|1|🛒|Vendeur|வியாபாரி|Viyaabaari|r
 metiers|1|🚕|Chauffeur de taxi|டாக்ஸி ஓட்டுநர்|Taxi ottunar|r
 metiers|1|🧹|Agent d'entretien|துப்புரவுப் பணியாளர்|Thuppuravu paniyaalar|r
 metiers|1|🐄|Vétérinaire|கால்நடை மருத்துவர்|Kaalnadai maruththuvar|r
+metiers|1|🛵|Livreur|டெலிவரி பையன்|Delivery paiyan|r
 metiers|2|🧑‍🏫|Professeur|ஆசிரியர்|Aasiriyar|r
 metiers|2|🧑‍🚒|Pompier|தீயணைப்பு வீரர்|Theeyanaippu veerar|r
 metiers|2|🧑‍🌾|Agriculteur|விவசாயி|Vivasaayi|r
@@ -154,6 +168,10 @@ metiers|2|🧺|Blanchisseur|சலவைத் தொழிலாளி|Salavai 
 metiers|2|🍽️|Serveur|பரிமாறுபவர்|Parimaarubavar|r
 metiers|2|✈️|Hôtesse de l'air|விமானப் பணிப்பெண்|Vimaana panippen|r
 metiers|2|🤿|Plongeur|ஆழ்கடல் நீச்சல்காரர்|Aazhkadal neechalkaarar|r
+metiers|2|🥛|Laitier|பால்காரர்|Paalkaarar|r
+metiers|2|💐|Fleuriste|பூக்காரர்|Pookkaarar|r
+metiers|2|🔪|Boucher|கசாப்புக்காரர்|Kasaappukkaarar|r
+metiers|2|📖|Pasteur|போதகர்|Pothagar|r
 metiers|2|🧑‍⚖️|Juge|நீதிபதி|Neethipathi|r
 metiers|2|🧑‍🔧|Mécanicien|மெக்கானிக்|Mekanik|r
 metiers|2|🦷|Dentiste|பல் மருத்துவர்|Pal maruththuvar|r
@@ -169,12 +187,15 @@ metiers|2|🚦|Agent de circulation|போக்குவரத்துக் �
 metiers|2|🛟|Maître-nageur|உயிர்காப்பாளர்|Uyirkaappaalar|r
 metiers|2|🪖|Garde du corps|மெய்க்காப்பாளர்|Meykkaappaalar|r
 metiers|2|🧗|Guide de montagne|மலை வழிகாட்டி|Malai vazhikaatti|r
+metiers|2|👞|Cordonnier|செருப்புத் தைப்பவர்|Seruppu thaippavar|r
+metiers|2|🐍|Charmeur de serpents|பாம்பாட்டி|Paambaatti|r
 metiers|3|⚖️|Avocate|வழக்கறிஞர்|Vazhakkarignar|r
 metiers|3|🗳️|Maire|மேயர்|Mayor|r
 metiers|3|🧮|Comptable|கணக்காளர்|Kanakkaalar|r
 metiers|3|🌐|Traducteur|மொழிபெயர்ப்பாளர்|Mozhipeyarppaalar|r
 metiers|3|🎻|Chef d'orchestre|இசைக்குழு நடத்துநர்|Isaikkuzhu nadaththunar|r
 metiers|3|🧑‍🏫|Directeur d'école|தலைமை ஆசிரியர்|Thalaimai aasiriyar|r
+metiers|3|📹|Youtubeur|யூடியூபர்|Youtuber|r
 metiers|3|🏛️|Archéologue|தொல்லியலாளர்|Tholliyalaalar|r
 metiers|3|🌦️|Météorologue|வானிலை ஆய்வாளர்|Vaanilai aayvaalar|r
 metiers|3|🧠|Psychologue|உளவியலாளர்|Ulaviyalaalar|r
@@ -184,6 +205,7 @@ actions|1|🚶|Marcher|நட|Nada|r
 actions|1|🪑|S'asseoir|உட்கார்|Utkaar|r
 actions|1|🥤|Boire|குடி|Kudi|r
 actions|1|👋|Saluer|கை அசை|Kai asai|r
+actions|1|😊|Sourire|புன்னகை|Punnagai|r
 actions|1|😴|Dormir|தூங்கு|Thoongu|r
 actions|1|🍽️|Manger|சாப்பிடு|Saappidu|r
 actions|1|🏃|Courir|ஓடு|Odu|r
@@ -197,6 +219,10 @@ actions|1|📞|Téléphoner|போன் பேசு|Phone pesu|r
 actions|1|🤗|Embrasser|அணைத்துக்கொள்|Anaiththukkol|r
 actions|1|⚽|Jouer|விளையாடு|Vilaiyaadu|r
 actions|1|🎁|Offrir|கொடு|Kodu|r
+actions|1|✋|Pousser|தள்ளு|Thallu|r
+actions|1|💇|Se coiffer|தலை சீவு|Thalai seevu|r
+actions|1|🎂|Souffler les bougies|மெழுகுவர்த்தியை ஊது|Mezhuguvarththiyai oothu|r
+actions|1|🚴|Faire du vélo|சைக்கிள் ஓட்டு|Saikkil ottu|r
 actions|1|💃|Danser|நடனமாடு|Nadanamaadu|r
 actions|1|🏊|Nager|நீந்து|Neenthu|r
 actions|1|🎤|Chanter|பாடு|Paadu|r
@@ -214,6 +240,10 @@ actions|1|🚪|Frapper à la porte|கதவைத் தட்டு|Kathavai t
 actions|1|👃|Sentir|முகர்|Mugar|r
 actions|1|🪂|Tomber|விழு|Vizhu|r
 actions|1|🧍|Attendre|காத்திரு|Kaaththiru|r
+actions|1|👇|Ramasser|பொறுக்கு|Porukku|r
+actions|1|🌱|Planter un arbre|மரம் நடு|Maram nadu|r
+actions|1|⌨️|Taper au clavier|தட்டச்சு செய்|Thattachchu sei|r
+actions|1|👶|Bercer un bébé|தொட்டிலை ஆட்டு|Thottilai aattu|r
 actions|2|🧗|Grimper|ஏறு|Eru|r
 actions|2|🧹|Balayer|பெருக்கு|Perukku|r
 actions|2|🤝|Serrer la main|கை குலுக்கு|Kai kulukku|r
@@ -230,6 +260,7 @@ actions|2|🤧|Tousser|இருமு|Irumu|r
 actions|2|😙|Siffler|விசில் அடி|Visil adi|r
 actions|2|🧎|S'agenouiller|முழங்காலிடு|Muzhangaalidu|r
 actions|2|🛒|Faire les courses|கடைக்குப் போ|Kadaikku po|r
+actions|2|⚖️|Se peser|எடை பார்|Edai paar|r
 actions|2|🤧|Éternuer|தும்மு|Thummu|r
 actions|2|🥱|Bâiller|கொட்டாவி விடு|Kottavi vidu|r
 actions|2|😪|Ronfler|குறட்டை விடு|Kurattai vidu|r
@@ -317,6 +348,12 @@ objets|1|💳|Carte bancaire|வங்கி அட்டை|Vangi attai|r
 objets|1|💍|Bague|மோதிரம்|Mothiram|r
 objets|1|📿|Collier|கழுத்தணி|Kazhuththani|r
 objets|1|🪭|Éventail|விசிறி|Visiri|r
+objets|1|🖼️|Cadre photo|புகைப்படச் சட்டம்|Pugaippada sattam|r
+objets|1|🔍|Loupe|பூதக்கண்ணாடி|Boothakkannaadi|r
+objets|1|📢|Sifflet|விசில்|Visil|r
+objets|1|🧺|Pince à linge|துணி கிளிப்|Thuni clip|r
+objets|1|🌸|Parfum|வாசனைத் திரவியம்|Vaasanai thiraviyam|r
+objets|1|🧮|Calculatrice|கணிப்பான்|Kanippaan|r
 objets|2|🧲|Aimant|காந்தம்|Kaantham|r
 objets|2|🧭|Boussole|திசைகாட்டி|Thisaikaatti|r
 objets|2|🔭|Télescope|தொலைநோக்கி|Tholainokki|r
@@ -330,6 +367,10 @@ objets|2|📎|Trombone|காகிதப் பிடிப்பான்|Pape
 objets|2|🔧|Clé à molette|ஸ்பானர்|Spanner|r
 objets|2|🎒|Sac à dos|முதுகுப்பை|Muthuguppai|r
 objets|2|🧨|Pétard|பட்டாசு|Pattaasu|r
+objets|2|💾|Clé USB|பென் டிரைவ்|Pen drive|r
+objets|2|👕|Cintre|ஹேங்கர்|Hanger|r
+objets|2|🔐|Coffre-fort|பணப்பெட்டி|Panappetti|r
+objets|2|🟥|Rubik's cube|ரூபிக்ஸ் கியூப்|Rubiks cube|r
 objets|2|🧿|Porte-bonheur|அதிர்ஷ்டப் பொருள்|Athirshta porul|r
 objets|2|🕹️|Manette de jeu|கேம் கண்ட்ரோலர்|Game controller|r
 objets|2|📡|Antenne parabolique|டிஷ் ஆண்டெனா|Dish antenna|r
@@ -337,6 +378,8 @@ objets|2|🎚️|Télécommande|ரிமோட்|Remote|r
 objets|2|🪔|Lanterne|லாந்தர் விளக்கு|Laanthar vilakku|r
 objets|2|🧲|Fer à cheval|குதிரை லாடம்|Kuthirai laadam|r
 objets|2|⚙️|Engrenage|பற்சக்கரம்|Parchakkaram|r
+objets|2|📎|Agrafeuse|ஸ்டேப்லர்|Stapler|r
+objets|2|🎶|Boîte à musique|இசைப் பெட்டி|Isai petti|r
 objets|3|🗝️|Passe-partout|எல்லாப் பூட்டுக்கும் சாவி|Ellaap poottukkum saavi|r
 objets|3|📦|Colis|பார்சல்|Parcel|r
 objets|3|🧩|Pièce manquante|காணாமல் போன துண்டு|Kaanaamal pona thundu|r
@@ -368,6 +411,7 @@ objets|1|🧶|Tapis|கம்பளம்|Kambalam|r
 objets|1|🪟|Rideau|திரைச்சீலை|Thiraicheelai|r
 objets|1|📚|Étagère|அலமாரித் தட்டு|Alamaari thattu|r
 objets|1|🗑️|Poubelle|குப்பைத் தொட்டி|Kuppai thotti|r
+objets|1|🛏️|Lit superposé|அடுக்குக் கட்டில்|Adukku kattil|r
 objets|2|🏡|Balcon|பால்கனி|Balcony|r
 objets|2|🚗|Garage|வண்டிக் கொட்டகை|Vandi kottagai|r
 objets|2|📬|Boîte aux lettres|தபால் பெட்டி|Thabaal petti|r
@@ -379,12 +423,18 @@ objets|2|💡|Interrupteur|சுவிட்ச்|Switch|r
 objets|2|❄️|Climatiseur|குளிரூட்டி|Kulirootti|r
 objets|2|🧴|Salle de bain|குளியலறை|Kuliyalarai|r
 objets|2|🏺|Puits|கிணறு|Kinaru|r
+objets|2|🦟|Moustiquaire|கொசுவலை|Kosuvalai|r
+objets|2|🏝️|Hamac|தொங்கு படுக்கை|Thongu padukkai|r
+objets|2|🧥|Porte-manteau|கோட் ஸ்டாண்ட்|Coat stand|r
+objets|2|💡|Lustre|சரவிளக்கு|Saravilakku|r
 objets|2|🔌|Coupure de courant|மின்தடை|Minthadai|r
 objets|2|💧|Fuite d'eau|தண்ணீர் கசிவு|Thanneer kasivu|r
 objets|2|📦|Déménagement|வீடு மாறுதல்|Veedu maaruthal|r
 objets|2|🎉|Pendaison de crémaillère|புதுமனை புகுவிழா|Puthumanai puguvizhaa|r
 objets|2|🧽|Grand ménage|வீடு சுத்தம்|Veedu suththam|r
 objets|2|🔑|Colocataire|அறைத் தோழன்|Arai thozhan|r
+objets|2|🚪|Paillasson|மிதியடி|Mithiyadi|r
+objets|2|🚿|Chauffe-eau|வெந்நீர் ஹீட்டர்|Venneer heater|r
 objets|3|🏠|Loyer|வாடகை|Vaadagai|r
 objets|3|👋|Voisin|அண்டை வீட்டார்|Andai veettaar|r
 objets|3|🧯|Alarme incendie|தீ எச்சரிக்கை மணி|Thee echarikkai mani|r
@@ -400,6 +450,8 @@ cuisine|1|🍪|Biscuit|பிஸ்கட்|Biscuit|r
 cuisine|1|🥤|Jus|பழச்சாறு|Pazhachaaru|r
 cuisine|1|💧|Eau|தண்ணீர்|Thanneer|r
 cuisine|1|🍭|Sucette|லாலிபாப்|Lollipop|r
+cuisine|1|🍩|Donut|டோனட்|Donut|r
+cuisine|1|🎂|Gâteau d'anniversaire|பிறந்தநாள் கேக்|Piranthanaal cake|r
 cuisine|1|🍕|Pizza|பீட்சா|Peetsaa|r
 cuisine|1|🍦|Glace|ஐஸ்கிரீம்|Icecream|r
 cuisine|1|🎂|Gâteau|கேக்|Cake|r
@@ -415,6 +467,11 @@ cuisine|1|🍵|Thé|தேநீர்|Theneer|r
 cuisine|1|🥗|Salade|சாலட்|Salad|r
 cuisine|1|🍲|Soupe|சூப்|Soup|r
 cuisine|1|🧈|Beurre|வெண்ணெய்|Vennai|r
+cuisine|1|🍬|Barbe à papa|பஞ்சு மிட்டாய்|Panju mittaai|r
+cuisine|1|🍧|Esquimau|குச்சி ஐஸ்|Kuchchi ice|r
+cuisine|1|🧁|Cupcake|கப்கேக்|Cupcake|r
+cuisine|1|🥚|Œuf dur|அவித்த முட்டை|Aviththa muttai|r
+cuisine|1|🍳|Œuf au plat|ஆஃப் பாயில்|Half boil|r
 cuisine|1|🍔|Burger|பர்கர்|Burger|r
 cuisine|1|🍜|Nouilles|நூடுல்ஸ்|Noodles|r
 cuisine|1|🥛|Lait|பால்|Paal|r
@@ -449,6 +506,8 @@ cuisine|2|🥮|Kozhukattai|கொழுக்கட்டை|Kozhukkattai|r
 cuisine|2|🫖|Théière|தேநீர் கெண்டி|Theneer kendi|r
 cuisine|2|🍯|Confiture|ஜாம்|Jam|r
 cuisine|2|🌶️|Épices|மசாலா|Masala|r
+cuisine|2|🥨|Jalebi|ஜிலேபி|Jilebi|r
+cuisine|2|🥛|Lassi|லஸ்ஸி|Lassi|r
 cuisine|2|🍩|Vada|வடை|Vadai|r
 cuisine|2|🥘|Biryani|பிரியாணி|Biriyaani|r
 cuisine|2|🍝|Idiyappam|இடியாப்பம்|Idiyaappam|r
@@ -460,6 +519,8 @@ cuisine|2|🥘|Kothu parotta|கொத்து பரோட்டா|Kothu paro
 cuisine|2|🧁|Petit-déjeuner|காலை உணவு|Kaalai unavu|r
 cuisine|2|🍽️|Repas sur feuille de bananier|வாழை இலை சாப்பாடு|Vaazhai ilai saappaadu|r
 cuisine|2|🍾|Bouteille de champagne|ஷாம்பெயின்|Champagne|r
+cuisine|2|🍘|Paniyaram|பணியாரம்|Paniyaaram|r
+cuisine|2|🟨|Mysore pak|மைசூர்பாக்|Maisoorpaak|r
 cuisine|3|🍮|Payasam|பாயசம்|Paayasam|r
 cuisine|3|🧑‍🍳|Recette|சமையல் குறிப்பு|Samaiyal kurippu|r
 cuisine|3|🥡|Plat à emporter|பார்சல் சாப்பாடு|Parcel saappaadu|r
@@ -487,6 +548,8 @@ cuisine|1|🧻|Essuie-tout|சமையலறை துடைப்புத் 
 cuisine|1|🧤|Gant de cuisine|அடுப்புக் கையுறை|Aduppu kaiyurai|r
 cuisine|1|🥡|Boîte à repas|டிபன் பாக்ஸ்|Tiffin box|r
 cuisine|1|🧑‍🍳|Tablier|ஏப்ரான்|Apron|r
+cuisine|1|🍞|Grille-pain|டோஸ்டர்|Toaster|r
+cuisine|1|🍽️|Plateau|தட்டம்|Thattam|r
 cuisine|2|🌀|Mixeur|மிக்ஸி|Mixie|r
 cuisine|2|♨️|Autocuiseur|பிரஷர் குக்கர்|Pressure cooker|r
 cuisine|2|🪨|Mortier et pilon|உரல் உலக்கை|Ural ulakkai|r
@@ -497,6 +560,10 @@ cuisine|2|⚖️|Balance de cuisine|சமையலறைத் தராசு|
 cuisine|2|🧽|Éponge|ஸ்பாஞ்ச்|Sponge|r
 cuisine|2|🍾|Tire-bouchon|கார்க் திருகி|Kaark thirugi|r
 cuisine|2|🥫|Boîte de conserve|டின் உணவு|Tin food|r
+cuisine|2|🥄|Fouet|முட்டை அடிப்பான்|Muttai adippaan|r
+cuisine|2|🍳|Spatule|தோசைக் கரண்டி|Thosai karandi|r
+cuisine|2|🧴|Thermos|ஃபிளாஸ்க்|Flask|r
+cuisine|2|🔥|Réchaud à gaz|கேஸ் அடுப்பு|Gas aduppu|r
 cuisine|2|🪨|Meule à dosa|ஆட்டுக்கல்|Aattukkal|r
 cuisine|2|🫕|Fondue|ஃபாண்டு|Fondue|r
 cuisine|2|🥄|Louche|அகப்பை|Agappai|r
@@ -504,6 +571,8 @@ cuisine|2|📻|Micro-ondes|மைக்ரோவேவ்|Microwave|r
 cuisine|2|💨|Hotte de cuisine|புகைபோக்கி விசிறி|Pugaipokki visiri|r
 cuisine|2|🧈|Faire fondre|உருக்கு|Urukku|r
 cuisine|2|🥚|Casser un œuf|முட்டையை உடை|Muttaiyai udai|r
+cuisine|2|🍘|Moule à idli|இட்லி பாத்திரம்|Idli paaththiram|r
+cuisine|2|🥫|Ouvre-boîte|டின் ஓப்பனர்|Tin opener|r
 cuisine|3|🔥|Faire brûler le repas|சாப்பாடு கருகியது|Saappaadu karugiyathu|r
 cuisine|3|🧅|Pleurer en coupant un oignon|வெங்காயம் நறுக்கி அழு|Vengaayam narukki azhu|r
 cuisine|3|🤏|Pincée de sel|ஒரு சிட்டிகை உப்பு|Oru sittigai uppu|r
@@ -518,6 +587,11 @@ ecole|1|🧽|Gomme|அழிப்பான்|Azhippaan|r
 ecole|1|🖍️|Crayons de couleur|வண்ணப் பென்சில்கள்|Vanna pencilgal|r
 ecole|1|🧮|Boulier|மணிச்சட்டம்|Manichattam|r
 ecole|1|🔢|Chiffres|எண்கள்|Engal|r
+ecole|1|⬛|Ardoise|சிலேட்டு|Silettu|r
+ecole|1|👝|Trousse|பென்சில் பெட்டி|Pencil box|r
+ecole|1|✏️|Taille-crayon|ஷார்ப்னர்|Sharpener|r
+ecole|1|🧴|Colle|பசை|Pasai|r
+ecole|1|⬜|Craie|சாக்பீஸ்|Chalk piece|r
 ecole|1|🖥️|Tableau noir|கரும்பலகை|Karumpalagai|r
 ecole|1|🌍|Globe terrestre|உலக உருண்டை|Ulaga urundai|r
 ecole|1|📐|Équerre|முக்கோண அளவி|Mukkona alavi|r
@@ -543,6 +617,9 @@ ecole|2|👔|Uniforme scolaire|பள்ளிச் சீருடை|Palli se
 ecole|2|🤓|Premier de la classe|வகுப்பில் முதல் மாணவர்|Vaguppil muthal maanavar|r
 ecole|2|😴|S'endormir en classe|வகுப்பில் தூங்கு|Vaguppil thoongu|r
 ecole|2|🧑‍🏫|Punition|தண்டனை|Thandanai|r
+ecole|2|📐|Rapporteur|கோணமானி|Konamaani|r
+ecole|2|📄|Bulletin de notes|மதிப்பெண் அட்டை|Mathippen attai|r
+ecole|2|🚌|Sortie scolaire|பள்ளிச் சுற்றுலா|Pallich chutrulaa|r
 ecole|3|👀|Tricher|காப்பி அடி|Copy adi|r
 ecole|3|🏖️|Grandes vacances|கோடை விடுமுறை|Kodai vidumurai|r
 ecole|3|🔁|Redoubler|மறுபடி அதே வகுப்பு|Marupadi athe vaguppu|r
@@ -585,6 +662,7 @@ personnages|1|🏹|Archer|வில்லாளி|Villaali|r
 personnages|1|🦹|Méchant|வில்லன்|Villain|r
 personnages|1|🕷️|Homme-araignée|ஸ்பைடர்மேன்|Spiderman|r
 personnages|1|🦇|Batman|பேட்மேன்|Batman|r
+personnages|1|🦸‍♂️|Superman|சூப்பர்மேன்|Superman|r
 personnages|2|🧞|Génie|பூதம்|Pootham|r
 personnages|2|🥷|Ninja|நிஞ்ஜா|Ninja|r
 personnages|2|🧔|Homme des cavernes|குகை மனிதன்|Kugai manithan|r
@@ -595,18 +673,26 @@ personnages|2|🧑‍🎄|Lutin du Père Noël|கிறிஸ்துமஸ்
 personnages|2|🤥|Pinocchio|பினோக்கியோ|Pinocchio|r
 personnages|2|👠|Cendrillon|சிண்ட்ரெல்லா|Cinderella|r
 personnages|2|🐺|Loup-garou|ஓநாய் மனிதன்|Onaai manithan|r
+personnages|2|👧|Petit Chaperon rouge|சிவப்புக் குல்லாய்ச் சிறுமி|Sivappu kullaai sirumi|r
+personnages|2|🦍|Tarzan|டார்சான்|Tarzan|r
+personnages|2|💚|Hulk|ஹல்க்|Hulk|r
 personnages|2|🏺|Momie|மம்மி|Mummy|r
 personnages|2|🗡️|Gladiateur|கிளாடியேட்டர்|Gladiator|r
 personnages|2|👳|Maharaja|மகாராஜா|Maharaja|r
 personnages|2|🧓|Thiruvalluvar|திருவள்ளுவர்|Thiruvalluvar|r
 personnages|2|👵|Avvaiyar|ஔவையார்|Auvaiyar|r
 personnages|2|🦸‍♀️|Héroïne|கதாநாயகி|Kathaanaayagi|r
+personnages|2|🤴|Le Petit Prince|குட்டி இளவரசன்|Kutti ilavarasan|r
+personnages|2|🧚|Fée Clochette|டிங்கர் பெல்|Tinker bell|r
 personnages|3|🎭|Double|இரட்டை வேடம்|Irattai vedam|r
 personnages|3|🕴️|Espion|உளவாளி|Ulavaali|r
 personnages|3|🧑‍🎤|Rock star|சூப்பர் ஸ்டார்|Superstar|r
 personnages|3|👤|Inconnu|அந்நியன்|Anniyan|r
+personnages|3|🤔|Tenali Raman|தெனாலி ராமன்|Tenali raman|r
+personnages|3|✒️|Bharathiyar|பாரதியார்|Bharathiyar|r
 personnages|3|🦸|Héros du quotidien|அன்றாட நாயகன்|Andraada naayagan|r
 personnages|3|👥|Ombre|நிழல்|Nizhal|r
+personnages|3|👑|Raja Raja Chola|ராஜராஜ சோழன்|Rajaraja chozhan|r
 personnages|3|🎭|Hypocrite|வேடதாரி|Vedathaari|r
 expressions|2|🎂|Joyeux anniversaire|பிறந்தநாள் வாழ்த்துக்கள்|Piranthanaal vaazhthukkal|r
 expressions|2|🙏|Bonjour|வணக்கம்|Vanakkam|r
@@ -645,6 +731,8 @@ expressions|3|🔥|Jouer avec le feu|நெருப்புடன் விள
 expressions|3|👀|Avoir les yeux plus gros que le ventre|கண் பசி|Kan pasi|r
 expressions|3|🖐️|Donner un coup de main|கை கொடு|Kai kodu|r
 expressions|3|🦋|Avoir des papillons dans le ventre|வயிற்றில் பட்டாம்பூச்சி|Vayitril pattaampoochi|r
+expressions|3|🦶|Casser les pieds|தொல்லை கொடு|Thollai kodu|r
+expressions|3|🌱|Avoir la main verte|தோட்டக் கலையில் வல்லவர்|Thotta kalaiyil vallavar|r
 expressions|3|🥶|Froid de canard|கடும் குளிர்|Kadum kulir|r
 expressions|3|🌧️|Il pleut des cordes|பேய் மழை|Pey mazhai|r
 expressions|3|🍰|C'est du gâteau|ரொம்ப சுலபம்|Romba sulabam|r
@@ -662,6 +750,9 @@ expressions|3|🎩|Tirer son chapeau|தொப்பியைத் தூக்
 expressions|3|🐎|Monter sur ses grands chevaux|கர்வத்துடன் கோபப்படு|Karvaththudan kopappadu|r
 expressions|3|🪙|Pile ou face|பூவா தலையா|Poovaa thalaiyaa|r
 expressions|3|🧵|Ne tenir qu'à un fil|நூலிழையில் தொங்குதல்|Noolizhaiyil thonguthal|r
+expressions|3|❤️|Avoir le cœur sur la main|தாராளமாகக் கொடுப்பவர்|Thaaraalamaaga koduppavar|r
+expressions|3|🍯|Tourner autour du pot|சுற்றி வளைத்துப் பேசு|Sutri valaiththu pesu|r
+expressions|3|✋|Avoir un poil dans la main|சோம்பேறி|Somberi|r
 expressions|3|🐇|Poser un lapin|வராமல் ஏமாற்று|Varaamal emaatru|r
 expressions|3|🥬|Raconter des salades|கட்டுக்கதை சொல்|Kattukkathai sol|r
 expressions|3|🪳|Avoir le cafard|மனச்சோர்வு|Manachorvu|r
@@ -676,6 +767,8 @@ expressions|3|🦷|Avoir une dent contre quelqu'un|மனக்கசப்ப�
 expressions|3|🌾|Chercher une aiguille dans une botte de foin|வைக்கோல் போரில் ஊசி தேடு|Vaikkol poril oosi thedu|r
 expressions|3|🎭|L'habit ne fait pas le moine|ஆடையால் ஆளை மதிப்பிடாதே|Aadaiyaal aalai mathippidaathe|r
 expressions|3|🐱|Quand le chat n'est pas là les souris dansent|பூனை இல்லாத வீட்டில் எலிக்குக் கொண்டாட்டம்|Poonai illaatha veettil elikku kondaattam|r
+expressions|3|👔|Être sur son trente-et-un|அலங்காரமாக உடுத்து|Alangaaramaaga uduththu|r
+expressions|3|🐍|Il y a anguille sous roche|ஏதோ மர்மம் இருக்கிறது|Etho marmam irukkirathu|r
 films|2|🕶️|Baasha|பாட்ஷா|Batsha|r
 films|2|🤖|Enthiran|எந்திரன்|Enthiran|r
 films|2|🔪|Kaththi|கத்தி|Kaththi|r
@@ -686,6 +779,8 @@ films|2|🎓|Master|மாஸ்டர்|Master|r
 films|2|🦁|Singam|சிங்கம்|Singam|r
 films|2|🐅|Puli|புலி|Puli|r
 films|2|🧨|Thuppakki|துப்பாக்கி|Thuppaakki|r
+films|2|🥛|Annamalai|அண்ணாமலை|Annaamalai|r
+films|2|⛓️|Kaithi|கைதி|Kaithi|r
 films|3|👑|Ponniyin Selvan|பொன்னியின் செல்வன்|Ponniyin selvan|r
 films|3|⚽|Bigil|பிகில்|Bigil|r
 films|3|🦁|Leo|லியோ|Leo|r
@@ -701,8 +796,16 @@ films|3|🌊|Dasavatharam|தசாவதாரம்|Dasaavathaaram|r
 films|3|👻|Chandramukhi|சந்திரமுகி|Chandramukhi|r
 films|3|🚕|Padayappa|படையப்பா|Padaiyappa|r
 films|3|🧒|Anjali|அஞ்சலி|Anjali|r
+films|3|👴|Indian|இந்தியன்|Indian|r
+films|3|📝|Ghajini|கஜினி|Gajini|r
+films|3|👮|Theri|தெறி|Theri|r
+films|3|😎|Petta|பேட்ட|Petta|r
+films|3|💃|Kadhalan|காதலன்|Kaathalan|r
 films|3|🎻|Thalapathi|தளபதி|Thalapathi|r
 films|3|🌧️|Mouna Ragam|மௌன ராகம்|Mouna raagam|r
 films|3|🪙|Nayakan|நாயகன்|Naayagan|r
 films|3|🎓|Nanban|நண்பன்|Nanban|r
+films|3|✈️|Soorarai Pottru|சூரரைப் போற்று|Soorarai potru|r
+films|3|🐘|Vaaranam Aayiram|வாரணம் ஆயிரம்|Vaaranam aayiram|r
+films|3|🔥|Asuran|அசுரன்|Asuran|r
 `;

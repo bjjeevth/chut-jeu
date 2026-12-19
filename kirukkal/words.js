@@ -28,6 +28,7 @@ window.KIRUKKAL_CATS = [
 1|🐑|Mouton|செம்மறியாடு|semmariyaadu,sheep
 1|🐝|Abeille|தேனீ|thenee,theni,bee
 1|🕷️|Araignée|சிலந்தி|silanthi,spider
+1|🐱|Chaton|பூனைக்குட்டி|poonaikkutti,kitten
 2|🐍|Serpent|பாம்பு|paambu,pambu,snake
 2|🐄|Vache|பசு,மாடு|pasu,maadu,cow
 2|🐔|Poule|கோழி|kozhi,kozi,koli,poulet
@@ -52,6 +53,10 @@ window.KIRUKKAL_CATS = [
 2|🐺|Loup|ஓநாய்|onaai,onai,wolf
 2|🐼|Panda|பாண்டா|panda
 2|🦕|Dinosaure|டைனோசர்|dinosaur
+2|🐹|Hamster|வெள்ளெலி|vellelli,hamster
+2|🐘|Bébé éléphant|குட்டி யானை|kutti yaanai,baby elephant
+2|🐴|Poney|குட்டிக் குதிரை|kutti kuthirai,pony
+2|🐻‍❄️|Ours polaire|பனிக்கரடி|panikkaradi,polar bear
 3|🐒|Singe|குரங்கு|kurangu,monkey
 3|🦚|Paon|மயில்|mayil,peacock
 3|🐪|Chameau|ஒட்டகம்|ottagam,camel
@@ -79,6 +84,8 @@ window.KIRUKKAL_CATS = [
 3|🕊️|Pigeon,colombe|புறா|puraa,pura,pigeon
 3|🐥|Poussin|கோழிக்குஞ்சு|kozhikkunju,chick
 3|🕸️|Toile d'araignée|சிலந்தி வலை|silanthi valai,spider web
+3|🦙|Lama|லாமா|laamaa,llama
+3|🐠|Poisson-clown|கோமாளி மீன்|komaali meen,clownfish
 4|🦇|Chauve-souris|வௌவால்|vavvaal,vavval,bat
 4|🦔|Hérisson|முள்ளம்பன்றி|mullampanri,mullampandri
 4|🐂|Taureau|காளை|kaalai,bull
@@ -94,6 +101,9 @@ window.KIRUKKAL_CATS = [
 4|🌟|Étoile de mer|நட்சத்திர மீன்|natchaththira meen,starfish
 4|🪺|Nid d'oiseau,nid|பறவைக் கூடு|paravai koodu,nest
 4|🐝|Ruche|தேன்கூடு|thenkoodu,beehive
+4|🦝|Raton laveur|ரக்கூன்|rakkoon,raccoon
+4|🦬|Bison|காட்டெருமை|kaatterumai,bison
+4|🦥|Paresseux|ஸ்லோத்|sloth
 5|🦎|Caméléon|பச்சோந்தி|pachonthi,chameleon
 5|🦡|Mangouste|கீரி|keeri,mongoose
 5|✨|Luciole|மின்மினிப்பூச்சி|minminippoochi,firefly
@@ -103,6 +113,9 @@ window.KIRUKKAL_CATS = [
 5|🦣|Mammouth|மாமத்|mammoth
 5|🐜|Fourmilière|எறும்புப் புற்று|erumbu putru,anthill
 5|🐑|Troupeau|மந்தை|manthai,herd
+5|🐛|Ver à soie|பட்டுப்புழு|pattuppuzhu,silkworm
+5|🐚|Bernard-l'ermite|துறவி நண்டு|thuravi nandu,hermit crab
+5|🐟|Poisson volant|பறக்கும் மீன்|parakkum meen,flying fish
 6|🐸|Têtard|தலைப்பிரட்டை|thalaippirattai,tadpole
 6|🐕|Animal de compagnie|செல்லப்பிராணி|chellappiraani,pet
 6|🦴|Squelette de dinosaure,fossile|டைனோசர் எலும்புக்கூடு|dinosaur elumbukkoodu,fossil
@@ -123,6 +136,8 @@ window.KIRUKKAL_CATS = [
 1|🥤|Jus,jus de fruit|பழச்சாறு,ஜூஸ்|pazhachaaru,juice
 1|💧|Eau|தண்ணீர்|thanneer,thanni,water
 1|🍭|Sucette|லாலிபாப்|lollipop
+1|🍩|Donut|டோனட்|donut,doughnut
+1|🎂|Gâteau d'anniversaire|பிறந்தநாள் கேக்|piranthanaal cake,birthday cake
 2|🍕|Pizza|பீட்சா|peetsaa,pizza
 2|🍦|Glace|ஐஸ்கிரீம்|icecream,ice cream
 2|🎂|Gâteau|கேக்|cake,keik
@@ -138,6 +153,11 @@ window.KIRUKKAL_CATS = [
 2|🥗|Salade|சாலட்|salad
 2|🍲|Soupe|சூப்|soup
 2|🧈|Beurre|வெண்ணெய்|vennai,butter
+2|🍬|Barbe à papa|பஞ்சு மிட்டாய்|panju mittaai,cotton candy
+2|🍧|Esquimau|குச்சி ஐஸ்|kuchchi ice,ice stick
+2|🧁|Cupcake|கப்கேக்|cupcake,muffin
+2|🥚|Œuf dur|அவித்த முட்டை|aviththa muttai,boiled egg
+2|🍳|Œuf au plat|ஆஃப் பாயில்|half boil,egg fry
 3|🍔|Burger,hamburger|பர்கர்|burger
 3|🍜|Nouilles|நூடுல்ஸ்|noodles
 3|🥛|Lait|பால்|paal,pal,milk
@@ -172,6 +192,8 @@ window.KIRUKKAL_CATS = [
 4|🫖|Théière|தேநீர் கெண்டி|theneer kendi,teapot
 4|🍯|Confiture|ஜாம்|jam
 4|🌶️|Épices|மசாலா|masala,spices
+4|🥨|Jalebi|ஜிலேபி|jilebi,jalebi
+4|🥛|Lassi|லஸ்ஸி|lassi
 5|🍩|Vada|வடை|vadai,vada
 5|🥘|Biryani|பிரியாணி|biriyaani,biryani
 5|🍝|Idiyappam|இடியாப்பம்|idiyaappam,idiyappam,string hoppers
@@ -183,6 +205,8 @@ window.KIRUKKAL_CATS = [
 5|🧁|Petit-déjeuner|காலை உணவு|kaalai unavu,breakfast
 5|🍽️|Repas sur feuille de bananier|வாழை இலை சாப்பாடு|vaazhai ilai saappaadu,banana leaf meal
 5|🍾|Bouteille de champagne,champagne|ஷாம்பெயின்|champagne
+5|🍘|Paniyaram|பணியாரம்|paniyaaram,paniyaram
+5|🟨|Mysore pak|மைசூர்பாக்|mysore pak,maisoorpaak
 6|🍮|Payasam|பாயசம்|paayasam,payasam
 6|🧑‍🍳|Recette|சமையல் குறிப்பு|samaiyal kurippu,recipe
 6|🥡|Plat à emporter|பார்சல் சாப்பாடு|parcel saappaadu,takeaway
@@ -201,6 +225,7 @@ window.KIRUKKAL_CATS = [
 1|🍒|Cerise|செர்ரி|cherry
 1|🌽|Maïs|சோளம்|solam,corn
 1|🍄|Champignon|காளான்|kaalaan,kalan,mushroom
+1|🍏|Pomme verte|பச்சை ஆப்பிள்|pachchai aappil,green apple
 2|🍉|Pastèque|தர்பூசணி|tharboosani,tharpusani,watermelon
 2|🍇|Raisin|திராட்சை|thiraatchai,thratchai,grapes
 2|🍐|Poire|பேரிக்காய்|perikkaai,pear
@@ -230,6 +255,9 @@ window.KIRUKKAL_CATS = [
 3|🥬|Chou|முட்டைக்கோஸ்|muttaikkos,cabbage
 3|🤍|Chou-fleur|காலிஃபிளவர்|cauliflower
 3|🌿|Haricots verts|பீன்ஸ்|beans
+3|🍓|Framboise|ராஸ்பெர்ரி|raspberry
+3|🫒|Olive|ஆலிவ்|olive
+3|🥭|Mangue verte|மாங்காய்|maangaai,raw mango
 4|🍆|Aubergine|கத்தரிக்காய்|kaththarikkaai,kathirikai,brinjal
 4|🥔|Pomme de terre,patate|உருளைக்கிழங்கு|urulaikizhangu,urulaikilangu,potato
 4|🥒|Concombre|வெள்ளரிக்காய்|vellarikkaai,vellarikai,cucumber
@@ -244,6 +272,8 @@ window.KIRUKKAL_CATS = [
 4|🌿|Menthe|புதினா|puthinaa,mint
 4|🍃|Feuilles de curry|கறிவேப்பிலை|kariveppilai,curry leaves
 4|🌱|Coriandre|கொத்தமல்லி|koththamalli,coriander
+4|🥬|Épinards|பசலைக் கீரை|pasalai keerai,keerai,spinach
+4|🌰|Amande|பாதாம்|baadhaam,badam,almond
 5|🍈|Jacquier,jaque|பலாப்பழம்|palaappazham,palapazham,jackfruit
 5|🍠|Patate douce|சர்க்கரைவள்ளிக் கிழங்கு|sarkkaraivalli kizhangu,sweet potato
 5|🍌|Banane plantain|வாழைக்காய்|vaazhaikkaai,plantain
@@ -252,6 +282,8 @@ window.KIRUKKAL_CATS = [
 5|🌰|Noix de cajou|முந்திரிப் பருப்பு|munthiri paruppu,cashew
 5|🥥|Noix de palmyre,fruit du palmier|நுங்கு|nungu,palm fruit
 5|🧺|Récolte|அறுவடை|aruvadai,harvest
+5|🥔|Sapotille|சப்போட்டா|sappottaa,chikoo
+5|🍏|Pomme cannelle|சீத்தாப்பழம்|seeththaappazham,custard apple
 6|🌱|Graine qui pousse,germe|முளை|mulai,sprout
 6|🍷|Vendanges|திராட்சை அறுவடை|thiraatchai aruvadai,grape harvest
 6|🧃|Fruit pressé|பழத்தைப் பிழிதல்|pazhaththai pizhithal,squeeze
@@ -309,6 +341,12 @@ window.KIRUKKAL_CATS = [
 3|💍|Bague|மோதிரம்|mothiram,ring
 3|📿|Collier|கழுத்தணி,மாலை|kazhuththani,necklace
 3|🪭|Éventail|விசிறி|visiri,fan
+3|🖼️|Cadre photo|புகைப்படச் சட்டம்|pugaippada sattam,photo frame
+3|🔍|Loupe|பூதக்கண்ணாடி|boothakkannaadi,magnifying glass
+3|📢|Sifflet|விசில்|visil,whistle
+3|🧺|Pince à linge|துணி கிளிப்|thuni clip,clothes peg
+3|🌸|Parfum|வாசனைத் திரவியம்|vaasanai thiraviyam,perfume,sent
+3|🧮|Calculatrice|கணிப்பான்|kanippaan,calculator
 4|🧲|Aimant|காந்தம்|kaantham,kantham,magnet
 4|🧭|Boussole|திசைகாட்டி|thisaikaatti,compass
 4|🔭|Télescope|தொலைநோக்கி|tholainokki,telescope
@@ -322,6 +360,10 @@ window.KIRUKKAL_CATS = [
 4|🔧|Clé à molette|ஸ்பானர்|spanner,wrench
 4|🎒|Sac à dos,cartable|முதுகுப்பை|muthuguppai,backpack
 4|🧨|Pétard|பட்டாசு|pattaasu,firecracker
+4|💾|Clé USB|பென் டிரைவ்|pen drive,usb
+4|👕|Cintre|ஹேங்கர்|hanger
+4|🔐|Coffre-fort|பணப்பெட்டி|panappetti,safe
+4|🟥|Rubik's cube|ரூபிக்ஸ் கியூப்|rubiks cube,rubik
 5|🧿|Porte-bonheur|அதிர்ஷ்டப் பொருள்|athirshta porul,lucky charm
 5|🕹️|Manette de jeu|கேம் கண்ட்ரோலர்|game controller,joystick
 5|📡|Antenne parabolique|டிஷ் ஆண்டெனா|dish antenna
@@ -329,6 +371,8 @@ window.KIRUKKAL_CATS = [
 5|🪔|Lanterne|லாந்தர் விளக்கு|laanthar vilakku,lantern
 5|🧲|Fer à cheval|குதிரை லாடம்|kuthirai laadam,horseshoe
 5|⚙️|Engrenage|பற்சக்கரம்|parchakkaram,gear
+5|📎|Agrafeuse|ஸ்டேப்லர்|stapler
+5|🎶|Boîte à musique|இசைப் பெட்டி|isai petti,music box
 6|🗝️|Passe-partout|எல்லாப் பூட்டுக்கும் சாவி|master key
 6|📦|Colis|பார்சல்|parcel,package
 6|🧩|Pièce manquante|காணாமல் போன துண்டு|missing piece
@@ -357,6 +401,7 @@ window.KIRUKKAL_CATS = [
 3|🚕|Chauffeur de taxi|டாக்ஸி ஓட்டுநர்|taxi ottunar,taxi driver
 3|🧹|Agent d'entretien,balayeur|துப்புரவுப் பணியாளர்|thuppuravu paniyaalar,cleaner
 3|🐄|Vétérinaire|கால்நடை மருத்துவர்|kaalnadai maruththuvar,vet
+3|🛵|Livreur|டெலிவரி பையன்|delivery paiyan,delivery boy
 4|🧑‍🏫|Professeur,prof,maître,maîtresse|ஆசிரியர்,டீச்சர்|aasiriyar,asiriyar,teacher
 4|🧑‍🚒|Pompier|தீயணைப்பு வீரர்|theeyanaippu veerar,fireman
 4|🧑‍🌾|Agriculteur,fermier,paysan|விவசாயி|vivasaayi,vivasayi,farmer
@@ -378,6 +423,10 @@ window.KIRUKKAL_CATS = [
 4|🍽️|Serveur,serveuse|பரிமாறுபவர்|parimaarubavar,waiter
 4|✈️|Hôtesse de l'air,steward|விமானப் பணிப்பெண்|vimaana panippen,air hostess
 4|🤿|Plongeur|ஆழ்கடல் நீச்சல்காரர்|aazhkadal neechalkaarar,diver
+4|🥛|Laitier|பால்காரர்|paalkaarar,milkman
+4|💐|Fleuriste|பூக்காரர்|pookkaarar,florist
+4|🔪|Boucher|கசாப்புக்காரர்|kasaappukkaarar,butcher
+4|📖|Pasteur|போதகர்|pothagar,pastor
 5|🧑‍⚖️|Juge|நீதிபதி|neethipathi,nithipathi,judge
 5|🧑‍🔧|Mécanicien|மெக்கானிக்|mechanic,mekanik
 5|🦷|Dentiste|பல் மருத்துவர்|pal maruththuvar,dentist
@@ -393,12 +442,15 @@ window.KIRUKKAL_CATS = [
 5|🛟|Maître-nageur,sauveteur|உயிர்காப்பாளர்|uyirkaappaalar,lifeguard
 5|🪖|Garde du corps|மெய்க்காப்பாளர்|meykkaappaalar,bodyguard
 5|🧗|Guide de montagne|மலை வழிகாட்டி|malai vazhikaatti,mountain guide
+5|👞|Cordonnier|செருப்புத் தைப்பவர்|seruppu thaippavar,cobbler
+5|🐍|Charmeur de serpents|பாம்பாட்டி|paambaatti,snake charmer
 6|⚖️|Avocate,avocat au tribunal|வழக்கறிஞர்|vazhakkarignar,lawyer
 6|🗳️|Maire|மேயர்|mayor
 6|🧮|Comptable|கணக்காளர்|kanakkaalar,accountant
 6|🌐|Traducteur,interprète|மொழிபெயர்ப்பாளர்|mozhipeyarppaalar,translator
 6|🎻|Chef d'orchestre|இசைக்குழு நடத்துநர்|isaikkuzhu nadaththunar,conductor
 6|🧑‍🏫|Directeur d'école|தலைமை ஆசிரியர்|thalaimai aasiriyar,headmaster
+6|📹|Youtubeur|யூடியூபர்|youtuber
 7|🏛️|Archéologue|தொல்லியலாளர்|tholliyalaalar,archaeologist
 7|🌦️|Météorologue|வானிலை ஆய்வாளர்|vaanilai aayvaalar,meteorologist
 7|🧠|Psychologue|உளவியலாளர்|ulaviyalaalar,psychologist
@@ -432,6 +484,8 @@ window.KIRUKKAL_CATS = [
 3|🥅|Gardien de but|கோல் கீப்பர்|goalkeeper
 3|🏆|Coupe,trophée|வெற்றிக் கோப்பை|vetri koppai,trophy
 3|🥇|Médaille d'or,médaille|தங்கப் பதக்கம்|thanga pathakkam,gold medal
+3|🤸|Trampoline|ட்ராம்போலின்|trampoline
+3|⭕|Cerceau|வளையம்|valaiyam,hula hoop
 4|🏸|Badminton|பூப்பந்து,பேட்மிண்டன்|pooppanthu,badminton
 4|🥊|Boxe|குத்துச்சண்டை|kuththuchandai,boxing
 4|🏃|Course,course à pied|ஓட்டம்|ottam,running
@@ -448,6 +502,9 @@ window.KIRUKKAL_CATS = [
 4|🛼|Roller,patins à roulettes|ரோலர் ஸ்கேட்டிங்|roller skating
 4|🟨|Carton jaune|மஞ்சள் அட்டை|manjal attai,yellow card
 4|🚩|Arbitre|நடுவர்|naduvar,referee
+4|🥋|Judo|ஜூடோ|judo
+4|⚾|Baseball|பேஸ்பால்|baseball
+4|🛍️|Course en sac|சாக்கு ஓட்டம்|saakku ottam,sack race
 5|🤸|Gymnastique|ஜிம்னாஸ்டிக்ஸ்|gymnastics
 5|🏑|Silambam,combat au bâton|சிலம்பம்|silambam
 5|🤾|Kho-kho|கோ-கோ|kho kho
@@ -457,6 +514,9 @@ window.KIRUKKAL_CATS = [
 5|🤽|Water-polo|நீர்ப் பந்தாட்டம்|neer panthaattam,water polo
 5|⚽|Penalty,tir au but|பெனால்டி|penalty
 5|🏏|Six au cricket,sixer|சிக்ஸர்|sixer
+5|🥄|Course cuillère-citron|எலுமிச்சை கரண்டி ஓட்டம்|elumichchai karandi ottam,lemon spoon race
+5|🤼|Sumo|சுமோ|sumo
+5|🏏|Gilli-danda|கில்லி தாண்டு|gilli thaandu,gilli
 6|🤼|Kabaddi|கபடி|kabadi,kabaddi
 6|🤝|Esprit d'équipe,fair-play|அணி உணர்வு|ani unarvu,team spirit
 6|🥵|Échauffement|உடற்பயிற்சி தொடக்கம்|warm up
@@ -499,6 +559,7 @@ window.KIRUKKAL_CATS = [
 3|🦹|Méchant,voleur masqué|வில்லன்|villain
 3|🕷️|Homme-araignée,Spider-Man|ஸ்பைடர்மேன்|spiderman
 3|🦇|Batman|பேட்மேன்|batman
+3|🦸‍♂️|Superman|சூப்பர்மேன்|superman
 4|🧞|Génie|பூதம்|pootham,putham,genie
 4|🥷|Ninja|நிஞ்ஜா|ninja
 4|🧔|Homme des cavernes|குகை மனிதன்|kugai manithan,caveman
@@ -509,18 +570,26 @@ window.KIRUKKAL_CATS = [
 4|🤥|Pinocchio|பினோக்கியோ|pinocchio
 4|👠|Cendrillon|சிண்ட்ரெல்லா|cinderella
 4|🐺|Loup-garou|ஓநாய் மனிதன்|onaai manithan,werewolf
+4|👧|Petit Chaperon rouge|சிவப்புக் குல்லாய்ச் சிறுமி|sivappu kullaai sirumi,chaperon rouge,little red riding hood
+4|🦍|Tarzan|டார்சான்|tarzan
+4|💚|Hulk|ஹல்க்|hulk
 5|🏺|Momie|மம்மி|mummy
 5|🗡️|Gladiateur|கிளாடியேட்டர்|gladiator
 5|👳|Maharaja|மகாராஜா|maharaja
 5|🧓|Thiruvalluvar|திருவள்ளுவர்|thiruvalluvar
 5|👵|Avvaiyar|ஔவையார்|avvaiyaar,auvaiyar
 5|🦸‍♀️|Héroïne|கதாநாயகி|kathaanaayagi,heroine
+5|🤴|Le Petit Prince|குட்டி இளவரசன்|kutti ilavarasan,little prince
+5|🧚|Fée Clochette|டிங்கர் பெல்|tinker bell,clochette
 6|🎭|Double,sosie|இரட்டை வேடம்|irattai vedam,double role
 6|🕴️|Espion,agent secret|உளவாளி|ulavaali,spy
 6|🧑‍🎤|Rock star,vedette|சூப்பர் ஸ்டார்|superstar
 6|👤|Inconnu,étranger|அந்நியன்|anniyan,stranger
+6|🤔|Tenali Raman|தெனாலி ராமன்|tenali raman,thenaali raaman
+6|✒️|Bharathiyar|பாரதியார்|bharathiyar,bharathi
 7|🦸|Héros du quotidien|அன்றாட நாயகன்|andraada naayagan,everyday hero
 7|👥|Ombre,silhouette|நிழல்|nizhal,shadow
+7|👑|Raja Raja Chola|ராஜராஜ சோழன்|rajaraja chozhan,raja raja cholan
 8|🎭|Hypocrite|வேடதாரி|vedathaari,hypocrite
 `},
 {id:'transports', e:'🚗', fr:'Transports', ta:'வாகனங்கள்', ro:'vaaganangal', words:`
@@ -540,6 +609,7 @@ window.KIRUKKAL_CATS = [
 2|🚤|Bateau à moteur,hors-bord|மோட்டார் படகு|motor padagu,speedboat
 2|🛞|Roue|சக்கரம்|sakkaram,wheel
 2|🚦|Feu tricolore,feu rouge|போக்குவரத்து விளக்கு|pokkuvaraththu vilakku,signal,traffic light
+2|🏎️|Voiture de course|பந்தயக் கார்|panthaya kaar,race car
 3|🚢|Paquebot,bateau,navire|கப்பல்|kappal,ship
 3|🛶|Barque,canoë|படகு|padagu,padaku,boat
 3|🚁|Hélicoptère|ஹெலிகாப்டர்|helicopter
@@ -557,6 +627,7 @@ window.KIRUKKAL_CATS = [
 3|⛽|Station-service|பெட்ரோல் பங்க்|petrol bunk,petrol station
 3|🛣️|Autoroute|நெடுஞ்சாலை|nedunchaalai,highway
 3|🚧|Travaux,chantier|சாலைப் பணி|saalai pani,road work
+3|🌊|Sous-marin|நீர்மூழ்கிக் கப்பல்|neermoozhgi kappal,submarine
 4|🛺|Rickshaw,tuk-tuk|ஆட்டோ|auto
 4|🎈|Montgolfière|வெப்பக்காற்று பலூன்|balloon,veppakkaatru balloon
 4|🚛|Camion-citerne|டேங்கர் லாரி|tanker lorry
@@ -570,6 +641,9 @@ window.KIRUKKAL_CATS = [
 4|🦽|Fauteuil roulant|சக்கர நாற்காலி|sakkara naarkaali,wheelchair
 4|🛗|Ascenseur|மின்தூக்கி,லிஃப்ட்|minthookki,lift
 4|🪜|Escalator,escalier roulant|நகரும் படிக்கட்டு|nagarum padikkattu,escalator
+4|🚜|Bulldozer|ஜேசிபி|jcb,bulldozer
+4|🚚|Dépanneuse|இழுவை வண்டி|izhuvai vandi,tow truck
+4|🚌|Bus à impériale|இரட்டை அடுக்குப் பேருந்து|irattai adukku perunthu,double decker
 5|🚥|Passage à niveau|ரயில்வே கேட்|railway gate,level crossing
 5|🅿️|Parking|வாகன நிறுத்துமிடம்|vaagana niruththumidam,parking
 5|🚏|Arrêt de bus|பேருந்து நிறுத்தம்|perunthu niruththam,bus stop
@@ -578,6 +652,7 @@ window.KIRUKKAL_CATS = [
 5|🎫|Billet de train,ticket|பயணச்சீட்டு|payanacheettu,ticket
 5|🛟|Bouée de sauvetage|உயிர்காப்பு வளையம்|uyirkaappu valaiyam,lifebuoy
 5|🚀|Navette spatiale|விண்கலம்|vinkalam,space shuttle
+5|🚤|Jet-ski|ஜெட் ஸ்கீ|jet ski
 6|🧳|Excès de bagages|அதிக சுமை|athiga sumai,excess baggage
 6|🔧|Panne de voiture,panne|வண்டி பழுது|vandi pazhuthu,breakdown
 6|⛽|Panne d'essence|பெட்ரோல் தீர்ந்தது|petrol theernthathu,out of fuel
@@ -598,6 +673,8 @@ window.KIRUKKAL_CATS = [
 5|🦁|Singam|சிங்கம்|singam
 5|🐅|Puli|புலி|puli
 5|🧨|Thuppakki|துப்பாக்கி|thuppaakki,thuppakki
+5|🥛|Annamalai|அண்ணாமலை|annaamalai,annamalai
+5|⛓️|Kaithi|கைதி|kaithi
 6|👑|Ponniyin Selvan|பொன்னியின் செல்வன்|ponniyin selvan,ps
 6|⚽|Bigil|பிகில்|bigil
 6|🦁|Leo|லியோ|leo
@@ -613,10 +690,18 @@ window.KIRUKKAL_CATS = [
 6|👻|Chandramukhi|சந்திரமுகி|chandramukhi
 6|🚕|Padayappa|படையப்பா|padaiyappa,padayappa
 6|🧒|Anjali|அஞ்சலி|anjali
+6|👴|Indian|இந்தியன்|indian
+6|📝|Ghajini|கஜினி|gajini,ghajini
+6|👮|Theri|தெறி|theri
+6|😎|Petta|பேட்ட|petta,pettai
+6|💃|Kadhalan|காதலன்|kaathalan,kadhalan
 7|🎻|Thalapathi|தளபதி|thalapathi
 7|🌧️|Mouna Ragam|மௌன ராகம்|mouna raagam
 7|🪙|Nayakan|நாயகன்|naayagan,nayakan
 7|🎓|Nanban|நண்பன்|nanban
+7|✈️|Soorarai Pottru|சூரரைப் போற்று|soorarai potru,soorarai pottru
+7|🐘|Vaaranam Aayiram|வாரணம் ஆயிரம்|vaaranam aayiram
+7|🔥|Asuran|அசுரன்|asuran
 `},
 {id:'culture', e:'🪔', fr:'Culture tamoule', ta:'தமிழ் கலாச்சாரம்', ro:'thamizh kalaachaaram', words:`
 2|🪔|Lampe à huile|விளக்கு,குத்துவிளக்கு|vilakku,kuthuvilakku
@@ -642,6 +727,8 @@ window.KIRUKKAL_CATS = [
 4|🚩|Char de temple,ther|தேர்|ther,temple chariot
 4|🌾|Rizière|வயல்|vayal,paddy field
 4|🪔|Karthigai Deepam,fête des lampes|கார்த்திகை தீபம்|kaarththigai theepam,karthigai deepam
+4|🩳|Lungi|லுங்கி|lungi
+4|☕|Café filtre|ஃபில்டர் காபி|filter kaapi,filter coffee
 5|💃|Bharatanatyam|பரதநாட்டியம்|bharathanaattiyam,bharathanatyam,bharatanatyam
 5|🐂|Jallikattu|ஜல்லிக்கட்டு|jallikattu,jallikkattu
 5|🎆|Deepavali,Diwali|தீபாவளி|deepavali,dipavali,diwali
@@ -657,6 +744,8 @@ window.KIRUKKAL_CATS = [
 5|🎉|Nouvel An tamoul,Puthandu|தமிழ்ப் புத்தாண்டு|thamizh puththaandu,puthandu
 5|🔥|Feu de Bhogi|போகி|bhogi,pogi
 5|🐓|Combat de coqs|சேவல் சண்டை|seval sandai,cock fight
+5|👗|Pattu pavadai|பட்டுப் பாவாடை|pattu paavaadai,pattu pavadai
+5|🐄|Mattu Pongal|மாட்டுப் பொங்கல்|maattu pongal
 6|💍|Thali|தாலி|thaali,thali
 6|🎶|Veena|வீணை|veenai,veena
 6|📜|Thirukkural|திருக்குறள்|thirukkural
@@ -664,6 +753,10 @@ window.KIRUKKAL_CATS = [
 6|🎶|Musique carnatique|கர்நாடக இசை|karnaadaga isai,carnatic music
 6|🙏|Bénédiction des aînés|பெரியோர் ஆசீர்வாதம்|periyor aaseervaatham,blessing
 6|🤲|Hospitalité|விருந்தோம்பல்|virunthombal,hospitality
+6|💃|Karagattam|கரகாட்டம்|karagaattam,karagattam
+6|👏|Kummi|கும்மி|kummi
+6|🏺|Uriyadi|உறியடி|uriyadi,uri adi
+6|🧣|Oyilattam|ஒயிலாட்டம்|oyilaattam
 7|🗣️|Langue maternelle|தாய்மொழி|thaaymozhi,mother tongue
 7|🌍|Diaspora|புலம்பெயர்ந்தோர்|pulampeyarnthor,diaspora
 8|🧬|Héritage culturel,patrimoine|பண்பாட்டு மரபு|panpaattu marabu,heritage
@@ -707,6 +800,8 @@ window.KIRUKKAL_CATS = [
 6|👀|Avoir les yeux plus gros que le ventre|கண் பசி|kan pasi,eyes bigger than stomach
 6|🖐️|Donner un coup de main|கை கொடு|kai kodu,lend a hand
 6|🦋|Avoir des papillons dans le ventre|வயிற்றில் பட்டாம்பூச்சி|vayitril pattaampoochi,butterflies
+6|🦶|Casser les pieds|தொல்லை கொடு|thollai kodu
+6|🌱|Avoir la main verte|தோட்டக் கலையில் வல்லவர்|thotta kalaiyil vallavar
 7|🥶|Froid de canard|கடும் குளிர்|kadum kulir
 7|🌧️|Il pleut des cordes|பேய் மழை|pei mazhai,pey mazhai
 7|🍰|C'est du gâteau|ரொம்ப சுலபம்|romba sulabam
@@ -724,6 +819,9 @@ window.KIRUKKAL_CATS = [
 7|🐎|Monter sur ses grands chevaux|கர்வத்துடன் கோபப்படு|high horse
 7|🪙|Pile ou face|பூவா தலையா|poovaa thalaiyaa,heads or tails
 7|🧵|Ne tenir qu'à un fil|நூலிழையில் தொங்குதல்|noolizhaiyil thonguthal,hang by a thread
+7|❤️|Avoir le cœur sur la main|தாராளமாகக் கொடுப்பவர்|thaaraalamaaga koduppavar
+7|🍯|Tourner autour du pot|சுற்றி வளைத்துப் பேசு|sutri valaiththu pesu
+7|✋|Avoir un poil dans la main|சோம்பேறி|somberi
 8|🐇|Poser un lapin|வராமல் ஏமாற்று|varaamal emaatru,stand someone up
 8|🥬|Raconter des salades|கட்டுக்கதை சொல்|kattukkathai sol,tell lies
 8|🪳|Avoir le cafard|மனச்சோர்வு|manachorvu,feel blue
@@ -738,6 +836,8 @@ window.KIRUKKAL_CATS = [
 8|🌾|Chercher une aiguille dans une botte de foin|வைக்கோல் போரில் ஊசி தேடு|vaikkol poril oosi thedu,needle in haystack
 8|🎭|L'habit ne fait pas le moine|ஆடையால் ஆளை மதிப்பிடாதே|don't judge by clothes
 8|🐱|Quand le chat n'est pas là les souris dansent|பூனை இல்லாத வீட்டில் எலிக்குக் கொண்டாட்டம்|poonai illaatha veettil elikku kondaattam,when the cat is away
+8|👔|Être sur son trente-et-un|அலங்காரமாக உடுத்து|alangaaramaaga uduththu
+8|🐍|Il y a anguille sous roche|ஏதோ மர்மம் இருக்கிறது|etho marmam irukkirathu
 `},
 {id:'famille', e:'👨‍👩‍👧', fr:'Famille', ta:'குடும்பம்', ro:'kudumbam', words:`
 1|👶|Bébé|குழந்தை,பாப்பா|kuzhanthai,kulanthai,paappa,baby
@@ -747,6 +847,8 @@ window.KIRUKKAL_CATS = [
 2|👪|Parents|பெற்றோர்|petror,parents
 2|🧒|Fils,garçon|மகன்|magan,son
 2|👧|Fille|மகள்|magal,daughter
+2|👦|Grand frère|அண்ணன்|annan,anna
+2|👧|Petite sœur|தங்கை|thangai,thangachi
 3|👵|Grand-mère,mamie|பாட்டி|paatti,patti
 3|👴|Grand-père,papi,papy|தாத்தா|thaathaa,thatha
 3|👰|Mariée|மணப்பெண்|manappen,manapen,bride
@@ -759,6 +861,9 @@ window.KIRUKKAL_CATS = [
 3|😘|Bisou|முத்தம்|muththam,kiss
 3|🛒|Poussette|குழந்தை வண்டி|kuzhanthai vandi,pram
 3|🛏️|Berceau|தொட்டில்|thottil,cradle
+3|👩‍🍼|Nounou|ஆயா|aayaa,nanny
+3|🛁|Bain de bébé|குழந்தைக் குளியல்|kuzhanthai kuliyal
+3|📖|Histoire du soir|இரவுக் கதை|iravu kathai,bedtime story
 4|👦|Frère|சகோதரன்,அண்ணன்,தம்பி|sagodharan,annan,anna,thambi
 4|👧|Sœur|சகோதரி,அக்கா,தங்கை|sagodhari,akka,thangai
 4|👯|Jumeaux,jumelles|இரட்டையர்|irattaiyar,rettai,twins
@@ -769,6 +874,8 @@ window.KIRUKKAL_CATS = [
 4|🏡|Repas de famille|குடும்ப விருந்து|kudumba virunthu,family meal
 4|🎶|Berceuse|தாலாட்டு|thaalaattu,lullaby
 4|🧑‍🍼|Donner le biberon,nourrir bébé|குழந்தைக்குப் பால் கொடு|feed baby
+4|👦|Neveu|மருமகன்|marumagan,nephew
+4|👧|Nièce|மருமகள்|marumagal,niece
 5|📸|Photo de famille|குடும்பப் புகைப்படம்|kudumba pugaippadam,family photo
 5|🌳|Arbre généalogique|குடும்ப மரம்|kudumba maram,family tree
 5|👫|Beau-frère,belle-sœur|மச்சான்,அண்ணி|machaan,anni,in-law
@@ -776,6 +883,9 @@ window.KIRUKKAL_CATS = [
 5|🧓|Arrière-grand-père,arrière-grand-mère|கொள்ளுத் தாத்தா|kollu thaaththaa,great grandfather
 5|👶|Premier pas de bébé|குழந்தையின் முதல் அடி|kuzhanthaiyin muthal adi,first step
 5|🪔|Baptême,cérémonie du prénom|பெயர் சூட்டு விழா|peyar soottu vizhaa,naming ceremony
+5|👴|Beau-père|மாமனார்|maamanaar
+5|🎒|Premier jour d'école|பள்ளியின் முதல் நாள்|palliyin muthal naal
+5|😤|Dispute entre frères et sœurs|உடன்பிறப்புச் சண்டை|udanpirappu sandai
 6|👨‍👩‍👧‍👦|Famille nombreuse|பெரிய குடும்பம்|periya kudumbam,big family
 6|🥰|Enfant gâté,chouchou|செல்லப் பிள்ளை|chella pillai,spoiled child
 6|🏠|Mal du pays|வீட்டு ஏக்கம்|veettu ekkam,homesick
@@ -788,6 +898,7 @@ window.KIRUKKAL_CATS = [
 1|🪑|S'asseoir|உட்கார்|utkaar,sit
 1|🥤|Boire|குடி|kudi,drink
 1|👋|Saluer,faire coucou|கை அசை|kai asai,wave
+1|😊|Sourire|புன்னகை|punnagai,smile
 2|😴|Dormir|தூங்கு|thoongu,thungu,sleep
 2|🍽️|Manger|சாப்பிடு|saappidu,sapidu,eat
 2|🏃|Courir|ஓடு|odu,run
@@ -801,6 +912,10 @@ window.KIRUKKAL_CATS = [
 2|🤗|Embrasser,faire un câlin|அணைத்துக்கொள்|anaiththukkol,embrace
 2|⚽|Jouer|விளையாடு|vilaiyaadu,play
 2|🎁|Offrir,donner|கொடு|kodu,give
+2|✋|Pousser|தள்ளு|thallu,push
+2|💇|Se coiffer|தலை சீவு|thalai seevu
+2|🎂|Souffler les bougies|மெழுகுவர்த்தியை ஊது|mezhuguvarththiyai oothu
+2|🚴|Faire du vélo|சைக்கிள் ஓட்டு|cycle ottu,saikkil ottu
 3|💃|Danser|நடனமாடு,ஆடு|nadanamaadu,aadu,dance
 3|🏊|Nager|நீந்து|neenthu,swim
 3|🎤|Chanter|பாடு|paadu,padu,sing
@@ -818,6 +933,10 @@ window.KIRUKKAL_CATS = [
 3|👃|Sentir,renifler|முகர்|mugar,smell
 3|🪂|Tomber|விழு|vizhu,fall
 3|🧍|Attendre|காத்திரு|kaaththiru,wait
+3|👇|Ramasser|பொறுக்கு|porukku,pick up
+3|🌱|Planter un arbre|மரம் நடு|maram nadu
+3|⌨️|Taper au clavier|தட்டச்சு செய்|thattachchu sei,type
+3|👶|Bercer un bébé|தொட்டிலை ஆட்டு|thottilai aattu
 4|🧗|Grimper|ஏறு|eru,climb
 4|🧹|Balayer|பெருக்கு|perukku,sweep
 4|🤝|Serrer la main|கை குலுக்கு|kai kulukku,handshake
@@ -834,6 +953,7 @@ window.KIRUKKAL_CATS = [
 4|😙|Siffler|விசில் அடி|visil adi,whistle
 4|🧎|S'agenouiller|முழங்காலிடு|muzhangaalidu,kneel
 4|🛒|Faire les courses|கடைக்குப் போ|kadaikku po,shopping
+4|⚖️|Se peser|எடை பார்|edai paar
 5|🤧|Éternuer|தும்மு|thummu,sneeze
 5|🥱|Bâiller|கொட்டாவி விடு|kottaavi,kottavi vidu,yawn
 5|😪|Ronfler|குறட்டை விடு|kurattai vidu,snore
@@ -908,6 +1028,10 @@ window.KIRUKKAL_CATS = [
 3|🛖|Hutte,cabane|குடிசை|kudisai,hut
 3|🏘️|Village|கிராமம்|giraamam,village
 3|🏙️|Ville|நகரம்|nagaram,city
+3|🧊|Igloo|இக்லூ|igloo
+3|🌳|Cabane dans un arbre|மர வீடு|mara veedu,tree house
+3|🐠|Aquarium|மீன் காட்சியகம்|meen kaatchiyagam,aquarium
+3|💈|Salon de coiffure|சலூன்|saloon,salon
 4|🏟️|Stade|மைதானம்|maidhaanam,maithanam,stadium
 4|🏞️|Cascade|நீர்வீழ்ச்சி|neervizhchi,nirvilchi,waterfall
 4|🏛️|Musée|அருங்காட்சியகம்|arungaatchiyagam,museum
@@ -924,6 +1048,9 @@ window.KIRUKKAL_CATS = [
 4|⚰️|Cimetière|கல்லறை|kallarai,cemetery
 4|🧊|Banquise,pôle Nord|வட துருவம்|vada thuruvam,north pole
 4|🌴|Jungle|அடர்ந்த காடு|adarntha kaadu,jungle
+4|🌬️|Moulin à vent|காற்றாலை|kaatraalai,windmill
+4|🍵|Échoppe à thé|டீக்கடை|teekkadai,tea kadai
+4|🏛️|Mairie|நகராட்சி அலுவலகம்|nagaraatchi aluvalagam
 5|🎡|Fête foraine|கேளிக்கை பூங்கா|kelikkai poonga,funfair
 5|🛒|Supermarché|சூப்பர் மார்க்கெட்|supermarket
 5|🛫|Aéroport|விமான நிலையம்|vimaana nilaiyam,vimana nilayam,airport
@@ -978,6 +1105,7 @@ window.KIRUKKAL_CATS = [
 3|🪟|Rideau|திரைச்சீலை|thiraicheelai,curtain
 3|📚|Étagère|அலமாரித் தட்டு|alamaari thattu,shelf
 3|🗑️|Poubelle|குப்பைத் தொட்டி|kuppai thotti,dustbin
+3|🛏️|Lit superposé|அடுக்குக் கட்டில்|adukku kattil,bunk bed
 4|🏡|Balcon|பால்கனி,மாடம்|balcony,maadam
 4|🚗|Garage|வண்டிக் கொட்டகை|vandi kottagai,garage
 4|📬|Boîte aux lettres|தபால் பெட்டி|thabaal petti,letterbox
@@ -989,12 +1117,18 @@ window.KIRUKKAL_CATS = [
 4|❄️|Climatiseur|குளிரூட்டி,ஏசி|kulirootti,ac,air conditioner
 4|🧴|Salle de bain|குளியலறை|kuliyalarai,bathroom
 4|🏺|Puits|கிணறு|kinaru,well
+4|🦟|Moustiquaire|கொசுவலை|kosuvalai,mosquito net
+4|🏝️|Hamac|தொங்கு படுக்கை|thongu padukkai,hammock
+4|🧥|Porte-manteau|கோட் ஸ்டாண்ட்|coat stand
+4|💡|Lustre|சரவிளக்கு|saravilakku,chandelier
 5|🔌|Coupure de courant|மின்தடை|minthadai,power cut
 5|💧|Fuite d'eau|தண்ணீர் கசிவு|thanneer kasivu,leak
 5|📦|Déménagement|வீடு மாறுதல்|veedu maaruthal,moving house
 5|🎉|Pendaison de crémaillère|புதுமனை புகுவிழா|puthumanai puguvizhaa,housewarming
 5|🧽|Grand ménage|வீடு சுத்தம்|veedu suththam,cleaning
 5|🔑|Colocataire|அறைத் தோழன்|arai thozhan,roommate
+5|🚪|Paillasson|மிதியடி|mithiyadi,doormat
+5|🚿|Chauffe-eau|வெந்நீர் ஹீட்டர்|venneer heater,geyser
 6|🏠|Loyer|வாடகை|vaadagai,rent
 6|👋|Voisin,voisinage|அண்டை வீட்டார்|andai veettaar,neighbour
 6|🧯|Alarme incendie|தீ எச்சரிக்கை மணி|thee echarikkai mani,fire alarm
@@ -1022,6 +1156,8 @@ window.KIRUKKAL_CATS = [
 3|🧤|Gant de cuisine|அடுப்புக் கையுறை|aduppu kaiyurai,oven glove
 3|🥡|Boîte à repas,gamelle|டிபன் பாக்ஸ்|tiffin box,lunch box
 3|🧑‍🍳|Tablier|ஏப்ரான்|apron
+3|🍞|Grille-pain|டோஸ்டர்|toaster
+3|🍽️|Plateau|தட்டம்|thattam,tray
 4|🌀|Mixeur|மிக்ஸி|mixie,mixer
 4|♨️|Autocuiseur,cocotte-minute|பிரஷர் குக்கர்|pressure cooker
 4|🪨|Mortier et pilon|உரல் உலக்கை|ural ulakkai,mortar and pestle
@@ -1032,6 +1168,10 @@ window.KIRUKKAL_CATS = [
 4|🧽|Éponge|ஸ்பாஞ்ச்|sponge
 4|🍾|Tire-bouchon|கார்க் திருகி|corkscrew
 4|🥫|Boîte de conserve|டின் உணவு|tin food,can
+4|🥄|Fouet|முட்டை அடிப்பான்|muttai adippaan,whisk
+4|🍳|Spatule|தோசைக் கரண்டி|thosai karandi,spatula
+4|🧴|Thermos|ஃபிளாஸ்க்|flask,thermos
+4|🔥|Réchaud à gaz|கேஸ் அடுப்பு|gas aduppu,gas stove
 5|🪨|Meule à dosa,pierre à moudre|ஆட்டுக்கல்|aattukkal,grinding stone
 5|🫕|Fondue|ஃபாண்டு|fondue
 5|🥄|Louche|அகப்பை|agappai,ladle
@@ -1039,6 +1179,8 @@ window.KIRUKKAL_CATS = [
 5|💨|Hotte de cuisine|புகைபோக்கி விசிறி|kitchen chimney
 5|🧈|Faire fondre|உருக்கு|urukku,melt
 5|🥚|Casser un œuf|முட்டையை உடை|muttaiyai udai,crack an egg
+5|🍘|Moule à idli|இட்லி பாத்திரம்|idli paaththiram,idli cooker
+5|🥫|Ouvre-boîte|டின் ஓப்பனர்|tin opener
 6|🔥|Faire brûler le repas,plat brûlé|சாப்பாடு கருகியது|saappaadu karugiyathu,burnt food
 6|🧅|Pleurer en coupant un oignon|வெங்காயம் நறுக்கி அழு|vengaayam narukki azhu,onion tears
 6|🤏|Pincée de sel|ஒரு சிட்டிகை உப்பு|oru sittigai uppu,pinch of salt
@@ -1065,6 +1207,9 @@ window.KIRUKKAL_CATS = [
 2|🪨|Pierre,caillou,rocher|கல்|kal,stone
 2|💨|Vent|காற்று|kaatru,wind
 2|🌾|Herbe|புல்|pul,grass
+2|🌲|Sapin|தேவதாரு மரம்|thevathaaru maram,pine
+2|❄️|Flocon de neige|பனித்துகள்|panithugal,snowflake
+2|💐|Bouquet de fleurs|பூங்கொத்து|poongoththu,bouquet
 3|🌪️|Tornade,tourbillon|சூறாவளி|sooraavali,tornado
 3|🌱|Racine|வேர்|ver,root
 3|🪵|Tronc,bûche|மரக்கட்டை|marakkattai,log
@@ -1078,6 +1223,9 @@ window.KIRUKKAL_CATS = [
 3|🐚|Coquillage|சிப்பி|sippi,shell
 3|🏖️|Sable|மணல்|manal,sand
 3|🌊|Vague|அலை|alai,wave
+3|🎋|Bambou|மூங்கில்|moongil,bamboo
+3|🍂|Feuille morte|உதிர்ந்த இலை|uthirntha ilai
+3|🌌|Ciel étoilé|நட்சத்திர வானம்|natchaththira vaanam,starry sky
 4|🌋|Lave|எரிமலைக் குழம்பு|erimalai kuzhambu,lava
 4|🌧️|Mousson|பருவமழை|paruvamazhai,monsoon
 4|🌊|Inondation|வெள்ளம்|vellam,flood
@@ -1091,6 +1239,7 @@ window.KIRUKKAL_CATS = [
 4|🌼|Printemps|வசந்த காலம்|vasantha kaalam,spring
 4|🥵|Canicule,été|கோடை வெயில்|kodai veyil,summer heat
 4|🥶|Hiver|குளிர்காலம்|kulirkaalam,winter
+4|🍀|Trèfle à quatre feuilles|நான்கு இலை க்ளோவர்|naangu ilai clover
 5|🌊|Tsunami|ஆழிப்பேரலை,சுனாமி|aazhipperalai,tsunami
 5|🌏|Tremblement de terre,séisme|நிலநடுக்கம்|nilanadukkam,earthquake
 5|🌀|Cyclone,ouragan|புயல்|puyal,cyclone
@@ -1104,6 +1253,7 @@ window.KIRUKKAL_CATS = [
 6|🌫️|Horizon|தொடுவானம்|thoduvaanam,horizon
 6|🔊|Écho|எதிரொலி|ethiroli,echo
 6|🌬️|Brise,courant d'air|தென்றல்|thendral,breeze
+6|🌌|Aurore boréale|துருவ ஒளி|thuruva oli,aurora
 7|🌱|Écosystème|சூழல் மண்டலம்|soozhal mandalam,ecosystem
 7|🌫️|Crépuscule|அந்தி நேரம்|anthi neram,twilight
 7|🕳️|Érosion|மண் அரிப்பு|man arippu,erosion
@@ -1139,6 +1289,9 @@ window.KIRUKKAL_CATS = [
 4|🇧🇷|Brésil|பிரேசில்|brazil
 4|🇪🇬|Égypte|எகிப்து|egypt
 4|🏖️|Marina Beach,plage de Chennai|மெரினா கடற்கரை|marina kadarkarai,marina beach
+4|🪆|Russie|ரஷ்யா|rashyaa,russia
+4|🌵|Mexique|மெக்சிகோ|mexico
+4|🌴|Malaisie|மலேசியா|malaysia,malaisie
 5|🌉|Pont du Golden Gate|கோல்டன் கேட் பாலம்|golden gate
 5|🗿|Statues de l'île de Pâques,moaï|ஈஸ்டர் தீவு சிலைகள்|easter island
 5|🎭|Opéra de Sydney|சிட்னி ஓபரா ஹவுஸ்|sydney opera house
@@ -1153,6 +1306,8 @@ window.KIRUKKAL_CATS = [
 5|❄️|Pôle Sud,Antarctique|அண்டார்டிகா|antarctica
 5|🌳|Amazonie,forêt amazonienne|அமேசான் காடு|amazon kaadu
 5|🏜️|Sahara|சஹாரா பாலைவனம்|sahara
+5|🏛️|Grèce|கிரேக்கம்|kirekkam,greece
+5|🌷|Pays-Bas|நெதர்லாந்து|netherlands,hollande
 6|🇫🇷|Paris|பாரிஸ்|paris
 6|🎥|Hollywood|ஹாலிவுட்|hollywood
 6|🇮🇳|Chennai,Madras|சென்னை|chennai
@@ -1162,6 +1317,7 @@ window.KIRUKKAL_CATS = [
 7|🗳️|Europe|ஐரோப்பா|airoppaa,europe
 7|🌏|Continent|கண்டம்|kandam,continent
 7|🧭|Hémisphère|அரைக்கோளம்|araikkolam,hemisphere
+7|⛰️|Machu Picchu|மச்சு பிச்சு|machu picchu
 8|🌐|Mondialisation|உலகமயமாக்கல்|ulagamayamaakkal,globalization
 `},
 {id:'ecole', e:'🎒', fr:'École et apprentissage', ta:'பள்ளி, கல்வி', ro:'palli, kalvi', words:`
@@ -1174,6 +1330,11 @@ window.KIRUKKAL_CATS = [
 2|🖍️|Crayons de couleur|வண்ணப் பென்சில்கள்|vanna pencilgal,colour pencils
 2|🧮|Boulier|மணிச்சட்டம்|manichattam,abacus
 2|🔢|Chiffres,nombres|எண்கள்|engal,numbers
+2|⬛|Ardoise|சிலேட்டு|silettu,slate
+2|👝|Trousse|பென்சில் பெட்டி|pencil box,compass box
+2|✏️|Taille-crayon|ஷார்ப்னர்|sharpener
+2|🧴|Colle|பசை|pasai,glue
+2|⬜|Craie|சாக்பீஸ்|chalk piece,chalk
 3|🖥️|Tableau noir|கரும்பலகை|karumpalagai,blackboard
 3|🌍|Globe terrestre,globe|உலக உருண்டை|ulaga urundai,globe
 3|📐|Équerre|முக்கோண அளவி|mukkona alavi,set square
@@ -1199,6 +1360,9 @@ window.KIRUKKAL_CATS = [
 5|🤓|Premier de la classe|வகுப்பில் முதல் மாணவர்|vaguppil muthal maanavar,class topper
 5|😴|S'endormir en classe|வகுப்பில் தூங்கு|vaguppil thoongu,sleep in class
 5|🧑‍🏫|Punition|தண்டனை|thandanai,punishment
+5|📐|Rapporteur|கோணமானி|konamaani,protractor
+5|📄|Bulletin de notes|மதிப்பெண் அட்டை|mathippen attai,report card
+5|🚌|Sortie scolaire|பள்ளிச் சுற்றுலா|pallich chutrulaa,school trip
 6|👀|Tricher,copier|காப்பி அடி|copy adi,cheat
 6|🏖️|Grandes vacances|கோடை விடுமுறை|kodai vidumurai,summer holidays
 6|🔁|Redoubler|மறுபடி அதே வகுப்பு|repeat a year
@@ -1224,6 +1388,9 @@ window.KIRUKKAL_CATS = [
 2|🃏|Jeu de cartes,cartes|சீட்டுக்கட்டு|seettukkattu,playing cards
 2|🪁|Balançoire|ஊஞ்சல் விளையாட்டு|oonjal vilaiyaattu,swing
 2|🎠|Manège,carrousel|ராட்டினம்|raattinam,merry go round
+2|🧱|Lego|லெகோ|lego
+2|🖍️|Coloriage|வண்ணம் தீட்டுதல்|vannam theettuthal,colouring
+2|🟠|Pâte à modeler|களிமண்|kalimann,clay
 3|🎡|Grande roue|ராட்சத ராட்டினம்|raatchatha raattinam,giant wheel
 3|🎢|Montagnes russes|ரோலர் கோஸ்டர்|roller coaster
 3|🥁|Batterie|டிரம்ஸ்|drums
@@ -1237,6 +1404,8 @@ window.KIRUKKAL_CATS = [
 3|🙈|Cache-cache|கண்ணாமூச்சி|kannaamoochi,hide and seek
 3|🪢|Marelle|பாண்டி|paandi,hopscotch
 3|🧶|Tricot|பின்னல் வேலை|pinnal velai,knitting
+3|🔲|Dominos|டோமினோ|domino
+3|🎲|Petits chevaux|லூடோ|ludo
 4|🎪|Marionnette|பொம்மலாட்டம்|bommalaattam,puppet
 4|🪄|Tour de magie|மாயாஜால வித்தை|maayaajaala viththai,magic trick
 4|📚|Bande dessinée,BD|சித்திரக்கதை|siththirakkathai,comics
@@ -1251,6 +1420,7 @@ window.KIRUKKAL_CATS = [
 4|🧸|Poupée|பொம்மை|bommai,doll
 4|🫧|Billes|கோலிக்குண்டு|kolikkundu,goli,marbles
 4|🌀|Toupie|பம்பரம்|pambaram,spinning top
+4|🎵|Harmonica|மவுத் ஆர்கன்|mouth organ
 5|🎲|Jeu de société|பலகை விளையாட்டு|palagai vilaiyaattu,board game
 5|🐚|Pallanguzhi,awalé|பல்லாங்குழி|pallaanguzhi,pallanguzhi
 5|🐍|Serpents et échelles,jeu de l'oie|பரமபதம்|paramapatham,snakes and ladders
@@ -1260,6 +1430,9 @@ window.KIRUKKAL_CATS = [
 5|🔎|Chasse au trésor|புதையல் வேட்டை|puthaiyal vettai,treasure hunt
 5|🏕️|Feu de camp|முகாம் நெருப்பு|mugaam neruppu,campfire
 5|🎟️|Tombola,loterie|அதிர்ஷ்டச் சீட்டு|athirshta seettu,lottery
+5|🪗|Accordéon|அக்கார்டியன்|accordion
+5|🔢|Sudoku|சுடோகு|sudoku
+5|📰|Mots croisés|குறுக்கெழுத்துப் புதிர்|kurukkezhuththu puthir,crossword
 6|🎼|Mélodie|இசை மெட்டு|isai mettu,melody
 6|🥁|Rythme|தாளம்|thaalam,rhythm
 6|🧘|Détente,relaxation|ஓய்வு|oyvu,relax
@@ -1282,6 +1455,7 @@ window.KIRUKKAL_CATS = [
 1|👕|T-shirt,tee-shirt|டி-ஷர்ட்|t shirt
 1|👟|Chaussure,soulier|காலணி,ஷூ|kaalani,shoe
 1|🎩|Chapeau|தொப்பி வகை|hat
+1|🩳|Short|அரைக்கால் சட்டை|araikkaal sattai,shorts
 2|🦷|Dent|பல்|pal,tooth
 2|👅|Langue|நாக்கு|naakku,tongue
 2|💇|Cheveux|முடி,தலைமுடி|mudi,thalaimudi,hair
@@ -1294,6 +1468,12 @@ window.KIRUKKAL_CATS = [
 2|🧤|Gants|கையுறை|kaiyurai,gloves
 2|🧣|Écharpe|கழுத்துத் துண்டு|kazhuththu thundu,scarf
 2|👑|Couronne|கிரீடம்|kireedam,crown
+2|😊|Joue|கன்னம்|kannam,cheek
+2|👍|Pouce|கட்டைவிரல்|kattaiviral,thumb
+2|🛌|Pyjama|இரவு உடை|iravu udai,pyjama
+2|🧶|Bonnet|குல்லாய்|kullaai,beanie
+2|🎗️|Ceinture|பெல்ட்|belt
+2|👗|Jupe|பாவாடை|paavaadai,skirt
 3|🧔|Barbe|தாடி|thaadi,beard
 3|🥸|Moustache|மீசை|meesai,moustache
 3|🧠|Cerveau|மூளை|moolai,brain
@@ -1307,6 +1487,8 @@ window.KIRUKKAL_CATS = [
 3|👂|Boucles d'oreilles|காதணி,தோடு|kaathani,thodu,earrings
 3|🤚|Ongle|நகம்|nagam,nail
 3|🦶|Empreinte de pas|காலடித் தடம்|kaaladi thadam,footprint
+3|⭕|Nombril|தொப்புள்|thoppul,navel
+3|💪|Muscles|தசைகள்|thasaigal,muscles
 4|🫁|Poumons|நுரையீரல்|nuraiyeeral,lungs
 4|🫃|Ventre,estomac|வயிறு|vayiru,stomach
 4|🦴|Coude|முழங்கை|muzhangai,elbow
@@ -1359,6 +1541,10 @@ window.KIRUKKAL_CATS = [
 3|🧴|Shampooing|ஷாம்பு|shampoo
 3|🗝️|Trousseau de clés|சாவிக்கொத்து|saavikkoththu,key bunch
 3|📶|Wifi|வைஃபை|wifi
+3|🗑️|Sortir la poubelle|குப்பையை வெளியே வை|kuppaiyai veliye vai
+3|🐕|Promener le chien|நாயை நடக்க அழைத்துச் செல்|naayai nadakka azhaiththu sel
+3|🍽️|Mettre la table|மேசையைத் தயார் செய்|mesaiyai thayaar sei
+3|🛏️|Faire son lit|படுக்கையைச் சரி செய்|padukkaiyai sari sei
 4|🔋|Batterie déchargée|சார்ஜ் தீர்ந்தது|charge theernthathu,low battery
 4|📵|Téléphone perdu|தொலைந்த போன்|tholaintha phone,lost phone
 4|💬|Message,SMS|குறுஞ்செய்தி|kurunjeythi,message
@@ -1367,6 +1553,7 @@ window.KIRUKKAL_CATS = [
 4|☔|Oublier son parapluie|குடையை மறந்துவிடு|kudaiyai maranthuvidu,forget umbrella
 4|🧦|Chaussette orpheline|ஒற்றைக் காலுறை|otrai kaalurai,odd sock
 4|🛌|Grasse matinée|காலையில் நீண்ட தூக்கம்|sleep in
+4|☕|Pause café|காபி இடைவேளை|kaapi idaivelai,coffee break
 5|🏃|Rater son bus|பேருந்தைத் தவறவிடு|perunthai thavaravidu,miss the bus
 5|🧹|Corvée,tâches ménagères|வீட்டு வேலை|veettu velai,chores
 5|📋|Liste de courses|சாமான் பட்டியல்|saamaan pattiyal,shopping list
@@ -1374,11 +1561,14 @@ window.KIRUKKAL_CATS = [
 5|🧑‍🤝‍🧑|Heure de pointe|நெரிசல் நேரம்|nerisal neram,rush hour
 5|🎁|Surprise|ஆச்சரியம்|aachariyam,surprise
 5|💸|Soldes,promotion|தள்ளுபடி விற்பனை|thallupadi virpanai,sale
+5|📊|Code-barres|பார்கோடு|barcode
+5|🔑|Mot de passe|கடவுச்சொல்|kadavuchchol,password
 6|😩|Lundi matin|திங்கள் காலை|thingal kaalai,monday morning
 6|🔁|Routine,train-train|அன்றாட வழக்கம்|andraada vazhakkam,routine
 6|🪙|Économies,tirelire|சேமிப்பு,உண்டியல்|semippu,undiyal,savings
 6|⌛|Retard de train|ரயில் தாமதம்|rayil thaamatham,train delay
 6|🤯|Trou de mémoire|மறதி|marathi,forgetfulness
+6|🔔|Notification|அறிவிப்பு|arivippu
 7|⚖️|Équilibre|சமநிலை வாழ்க்கை|balance
 7|🕰️|Ponctualité|நேரம் தவறாமை|neram thavaraamai,punctuality
 7|😮‍💨|Soulagement|நிம்மதி|nimmathi,relief
@@ -1421,6 +1611,8 @@ window.KIRUKKAL_CATS = [
 5|🎨|La Joconde,Mona Lisa|மோனா லிசா|mona lisa
 5|🧬|Robot humanoïde,intelligence artificielle|செயற்கை நுண்ணறிவு|seyarkai nunnarivu,ai
 5|🌡️|Température|வெப்பநிலை|veppanilai,temperature
+5|👑|Pharaon|பார்வோன்|paarvon,pharaoh
+5|🪨|Astéroïde|சிறுகோள்|sirukol,asteroid
 6|🌍|La Terre tourne|பூமி சுழல்கிறது|boomi suzhalgirathu,earth rotates
 6|💰|Impôts|வரி|vari,tax
 6|📜|Loi|சட்டம்|sattam,law
@@ -1429,6 +1621,7 @@ window.KIRUKKAL_CATS = [
 6|🔢|Zéro|பூஜ்யம்|poojyam,zero
 6|🌐|Internet|இணையம்|inaiyam,internet
 6|🧫|Vaccination|தடுப்பூசி|thaduppoosi,vaccine
+6|🦁|Sphinx|ஸ்பிங்க்ஸ்|sphinx
 7|⚖️|Justice|நீதி|neethi,justice
 7|🕊️|Paix|அமைதி நிலை,சமாதானம்|samaathaanam,peace
 7|🗽|Liberté|சுதந்திரம்|suthanthiram,freedom
@@ -1436,6 +1629,7 @@ window.KIRUKKAL_CATS = [
 7|🗳️|Démocratie|ஜனநாயகம்|jananaayagam,democracy
 7|🧪|Hypothèse|கருதுகோள்|karuthukol,hypothesis
 7|📈|Évolution|பரிணாமம்|parinaamam,evolution
+7|📜|Hiéroglyphes|சித்திர எழுத்துகள்|siththira ezhuththugal,hieroglyphs
 8|⏱️|Relativité,Einstein|சார்பியல் கொள்கை|saarpiyal kolgai,relativity
 8|🤔|Philosophie|தத்துவம்|thaththuvam,philosophy
 8|🏛️|Civilisation|நாகரிகம்|naagarigam,civilization
@@ -1460,6 +1654,8 @@ window.KIRUKKAL_CATS = [
 4|🤣|Fou rire|அடக்க முடியாத சிரிப்பு|adakka mudiyaatha sirippu,giggles
 4|😰|Stress|மன அழுத்தம்|mana azhuththam,stress
 4|💡|Idée|யோசனை|yosanai,idea
+4|😄|Bonne humeur|நல்ல மனநிலை|nalla mananilai
+4|😠|Mauvaise humeur|கெட்ட மனநிலை|ketta mananilai
 5|😒|Jalousie|பொறாமை|poraamai,jealousy
 5|😳|Honte|வெட்கம்|vetkam,shame
 5|🤗|Tendresse|பாசம்|paasam,affection
@@ -1471,6 +1667,7 @@ window.KIRUKKAL_CATS = [
 5|👎|Défaite,échec|தோல்வி|tholvi,defeat
 5|🌠|Souhait,vœu|கனவு|kanavu,wish
 5|😨|Cauchemar|கெட்ட கனவு|ketta kanavu,nightmare
+5|🤩|Excitation|உற்சாகம்|utchaagam,urchagam
 6|🤞|Espoir|நம்பிக்கை|nambikkai,hope
 6|😔|Regret|வருத்தம்|varuththam,regret
 6|😬|Gêne,embarras|சங்கடம்|sangadam,embarrassment
@@ -1490,6 +1687,7 @@ window.KIRUKKAL_CATS = [
 7|😵‍💫|Confusion|குழப்பம்|kuzhappam,confusion
 7|🎯|Ambition|லட்சியம்|latchiyam,ambition
 7|🍀|Chance,hasard|அதிர்ஷ்டம்|athirshtam,luck
+7|✨|Émerveillement|பிரமிப்பு|pramippu,wonder
 8|🧭|Destin|விதி|vithi,destiny
 8|🪞|Conscience|மனசாட்சி|manasaatchi,conscience
 8|🦉|Sagesse|ஞானம்|gnaanam,wisdom
@@ -1514,6 +1712,8 @@ window.KIRUKKAL_CATS = [
 4|🧟|Épouvantail|சோளக்கொல்லை பொம்மை|solakkollai bommai,scarecrow
 4|🎩|Lapin dans un chapeau|தொப்பியில் முயல்|thoppiyil muyal,rabbit in hat
 4|🧊|Bonhomme de neige qui fond|உருகும் பனிமனிதன்|urugum panimanithan,melting snowman
+4|🐰|Chaussons lapin|முயல் செருப்பு|muyal seruppu,bunny slippers
+4|🥪|Sandwich géant|மிகப்பெரிய சாண்ட்விச்|migapperiya sandwich
 5|🐘|Éléphant dans un magasin de porcelaine|பீங்கான் கடையில் யானை|peengaan kadaiyil yaanai,bull in china shop
 5|🐟|Poisson rouge dans un bocal|கண்ணாடிக் குடுவையில் தங்கமீன்|goldfish bowl
 5|🦜|Perroquet bavard|வாயாடிக் கிளி|vaayaadi kili,talking parrot
@@ -1523,6 +1723,11 @@ window.KIRUKKAL_CATS = [
 5|🧙|Chapeau pointu|கூம்புத் தொப்பி|koombu thoppi,pointed hat
 5|🐔|Poule mouillée|பயந்தாங்கொள்ளி|bayanthaangolli,coward
 5|🛸|Enlèvement par des extraterrestres|வேற்றுகிரகவாசி கடத்தல்|vetrugiragavaasi kadaththal,alien abduction
+5|🐄|Vache sur la Lune|நிலாவில் பசு|nilaavil pasu
+5|🎹|Chat pianiste|பியானோ வாசிக்கும் பூனை|piano vaasikkum poonai
+5|🩰|Éléphant en tutu|டுட்டு அணிந்த யானை|tutu anintha yaanai
+5|🐌|Escargot de course|பந்தய நத்தை|panthaya naththai
+5|🦒|Girafe à cravate|டை கட்டிய ஒட்டகச்சிவிங்கி|tie kattiya ottagachchivingi
 6|🦖|Dinosaure à vélo|சைக்கிள் ஓட்டும் டைனோசர்|cycle ottum dinosaur
 6|🐧|Pingouin au soleil|வெயிலில் பென்குயின்|veyilil penguin
 6|🧞|Trois vœux|மூன்று வரங்கள்|moondru varangal,three wishes
@@ -1530,6 +1735,9 @@ window.KIRUKKAL_CATS = [
 6|🫠|Coup de chaleur|வெயில் மயக்கம்|veyil mayakkam,heat stroke
 6|🥁|Charivari,tintamarre|கூச்சல் குழப்பம்|koochal kuzhappam,racket
 6|🧲|Aimant à frigo|ஃப்ரிட்ஜ் காந்தம்|fridge magnet
+6|👻|Fantôme peureux|பயந்த பேய்|bayantha pei
+6|🐸|Pluie de grenouilles|தவளை மழை|thavalai mazhai
+6|🍝|Moustache en spaghetti|ஸ்பாகெட்டி மீசை|spaghetti meesai
 7|🌀|Tourbillon dans le lavabo|தொட்டியில் நீர்ச்சுழல்|thottiyil neerchuzhal,whirlpool
 7|🧶|Méli-mélo|கலவைக் குழப்பம்|kalavai kuzhappam,jumble
 7|🪩|Boule à facettes|டிஸ்கோ பந்து|disco ball
@@ -1569,6 +1777,8 @@ window.KIRUKKAL_CATS = [
 5|🐦|Tête de linotte|மறதிக்காரர்|marathikkaarar,scatterbrain
 5|🎹|Queue de piano,piano à queue|பெரிய பியானோ|grand piano
 5|🦁|Dent-de-lion,pissenlit|டேன்டேலியன் பூ|dandelion
+5|🐟|Poisson-chat|கெளுத்தி மீன்|keluththi meen,catfish
+5|🐟|Poisson-scie|ரம்ப மீன்|ramba meen,sawfish
 6|🐫|Dos d'âne,ralentisseur|வேகத்தடை|vegaththadai,speed breaker
 6|🐍|Langue de vipère|விஷ நாக்கு|visha naakku,gossip
 6|🐺|Gueule de loup|ஓநாய் வாய்|onaai vaay,wolf mouth
@@ -1578,12 +1788,15 @@ window.KIRUKKAL_CATS = [
 6|🦢|Col de cygne|அன்னக் கழுத்து|anna kazhuththu,swan neck
 6|🐈|Chat perché|தொட்டு விளையாட்டு|thottu vilaiyaattu,tag game
 6|🪜|Saute-mouton|பச்சைக் குதிரை|pachai kuthirai,leapfrog
+6|🍎|Pomme d'Adam|தொண்டை முடிச்சு|thondai mudichchu,adams apple
+6|🤕|Œil au beurre noir|கண்ணில் அடி|kannil adi,black eye
 7|🐜|Travail de fourmi|எறும்பு போல் உழைப்பு|erumbu pol uzhaippu,painstaking work
 7|🐊|Larmes de crocodile|முதலைக் கண்ணீர்|muthalai kanneer,crocodile tears
 7|🦁|Part du lion|சிங்கப் பங்கு|singa pangu,lion's share
 7|🐑|Mouton noir|கருப்பு ஆடு|karuppu aadu,black sheep
 7|🐎|Cheval de Troie|ட்ரோஜன் குதிரை|trojan kuthirai,trojan horse
 7|🦋|Effet papillon|பட்டாம்பூச்சி விளைவு|pattaampoochi vilaivu,butterfly effect
+7|🥬|Cœur d'artichaut|எளிதில் காதல் கொள்பவர்|elithil kaathal kolbavar
 8|🐐|Bouc émissaire|பலிகடா|baligadaa,scapegoat
 8|🐍|Serpent qui se mord la queue,cercle vicieux|தன் வாலைக் கடிக்கும் பாம்பு|vicious circle
 8|🦚|Fier comme un paon|மயில் போல் கர்வம்|mayil pol karvam,proud as a peacock

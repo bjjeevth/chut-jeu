@@ -44,6 +44,41 @@ films|3|🔵|Avatar|அவதார்|Avathaar|r
 films|3|🕵️|Tintin|டின்டின்|Tintin|r
 films|3|🎈|Là-haut|அப்|Ap|r
 films|3|🤖|WALL-E|வால்-ஈ|Vaal-ee|r
+films|1|🐷|Peppa Pig|பெப்பா பிக்|Peppaa pik|r
+films|1|🎒|Dora l'exploratrice|டோரா|Doraa|r
+films|1|🐱|Doraemon|டோரேமான்|Doremaan|r
+films|1|👦|Shinchan|ஷின்சான்|Shinchaan|r
+films|1|🍔|Motu Patlu|மோட்டு பட்லு|Mottu patlu|r
+films|1|🐶|Pat'Patrouille|பா பேட்ரோல்|Paa petrol|r
+films|1|🐘|Dumbo|டம்போ|Tampo|r
+films|1|🦌|Bambi|பாம்பி|Paambi|r
+films|1|🐻|Masha et Michka|மாஷா அண்ட் தி பியர்|Maashaa and thi piyar|r
+films|1|🐈|Oggy et les cafards|ஆகி அண்ட் தி காக்ரோச்சஸ்|Aagi and thi kaakrochchas|r
+films|1|🍄|Super Mario|சூப்பர் மாரியோ|Sooppar maariyo|r
+films|1|🔴|Pokémon|போகிமான்|Pokimaan|r
+films|2|🍝|Garfield|கார்ஃபீல்ட்|Kaarfeeld|r
+films|2|🟡|Les Simpson|தி சிம்ப்சன்ஸ்|Thi simpsans|r
+films|2|🦸|Les Indestructibles|தி இன்க்ரெடிபிள்ஸ்|Thi inkredipils|r
+films|2|😈|Moi, moche et méchant|டெஸ்பிகபிள் மீ|Tespikapil mee|r
+films|2|🐶|Les 101 Dalmatiens|நூற்றியொரு டால்மேஷியன்கள்|Nootriyoru taalmeshiyangal|r
+films|2|🎩|Les Aristochats|தி அரிஸ்டோகேட்ஸ்|Thi aristokets|r
+films|2|🗡️|Mulan|முலான்|Mulaan|r
+films|2|💪|Hercule|ஹெர்குலிஸ்|Herkulis|r
+films|2|🍃|Pocahontas|போகஹாண்டஸ்|Pokahaantas|r
+films|2|🦋|Encanto|என்கான்டோ|Enkaanto|r
+films|2|🧠|Vice-versa|இன்சைட் அவுட்|Insait avut|r
+films|2|👾|Monstres et Cie|மான்ஸ்டர்ஸ் இன்க்|Maansters ink|r
+films|2|🐉|Dragons|ஹவ் டு டிரெயின் யுவர் டிராகன்|Hav tu treyin yuvar traagan|r
+films|2|🧸|Paddington|பேடிங்டன்|Pedington|r
+films|2|🦔|Sonic|சோனிக்|Sonik|r
+films|3|⌚|Ben 10|பென் டென்|Pen ten|r
+films|3|🐢|Tortues Ninja|நிஞ்சா டர்டில்ஸ்|Ninjaa tartils|r
+films|3|☂️|Mary Poppins|மேரி பாப்பின்ஸ்|Meri paappins|r
+films|3|👽|E.T. l'extra-terrestre|ஈ.டி.|Ee.ti|r
+films|3|🍫|Charlie et la chocolaterie|சார்லி அண்ட் தி சாக்லேட் ஃபேக்டரி|Saarli and thi saaklet fektari|r
+films|3|💍|Le Seigneur des anneaux|லார்ட் ஆஃப் தி ரிங்ஸ்|Laard aaf thi rings|r
+films|3|⏰|Retour vers le futur|பேக் டு தி ஃபியூச்சர்|Pek tu thi fyoochar|r
+films|3|🏴‍☠️|Pirates des Caraïbes|பைரேட்ஸ் ஆஃப் தி கரீபியன்|Pairets aaf thi kareepiyan|r
 `;
 
 /* 2) DEVINE_INTERDITS : mots interdits de la manche « Mots interdits ».
@@ -198,6 +233,88 @@ Shrek|ogre, vert, âne|அரக்கன் (arakkan), பச்சை (pachcha
 Tom et Jerry|chat, souris, poursuite|பூனை (poonai), எலி (eli), துரத்தல் (thuraththal)
 Kung Fu Panda|panda, combat, Chine|பாண்டா (paandaa), சண்டை (sandai), சீனா (seenaa)
 Bob l'éponge|éponge, jaune, mer|ஸ்பாஞ்ச் (spaanj), மஞ்சள் (manjal), கடல் (kadal)
+Souris|fromage, petite, chat|பாலாடைக்கட்டி (paalaadaikkatti), சிறிய (siriya), பூனை (poonai)
+Mouton|laine, bêler, troupeau|கம்பளி (kambali), மே (me), மந்தை (manthai)
+Poule|œuf, plumes, ferme|முட்டை (muttai), இறகு (iragu), பண்ணை (pannai)
+Escargot|lent, coquille, baveux|மெதுவாக (methuvaaga), ஓடு (odu), வழுவழுப்பு (vazhuvazhuppu)
+Tigre|rayures, félin, jungle|கோடுகள் (kodugal), பூனை இனம் (poonai inam), காடு (kaadu)
+Ours|miel, hiver, brun|தேன் (then), குளிர்காலம் (kulirkaalam), பழுப்பு (pazhuppu)
+Chèvre|lait, cornes, barbiche|பால் (paal), கொம்புகள் (kombugal), தாடி (thaadi)
+Zèbre|rayures, noir, blanc|கோடுகள் (kodugal), கருப்பு (karuppu), வெள்ளை (vellai)
+Baleine|mer, énorme, jet d'eau|கடல் (kadal), மிகப்பெரிய (migapperiya), நீர் பீய்ச்சல் (neer peeychal)
+Fourmi|petite, colonie, sucre|சிறிய (siriya), கூட்டம் (koottam), சர்க்கரை (sarkkarai)
+Dinosaure|préhistoire, énorme, os|பழங்காலம் (pazhangaalam), மிகப்பெரிய (migapperiya), எலும்புகள் (elumbugal)
+Paon|plumes, roue, bleu|இறகுகள் (iragugal), தோகை (thogai), நீலம் (neelam)
+Chameau|bosse, désert, soif|திமில் (thimil), பாலைவனம் (paalaivanam), தாகம் (thaagam)
+Perroquet|parler, répéter, plumes|பேசு (pesu), திரும்பச் சொல் (thirumbach chol), இறகுகள் (iragugal)
+Moustique|piqûre, sang, bzz|கடி (kadi), இரத்தம் (iraththam), ரீங்காரம் (reengaaram)
+Écureuil|noisette, arbre, queue|கொட்டை (kottai), மரம் (maram), வால் (vaal)
+Hippopotame|rivière, gros, Afrique|ஆறு (aaru), பெரிய (periya), ஆப்பிரிக்கா (aappirikkaa)
+Poussin|jaune, petit, poule|மஞ்சள் (manjal), சிறிய (siriya), கோழி (kozhi)
+Hamster|cage, roue, rongeur|கூண்டு (koondu), சக்கரம் (chakkaram), கொறித்துண்ணி (koriththunni)
+Infirmière|hôpital, piqûre, malade|மருத்துவமனை (maruththuvamanai), ஊசி (oosi), நோயாளி (noyaali)
+Soldat|armée, guerre, uniforme|ராணுவம் (raanuvam), போர் (por), சீருடை (seerudai)
+Musicien|instrument, jouer, concert|இசைக்கருவி (isaikkaruvi), வாசி (vaasi), கச்சேரி (kachcheri)
+Acteur|film, cinéma, rôle|படம் (padam), சினிமா (sinimaa), வேடம் (vedam)
+Livreur|colis, scooter, porte|பார்சல் (paarsal), ஸ்கூட்டர் (skoottar), வாசல் (vaasal)
+Peintre|pinceau, couleurs, tableau|தூரிகை (thoorigai), வண்ணங்கள் (vannangal), ஓவியம் (oviyam)
+Marcher|pieds, pas, avancer|கால்கள் (kaalgal), அடி (adi), முன்னேறு (munneru)
+Boire|eau, verre, soif|தண்ணீர் (thanneer), டம்ளர் (tamlar), தாகம் (thaagam)
+Sourire|bouche, content, dents|வாய் (vaai), மகிழ்ச்சி (magizhchchi), பற்கள் (parkal)
+Embrasser|bisou, lèvres, amour|முத்தம் (muththam), உதடுகள் (uthadugal), அன்பு (anbu)
+Souffler les bougies|gâteau, anniversaire, vœu|கேக் (kek), பிறந்தநாள் (piranthanaal), ஆசை (aasai)
+Faire du vélo|pédaler, roues, guidon|மிதி (mithi), சக்கரங்கள் (chakkarangal), கைப்பிடி (kaippidi)
+Crier|fort, voix, hurler|சத்தம் (saththam), குரல் (kural), கத்து (kaththu)
+Chuchoter|bas, oreille, secret|மெதுவாக (methuvaaga), காது (kaathu), ரகசியம் (ragasiyam)
+Tomber|par terre, glisser, chute|தரை (tharai), வழுக்கு (vazhukku), விழுகை (vizhugai)
+Cadeau|anniversaire, paquet, offrir|பிறந்தநாள் (piranthanaal), பொட்டலம் (pottalam), கொடு (kodu)
+Montre|heure, poignet, temps|மணி (mani), மணிக்கட்டு (manikkattu), நேரம் (neram)
+Savon|laver, mousse, mains|கழுவு (kazhuvu), நுரை (nurai), கைகள் (kaigal)
+Peigne|cheveux, coiffer, dents|தலைமுடி (thalaimudi), சீவு (seevu), பற்கள் (parkal)
+Cerf-volant|vent, ficelle, ciel|காற்று (kaatru), நூல் (nool), வானம் (vaanam)
+Appareil photo|photo, clic, objectif|படம் (padam), கிளிக் (klik), லென்ஸ் (lens)
+Toilettes|WC, chasse d'eau, papier|கழிப்பறை (kazhipparai), தண்ணீர் (thanneer), காகிதம் (kaagitham)
+Escalier|marches, monter, étage|படிகள் (padigal), ஏறு (eru), மாடி (maadi)
+Ventilateur|vent, chaleur, tourner|காற்று (kaatru), வெப்பம் (veppam), சுற்று (sutru)
+Oreiller|lit, tête, dormir|கட்டில் (kattil), தலை (thalai), தூங்கு (thoongu)
+Douche|eau, savon, se laver|தண்ணீர் (thanneer), சோப்பு (soappu), குளி (kuli)
+Machine à laver|linge, laver, tourner|துணிகள் (thunigal), துவை (thuvai), சுற்று (sutru)
+Fromage|lait, souris, jaune|பால் (paal), எலி (eli), மஞ்சள் (manjal)
+Bonbon|sucré, enfant, sucre|இனிப்பு (inippu), குழந்தை (kuzhanthai), சர்க்கரை (sarkkarai)
+Croissant|petit-déjeuner, beurre, boulangerie|காலை உணவு (kaalai unavu), வெண்ணெய் (vennei), பேக்கரி (pekkari)
+Crêpe|poêle, farine, sucre|வாணலி (vaanali), மாவு (maavu), சர்க்கரை (sarkkarai)
+Spaghetti|pâtes, Italie, sauce tomate|பாஸ்தா (paasthaa), இத்தாலி (iththaali), தக்காளி (thakkaali)
+Thé|tasse, chaud, feuilles|கோப்பை (koppai), சூடு (soodu), இலைகள் (ilaigal)
+Barbe à papa|rose, sucre, fête foraine|இளஞ்சிவப்பு (ilanjsivappu), சர்க்கரை (sarkkarai), திருவிழா (thiruvizhaa)
+Esquimau|glace, bâton, froid|ஐஸ் (ais), குச்சி (kuchchi), குளிர் (kulir)
+Burger|pain, viande, fast-food|ரொட்டி (rotti), இறைச்சி (iraichchi), உணவகம் (unavagam)
+Sel|blanc, saler, mer|வெள்ளை (vellai), கரிப்பு (karippu), கடல் (kadal)
+Chapati|blé, rond, galette|கோதுமை (kothumai), வட்டம் (vattam), ரொட்டி (rotti)
+Cuillère|soupe, manger, fourchette|சூப் (soop), சாப்பிடு (saappidu), முள் கரண்டி (mul karandi)
+Œuf au plat|poêle, jaune, poule|வாணலி (vaanali), மஞ்சள் கரு (manjal karu), கோழி (kozhi)
+Stylo|écrire, encre, bleu|எழுது (ezhuthu), மை (mai), நீலம் (neelam)
+Règle|mesurer, droit, centimètres|அளவிடு (alavidu), நேர்கோடு (nerkodu), சென்டிமீட்டர் (sentimeettar)
+Craie|tableau, blanc, écrire|கரும்பலகை (karumbalagai), வெள்ளை (vellai), எழுது (ezhuthu)
+Trousse|crayons, ranger, cartable|பென்சில்கள் (pensilgal), வை (vai), பை (pai)
+Taille-crayon|crayon, pointe, tourner|பென்சில் (pensil), கூர் (koor), சுற்று (sutru)
+Ange|ailes, ciel, auréole|இறக்கைகள் (irakkaigal), வானம் (vaanam), ஒளிவட்டம் (olivattam)
+Reine|roi, couronne, château|ராஜா (raajaa), கிரீடம் (kireedam), அரண்மனை (aranmanai)
+Licorne|cheval, corne, arc-en-ciel|குதிரை (kuthirai), கொம்பு (kombu), வானவில் (vaanavil)
+Squelette|os, crâne, peur|எலும்புகள் (elumbugal), மண்டை ஓடு (mandai odu), பயம் (bayam)
+Superman|voler, cape, fort|பற (para), மேலங்கி (melangi), பலசாலி (balasaali)
+Batman|chauve-souris, nuit, masque|வௌவால் (vauvaal), இரவு (iravu), முகமூடி (mugamoodi)
+Chevalier|armure, épée, cheval|கவசம் (kavasam), வாள் (vaal), குதிரை (kuthirai)
+Extraterrestre|espace, vert, soucoupe|விண்வெளி (vinveli), பச்சை (pachchai), பறக்கும் தட்டு (parakkum thattu)
+Pikachu|Pokémon, jaune, électrique|போகிமான் (pokimaan), மஞ்சள் (manjal), மின்சாரம் (minsaaram)
+Mickey Mouse|souris, Disney, oreilles|எலி (eli), டிஸ்னி (tisni), காதுகள் (kaathugal)
+La Petite Sirène|sirène, mer, Ariel|கடல்கன்னி (kadalkanni), கடல் (kadal), ஏரியல் (eriyal)
+Winnie l'ourson|ours, miel, Porcinet|கரடி (karadi), தேன் (then), பன்றிக்குட்டி (pandrikkutti)
+Peppa Pig|cochon, rose, flaque|பன்றி (pandri), இளஞ்சிவப்பு (ilanjsivappu), சேறு (seru)
+Doraemon|chat, robot, poche|பூனை (poonai), ரோபோ (ropo), பை (pai)
+Shinchan|garçon, coquin, maman|பையன் (paiyan), குறும்பு (kurumbu), அம்மா (ammaa)
+Super Mario|plombier, moustache, champignon|பிளம்பர் (pilambar), மீசை (meesai), காளான் (kaalaan)
+Les Simpson|jaune, famille, Homer|மஞ்சள் (manjal), குடும்பம் (kudumbam), ஹோமர் (homar)
+Dumbo|éléphant, oreilles, voler|யானை (yaanai), காதுகள் (kaathugal), பற (para)
 `;
 
 /* 3) DEVINE_DEFIS : contraintes de la manche « Défi fou » (le mime doit respecter le défi).
@@ -225,4 +342,21 @@ window.DEVINE_DEFIS = `
 🐒|Comme un singe|குரங்கு போல|Kurangu pola
 🤫|Sans bouger les bras|கைகளை அசைக்காமல்|Kaigalai asaikkaamal
 😴|Comme si tu étais très fatigué|மிகவும் களைப்பாக இருப்பது போல|Migavum kalaippaaga iruppathu pola
+🐧|Comme un pingouin|பென்குயின் போல|Penguin pola
+🦖|Comme un dinosaure|டைனோசர் போல|Tainosar pola
+😱|En ayant très peur|மிகவும் பயந்தபடி|Migavum bayanthapadi
+😂|En riant|சிரித்துக்கொண்டே|Siriththukkonde
+😢|En pleurant|அழுதுகொண்டே|Azhuthukonde
+🥵|Comme si tu avais très chaud|மிகவும் வெப்பமாக இருப்பது போல|Migavum veppamaaga iruppathu pola
+🐍|En ondulant comme un serpent|பாம்பு போல நெளிந்தபடி|Paambu pola nelinthapadi
+🐘|Lourdement, comme un éléphant|யானை போல கனமாக|Yaanai pola ganamaaga
+🎤|Comme une star de la chanson|பாடகர் நட்சத்திரம் போல|Paadagar natchaththiram pola
+👻|Comme un fantôme|பேய் போல|Pei pola
+🎬|Comme dans un film d'action|ஆக்ஷன் படம் போல|Aakshan padam pola
+🐔|Comme une poule|கோழி போல|Kozhi pola
+🙃|En regardant le plafond|மேற்கூரையைப் பார்த்தபடி|Merkooraiyaip paarththapadi
+🥴|Comme si tu avais le vertige|தலை சுற்றுவது போல|Thalai sutruvathu pola
+😠|En étant très en colère|மிகவும் கோபமாக|Migavum kobamaaga
+🕵️|Comme un espion|உளவாளி போல|Ulavaali pola
+🧟|Comme un zombie|ஜோம்பி போல|Jombi pola
 `;

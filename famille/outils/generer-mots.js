@@ -26,7 +26,7 @@ const CATS = [
 const NIV = n => n <= 3 ? 1 : n <= 5 ? 2 : 3;
 /* Prononciation : parmi les variantes de Kirukkal, celle qui ressemble le plus au tamoul écrit
    (la première est parfois un mot anglais) ; à défaut, translittération automatique. */
-const FORCE = {'பிரெஞ்சு பிரைஸ்':'French fries', 'கேம் கண்ட்ரோலர்':'Game controller', 'டார்ச் லைட்':'Torch light', 'கிறிஸ்துமஸ் குட்டி உதவியாளர்':'Kiristhumas kutti uthaviyaalar'};
+const FORCE = {'பிரெஞ்சு பிரைஸ்':'French fries', 'ஆஃப் பாயில்':'Half boil', 'கேம் கண்ட்ரோலர்':'Game controller', 'டார்ச் லைட்':'Torch light', 'கிறிஸ்துமஸ் குட்டி உதவியாளர்':'Kiristhumas kutti uthaviyaalar'};
 function prononciation(ta, ph){
   if (FORCE[ta]) return FORCE[ta];
   const auto = translit(ta);

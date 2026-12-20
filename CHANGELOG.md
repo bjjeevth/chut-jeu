@@ -14,6 +14,20 @@ Aucune règle de jeu ne change.
 - Tout le tamoul ajouté a été écrit par Claude et porte le statut « à relire » : il n'est validé nulle part.
 - Ajouts de contenu seulement, à une exception près : ce bouton « + 16 autres idées » de Petit Bac (quelques lignes dans `petit-bac/index.html`).
 
+## 19/12/2026 : Bible Family Games, versets vérifiés et enrichis (PR #20, fusionnée)
+
+Contenus (Verset mélangé et une référence de Vrai ou Faux)
+
+- **239 versets au lieu de 124** : 115 versets ajoutés. Répartition : 56 paroles de Jésus, 52 psaumes, 46 enseignements, 33 promesses, 29 proverbes, 23 grands textes. Texte français recopié par programme de la Louis Segond 1910 et texte tamoul de la Bible tamoule Old Version, puis chaque paire relue pour vérifier qu'elle dit la même chose.
+- **Tous les versets ont maintenant leur texte tamoul** : les 15 versets qui n'étaient proposés qu'en français (14 extraits et le Psaume 127.1) ont reçu le passage correspondant de la Bible tamoule.
+- **Vérification** : texte français comparé à deux éditions numériques de la Segond 1910 (239/239 conformes) ; texte tamoul comparé à deux éditions numériques de la Old Version. 9 coquilles tamoules corrigées dans les versets existants, et la ponctuation du Psaume 27.1.
+- Vrai ou Faux n° 4 (Jonas) : référence française `Jonas 2` au lieu de `Jonas 2.1`, numéroté différemment selon les éditions ; la référence tamoule `யோனா 1:17` est inchangée.
+- Contrôle automatique : nouvelle option `--tamoul` (texte tamoul des versets) ; les Psaumes 8, 19, 34 et 46 sont maintenant signalés comme numérotés différemment selon les éditions. Résultat : 0 erreur, 0 avertissement (au lieu de 16).
+
+Sans changement
+
+- Aucun fichier de jeu ni du moteur commun modifié (`games/`, `shared/`, `index.html`). Le tamoul reste au statut « À relire » : rien n'est déclaré validé sans relecture par une personne qui maîtrise le tamoul.
+
 ## 18/12/2026 : Page 2, musique d'ambiance, modes de jeu et téléphones (PR #19, fusionnée)
 
 Ajouts (Page 2 « Jeux en famille » seulement)

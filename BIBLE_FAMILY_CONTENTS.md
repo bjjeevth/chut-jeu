@@ -3,15 +3,15 @@
 Document de référence des contenus des 8 jeux de `bible-games/` : ce qui existe, d'où cela vient,
 ce qui a été contrôlé, ce qui ne l'a pas été, et comment ajouter du contenu sans toucher au moteur.
 
-Dernière mise à jour : 16 décembre 2026. Les chiffres ci-dessous sont ceux affichés par
-`node bible-games/tools/check-content.js` (0 erreur, 16 avertissements expliqués plus bas).
+Dernière mise à jour : 19 décembre 2026 (versets vérifiés et enrichis). Les chiffres ci-dessous sont ceux affichés par
+`node bible-games/tools/check-content.js --bible lsg.json --tamoul bible.json` (0 erreur, 0 avertissement).
 
 ## 1. Où en est-on : développé, testé, validé
 
 | | État |
 |---|---|
 | **Développé** | Tous les contenus ci-dessous sont écrits, chargés par les 8 jeux et jouables. |
-| **Contrôlé automatiquement** | Structure, doublons, niveaux, références (livre, chapitre, verset existants), présence du français et du tamoul, liens entre fichiers : 0 erreur. Texte français des 124 versets comparé mot à mot à la Louis Segond 1910. |
+| **Contrôlé automatiquement** | Structure, doublons, niveaux, références (livre, chapitre, verset existants), présence du français et du tamoul, liens entre fichiers : 0 erreur. Texte français des 239 versets comparé mot à mot à la Louis Segond 1910 ; texte tamoul des 239 versets comparé à la Bible tamoule Old Version (contrôle `--tamoul`, ajouté le 19/12). |
 | **Vérifié à la main par Claude** | Les faits des nouvelles questions, affirmations, indices, cartes et scénarios ont été relus un par un contre le texte Louis Segond 1910 (plus de 400 versets consultés). Cela reste une relecture par une IA, pas par un bibliste. |
 | **Testé en simulation** | Parties automatiques sur 1 écran TV + 4 téléphones simulés (navigateurs Chromium, relais MQTT local) : les 8 jeux, les 5 scénarios d'Escape Game résolus de bout en bout, les nouveaux réglages. **Aucun test sur de vrais téléphones ni sur Internet.** |
 | **Validé par un locuteur tamoul** | **Rien.** Aucune traduction tamoule n'a été relue par une personne compétente. |
@@ -26,7 +26,7 @@ Dernière mise à jour : 16 décembre 2026. Les chiffres ci-dessous sont ceux af
 | Qui suis-je ? | **103 personnages** | 100 | Facile 16 · Moyen 29 · Difficile 58 | Ancien Testament 59, Nouveau Testament 44 ; 4 indices chacun |
 | Mime biblique | **164 cartes** | 150 | Facile 63 · Moyen 62 · Difficile 39 | 63 actions, 87 scènes, 14 miracles (le jeu ajoute, selon le réglage, les 103 personnages et les 144 histoires) |
 | Bible Mystère | **110 scènes** | 100 | Facile 31 · Moyen 58 · Difficile 21 | Scènes originales composées d'émojis |
-| Verset mélangé | **124 versets** | 100 | Courts 24 · Moyens 62 · Longs 38 | Paroles de Jésus 38, Enseignements 29, Promesses 21, Psaumes 19, Proverbes 11, Grands textes 6 |
+| Verset mélangé | **239 versets** | 100 | Courts 38 · Moyens 139 · Longs 62 | Paroles de Jésus 56, Psaumes 52, Enseignements 46, Promesses 33, Proverbes 29, Grands textes 23 ; tous en français et en tamoul |
 | Vrai ou Faux | **215 affirmations** | 200 | Facile 25 · Moyen 118 · Difficile 72 | 121 vraies, 94 fausses ; événements 102, personnages 51, enseignements 20, culture 20, lieux 12, chronologie 10 |
 | Escape Game | **5 scénarios** | 5 | Facile 2 · Moyen 1 · Difficile 2 | 31 étapes au total |
 
@@ -59,8 +59,6 @@ des réponses contrôlées et une conclusion narrative tirée du texte biblique.
   (une partie fait 5 à 20 questions) mais ce sont les deux zones les plus minces.
 - **Qui suis-je ?** : 58 personnages sur 103 sont classés « difficile », car au-delà des 45 figures les plus
   connues, les personnages bibliques sont peu familiers des enfants.
-- **Tamoul des versets** : 15 versets n'ont pas de texte tamoul (14 extraits de verset et le Psaume 127.1,
-  dont le découpage diffère dans la Bible tamoule). Ils ne sont proposés qu'en français.
 - **Prononciation** : la prononciation en lettres latines des nouveaux contenus est calculée automatiquement
   à partir du texte tamoul. Elle est régulière, mais reste une aide approximative, à faire écouter.
 - **Images et audio** : aucune image ni enregistrement n'a été ajouté. Les illustrations restent des émojis,
@@ -72,7 +70,7 @@ des réponses contrôlées et une conclusion narrative tirée du texte biblique.
 |---|---|---|
 | Références et citations françaises | Louis Segond 1910 | Domaine public |
 | Texte français des versets (Verset mélangé) | Louis Segond 1910, fichier `versions/fr/lsg/lsg.json` du dépôt GitHub `midvash/bible-data`, comparé automatiquement | Domaine public. Typographie restaurée à la main (É, À, œ). À confronter une fois à une édition imprimée. |
-| Texte tamoul des versets | Bible tamoule « Old Version », fichier `Tamil/bible.json` du dépôt GitHub `godlytalias/Bible-Database` | **Droits à confirmer** avant un usage public large. Deux coquilles de la source corrigées. Statut « À relire ». |
+| Texte tamoul des versets | Bible tamoule « Old Version », fichier `Tamil/bible.json` du dépôt GitHub `godlytalias/Bible-Database`, recoupé le 19/12/2026 avec l'édition de la Bible Society of India publiée sur bible.com (« TAOVBSI ») | **Droits à confirmer** : l'édition de la Bible Society of India porte la mention « Copyright © 2017 by The Bible Society of India. All rights reserved » (le texte de 1871 lui-même est ancien). Coquilles de la source corrigées (liste `ERRATA_TA` dans `tools/check-content.js`). Statut « À relire ». |
 | Noms propres tamouls (281 noms de personnes, lieux et livres) | Orthographe relevée dans cette même Bible tamoule | Chaque nom a été retrouvé dans le texte. |
 | Tout le reste du tamoul (questions, indices, explications, cartes, scénarios) | Rédigé par Claude dans le vocabulaire de la Bible tamoule | Statut « Traduit automatiquement ». **Non validé.** |
 | Questions, indices, affirmations, cartes, scènes, scénarios | Rédaction originale de Claude à partir du texte biblique | Aucun contenu repris d'un jeu ou d'un livre existant. |
@@ -89,9 +87,9 @@ Chaque contenu a un identifiant et un statut :
 
 | Statut | Signification | Contenus aujourd'hui |
 |---|---|---|
-| À traduire | Pas de tamoul | 15 versets |
+| À traduire | Pas de tamoul | 0 |
 | Traduit automatiquement | Tamoul rédigé par Claude, jamais relu | tous les contenus sauf les versets (1 248 éléments) |
-| À relire | Texte tamoul repris d'une Bible existante, à confronter | 109 versets |
+| À relire | Texte tamoul repris d'une Bible existante, à confronter | 239 versets |
 | Validé par un locuteur compétent | Relu et accepté par une personne qui maîtrise le tamoul | **0** |
 
 En mode bilingue, l'écran TV affiche un avertissement tant qu'un contenu n'est pas « Validé ».
@@ -139,18 +137,52 @@ Cette mémoire est propre à l'appareil qui sert d'écran TV. En navigation priv
    Il refuse (code de sortie 1) : identifiant ou texte en double, réponse, explication ou référence manquante,
    traduction manquante, niveau hors bornes, livre, chapitre ou verset inexistant, histoire ou personnage inconnu,
    scénario d'Escape Game incomplet, objectif chiffré non atteint, fichier présent mais non chargé.
-5. Pour contrôler aussi le texte exact des versets : télécharger le fichier Louis Segond cité plus haut, puis
-   `node bible-games/tools/check-content.js --bible chemin/vers/lsg.json`.
+5. Pour contrôler aussi le texte exact des versets : télécharger les deux fichiers cités en section 4
+   (`raw.githubusercontent.com/midvash/bible-data/main/versions/fr/lsg/lsg.json` et
+   `raw.githubusercontent.com/godlytalias/Bible-Database/master/Tamil/bible.json`), puis
+   `node bible-games/tools/check-content.js --bible chemin/vers/lsg.json --tamoul chemin/vers/bible.json`.
 
 Les versets de `versets.js` ont été produits à partir des deux fichiers sources par un script de travail
-qui n'est pas dans le dépôt ; un verset ajouté à la main doit être recopié d'une Bible Louis Segond 1910 puis
-contrôlé par la commande du point 5.
+qui n'est pas dans le dépôt ; un verset ajouté à la main doit être recopié d'une Bible Louis Segond 1910 et
+de la Bible tamoule Old Version, puis contrôlé par la commande du point 5.
 
-## 8. Avertissements restants du contrôle automatique (16)
+**Ajouter un verset** (à la fin de `versets.js`, avant la ligne `].map(…)`) :
+`{id:'v43-3-16', cat:'jesus', l:3, ref:R('Jean 3.16'), fr:'…', ta:'…'},`
+- `id` = « v » + numéro du livre (1 à 66) + chapitre + verset ; `l` = 1 jusqu'à 10 mots, 2 jusqu'à 20, 3 au-delà.
+- Extrait : `R('Matthieu 5.14 (extrait)')` ; le tamoul est alors la partie correspondante du verset tamoul.
+- Ne choisir que des versets numérotés de la même façon partout : pas de psaume dont le titre forme un verset
+  à part (3 à 9, 18 à 22, 34, 51…), ni les chapitres listés dans `DECALES` (le contrôle le signale).
+- Vérifier que le verset tamoul dit bien la même chose : la Bible tamoule réordonne parfois deux versets
+  (Philippiens 1.3-6, Colossiens 3.23-24, 2 Timothée 3.16-17), le contrôle automatique ne le voit pas.
 
-- 15 versets sans texte tamoul (voir section 3).
-- 1 référence ancienne, `Jonas 2.1` (Vrai ou Faux n° 4), exacte dans la Segond imprimée mais dans un chapitre
-  numéroté différemment selon les éditions. Laissée telle quelle, car elle fait partie du contenu déjà publié.
+## 8. Avertissements restants du contrôle automatique (0)
+
+Corrigés le 19/12/2026 :
+
+- Les 15 versets sans texte tamoul (14 extraits et le Psaume 127.1) ont reçu le passage correspondant de la
+  Bible tamoule. Le Psaume 127.1 français correspond aux versets 127:1-2 de la Bible tamoule, qui le coupe en deux :
+  sa référence tamoule l'indique.
+- Vrai ou Faux n° 4 (Jonas et le grand poisson) : la référence française devient `Jonas 2` (le chapitre entier),
+  car le verset s'appelle Jonas 2.1 dans la Segond imprimée et 1.17 ailleurs ; la référence tamoule `யோனா 1:17`
+  reste exacte.
+
+### Vérification des versets du 19/12/2026
+
+- **Français** : les 239 versets correspondent mot pour mot à deux éditions numériques de la Louis Segond 1910
+  (`midvash/bible-data` et bible.com).
+- **Tamoul** : les 239 versets ont été comparés à deux éditions numériques de la Bible tamoule Old Version.
+  Coquilles trouvées dans nos textes et corrigées (avec l'édition de la Bible Society of India) : Matthieu 11.28
+  (இளைப்பாறுதல்), Marc 10.45 (செய்யவும்), Jean 10.11 (ஆடுகளுக்காக), Proverbes 22.1 (பார்க்கிலும்),
+  Ésaïe 40.31 (அடைந்து), Éphésiens 4.32 (ஒருவருக்கொருவர்), plus trois liaisons (Jérémie 29.11, Romains 8.28,
+  Actes 1.8) et la ponctuation du Psaume 27.1.
+- **Variantes entre les deux éditions tamoules**, laissées comme dans la source, à trancher par un relecteur :
+  Matthieu 5.16 (இவ்விதமாக / இவ்விதமாய்), Psaume 23.4 (ஏனெனில் en plus dans l'édition BSI), Psaume 27.1
+  (பெலனானவர் / அரணானவர்), Psaume 23.6, Psaume 24.1, Matthieu 5.7, Galates 6.2.
+- **Sens** : chaque paire français / tamoul a été relue par Claude pour vérifier qu'elle dit la même chose.
+  Neuf versets envisagés ont été écartés, surtout parce que la Bible tamoule y place le texte dans un autre
+  verset (Psaume 1.1, Philippiens 1.6 et 2.14, Colossiens 3.23, 2 Timothée 3.16, 1 Jean 4.7).
+- **Contrôle des psaumes corrigé** : les Psaumes 8, 19, 34 et 46 étaient considérés à tort comme numérotés
+  comme partout ; ils sont maintenant signalés (aucun contenu actuel ne les cite au verset près).
 
 ## 9. Ce qui a changé dans les jeux (hors contenu)
 
@@ -170,7 +202,8 @@ Aucune règle de jeu n'a changé. Les fichiers `games/*/game.js` ont reçu les r
 
 ## 10. Reste à faire
 
-1. **Relecture du tamoul par une personne compétente**, en commençant par les contenus de niveau 1 et les versets.
+1. **Relecture du tamoul par une personne compétente**, en commençant par les contenus de niveau 1 et les versets
+   (239 versets « À relire », dont 115 ajoutés le 19/12).
 2. **Relecture biblique** des questions et des affirmations « piège » par une personne référente.
 3. Confirmer les droits du texte tamoul « Old Version ».
 4. Test réel en famille avec de vrais téléphones, en particulier les scénarios d'Escape Game (durée, difficulté).

@@ -25,7 +25,7 @@ chargé ni modifié. Les briques techniques éprouvées (relais MQTT, minuteur, 
 | **3 Qui suis-je ?** (103 personnages, 4 indices 100/75/50/30 %) | Terminé, testé |
 | **4 Mime biblique** (164 cartes sur 3 niveaux + personnages et histoires ; carte secrète sur le téléphone du mime, passer, 6 propositions, équipes) | Terminé, testé |
 | **5 Bible Mystère** (110 scènes originales en émojis, 16 tuiles + flou) | Terminé, testé |
-| **6 Verset mélangé** (124 versets LSG 1910, 6 thèmes, toucher ou glisser, 3 essais, puzzle tamoul pour 109 versets) | Terminé, testé |
+| **6 Verset mélangé** (239 versets LSG 1910, 6 thèmes, toucher ou glisser, 3 essais, puzzle tamoul pour les 239 versets) | Terminé, testé |
 | **7 Vrai ou Faux** (215 affirmations, 6 sujets, mode Rafale avec bonus de série) | Terminé, testé |
 | **8 Escape Game** (5 scénarios de 6 ou 7 étapes, −30 s par erreur, 3 indices en deux temps, lettres et renseignements secrets répartis) | Terminé, testé |
 | Mode soirée familiale (jeux au choix et dans l'ordre, une langue, scores cumulés, classement entre jeux, finale x2, podium général) | Terminé, testé |
@@ -55,7 +55,7 @@ bible-games/
 │   ├── emoji*.js           184 énigmes                           ├── mysteres*.js  110 scènes
 │   ├── personnages*.js     103 personnages (Qui suis-je, Mime)   ├── mimes*.js     164 cartes
 │   ├── vraifaux*.js        215 affirmations                      ├── escape*.js    5 scénarios
-│   ├── versets.js          124 versets Louis Segond 1910
+│   ├── versets.js          239 versets Louis Segond 1910
 │   └── validation.js       statut de relecture du tamoul, contenu par contenu
 ├── tools/
 │   ├── check-content.js    contrôle automatique de tous les contenus (node tools/check-content.js)
@@ -97,7 +97,7 @@ relu un contenu, elle note son identifiant dans `content/validation.js` : le bad
 
 - Références françaises : Louis Segond 1910 (domaine public). Seules de très courtes citations sont utilisées.
 - Les traductions et prononciations tamoules ont été rédigées par Claude et **n'ont pas été validées**.
-- Verset mélangé : 124 versets dont le texte français a été comparé mot à mot à la Louis Segond 1910 (contrôle automatique) ; 109 ont aussi un texte tamoul repris de la Bible tamoule « Old Version » : **statut « À relire », droits à confirmer**.
+- Verset mélangé : 239 versets dont le texte français a été comparé mot à mot à la Louis Segond 1910 (contrôle automatique) ; tous ont aussi un texte tamoul repris de la Bible tamoule « Old Version » et comparé automatiquement à celle-ci : **statut « À relire », droits à confirmer**.
 - Scènes de Bible Mystère et émojis : compositions originales (émojis du système).
 - Musique et sons : synthétisés dans le navigateur, aucune œuvre protégée.
 

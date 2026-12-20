@@ -8,6 +8,8 @@
      node tools/check-content.js --json          inventaire au format JSON (pour un tableau de bord)
      node tools/check-content.js --bible lsg.json   vérifie en plus le texte exact des versets
                                                  (fichier Louis Segond 1910 : voir BIBLE_FAMILY_CONTENTS.md)
+     node tools/check-content.js --tamoul bible.json   vérifie en plus le texte tamoul des versets
+                                                 (Bible tamoule Old Version : voir BIBLE_FAMILY_CONTENTS.md)
 
    Aucune dépendance : Node.js suffit. Le script charge les fichiers content/*.js dans l'ordre de
    index.html, exactement comme le navigateur, puis vérifie :
@@ -49,8 +51,10 @@ const DECALES = {'Genèse':[32], 'Exode':[8, 22], 'Lévitique':[6], 'Nombres':[1
   '1 Rois':[5], '2 Rois':[12], '1 Chroniques':[6], '2 Chroniques':[2, 14], 'Néhémie':[4, 10], 'Job':[41], 'Ecclésiaste':[5], 'Cantique des cantiques':[7],
   'Ésaïe':[9], 'Jérémie':[9], 'Ézéchiel':[21], 'Daniel':[4, 6], 'Osée':[2, 12, 14], 'Joël':[2, 3, 4], 'Jonas':[2], 'Michée':[5], 'Nahum':[2], 'Zacharie':[2], 'Malachie':[3, 4]};
 // Psaumes dont le titre ne décale PAS les versets (liste blanche des psaumes cités au verset près).
-const PS_OK = [1, 2, 8, 19, 23, 24, 27, 33, 34, 37, 46, 91, 100, 103, 107, 117, 118, 119, 121, 126, 127, 133, 136, 139, 145, 150];
-const PS_TITRE = [3, 4, 5, 6, 7, 9, 12, 13, 18, 20, 21, 22, 30, 31, 36, 38, 39, 40, 41, 42, 44, 45, 46, 47, 48, 49, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 67, 68, 69, 70, 75, 76, 77, 80, 81, 83, 84, 85, 88, 89, 92, 102, 108, 140, 142];
+// 8, 19, 34 et 46 en ont été retirés le 19/12/2026 : leur titre est un verset à part dans la Segond imprimée
+// (ex. « Psaume 46.2 Dieu est pour nous un refuge »), alors que les fichiers numériques le fusionnent au verset 1.
+const PS_OK = [1, 2, 23, 24, 27, 33, 37, 91, 100, 103, 107, 117, 118, 119, 121, 126, 127, 133, 136, 139, 145, 150];
+const PS_TITRE = [3, 4, 5, 6, 7, 8, 9, 12, 13, 18, 19, 20, 21, 22, 30, 31, 34, 36, 38, 39, 40, 41, 42, 44, 45, 46, 47, 48, 49, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 67, 68, 69, 70, 75, 76, 77, 80, 81, 83, 84, 85, 88, 89, 92, 102, 108, 140, 142];
 function checkRef(where, ref){
   const fr = ref && (ref.fr || (typeof ref === 'string' ? ref : ''));
   if (!fr){ err(where, 'référence absente'); return }
@@ -235,6 +239,50 @@ if (val('bible')){
     if (!flat(vs.text).includes(flat(v.fr))) err('Verset mélangé › ' + v.id, `le texte ne correspond pas à Louis Segond 1910 (${v.ref.fr})`);
   }
   console.log(`Texte des versets comparé à Louis Segond 1910 : ${n} versets.`);
+}
+
+/* ---------- vérification du texte tamoul des versets (facultatif) ----------
+   --tamoul bible.json : fichier « Bible-Database » de la Bible tamoule Old Version (voir BIBLE_FAMILY_CONTENTS.md).
+   Le texte tamoul de chaque verset doit être une partie exacte du verset source (espaces et ponctuation ignorés).
+   La référence tamoule (ref.ta) désigne le ou les versets à comparer : elle peut différer de la référence
+   française quand la Bible tamoule découpe autrement (« சங்கீதம் 127:1-2 »).
+   ERRATA_TA : coquilles du fichier source corrigées dans les contenus, chacune recoupée avec l'édition
+   de la Bible Society of India (bible.com, « TAOVBSI ») : [texte du fichier source, texte retenu]. */
+const ERRATA_TA = {
+  'v40-7-7':   [['Εொ', 'கொ']],                                       // caractère corrompu dans le fichier
+  'v40-11-28': [['இளைப்பாருதல்', 'இளைப்பாறுதல்']],
+  'v41-10-45': [['ஊழியஞ்செய்யுவும்', 'ஊழியஞ்செய்யவும்']],
+  'v43-10-11': [['ஆடுகளுக்குக்காகத்', 'ஆடுகளுக்காகத்']],
+  'v20-22-1':  [['ஐசுவரியத்தைப்பார்ககிலும்', 'ஐசுவரியத்தைப்பார்க்கிலும்']],
+  'v23-40-31': [['புதுப்பெலனடைத்து', 'புதுப்பெலனடைந்து']],
+  'v49-4-32':  [['ஒருவருக்காருவர்', 'ஒருவருக்கொருவர்']],
+  'v24-29-11': [['உங்களுக்கு கொடுக்கும்படிக்கு', 'உங்களுக்குக் கொடுக்கும்படிக்கு']],
+  'v45-8-28':  [['அழைக்கப்பட்டவர்களாய் தேவனிடத்தில்', 'அழைக்கப்பட்டவர்களாய்த் தேவனிடத்தில்']],
+  'v44-1-8':   [['கடைசிபரியந்தமும்', 'கடைசிப்பரியந்தமும்']],
+  'v19-66-1':  [['கெம்பீராய்', 'கெம்பீரமாய்']],
+};
+if (val('tamoul')){
+  const src = JSON.parse(fs.readFileSync(val('tamoul'), 'utf8')).Book;
+  const keep = s => String(s || '').replace(/ுூ/g, 'ூ').replace(/[^஀-௿]/g, '');   // lettres tamoules seulement
+  let n = 0;
+  for (const v of window.BFG_VERSETS || []){
+    if (!v.ta) continue;
+    const w = 'Verset mélangé › ' + v.id;
+    const fm = v.ref.fr.replace(/^Psaume /, 'Psaumes ').replace(/\s*\(extrait\)$/, '').match(/^(.+?) \d+\./);
+    const b = fm ? BOOKS.indexOf(fm[1]) : -1, m = String(v.ref.ta || '').match(/(\d+):(\d+)(?:-(\d+))?/);
+    if (b < 0 || !m){ warn(w, 'référence tamoule non analysée : texte tamoul non comparé'); continue }
+    const ch = src[b] && src[b].Chapter[+m[1] - 1], parts = [];
+    for (let i = +m[2]; i <= +(m[3] || m[2]); i++){ const x = ch && ch.Verse[i - 1]; if (x) parts.push(x.Verse) }
+    if (!parts.length){ err(w, `verset tamoul introuvable dans le texte de référence (${v.ref.ta})`); continue }
+    let t = parts.join(' ');
+    for (const [a, z] of ERRATA_TA[v.id] || []){ if (!t.includes(a)) err(w, `correction prévue mais absente du texte source (« ${a} »)`); t = t.split(a).join(z) }
+    n++;
+    const S = keep(t), T = keep(v.ta);
+    if (!S.includes(T)) err(w, `le texte tamoul ne correspond pas à la Bible tamoule Old Version (${v.ref.ta})`);
+    else if (!/\(பகுதி\)/.test(v.ref.ta) && T.length < S.length * .9) warn(w, `texte tamoul partiel : ajouter « (பகுதி) » à la référence tamoule (${v.ref.ta})`);
+    if (/[^஀-௿\s.,;:!?()'"\-]/.test(v.ta)) err(w, 'caractère étranger dans le texte tamoul');
+  }
+  console.log(`Texte tamoul des versets comparé à la Bible tamoule Old Version : ${n} versets.`);
 }
 
 /* ---------- sorties ---------- */

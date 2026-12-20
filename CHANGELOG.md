@@ -2,6 +2,34 @@
 
 Les versions publiées sont celles fusionnées sur `main` (GitHub Pages). Une ligne « non fusionné » décrit une Pull Request en attente d'accord.
 
+## 19/12/2026 : corrections de l'audit et améliorations (Petit Bac, Kirukkal !, Kallan !, Bible Family Games) (PR #22, non fusionnée)
+
+Corrections
+
+- **Petit Bac** : « Retour à l'accueil » sur le podium ferme maintenant le salon. Avant, les téléphones restaient bloqués sur « reconnexion » ; ils affichent désormais « Le salon a été fermé par l'organisateur », et la télé ne propose plus de « Reprendre » la partie fermée.
+- **Kirukkal !** : le bouton 🚪 de l'en-tête de la télé (salon et classement final, double appui) ferme aussi le salon pour tous les téléphones avant de quitter.
+- **Kirukkal !** : le téléphone de l'animateur ne peut plus envoyer que les commandes de son écran (lancer, pause, indice, passer). Un téléphone modifié pouvait auparavant quitter ou remettre les scores à zéro sur la télé.
+- **Kirukkal !, mode Duel** : le nombre de manches est compté une seule fois au lancement. Fini « Manche 3 / 2 » ; en difficulté « Progression », les niveaux montent régulièrement (1, 3, 6 à 6 joueurs au lieu de 1, 5, 8).
+- **Kallan !, trafic** : la télé envoie la partie commune de l'état (ce que la télé affiche aussi) une seule fois pour tous, chiffrée avec la clé de diffusion de `canal.js`, et seulement la partie secrète (mot, vote) à chaque téléphone. Les changements rapprochés sont regroupés (un envoi toutes les 80 ms au plus) et la liste des joueurs part en format compact. Mesures en simulation dans la description de la PR. Si la partie commune ne lui parvient plus, un téléphone redemande l'état complet au bout de 2,5 s.
+
+Améliorations
+
+- **Kirukkal !, dessins resynchronisés** : toutes les 3 s pendant le dessin, la télé diffuse une signature de chaque ardoise (quelques octets). Un téléphone dont l'image diffère redemande l'image complète ; le dessinateur se recale sur l'image de la télé (la même pour tous), sans perdre le trait qu'il est en train de tracer.
+- **Écran gardé allumé** sur les téléphones de Kallan ! et de Bible Family Games (comme Chut ! et Petit Bac), quand le navigateur le permet.
+- **Kallan !, salon de la télé** : tout tient sur une télé 1920 × 1080 jusqu'à 30 joueurs, sans rien faire défiler ni passer sous les boutons HOME / Terminer (QR code à côté du code, avatars plus petits, dernières parties sous les thèmes). Les annonces d'arrivée s'affichent dans la bande du titre au lieu de couvrir le choix de la langue.
+
+Règle modifiée (**décision de Jackson le 19/12/2026**)
+
+- **Kallan !, vote** : plus de tirage au sort. Le joueur le plus voté est éliminé, même s'il n'a reçu qu'un seul vote (c'était déjà le cas). En cas d'égalité, on revote une fois entre les ex æquo ; si personne n'a voté, on revote une fois entre tous. Si l'égalité (ou l'absence de vote) persiste, **personne n'est éliminé** et un nouveau tour d'indices commence ; avant, le sort désignait un éliminé. Règle affichée dans « 📖 Règles ».
+
+Tests
+
+- Nouvelle suite `tests/correctifs.test.js` (12 scénarios, simulation). Compteur d'octets envoyés par le relais ajouté au test de charge. Test de confidentialité de Kallan ! (KAL-SEC-01) adapté à l'état en deux parties. `tests/run.js` indique à `kirukkal/tests/niveaux.test.js` où trouver ses bibliothèques (KIR-N01 échouait dans un nouveau conteneur). 10 lignes ajoutées à la recette réelle (`GRILLE_RECETTE.md`).
+
+Sans changement
+
+- Aucun contenu modifié (mots, versets). Chut !, la soirée de jeux, la Page 2 et les autres règles ne changent pas. Une télé et des téléphones doivent avoir la même version des pages (recharger après la mise à jour).
+
 ## 18/12/2026 : Page 2, musique d'ambiance, modes de jeu et téléphones (PR #19, fusionnée)
 
 Ajouts (Page 2 « Jeux en famille » seulement)

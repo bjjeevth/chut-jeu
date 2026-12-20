@@ -1,6 +1,6 @@
 {
  "suite": "charge-kallan_N2030",
- "date": "2026-12-16T14:43:37.902Z",
+ "date": "2026-12-19T23:05:36.029Z",
  "nature": "simulation locale (Chromium + relais MQTT local)",
  "rows": [
   {
@@ -10,11 +10,11 @@
    "scenario": "Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon",
    "joueurs": 20,
    "attendu": "20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript",
-   "obtenu": "20/20 connectés en 8.0 s ; partie terminée (gagnant : good) ; scores max 2 ; 15134 messages, 67589 Ko sur le relais 1",
+   "obtenu": "20/20 connectés en 8.0 s ; partie terminée (gagnant : bad) ; scores max 10 ; 8641 messages, 2666 Ko reçus par le relais 1, 17357 Ko envoyés par le relais 1",
    "statut": "réussi",
-   "duree": 265.6,
+   "duree": 223.3,
    "anomalie": "",
-   "preuve": "tests/shots/KAL-CH-20-salon.png"
+   "preuve": "tests/preuves/KAL-CH-20-salon.jpg"
   },
   {
    "id": "KAL-CH-30",
@@ -23,11 +23,24 @@
    "scenario": "Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon",
    "joueurs": 30,
    "attendu": "30 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript",
-   "obtenu": "30/30 connectés en 13.4 s ; partie terminée (gagnant : white) ; scores max 6 ; 39877 messages, 251495 Ko sur le relais 1",
+   "obtenu": "30/30 connectés en 12.1 s ; partie terminée (gagnant : good) ; scores max 2 ; 30019 messages, 10119 Ko reçus par le relais 1, 79282 Ko envoyés par le relais 1",
    "statut": "réussi",
-   "duree": 334,
+   "duree": 504.9,
    "anomalie": "",
-   "preuve": "tests/shots/KAL-CH-30-salon.png"
+   "preuve": "tests/preuves/KAL-CH-30-salon.jpg"
+  },
+  {
+   "id": "KAL-CH-31",
+   "jeu": "KALLAN !",
+   "fonction": "Capacité",
+   "scenario": "31e téléphone dans un salon de 30",
+   "joueurs": 31,
+   "attendu": "30 joueurs gardés, le 31e reçoit un message clair « partie pleine »",
+   "obtenu": "31e refusé : « கள்ளன் 🔊 La partie est pleine (30 joueurs maximum) » ; 30 joueurs intacts",
+   "statut": "réussi",
+   "duree": 7.3,
+   "anomalie": "",
+   "preuve": ""
   }
  ]
 }

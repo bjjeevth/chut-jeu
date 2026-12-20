@@ -18,7 +18,7 @@ const ID = {chut:'CHU', kallan:'KAL', petitbac:'PBA', kirukkal:'KIR', bible:'BFG
     if (n < D.min){ await h.run(id, {jeu:D.label, fonction:'Charge', scenario:'Partie complète', joueurs:n, attendu:`au moins ${D.min} joueurs exigés par la règle`}, async () => ({skip:true, obtenu:'non applicable : ' + D.label + ' se joue à ' + D.min + ' joueurs minimum'})); continue }
     await h.run(id, {jeu:D.label, fonction:'Charge', scenario:`Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon`, joueurs:n,
       attendu:`${n} joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript`}, async row => {
-      const tv = await h.device('tv'), err0 = h.errors.length, m0 = h.relays[0].msgs, b0 = h.relays[0].bytes;
+      const tv = await h.device('tv'), err0 = h.errors.length, m0 = h.relays[0].msgs, b0 = h.relays[0].bytes, o0 = h.relays[0].sortie();
       let phones = [];
       try {
         const code = await D.open(h, tv);
@@ -43,7 +43,7 @@ const ID = {chut:'CHU', kallan:'KAL', petitbac:'PBA', kirukkal:'KIR', bible:'BFG
         await D.again(tv);
         const errs = h.errors.slice(err0); assert(!errs.length, 'erreur JavaScript : ' + errs[0]);
         const extra = g === 'chut' ? `niveau 1 ${r.lv1 === 'levelWon' || r.lv1 === 'won' ? 'réussi' : r.lv1}, fin « ${S.phase} » au niveau ${S.level}` : g === 'kirukkal' ? `${r.rounds} dessins` : g === 'bible' ? `${r.questions} questions` : g === 'kallan' ? `gagnant : ${S.winner}` : `lettre ${S.letter}`;
-        return `${n}/${n} connectés en ${(tJoin / 1000).toFixed(1)} s ; partie terminée (${extra}) ; scores max ${Math.max(...sc)} ; ${h.relays[0].msgs - m0} messages, ${Math.round((h.relays[0].bytes - b0) / 1024)} Ko sur le relais 1`;
+        return `${n}/${n} connectés en ${(tJoin / 1000).toFixed(1)} s ; partie terminée (${extra}) ; scores max ${Math.max(...sc)} ; ${h.relays[0].msgs - m0} messages, ${Math.round((h.relays[0].bytes - b0) / 1024)} Ko reçus par le relais 1, ${Math.round((h.relays[0].sortie() - o0) / 1024)} Ko envoyés par le relais 1`;
       } finally { await Promise.all(phones.map(p => p.close())); await tv.close() }
     });
   }

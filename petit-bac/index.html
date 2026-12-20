@@ -690,6 +690,9 @@ function startHost(saved){
     asking.clear();
   }
   function goHome(){ store.del('pb-host'); location.href = location.pathname + (LOCAL ? '?local' : TEST_BROKER ? '?broker=' + encodeURIComponent(TEST_BROKER) : '') }
+  // « Retour à l'accueil » du podium : on ferme d'abord le salon (les téléphones affichent « salon fermé »),
+  // puis on laisse le temps aux messages de partir avant de quitter la page.
+  function leaveToHome(){ if (closed){ goHome(); return } closeAll(); setTimeout(goHome, 700) }
   function vote(p, target, v){
     if (S.phase !== 'review') return;
     const i = S.players.indexOf(p), t = S.players[target];
@@ -1123,7 +1126,7 @@ function startHost(saved){
       <div class="others">${list.map(p => `<span>${r.get(p).rank}. ${p.av} ${esc(p.name)} · ${p.score} pts</span>`).join('')}</div>
       <div class="tvbtns"><button class="yel" id="again">Rejouer</button><button class="alt" id="lobby">Nouvelle partie</button><button class="alt" id="home">Retour à l'accueil</button></div></div>`;
     wire();
-    $app.querySelector('#again').onclick = startGame; $app.querySelector('#lobby').onclick = backToLobby; $app.querySelector('#home').onclick = goHome;
+    $app.querySelector('#again').onclick = startGame; $app.querySelector('#lobby').onclick = backToLobby; $app.querySelector('#home').onclick = leaveToHome;
     if (fresh){ Music.duck(4500); SFX.fanfare(); setTimeout(() => confetti(200), 1000) }
   }
 

@@ -34,10 +34,12 @@ async function start(suite, opt = {}){
     const aedes = require(find('aedes'))(), ws = require(find('websocket-stream'));
     port = port || await free();
     const hs = http.createServer(), socks = new Set();
-    hs.on('connection', s => { socks.add(s); s.on('close', () => socks.delete(s)) });
+    let sorties = 0;   // octets envoyés par le relais aux appareils (toutes connexions, fermées comprises)
+    hs.on('connection', s => { socks.add(s); s.on('close', () => { sorties += s.bytesWritten || 0; socks.delete(s) }) });
     ws.createServer({server:hs}, aedes.handle);
     await new Promise(r => hs.listen(port, r));
     const o = {port, url:'ws://localhost:' + port, aedes, msgs:0, bytes:0,
+      sortie: () => sorties + [...socks].reduce((t, s) => t + (s.bytesWritten || 0), 0),
       stop: () => new Promise(r => { for (const s of socks) s.destroy(); aedes.close(() => hs.close(() => r())) })};
     // « Écoute » du relais : tout ce qu'un curieux abonné à # verrait passer (o.capture = true pour l'activer)
     o.log = []; o.capture = false;

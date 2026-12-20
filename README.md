@@ -41,8 +41,8 @@ Jeu d'imposteur bilingue tamoul-français, dans le dossier [`kallan/`](kallan/) 
 
 - L'écran TV (ordinateur ou téléphone partagé sur la télé) est l'hôte : il garde seul les rôles, les mots, les votes et les minuteurs. Rechargé, il reprend la partie (`?tv=CODE`).
 - Chaque téléphone échange avec la télé par un canal chiffré de bout en bout (`kallan/canal.js`, commun aux 5 jeux : ECDH P-256 + AES-GCM, identité liée à l'appareil) via deux relais MQTT publics en parallèle (HiveMQ et EMQX). Voir [`SECURITE.md`](SECURITE.md).
-- Mots : `kallan/words.js` (français | tamoul | prononciation | emoji ; « ! » = paire difficile). Page de vérification : `kallan/mots.html`.
-- Voix tamoule de secours : `kallan/audio/` (synthèse eSpeak NG, robotique), utilisée si le téléphone n'a pas de voix tamoule. Régénérer après modification des mots.
+- Mots : `kallan/words.js`, 395 paires dans 13 thèmes (français | tamoul | prononciation | emoji ; « ! » = paire difficile, 112 paires). Page de vérification : `kallan/mots.html`.
+- Voix tamoule de secours : `kallan/audio/` (synthèse eSpeak NG, robotique), utilisée si le téléphone n'a pas de voix tamoule. Après modification des mots : `node kallan/outils/generer-audio.js` (il faut `espeak-ng` et `ffmpeg`), puis augmenter le `?v=` de `words.js` et `audio/index.js` dans `kallan/index.html` et `kallan/mots.html`.
 - Consignes vocales des téléphones : `kallan/phrases.js`.
 - Test sur un seul ordinateur : `kallan/?local` dans plusieurs onglets (ajouter `&fast` pour des minuteurs de 4 s).
 

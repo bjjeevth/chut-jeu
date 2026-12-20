@@ -90,6 +90,7 @@ h1,h2,h3{margin:0;line-height:1.05}
 .seg button.on{background:var(--yel);color:var(--ink)}
 .num{width:6.5em;font-size:17px;padding:7px 12px;border-radius:999px}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip.more{border-style:dashed;color:var(--yel);background:transparent}
 .chip{background:var(--bg);color:var(--dim);padding:5px 13px;min-height:38px;font-size:16px;font-weight:600;border:2px solid var(--bg3)}
 .chip.on{background:var(--paper);color:var(--ink);border-color:var(--paper)}
 .letters{display:grid;grid-template-columns:repeat(13,1fr);gap:6px}
@@ -327,7 +328,9 @@ const MIN_PLAYERS = 2, MAX_PLAYERS = 30;
 const COLORS = ['#ffd23f','#7ee0ff','#ff8c42','#3ddc97','#f7a8ff','#ffffff','#ff9fb3','#9fb4ff','#c8f26b','#ffb86b','#b9a3ff','#6bf2e0','#ffe08a','#a3f7bf','#ff7aa8',
   '#ffd0a8','#b0ffd8','#e0c8ff','#ffe0f0','#c8e8ff','#f0ff90','#ffb070','#90e8ff','#d8ffb0','#ffc0e0','#b8c8ff','#fff0c0','#a0ffc0','#ffa0a0','#e8e8ff'];
 const AVATARS = ['🦊','🐼','🐸','🦁','🐯','🐵','🐨','🐷','🐙','🦄','🐢','🐧','🦉','🐝','🐳','🐞','🦖','🐰','🐻','🦒','🐮','🐔','🦋','🐬','🦀','🐌','🦜','🐿️','🦔','🐺'];
-const ALL_CATS = ['Prénom','Pays','Ville','Animal','Métier','Aliment','Objet','Marque','Célébrité','Sport','Film ou série','Personnage fictif','Végétal','Vêtement','Moyen de transport','Instrument de musique','Partie du corps','Livre','Personnage biblique','Objet biblique'];
+const CATS_BASE = 20;   // les 20 catégories d'origine ; les suivantes s'affichent avec « + autres idées »
+const ALL_CATS = ['Prénom','Pays','Ville','Animal','Métier','Aliment','Objet','Marque','Célébrité','Sport','Film ou série','Personnage fictif','Végétal','Vêtement','Moyen de transport','Instrument de musique','Partie du corps','Livre','Personnage biblique','Objet biblique',
+  'Couleur','Fruit ou légume','Plat ou dessert','Boisson','Capitale','Fleuve ou montagne','Chanteur ou chanteuse','Dessin animé','Jeu ou jouet','Mot anglais','Qualité ou défaut','Chose qui vole','Chose ronde','Dans la cuisine','À la plage','Lieu biblique'];
 const PRESETS = {
   classique:{label:'Classique', cats:ALL_CATS.slice(0,5)},
   famille:{label:'Famille', cats:ALL_CATS.slice(0,8)},
@@ -887,7 +890,9 @@ function startHost(saved){
         <p class="note">${plural(S.rounds, 'manche')} de ${S.duration} secondes, ${plural(S.cats.length, 'catégorie')}. Un joueur qui a fini peut appuyer sur STOP : la manche s'arrête pour tout le monde.</p>`;
     } else if (fx.tab === 'cats'){
       const pres = Object.entries(PRESETS).map(([k, p]) => [k, p.label + ' (' + p.cats.length + ')']).concat([['perso','Personnalisé']]);
-      const cats = ALL_CATS.concat(S.custom).map(c => `<button class="chip ${S.cats.includes(c) ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+      const extra = ALL_CATS.slice(CATS_BASE), extraChoisie = extra.some(c => S.cats.includes(c)), plus = fx.plusCats || extraChoisie;
+      const cats = ALL_CATS.slice(0, CATS_BASE).concat(plus ? extra : [], S.custom).map(c => `<button class="chip ${S.cats.includes(c) ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')
+        + (!plus ? `<button class="chip more" data-morecats="1">+ ${extra.length} autres idées</button>` : extraChoisie ? '' : `<button class="chip more" data-morecats="0">− Moins d'idées</button>`);
       body = `<div class="opt">${seg('pre', pres.map(x => x[0]), S.preset, v => pres.find(x => x[0] === v)[1])}</div>
         <div class="chips">${cats}</div>
         <form class="addcat" id="addf"><input id="newcat" maxlength="28" placeholder="Ajouter une catégorie…" autocomplete="off"><button class="yel" type="submit">Ajouter</button></form>
@@ -935,6 +940,7 @@ function startHost(saved){
     all('[data-d]', b => { S.duration = b.dataset.d === 'perso' ? 75 : +b.dataset.d; push() });
     const nr = $app.querySelector('#nr'); if (nr) nr.onchange = () => { S.rounds = Math.max(1, Math.min(30, nr.value|0 || 1)); push() };
     const nd = $app.querySelector('#nd'); if (nd) nd.onchange = () => { S.duration = Math.max(10, Math.min(600, nd.value|0 || 60)); push() };
+    all('[data-morecats]', b => { fx.plusCats = b.dataset.morecats === '1'; renderLobby() });
     all('[data-pre]', b => { const k = b.dataset.pre; S.preset = k; if (PRESETS[k]) S.cats = PRESETS[k].cats.slice(); push() });
     all('[data-cat]', b => {
       const c = b.dataset.cat, i = S.cats.indexOf(c);

@@ -2,7 +2,7 @@
 
 Les versions publiées sont celles fusionnées sur `main` (GitHub Pages). Une ligne « non fusionné » décrit une Pull Request en attente d'accord.
 
-## 19/12/2026 : Bible Family Games, versets vérifiés et enrichis (non fusionné)
+## 19/12/2026 : Bible Family Games, versets vérifiés et enrichis (PR #20, fusionnée)
 
 Contenus (Verset mélangé et une référence de Vrai ou Faux)
 

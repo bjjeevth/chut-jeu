@@ -70,6 +70,7 @@ BFG.startPlayer = function(code){
     if (m.t === 'private'){ local.priv = m; render(); return }
     if (m.t !== 'state' || status === 'left' || status === 'closed') return;
     const prev = st; st = m; status = 'in'; clearTimeout(waitT);
+    BFG.keepAwake();                      // écran gardé allumé pendant la partie (quand le navigateur le permet)
     const vk = m.view && m.view.key;
     if (!prev || (prev.view && prev.view.key) !== vk || prev.phase !== m.phase){ for (const k in local) delete local[k]; BFG.buzz([60]) }
     if (m.phase === 'final' && (!prev || prev.phase !== 'final')){ A().sfx('win'); BFG.confetti(60) }

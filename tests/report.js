@@ -19,6 +19,7 @@ const SUITES = [
   ['acces', 'Code d\'accès et page de bienvenue', 'node acces.test.js'],
   ['organisateur', 'Organisateur seul aux commandes : co-animateur, « Passer » (Chut !, Petit Bac)', 'node organisateur.test.js'],
   ['famille', 'Page 2 : téléphones (QR, buzzers, mot secret, vidéo), modes de jeu, musique', 'node famille-telephones.test.js'],
+  ['correctifs', 'Correctifs du 19/12 : fermetures du salon, vote Kallan, trafic Kallan, dessins Kirukkal, Duel, écran allumé', 'node correctifs.test.js'],
   ['ecrans', 'Multi-écrans : télé, téléphones, tablette', 'node ecrans.test.js'],
   ['endurance', 'Endurance : parties enchaînées', 'node endurance.test.js'],
 ];

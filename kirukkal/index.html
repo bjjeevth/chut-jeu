@@ -692,6 +692,10 @@ function redrawView(v){
   L.forEach((x, i) => { if (x.clear) st = i+1 });
   for (let i = st; i < L.length; i++) if (!L[i].clear) drawStroke(v, L[i], 0);
 }
+// Signature d'une ardoise (nombre de traits + nombre de points) : la télé la diffuse, chaque téléphone compare.
+const boardSig = L => (L || []).length + '.' + (L || []).reduce((t, x) => t + (x.p ? x.p.length : 0), 0);
+// Pour les tests automatiques : lire l'ardoise (et simuler un trait perdu).
+window.__ardoise = {get b(){ return BOARDS }, sig: k => boardSig(BOARDS[k]), redessiner: () => VIEWS.forEach(redrawView)};
 function applyOp(d){
   const L = BOARDS[d.k] || (BOARDS[d.k] = []);
   if (d.o === 's0'){ const st = {id:d.id, c:d.c, w:d.w, p:d.p.slice()}; L.push(st); VIEWS.forEach(v => v.k === d.k && drawStroke(v, st, 0)); return true }
@@ -873,7 +877,17 @@ function startHost(resume){
     for (let t = 0; t < sett().turns; t++) order = order.concat(base);
     return order;
   }
-  const roundsTotal = () => isMode('duel') ? Math.ceil(S.order.length/2) : S.order.length;
+  // Duel : chaque manche retire le 2e dessinateur de la file. Le nombre de manches est donc compté une seule fois,
+  // au lancement, en rejouant l'appariement (sinon la télé affichait « Manche 3 / 2 » et les niveaux sautaient).
+  function duelRounds(order){
+    const o = order.slice(); let t = 0, n = 0;
+    while (t < o.length){
+      const a = o[t++], ta = P(a) ? P(a).team : null; n++;
+      for (let i = t; i < o.length; i++) if (o[i] !== a && (!nTeams() || (P(o[i]) && P(o[i]).team !== ta))){ o.splice(i, 1); break }
+    }
+    return n;
+  }
+  const roundsTotal = () => isMode('duel') ? Math.max(S.duelN || Math.ceil(S.order.length/2), S.rounds || 0) : S.order.length;
   function startGame(){
     const need = isMode('duel') ? 3 : 2;
     if (online().length < need){ toast(`Il faut au moins ${need} joueurs connectés`); return }
@@ -881,6 +895,7 @@ function startHost(resume){
     fixTeams();
     S.players.forEach(p => { p.score = 0; p.streak = 0 });
     S.order = buildOrder(); S.turn = 0; S.rounds = 0; S.paused = false;
+    S.duelN = isMode('duel') ? duelRounds(S.order) : 0;
     UI.cfg = false;
     nextRound();
   }
@@ -1100,6 +1115,15 @@ function startHost(resume){
     for (const p of S.players) if (p.on) net.send(p.id, {t:'st', ...pb, me:mine(p)});
   }
   function syncBoard(p){ if (R() && ['draw','reveal'].includes(S.phase)) net.send(p.id, {t:'board', n:R().n, b:BOARDS}) }
+  /* Resynchronisation des dessins : les traits partent sans accusé de réception (un trait peut manquer sur un
+     réseau faible). Toutes les 3 s pendant le dessin, la télé diffuse la signature de chaque ardoise (quelques
+     octets) ; un téléphone dont l'ardoise diffère redemande l'image complète (au plus une fois toutes les 2 s). */
+  const resyncAt = new Map();
+  setInterval(() => {
+    if (closed || !net || !R() || !['draw','reveal'].includes(S.phase)) return;
+    net.all({t:'bs', n:R().n, s:[boardSig(BOARDS[0]), boardSig(BOARDS[1])]});
+  }, 3000);
+  function resync(p){ const t = Date.now(); if (t - (resyncAt.get(p.id) || 0) < 2000) return; resyncAt.set(p.id, t); syncBoard(p) }
 
   /* --- Messages des téléphones --- */
   const handlers = {
@@ -1149,6 +1173,7 @@ function startHost(resume){
       if (!p.on) setOn(p);
       switch (d.t){
         case 'hi': syncBoard(p); push(); break;
+        case 'resync': resync(p); break;
         case 'lang': if (LANGS[d.l]){ p.lang = d.l; push() } break;
         case 'choose': if (S.phase === 'choose' && R().drawers[0] === p.id) chooseWord(+d.i || 0); break;
         case 'd': onDraw(p, d); break;
@@ -1161,7 +1186,8 @@ function startHost(resume){
           }
           break;
         }
-        case 'ctl': if (S.admin === p.id) act(d.a, {}); break;
+        // Téléphone de l'animateur : seulement les commandes de son écran (lancer, pause, indice, passer).
+        case 'ctl': if (S.admin === p.id && CTL_OK.includes(d.a)) act(d.a, {}); break;
       }
     }
   };
@@ -1287,10 +1313,15 @@ function startHost(resume){
       case 'pts': UI.pts = !UI.pts; break;
       case 'qr': UI.qr = !UI.qr; break;
       case 'words': window.open('?admin' + (LOCAL ? '&local' : ''), '_blank'); return;
-      case 'quit': if (confirmQuit()){ store.del(HOSTKEY); location.href = location.pathname + (LOCAL ? '?local' : '') } return;
+      case 'quit': if (confirmQuit()){
+        // On ferme le salon pour tout le monde (les téléphones affichent « salon fermé ») avant de quitter la page.
+        closeAll(); store.del(HOSTKEY);
+        setTimeout(() => { location.href = location.pathname + (LOCAL ? '?local' : TEST_BROKER ? '?broker=' + encodeURIComponent(TEST_BROKER) : '') }, 700);
+      } return;
     }
     push();
   }
+  const CTL_OK = ['start', 'pause', 'hint', 'next'];
   let quitArm = 0;
   function confirmQuit(){ if (Date.now() - quitArm < 3000) return true; quitArm = Date.now(); toast('Appuyez encore pour quitter la partie'); return false }
   $app.onclick = e => { const b = e.target.closest('[data-a]'); if (b){ e.preventDefault(); act(b.dataset.a, b.dataset) } };
@@ -1519,7 +1550,7 @@ function startClient(code){
     });
   }
   const hello = () => CL.send && CL.send({t:'hello', name:prof.name || '', av:prof.av, lang:prof.lang});
-  const send = d => CL.send && CL.send(d);
+  const send = d => { if (d && d.t === 'd') CL.lastOp = Date.now(); return CL.send && CL.send(d) };
   function onMsg(d){
     if (!d || typeof d !== 'object') return;
     if (d.t === 'st'){
@@ -1539,7 +1570,28 @@ function startClient(code){
       render(); return;
     }
     if (d.t === 'd'){ if (d.by !== CL.me) applyOp(d); return }
-    if (d.t === 'board'){ if (CL.st && d.n === CL.n || !CL.st){ BOARDS = d.b; VIEWS.forEach(redrawView) } return }
+    if (d.t === 'board'){
+      if (CL.st && d.n === CL.n || !CL.st){
+        // Dessinateur : on garde ses traits commencés après sa demande (ils sont encore en route vers la télé).
+        const nb = Array.isArray(d.b) ? d.b : [[],[]], k = CL.st && CL.st.me && CL.st.me.can ? Math.max(0, CL.st.me.slot) : -1;
+        if (k >= 0 && Array.isArray(BOARDS[k]) && Array.isArray(nb[k])){
+          const have = new Set(nb[k].map(x => x.id)), pre = CL.me + '-' + CL.n + '-';
+          for (const x of BOARDS[k]) if (x.id && x.id.startsWith(pre) && +x.id.slice(pre.length) > (CL.rsSn || 0) && !have.has(x.id)) nb[k].push(x);
+        }
+        BOARDS = nb; VIEWS.forEach(redrawView);
+      }
+      return;
+    }
+    if (d.t === 'bs'){
+      if (!CL.st || d.n !== CL.n || !Array.isArray(d.s)) return;
+      const me = CL.st.me || {}, now = Date.now();
+      const differs = d.s.some((sg, k) => {
+        if (me.can && Math.max(0, me.slot) === k && now - (CL.lastOp || 0) < 2000) return false;   // en train de dessiner : traits en route
+        return sg !== boardSig(BOARDS[k]);
+      });
+      if (differs && now - (CL.rsT || 0) > 4000){ CL.rsT = now; CL.rsSn = CL.sn; send({t:'resync'}) }
+      return;
+    }
     if (d.t === 'fb'){
       if (d.k === 'ok'){ setFb(`🎉 Bravo ! +${d.pts}`, 'ok'); SFX.ok(); confetti(); if (navigator.vibrate) navigator.vibrate([80,40,80]) }
       else if (d.k === 'close'){ setFb('🔥 Presque ! · கிட்டத்தட்ட!', 'close'); SFX.close() }

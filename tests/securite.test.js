@@ -76,16 +76,26 @@ function pirateCanal(h, sujet, code){
         if (chiffre){
           const vu = relay.log.filter(m => words.some(w => m.body.includes(w)) || /"role"|"word"/.test(m.body));
           assert(!vu.length, 'mot ou rôle lisible sur le relais : ' + (vu[0] && vu[0].body.slice(0, 80)));
-          // chaque téléphone ne reçoit que SON mot (civil : mot civil ; imposteur : l'autre ; Mister White : aucun)
-          const st = (await recus(phones)).filter(x => x.d && x.d.t === 'state' && x.d.phase !== 'lobby' && x.d.phase !== 'end');
-          assert(st.length >= 4, 'états reçus : ' + st.length);
+          // Depuis le 19/12, l'état arrive en deux parties : la commune (diffusée une fois à tous) ne doit contenir
+          // ni mot ni rôle caché ; la secrète (pour ce téléphone seulement) porte SON identifiant et SON mot
+          // (civil : mot civil ; imposteur : l'autre ; Mister White : aucun).
+          const recu = await recus(phones);
+          const communs = recu.filter(x => x.d && x.d.t === 'state' && x.tous && x.d.phase !== 'lobby' && x.d.phase !== 'end');
+          assert(communs.length >= 4, 'parties communes reçues : ' + communs.length);
+          for (const x of communs){
+            const j = JSON.stringify(x.d);
+            assert(!words.some(w => j.includes(JSON.stringify(w))), 'mot secret dans la partie commune reçue par ' + x.name);
+            assert((x.d.pl || x.d.players || []).every(q => (Array.isArray(q) ? q[7] : q.role) == null), 'rôle caché dans la partie commune');
+          }
+          const st = recu.filter(x => x.d && !x.tous && (x.d.t === 'me' || (x.d.t === 'state' && x.d.me !== undefined)));
+          assert(st.filter(x => x.d.word || x.d.white).length >= 4, 'parties secrètes en jeu reçues : ' + st.filter(x => x.d.word || x.d.white).length);
           for (const x of st){
             const p = S.players.find(q => q.name === x.name), mine = p.role === 'good' ? S.pair.civ : p.role === 'under' ? S.pair.und : null;
             assert(x.d.me === p.id, x.name + ' a reçu l\'état d\'un autre joueur');
-            assert(JSON.stringify(x.d.word || null) === JSON.stringify(mine), x.name + ' a reçu un autre mot que le sien');
+            assert(x.d.word == null || JSON.stringify(x.d.word) === JSON.stringify(mine), x.name + ' a reçu un autre mot que le sien');
             assert(!JSON.stringify(x.d).includes(p.role === 'good' ? S.pair.und.fr : S.pair.civ.fr), x.name + ' a reçu le mot de l\'autre camp');
           }
-          return {obtenu:`chaque téléphone ne reçoit que son propre mot (${st.length} états vérifiés sur les téléphones) ; ${relay.log.length} messages sur le relais, aucun mot ni rôle lisible`, anomalie:''};
+          return {obtenu:`chaque téléphone ne reçoit que son propre mot (${st.length} parties secrètes vérifiées) ; ${communs.length} parties communes reçues, sans mot ni rôle caché ; ${relay.log.length} messages sur le relais, aucun mot ni rôle lisible`, anomalie:''};
         }
         const after = relay.log.filter(m => m.topic.startsWith(base));
         const clear = after.filter(m => words.some(w => m.body.includes(w)) || /"role"/.test(m.body));

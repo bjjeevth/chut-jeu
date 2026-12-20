@@ -1,0 +1,59 @@
+{
+ "suite": "securite-kallan",
+ "date": "2026-12-20T00:07:33.707Z",
+ "nature": "simulation locale (Chromium + relais MQTT local)",
+ "rows": [
+  {
+   "id": "KAL-SEC-01",
+   "jeu": "KALLAN !",
+   "fonction": "Confidentialité",
+   "scenario": "Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ?",
+   "joueurs": 4,
+   "attendu": "chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun",
+   "obtenu": "chaque téléphone ne reçoit que son propre mot (14 parties secrètes vérifiées) ; 4 parties communes reçues, sans mot ni rôle caché ; 49 messages sur le relais, aucun mot ni rôle lisible",
+   "statut": "réussi",
+   "duree": 1.3,
+   "anomalie": "",
+   "preuve": ""
+  },
+  {
+   "id": "KAL-SEC-02",
+   "jeu": "KALLAN !",
+   "fonction": "Confidentialité",
+   "scenario": "Écran de la télé pendant la partie",
+   "joueurs": 4,
+   "attendu": "aucun secret (cartes, mots, rôles, réponses) visible sur la télé",
+   "obtenu": "ni mots ni rôles sur la télé",
+   "statut": "réussi",
+   "duree": 0.1,
+   "anomalie": "",
+   "preuve": "tests/preuves/KAL-SEC-02-tv.jpg"
+  },
+  {
+   "id": "KAL-SEC-03",
+   "jeu": "KALLAN !",
+   "fonction": "Contrôle des messages",
+   "scenario": "Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML",
+   "joueurs": 4,
+   "attendu": "la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété",
+   "obtenu": "télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours)",
+   "statut": "réussi",
+   "duree": 3.4,
+   "anomalie": "",
+   "preuve": ""
+  },
+  {
+   "id": "KAL-SEC-04",
+   "jeu": "KALLAN !",
+   "fonction": "Réponses multiples et tardives",
+   "scenario": "Même réponse envoyée plusieurs fois ; réponse envoyée après la fin",
+   "joueurs": 4,
+   "attendu": "une réponse ne compte qu'une fois ; une réponse tardive est ignorée",
+   "obtenu": "au plus un vote par joueur (4 votes au dernier tour) ; rien ne bouge après la fin",
+   "statut": "réussi",
+   "duree": 14.1,
+   "anomalie": "",
+   "preuve": ""
+  }
+ ]
+}

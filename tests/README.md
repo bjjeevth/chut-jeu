@@ -21,6 +21,7 @@ npm install playwright && npx playwright install chromium
 | `node soiree.test.js [N=6]` | une soirée de 5 jeux avec pannes et reprises | 4 min |
 | `node resistance.test.js [jeu…]` | coupures, rechargements, panne d'un relais, départs, salons recréés | 15 min |
 | `node securite.test.js` | écoute du relais, messages forgés, réponses en double ou tardives | 3 min |
+| `node correctifs.test.js [jeu…]` | correctifs du 19/12 : fermeture du salon (Petit Bac, Kirukkal), vote sans tirage au sort et trafic allégé (Kallan), dessins resynchronisés et Duel (Kirukkal), écran gardé allumé (Kallan, Bible) | 4 min |
 | `node ecrans.test.js` | télé 1920×1080, 1366×768, portrait ; téléphones, tablette | 6 min |
 | `node endurance.test.js [MIN=120] [N=5]` | parties enchaînées dans les mêmes salles | la durée demandée |
 | `node run.js regles` | règles de chaque jeu et brique de présence (`regles/`) | 8 min |

@@ -74,6 +74,19 @@ Lecture : le nombre de messages ne change presque pas ; le volume augmente de 20
 - **Tests adaptés au code d'accès** (aucun jeu modifié) : dans les tests des 8 jeux bibliques, l'écran de l'organisateur a maintenant une session de code (comme en vrai : il vient de `jeux/`), les téléphones restent des invités sans code ; le bouton HOME de la télé ramène donc à `jeux/` (428/428). Dans les tests de la Page 2, le menu compte maintenant 3 liens (Page 1, Page 2, « 🏠 Accueil »).
 - **Page 2** (`famille/tests/run.js`, simulation) : 64 réussis sur 65. L'échec restant est le contrôle de périmètre de la PR #15 (« par rapport à `main`, seul `jeux/index.html` est modifié ») : cette branche modifie volontairement la Page 1 (chiffrement, code d'accès, Chut ! dans `chut/`). Ce n'est pas une régression de la Page 2 ; le contrôle redeviendra vrai une fois la branche fusionnée.
 
+## Corrections du 19/12/2026 (Petit Bac, Kirukkal !, Kallan !, Bible Family Games)
+
+- **Nouvelle suite `correctifs`** (COR-PBA-01, COR-KIR-01 à 04, COR-KAL-01 à 06, COR-BFG-01) : 12/12 sur la branche. Sur `main` (`c39d4c1`), 11 échouent : 9 reproduisent les défauts corrigés, COR-KIR-04 et COR-KAL-04 échouent par construction (fonctions nouvelles), COR-KAL-01 (un seul vote suffit) passait déjà. L'écran allumé est vérifié avec un faux `navigator.wakeLock` (Chromium sans écran n'en a pas).
+- **Trafic de Kallan !** (simulation, un relais local, une partie complète) :
+
+| Joueurs | `main` (c39d4c1) | Après |
+|---|---|---|
+| 20 | 8 369 messages, 37,6 Mo reçus / 38,1 Mo envoyés par le relais | 8 641 messages, 2,7 Mo reçus / 17,4 Mo envoyés |
+| 30 | 45 937 messages, 283,7 Mo reçus / 286,5 Mo envoyés | 30 019 messages, 10,1 Mo reçus / 79,3 Mo envoyés |
+
+Lecture : « reçus » = ce que la télé et les téléphones envoient au relais (surtout la télé) ; « envoyés » = ce que le relais distribue. Les parties n'ont pas la même durée (tirage des rôles et des votes), les chiffres donnent un ordre de grandeur. Le test de charge compte maintenant les deux sens (`sortie()` dans `tests/lib/h.js`).
+- **Campagne rapide sur la branche** (`node run.js rapide`) : 403 réussis, 4 échecs, tous relancés seuls et réussis. `KAL-SEC-01` : le test attendait l'ancien format (état complet par téléphone) ; adapté à l'état en deux parties (partie commune sans mot ni rôle, partie privée avec le seul mot du joueur), 4/4. `CHU-RES-06`, `07`, `08` : délais dépassés en fin de campagne ; Chut ! n'est pas modifié ; relancés seuls, 11/11 sur la branche comme sur `main`. `KIR-N01` : `run.js` ne disait pas au test des niveaux où trouver `mqtt` et `qrcode-generator` dans un nouveau conteneur (corrigé, variable `TDEPS`) ; relancé : 28/28. Bible « reprise de la salle » : relancé seul, 428/428.
+
 ## Ce qui n'a pas été testé
 
 | Sujet | Statut | Pourquoi |

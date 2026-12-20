@@ -17,6 +17,7 @@ const SUITES = [
   ['acces', 'acces.test.js', []],
   ['organisateur', 'organisateur.test.js', []],
   ['famille-telephones', 'famille-telephones.test.js', []],
+  ['correctifs', 'correctifs.test.js', []],
   ['ecrans', 'ecrans.test.js', []],
   ['endurance', 'endurance.test.js', rapide ? ['MIN=3'] : []],
   ['kirukkal-niveaux', '../kirukkal/tests/niveaux.test.js', []],
@@ -27,6 +28,7 @@ const SUITES = [
 ];
 const NM = [path.join(__dirname, 'node_modules'), '/home/user/tdeps/node_modules'].filter(fs.existsSync);
 const env = {...process.env, NODE_PATH:[...NM, process.env.NODE_PATH || ''].filter(Boolean).join(path.delimiter)};
+if (!env.TDEPS && NM[0]) env.TDEPS = NM[0];      // kirukkal/tests/niveaux.test.js y cherche mqtt et qrcode-generator
 let bad = 0;
 const go = (file, a, cwd, capture) => {
   console.log('\n===== ' + file + ' ' + a.join(' '));

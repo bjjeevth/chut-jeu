@@ -354,7 +354,7 @@ async function startHost(resumeCode){
   const DEFAULT_SET = {lang:'bi', themes:['maison'], surprise:false, diff:'moyen', auto:true, under:1, white:0, clue:30, talk:90, vote:30, win:'parity', wwin:'solo'};
   let S = {
     phase:'lobby', seq:0, round:0, players:[], set:{...DEFAULT_SET, ...store.json('kallan-set', {})},
-    pair:null, order:[], turn:0, votes:{}, cands:[], tie:false, luck:false, elim:null, lastVotes:{},
+    pair:null, order:[], turn:0, votes:{}, cands:[], tie:false, noVote:false, none:null, elim:null, lastVotes:{},
     guess:null, opts:[], winner:null, end:0, total:1, games:0
   };
   let reprise = false;
@@ -385,6 +385,7 @@ async function startHost(resumeCode){
     else if (ph === 'talk') startVote();
     else if (ph === 'vote') tally();
     else if (ph === 'elim') afterReveal();
+    else if (ph === 'none') afterNone();
     else if (ph === 'guess') doGuess(-1);
     else if (ph === 'guessres'){ S.guess.ok ? finish(S.set.wwin === 'team' ? 'bad' : 'white') : afterElim() }
   }
@@ -447,10 +448,10 @@ async function startHost(resumeCode){
   function seen(p){ if (S.phase !== 'reveal' || p.seen) return; p.seen = true; SFX.click(); if (S.players.every(x => x.seen || !x.connected)) setTimeout(() => startClues(S.seq), 900); push() }
   function startClues(seq){
     if (seq !== undefined && seq !== S.seq) return;
-    if (S.phase !== 'reveal' && S.phase !== 'elim' && S.phase !== 'guessres') return;
+    if (S.phase !== 'reveal' && S.phase !== 'elim' && S.phase !== 'guessres' && S.phase !== 'none') return;
     let order = shuffle(alive().map(p => p.id));
     if (order.length > 1 && byId(order[0]).role === 'white') order.push(order.shift());   // Mister White ne commence jamais
-    S.order = order; S.turn = 0; S.phase = 'clues'; S.tie = false; bump();
+    S.order = order; S.turn = 0; S.phase = 'clues'; S.tie = false; S.noVote = false; bump();
     SFX.day();
     say(S.round === 1 ? 'Le jour se lève ! Chacun son tour, donnez un indice sur votre mot.' : 'Nouveau tour d\'indices !',
         S.round === 1 ? 'விடிந்துவிட்டது! ஒவ்வொருவராக உங்கள் சொல்லைப் பற்றி ஒரு குறிப்பு சொல்லுங்கள்.' : 'புதிய சுற்று!');
@@ -479,7 +480,8 @@ async function startHost(resumeCode){
     S.phase = 'vote'; S.votes = {}; S.cands = cands || alive().map(p => p.id); bump();
     timer(secs(S.set.vote));
     SFX.vote();
-    if (cands) say('Égalité ! On revote entre les ex æquo.', 'சமநிலை! மீண்டும் வாக்களியுங்கள்.');
+    if (cands && S.noVote) say('Personne n\'a voté ! Votez maintenant.', 'யாரும் வாக்களிக்கவில்லை! இப்போது வாக்களியுங்கள்.');
+    else if (cands) say('Égalité ! On revote entre les ex æquo.', 'சமநிலை! மீண்டும் வாக்களியுங்கள்.');
     else say('Votez sur vos téléphones !', 'உங்கள் போனில் வாக்களியுங்கள்!');
     push();
   }
@@ -496,9 +498,27 @@ async function startHost(resumeCode){
     for (const v in S.votes) count[S.votes[v]]++;
     const max = Math.max(...Object.values(count)), top = S.cands.filter(c => count[c] === max);
     S.lastVotes = {...S.votes};
-    if (top.length > 1 && !S.tie){ S.tie = true; startVote(top); return }
-    S.luck = top.length > 1;
-    eliminate(pick(top));
+    // Règle (décembre 2026) : jamais de tirage au sort. Le joueur le plus voté est éliminé, même s'il n'y a qu'un seul vote.
+    if (top.length === 1 && max > 0){ eliminate(top[0]); return }
+    // Égalité, ou personne n'a voté : on revote une fois (entre les ex æquo, ou entre tous si personne n'a voté).
+    if (!S.tie){ S.tie = true; S.noVote = max === 0; startVote(top); return }
+    // Encore égalité (ou toujours aucun vote) : personne n'est éliminé, nouveau tour d'indices.
+    noElim(max === 0 ? 'novote' : 'tie', top);
+  }
+  function noElim(kind, top){
+    S.phase = 'none'; S.none = {kind, ids: kind === 'tie' ? top : []}; S.elim = null; S.tie = false; S.noVote = false; bump();
+    SFX.drum();
+    if (kind === 'tie') say('Encore égalité : personne n\'est éliminé. Nouveau tour d\'indices !', 'மீண்டும் சமநிலை: யாரும் வெளியேறவில்லை. புதிய சுற்று!');
+    else say('Personne n\'a voté : personne n\'est éliminé. Nouveau tour d\'indices !', 'யாரும் வாக்களிக்கவில்லை: யாரும் வெளியேறவில்லை. புதிய சுற்று!');
+    timer(FAST ? 4000 : 7000);
+    push();
+  }
+  function afterNone(){
+    if (S.phase !== 'none') return;
+    S.none = null;
+    const w = winnerNow();
+    if (w) return finish(w);
+    S.round++; startClues();
   }
   function eliminate(id){
     const p = byId(id); p.alive = false;
@@ -576,6 +596,7 @@ async function startHost(resumeCode){
     else if (S.phase === 'talk') startVote();
     else if (S.phase === 'vote'){ timer(0); tally() }
     else if (S.phase === 'elim'){ timer(0); afterReveal() }
+    else if (S.phase === 'none'){ timer(0); afterNone() }
     else if (S.phase === 'guessres'){ timer(0); onTimeout() }
   }
 
@@ -594,6 +615,7 @@ async function startHost(resumeCode){
       case 'again': if (isChef) again(true); break;
       case 'settings': if (isChef) again(false); break;
       case 'leave': if (p) leave(p); break;
+      case 'full': if (p) sendFull(p); break;
     }
   }
   /* --- Présence : annonces, départs volontaires, panneau de l'organisateur --- */
@@ -753,36 +775,66 @@ async function startHost(resumeCode){
     }
   }
 
+  /* Liste des joueurs en format compact (environ 3 fois plus léger) : [id, nom, avatar, couleur, drapeaux, score, gain, rôle].
+     Drapeaux : 1 en jeu, 2 connecté, 4 a quitté, 8 a vu son mot, 16 a voté, 32 gagnant. Le téléphone la redéplie (déplier()). */
   function pubPlayers(){
     const showAll = S.phase === 'end';
-    return S.players.map(p => ({id:p.id, name:p.name, av:p.av, color:p.color, alive:p.alive, on:!!p.connected, left:!!p.left, seen:p.seen,
-      voted:!!S.votes[p.id] && S.phase === 'vote', score:p.score||0, gain:p.gain||0, won:!!p.won,
-      role: showAll || (p.role && !p.alive) ? p.role : null}));
+    return S.players.map(p => [p.id, p.name, p.av, p.color,
+      (p.alive ? 1 : 0) | (p.connected ? 2 : 0) | (p.left ? 4 : 0) | (p.seen ? 8 : 0) | (S.votes[p.id] && S.phase === 'vote' ? 16 : 0) | (p.won ? 32 : 0),
+      p.score || 0, p.gain || 0, showAll || (p.role && !p.alive) ? p.role : null]);
   }
-  let saveT, pn = 0;
-  function push(){
-    const players = pubPlayers(), ch = chef(), left = S.end ? S.end - Date.now() : 0;
-    const v = validity(S.set, online().length);
-    pn++;
-    const base = {t:'state', pn, seq:S.seq, phase:S.phase, round:S.round, set:S.set, n:online().length, players, chef:ch && ch.id,
-      order:S.order, turn:S.turn, cands:S.cands, tie:S.tie, luck:S.luck, elim:S.elim, winner:S.winner,
-      votes: S.phase === 'elim' ? S.lastVotes : null, nVotes:Object.keys(S.votes).length, left, total:S.total,
-      guess: S.guess && {ok:S.guess.ok, w:S.guess.w}, valid:v, custom:custom.length,
+  /* Envoi de l'état aux téléphones, allégé (au-delà de 15-20 joueurs, l'ancien envoi saturait les relais) :
+     - les changements rapprochés (votes, arrivées…) sont regroupés en un seul envoi toutes les 80 ms au plus ;
+     - la partie commune (ce que la télé affiche aussi) part UNE fois pour tous, chiffrée avec la clé de diffusion
+       de canal.js ; chaque téléphone ne reçoit à part que sa petite partie secrète (son mot, son vote).
+     Les deux parties portent le même numéro (pn) : le téléphone n'affiche que des paires complètes.
+     pn part de l'heure : après un rechargement de la télé, les numéros restent croissants. */
+  let saveT, pn = Date.now(), flushT = null, lastFlush = null;
+  const fullAsked = new Map();       // dernière demande d'état complet par joueur (limite de fréquence)
+  function pubState(){
+    const ch = chef();
+    return {seq:S.seq, phase:S.phase, round:S.round, set:S.set, n:online().length, pl:pubPlayers(), chef:ch && ch.id,
+      order:S.order, turn:S.turn, cands:S.cands, tie:S.tie, noVote:!!S.noVote, none:S.none || null, elim:S.elim, winner:S.winner,
+      votes: S.phase === 'elim' || S.phase === 'none' ? S.lastVotes : null, nVotes:Object.keys(S.votes).length, left:S.end ? S.end - Date.now() : 0, total:S.total,
+      guess: S.guess && {ok:S.guess.ok, w:S.guess.w}, valid:validity(S.set, online().length), custom:custom.length,
       themeInfo: S.phase !== 'lobby' && S.pair ? S.pair.themeInfo : null,
       pair: S.phase === 'end' ? S.pair : null};
+  }
+  function privState(p){
+    const mine = p.role === 'good' ? S.pair && S.pair.civ : p.role === 'under' ? S.pair && S.pair.und : null;
+    return {me:p.id, word: S.phase === 'lobby' ? null : mine, white: S.phase !== 'lobby' && p.role === 'white', myVote:S.votes[p.id] || null,
+      opts: S.phase === 'guess' && S.elim.id === p.id ? S.opts : null};
+  }
+  function flush(){
+    flushT = null;
+    if (closed) return;
+    pn++;
+    const base = {t:'state', pn, ...pubState()}, priv = new Map();
+    for (const p of S.players) if (p.connected && p.conn) priv.set(p.id, privState(p));
+    lastFlush = {base, priv};
+    const diffusion = net && typeof net.diffuser === 'function';
+    if (diffusion) net.diffuser(base);
     for (const p of S.players){
-      if (!p.connected || !p.conn) continue;
-      const mine = p.role === 'good' ? S.pair && S.pair.civ : p.role === 'under' ? S.pair && S.pair.und : null;
-      sendTo(p.conn, {...base, me:p.id, word: S.phase === 'lobby' ? null : mine, white: S.phase !== 'lobby' && p.role === 'white', myVote:S.votes[p.id] || null,
-        opts: S.phase === 'guess' && S.elim.id === p.id ? S.opts : null});
+      const v = priv.get(p.id); if (!v) continue;
+      sendTo(p.conn, diffusion ? {t:'me', pn, ...v} : {...base, ...v});   // mode ?local : état complet, comme avant
     }
+  }
+  // Un téléphone qui ne reçoit plus la partie commune redemande l'état complet (au plus une fois toutes les 2 s).
+  function sendFull(p){
+    if (!p || !p.conn || closed) return;
+    const t = Date.now(); if (t - (fullAsked.get(p.id) || 0) < 2000) return; fullAsked.set(p.id, t);
+    const v = lastFlush && lastFlush.priv.get(p.id);
+    if (v) sendTo(p.conn, {...lastFlush.base, ...v}); else if (!flushT) flushT = setTimeout(flush, 80);
+  }
+  function push(){
+    if (!flushT) flushT = setTimeout(flush, 80);
     render(); Presence.refresh();
     clearTimeout(saveT); saveT = setTimeout(persist, 300);
   }
 
   /* --- Affichage TV --- */
   function phaseBar(){
-    const ph = S.phase === 'guess' || S.phase === 'guessres' ? 'elim' : S.phase, idx = PHASES.findIndex(x => x[0] === ph);
+    const ph = S.phase === 'guess' || S.phase === 'guessres' || S.phase === 'none' ? 'elim' : S.phase, idx = PHASES.findIndex(x => x[0] === ph);
     return `<div class="phases">${PHASES.map((x,i) => `<span class="${i === idx ? 'on' : i < idx ? 'done' : ''}">${x[1]} ${x[2]}</span>`).join('')}</div>`;
   }
   function render(){
@@ -813,9 +865,8 @@ async function startHost(resumeCode){
             ${S.players.length ? `<div class="pls ${S.players.length > 16 ? 'many' : ''}">${S.players.map(p => `<div style="position:relative">${p === ch ? '<span class="chef">👑</span>' : ''}${avatar(p, 'enter' + (p.connected ? '' : ' off'))}</div>`).join('')}</div>`
                 : `<p class="dim">${bi('En attente des joueurs…', 'விளையாட்டாளர்களுக்காக காத்திருக்கிறோம்…')}</p>`}
           </div>
-          ${hist.length ? `<div class="panel"><h3 style="margin-bottom:8px">🕘 ${bi('Dernières parties', 'கடைசி விளையாட்டுகள்')}</h3><div class="hist">${hist.slice(0,5).map(h => `<div>${h.th.e} <b>${esc(h.civ)}</b> / ${esc(h.und)} · ${h.w === 'good' ? '😇' : h.w === 'white' ? '👻' : '🕵️'}<span class="when">${new Date(h.d).toLocaleDateString('fr-FR', {day:'numeric', month:'short'})} ${new Date(h.d).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}</span></div>`).join('')}</div></div>` : ''}
         </div>
-        ${configHTML(S.set, n, custom.length, true)}
+        ${configHTML(S.set, n, custom.length, true, hist.length ? `<div class="panel"><h3 style="margin-bottom:8px">🕘 ${bi('Dernières parties', 'கடைசி விளையாட்டுகள்')}</h3><div class="hist">${hist.slice(0,3).map(h => `<div>${h.th.e} <b>${esc(h.civ)}</b> / ${esc(h.und)} · ${h.w === 'good' ? '😇' : h.w === 'white' ? '👻' : '🕵️'}<span class="when">${new Date(h.d).toLocaleDateString('fr-FR', {day:'numeric', month:'short'})} ${new Date(h.d).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}</span></div>`).join('')}</div></div>` : '')}
       </div>`;
     }
     else if (S.phase === 'reveal'){
@@ -847,9 +898,9 @@ async function startHost(resumeCode){
     else if (S.phase === 'vote'){
       sky('dusk'); MUSIC.set('tense');
       const voters = alive(), nv = Object.keys(S.votes).length;
-      body = `<main><div class="big enter">🗳️ ${S.tie ? bi('Égalité ! On revote', 'சமநிலை! மீண்டும் வாக்களியுங்கள்') : bi('Votez sur votre téléphone !', 'உங்கள் போனில் வாக்களியுங்கள்!')}</div>
+      body = `<main><div class="big enter">🗳️ ${S.tie && S.noVote ? bi('Personne n\'a voté ! On revote', 'யாரும் வாக்களிக்கவில்லை! மீண்டும் வாக்களியுங்கள்') : S.tie ? bi('Égalité ! On revote', 'சமநிலை! மீண்டும் வாக்களியுங்கள்') : bi('Votez sur votre téléphone !', 'உங்கள் போனில் வாக்களியுங்கள்!')}</div>
         <div class="spot"><div class="ballot">🗳️</div>${ring('clamp(150px,15vw,240px)')}<div><div class="vcount">${nv} / ${voters.length}</div><div class="dim">${bi('votes reçus', 'வாக்குகள்')}</div></div></div>
-        ${S.tie ? `<div class="pls">${S.cands.map(id => avatar(byId(id), 'now')).join('')}</div>` : ''}
+        ${S.tie && !S.noVote ? `<div class="pls">${S.cands.map(id => avatar(byId(id), 'now')).join('')}</div>` : ''}
         ${pls(voters, p => S.votes[p.id] ? 'ok' : '')}
         <p class="dim">${bi('Les votes restent secrets jusqu\'au dépouillement', 'எண்ணும் வரை வாக்குகள் ரகசியம்')}</p>
         <div class="btns"><button class="ghost" data-a="next">⏭ ${bi('Dépouiller', 'எண்ணு')}</button></div></main>`;
@@ -861,11 +912,22 @@ async function startHost(resumeCode){
       const cols = Object.keys(cnt).sort((a,b) => cnt[b].length - cnt[a].length);
       body = `<div class="veil"></div><main><div class="spot" style="align-items:center">
         <div class="seq1" style="display:flex;flex-direction:column;gap:14px;align-items:center"><div class="tally">${cols.map(id => { const t = byId(id); return `<div class="col"><div class="voters">${cnt[id].map((v,i) => { const x = byId(v); return `<div class="av" style="--c:${x.color};animation-delay:${.8+i*.25}s">${x.av}</div>` }).join('')}</div><span class="n">${cnt[id].length}</span>${avatar(t)}</div>` }).join('') || `<p class="dim">${bi('Personne n\'a voté…', 'யாரும் வாக்களிக்கவில்லை…')}</p>`}</div>
-        ${S.luck ? `<div class="chip">🎲 ${bi('Encore égalité : le sort a décidé', 'மீண்டும் சமநிலை: அதிர்ஷ்டம் முடிவு செய்தது')}</div>` : ''}</div>
+</div>
         <div style="display:flex;flex-direction:column;gap:16px;align-items:center"><div class="big enter" style="font-size:clamp(26px,2.6vw,46px)">${bi(esc(p.name) + ' est éliminé !', esc(p.name) + ' வெளியே!')}</div>
         <div class="reveal"><div class="rcard"><div class="front">${p.av}</div><div class="backf"><span class="e">${r.e}</span><span class="r">${r.fr}</span><span class="ta">${r.ta}</span></div></div></div>
         <div class="stamp ${S.elim.role === 'good' ? '' : 'good'}">${S.elim.role === 'good' ? bi('Oups, un civil !', 'அச்சச்சோ, நல்லவர்!') : S.elim.role === 'white' ? bi('Démasqué !', 'பிடிபட்டார்!') : bi('Bien joué !', 'சபாஷ்!')}</div></div></div></main>`;
       if (!still){ const role = S.elim.role; setTimeout(() => { if (S.phase === 'elim') rain(role === 'good' ? ['😢','💧','😭'] : role === 'white' ? ['👻','🫥','🤍'] : ['🕵️','🔍','🎭'], 40) }, 3000) }
+    }
+    else if (S.phase === 'none'){
+      // Égalité après le revote, ou aucun vote : personne n'est éliminé (pas de tirage au sort).
+      sky('dusk'); MUSIC.set('night');
+      const cnt = {}; for (const v in S.lastVotes) if (byId(v) && byId(S.lastVotes[v])) (cnt[S.lastVotes[v]] = cnt[S.lastVotes[v]] || []).push(v);
+      const cols = Object.keys(cnt).sort((a,b) => cnt[b].length - cnt[a].length), tie = !!(S.none && S.none.kind === 'tie');
+      body = `<main><div class="big enter">⚖️ ${tie ? bi('Encore égalité !', 'மீண்டும் சமநிலை!') : bi('Personne n\'a voté', 'யாரும் வாக்களிக்கவில்லை')}</div>
+        ${cols.length ? `<div class="tally">${cols.map(id => { const t = byId(id); return `<div class="col"><div class="voters">${cnt[id].map((v,i) => { const x = byId(v); return `<div class="av" style="--c:${x.color};animation-delay:${.3+i*.15}s">${x.av}</div>` }).join('')}</div><span class="n">${cnt[id].length}</span>${avatar(t)}</div>` }).join('')}</div>` : ''}
+        <div class="big enter" style="font-size:clamp(26px,2.6vw,46px)">🤝 ${bi('Personne n\'est éliminé', 'யாரும் வெளியேறவில்லை')}</div>
+        <p class="dim" style="font-size:clamp(18px,1.6vw,28px)">${bi('Nouveau tour d\'indices…', 'புதிய சுற்று குறிப்புகள்…')}</p>
+        <div class="btns"><button class="ghost" data-a="next">⏭ ${bi('Continuer', 'தொடர்')}</button></div></main>`;
     }
     else if (S.phase === 'guess' || S.phase === 'guessres'){
       sky('night'); MUSIC.set('night');
@@ -944,7 +1006,7 @@ async function startHost(resumeCode){
 }
 
 /* Panneau de réglages (TV et téléphone du chef) */
-function configHTML(st, n, nCustom, tv){
+function configHTML(st, n, nCustom, tv, after = ''){   // after : bloc ajouté sous les thèmes (télé : dernières parties)
   const v = validity(st, n), themes = [...allThemes(nCustom ? [''] : []).map(t => ({id:t.id, e:t.e, fr:t.fr, ta:t.ta})), MIX];
   const seg = (k, opts) => `<div class="seg">${opts.map(([val, label]) => `<button data-a="set" data-k="${k}" data-v="${val}" class="${String(st[k]) === String(val) ? 'on' : ''}">${label}</button>`).join('')}</div>`;
   const tlabel = v => v < 60 || v % 60 ? v + ' s' : v/60 + ' min';
@@ -978,7 +1040,7 @@ function configHTML(st, n, nCustom, tv){
       <div class="btns" style="margin-top:6px;justify-content:flex-start"><button class="gold" data-a="start" ${v.ok ? '' : 'disabled'}>▶ ${bi('Lancer la partie', 'விளையாட்டைத் தொடங்கு')}</button>${tv ? `<button class="ghost" data-a="rules">📖 ${bi('Règles', 'விதிகள்')}</button>` : ''}</div>
       ${tv ? `<p class="dim" style="font-size:14px">${bi('👑 Le premier joueur connecté peut aussi régler depuis son téléphone.', '👑 முதலில் சேர்ந்தவர் தன் போனிலிருந்தும் அமைக்கலாம்.')}</p>` : ''}
     </div>`;
-  return tv ? `<div class="col">${themesBlock}</div><div class="col">${rolesBlock}</div>` : `${themesBlock}${rolesBlock}`;
+  return tv ? `<div class="col">${themesBlock}${after}</div><div class="col">${rolesBlock}</div>` : `${themesBlock}${rolesBlock}`;
 }
 
 /* ================================================================
@@ -995,6 +1057,16 @@ async function startPlayer(code){
   let open = false, peek = false, sel = null, lastKey = '', lastPhase = '', lastSpoken = '';
   const kp = await genKP(), myPub = await pubOf(kp);
   let rchain = Promise.resolve(), wchain = Promise.resolve(), hostPubSeen = null, lastPn = 0;
+  // Écran gardé allumé pendant la partie (quand le navigateur le permet) : redemandé au retour sur la page,
+  // à chaque état reçu et au premier toucher (certains navigateurs l'exigent).
+  let wake = null, wakeAsk = false;
+  function keepAwake(){
+    if (wake || wakeAsk || status === 'closed' || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+    wakeAsk = true;
+    navigator.wakeLock.request('screen').then(w => { wake = w; w.addEventListener('release', () => { wake = null }) }).catch(() => {}).finally(() => { wakeAsk = false });
+  }
+  document.addEventListener('visibilitychange', keepAwake);
+  document.addEventListener('pointerdown', keepAwake, {passive:true});
 
   function toast(t){
     clearTimeout(toastT); document.querySelector('.toast')?.remove();
@@ -1022,7 +1094,7 @@ async function startPlayer(code){
     if (!kp || E2E) onMsg(m);        // canal.js (déjà chiffré de bout en bout), ou appareil sans chiffrement en mode local
   }
   function onMsg(m){
-    if (m.t === 'closed'){ if (link) link.end(); link = null; send = null; clearTimeout(waitT); clearTimeout(retryT); store.del('kallan-left'); store.del('kallan-code'); status = 'closed'; render(); return }
+    if (m.t === 'closed'){ try { wake && wake.release() } catch(e){} if (link) link.end(); link = null; send = null; clearTimeout(waitT); clearTimeout(retryT); store.del('kallan-left'); store.del('kallan-code'); status = 'closed'; render(); return }
     if (m.t === 'news'){ if (status === 'in') Presence.toast(m.txt); return }
     if (m.t === 'nudge'){ Presence.nudged(); return }
     if (m.t === 'refused'){
@@ -1031,9 +1103,34 @@ async function startPlayer(code){
       if (m.wait){ status = 'waiting'; render(); retryT = setTimeout(connect, 8000); return }   // on réessaie jusqu'à l'ouverture du salon
       status = 'error'; render(); return
     }
-    if (m.t !== 'state' || status === 'left') return;
-    if (m.pn <= lastPn) return;          // doublon (deux relais) ou message en retard
+    if ((m.t !== 'state' && m.t !== 'me') || status === 'left' || status === 'closed') return;
+    if (!(m.pn > lastPn)) return;        // doublon (deux relais) ou message en retard
+    if (m.t === 'me' || m.me === undefined){ part(m); return }   // état en deux parties (commune + secrète)
+    applyState(m);
+  }
+  /* L'état arrive en deux parties de même numéro : la commune (diffusée à tous) et la secrète (pour ce téléphone).
+     On n'affiche qu'une paire complète, la plus récente. Partie commune absente depuis 2,5 s : on redemande l'état complet. */
+  const parts = {b:new Map(), m:new Map()};
+  let partT = 0;
+  function part(m){
+    const box = m.t === 'me' ? parts.m : parts.b; box.set(m.pn, m);
+    let best = 0; for (const k of parts.b.keys()) if (k > best && parts.m.has(k)) best = k;
+    if (best){
+      const full = {...parts.b.get(best), ...parts.m.get(best), t:'state'};
+      for (const bx of [parts.b, parts.m]) for (const k of [...bx.keys()]) if (k <= best) bx.delete(k);
+      applyState(full); return;
+    }
+    for (const bx of [parts.b, parts.m]) while (bx.size > 8) bx.delete(bx.keys().next().value);
+    if (parts.m.size && !partT) partT = setTimeout(() => { partT = 0; if (Math.max(0, ...parts.m.keys()) > lastPn) tell('full') }, 2500);
+  }
+  // Liste des joueurs reçue en format compact (voir pubPlayers côté télé)
+  const deplier = pl => pl.map(([id, name, av, color, f, score, gain, role]) => ({id, name, av, color, alive:!!(f & 1), on:!!(f & 2), left:!!(f & 4), seen:!!(f & 8), voted:!!(f & 16), won:!!(f & 32), score, gain, role}));
+  function applyState(m){
+    if (!(m.pn > lastPn)) return;
+    if (Array.isArray(m.pl)){ m = {...m, players:deplier(m.pl)}; delete m.pl }
+    if (!Array.isArray(m.players)) return;
     lastPn = m.pn;
+    keepAwake();
     clearTimeout(retryT);
     MODEFR = !!(m.set && m.set.lang === 'fr'); document.body.classList.toggle('mode-fr', MODEFR);
     const prev = st; st = m; status = 'in';
@@ -1183,7 +1280,7 @@ async function startPlayer(code){
         ? `<div class="big enter">🗳️ ${bi('A voté !', 'வாக்களித்தாய்!')}</div>
            <div class="av enter" style="--s:110px;--c:${byId(st.myVote).color}">${byId(st.myVote).av}</div>
            <p class="hint">${bi('Attends les autres…', 'மற்றவர்களுக்காக காத்திரு…')}</p>${bar()}${chefBtn('⏭ Dépouiller', 'எண்ணு')}`
-        : `<div class="big enter">🗳️ ${st.tie ? bi('Égalité ! Revote', 'சமநிலை! மீண்டும் வாக்களி') : bi('Qui est l\'imposteur ?', 'யார் அந்த கள்ளன்?')}</div>${bar()}
+        : `<div class="big enter">🗳️ ${st.tie && st.noVote ? bi('Personne n\'a voté ! Vote', 'யாரும் வாக்களிக்கவில்லை! வாக்களி') : st.tie ? bi('Égalité ! Revote', 'சமநிலை! மீண்டும் வாக்களி') : bi('Qui est l\'imposteur ?', 'யார் அந்த கள்ளன்?')}</div>${bar()}
            <div class="vgrid">${cands.map(p => `<button data-sel="${p.id}" class="${sel === p.id ? 'on' : ''}"><div class="av" style="--c:${p.color}">${p.av}</div>${esc(p.name)}</button>`).join('')}</div>
            <div class="act"><button class="gold" data-a="vote" ${sel ? '' : 'disabled'}>✅ ${bi('Valider mon vote', 'என் வாக்கை உறுதி செய்')}</button>${listenBtn('vote')}</div>`;
       if (!st.myVote) auto = 'vote';
@@ -1193,6 +1290,14 @@ async function startPlayer(code){
       const p = byId(st.elim.id), r = ROLES[st.elim.role], mine = p.id === st.me;
       body = `<div class="big enter">${mine ? '😱 ' + bi('Tu es éliminé !', 'நீ வெளியே!') : bi(`${esc(p.name)} est éliminé`, `${esc(p.name)} வெளியே!`)}</div>
         <div class="reveal"><div class="rcard" style="width:200px"><div class="front">${p.av}</div><div class="backf"><span class="e">${r.e}</span><span class="r" style="font-size:26px">${r.fr}</span><span class="ta" style="font-size:18px">${r.ta}</span></div></div></div>
+        <div class="act">${chefBtn('⏭ Continuer', 'தொடர்')}</div>`;
+    }
+    else if (ph === 'none'){
+      sky('dusk');
+      const tie = !!(st.none && st.none.kind === 'tie');
+      body = `<div class="big enter">⚖️ ${tie ? bi('Encore égalité !', 'மீண்டும் சமநிலை!') : bi('Personne n\'a voté', 'யாரும் வாக்களிக்கவில்லை')}</div>
+        <div class="big">🤝 ${bi('Personne n\'est éliminé', 'யாரும் வெளியேறவில்லை')}</div>
+        <p class="hint">${bi('Nouveau tour d\'indices…', 'புதிய சுற்று குறிப்புகள்…')}</p>
         <div class="act">${chefBtn('⏭ Continuer', 'தொடர்')}</div>`;
     }
     else if (ph === 'guess' || ph === 'guessres'){
@@ -1270,6 +1375,7 @@ function showRules(backFn){
     ${li('😇 Les civils ont tous le même mot. 🕵️ L\'Undercover a un mot proche, mais il ne le sait pas ! 👻 Mister White n\'a aucun mot.', '😇 நல்லவர்களுக்கு ஒரே சொல். 🕵️ அண்டர்கவருக்கு கொஞ்சம் வேறு சொல், ஆனால் அவருக்கே தெரியாது! 👻 மிஸ்டர் வைட்டுக்கு சொல் இல்லை.')}
     ${li('☀️ Chacun son tour, dites un indice sur votre mot à voix haute, en tamoul ou en français, sans dire le mot.', '☀️ ஒவ்வொருவராக, சொல்லைச் சொல்லாமல், தமிழிலோ பிரெஞ்சிலோ ஒரு குறிப்பு சொல்லுங்கள்.')}
     ${li('🗣️ Discutez, puis 🗳️ votez en secret sur le téléphone pour éliminer un suspect.', '🗣️ விவாதியுங்கள், பிறகு 🗳️ போனில் ரகசியமாக வாக்களியுங்கள்.')}
+    ${li('⚖️ Le plus voté est éliminé, même avec un seul vote. Égalité (ou aucun vote) : on revote une fois ; si c\'est encore le cas, personne n\'est éliminé et on refait un tour d\'indices. Jamais de tirage au sort.', '⚖️ அதிக வாக்கு பெற்றவர் வெளியேறுவார், ஒரு வாக்கு மட்டும் இருந்தாலும். சமநிலை என்றால் மீண்டும் ஒருமுறை வாக்களிப்பு; அப்போதும் சமநிலை என்றால் யாரும் வெளியேறமாட்டார்கள், புதிய சுற்று.')}
     ${li('👻 Mister White éliminé ? Il peut encore gagner s\'il trouve le mot des civils !', '👻 மிஸ்டர் வைட் வெளியேறினால், நல்லவர்களின் சொல்லைக் கண்டுபிடித்தால் அவர் வெற்றி!')}
     ${li('🏆 Les civils gagnent quand tous les imposteurs sont éliminés. Les imposteurs gagnent s\'ils sont aussi nombreux que les civils (réglable).', '🏆 எல்லா கள்ளர்களும் வெளியேறினால் நல்லவர்கள் வெற்றி. கள்ளர்கள் நல்லவர்களுக்குச் சமமானால் கள்ளர்கள் வெற்றி.')}
     </ol></div><button class="gold" id="b">👍 ${bi('Compris', 'புரிந்தது')}</button></div>`;

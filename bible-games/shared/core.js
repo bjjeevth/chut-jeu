@@ -200,9 +200,20 @@ BFG.toast = html => {
   toastT = setTimeout(() => d.remove(), 2800);
 };
 BFG.buzz = p => { try { navigator.vibrate && navigator.vibrate(p) } catch(e){} };
+/* Garde l'écran allumé (télé et téléphones) quand le navigateur le permet. Peut être appelé souvent :
+   un seul verrou à la fois, redemandé au retour sur la page et au premier toucher (certains navigateurs l'exigent). */
+let wakeLock = null, wakeAsk = false, wakeOn = false;
 BFG.keepAwake = () => {
-  const ask = () => { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}) } catch(e){} };
-  ask(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ask() });
+  if (!wakeOn){
+    wakeOn = true;
+    document.addEventListener('visibilitychange', BFG.keepAwake);
+    document.addEventListener('pointerdown', BFG.keepAwake, {passive:true});
+  }
+  if (wakeLock || wakeAsk || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+  wakeAsk = true;
+  try {
+    navigator.wakeLock.request('screen').then(w => { wakeLock = w; w.addEventListener('release', () => { wakeLock = null }) }).catch(() => {}).finally(() => { wakeAsk = false });
+  } catch(e){ wakeAsk = false }
 };
 
 /* ---------- Minuteur affiché (TV + téléphones) ----------

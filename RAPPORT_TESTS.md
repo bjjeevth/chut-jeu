@@ -1,6 +1,6 @@
 # Rapport de tests
 
-Généré par `tests/report.js` à partir des résultats enregistrés dans `tests/results/`. Dernière exécution prise en compte : 2026-12-18 19:09 UTC.
+Généré par `tests/report.js` à partir des résultats enregistrés dans `tests/results/`. Dernière exécution prise en compte : 2026-12-20 00:07 UTC.
 
 ## À lire d'abord
 
@@ -23,22 +23,23 @@ Généré par `tests/report.js` à partir des résultats enregistrés dans `test
 | Code d'accès et page de bienvenue | `node acces.test.js` | 16 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
 | Organisateur seul aux commandes : co-animateur, « Passer » (Chut !, Petit Bac) | `node organisateur.test.js` | 9 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
 | Page 2 : téléphones (QR, buzzers, mot secret, vidéo), modes de jeu, musique | `node famille-telephones.test.js` | 17 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
+| Correctifs du 19/12 : fermetures du salon, vote Kallan, trafic Kallan, dessins Kirukkal, Duel, écran allumé | `node correctifs.test.js` | 12 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
 | Multi-écrans : télé, téléphones, tablette | `node ecrans.test.js` | 126 réussis, 0 échoués, 0 non applicables, 1 non exécutés |
 | Endurance : parties enchaînées | `node endurance.test.js` | 7 réussis, 0 échoués, 0 non applicables, 0 non exécutés |
 | Règles des jeux, présence, tests propres à Kirukkal et à Bible (16 scripts) | `node run.js regles kirukkal-niveaux bible bible-quiz` | 790 vérifications réussies, 0 échouées |
 
-Total des tests identifiés : **395 réussis, 0 échoués, 1 non applicables, 1 non exécutés** (397 tests), plus 790 vérifications de règles.
+Total des tests identifiés : **407 réussis, 0 échoués, 1 non applicables, 1 non exécutés** (409 tests), plus 790 vérifications de règles.
 
 ### Par jeu
 
 | Jeu | Réussis | Échoués | Non applicables | Non exécutés |
 |---|---|---|---|---|
-| KIRUKKAL ! | 46 | 0 | 0 | 0 |
-| KALLAN ! | 45 | 0 | 1 | 0 |
+| KIRUKKAL ! | 50 | 0 | 0 | 0 |
+| KALLAN ! | 51 | 0 | 1 | 0 |
 | TOUS | 3 | 0 | 0 | 1 |
 | CHUT ! | 51 | 0 | 0 | 0 |
-| PETIT BAC | 50 | 0 | 0 | 0 |
-| BIBLE FAMILY GAMES | 46 | 0 | 0 | 0 |
+| PETIT BAC | 51 | 0 | 0 | 0 |
+| BIBLE FAMILY GAMES | 47 | 0 | 0 | 0 |
 | SOIRÉE | 76 | 0 | 0 | 0 |
 | ACCÈS | 16 | 0 | 0 | 0 |
 | ACCUEIL | 4 | 0 | 0 | 0 |
@@ -136,6 +137,19 @@ Lecture : le nombre de messages ne change presque pas ; le volume augmente de 20
 - **Tests adaptés au code d'accès** (aucun jeu modifié) : dans les tests des 8 jeux bibliques, l'écran de l'organisateur a maintenant une session de code (comme en vrai : il vient de `jeux/`), les téléphones restent des invités sans code ; le bouton HOME de la télé ramène donc à `jeux/` (428/428). Dans les tests de la Page 2, le menu compte maintenant 3 liens (Page 1, Page 2, « 🏠 Accueil »).
 - **Page 2** (`famille/tests/run.js`, simulation) : 64 réussis sur 65. L'échec restant est le contrôle de périmètre de la PR #15 (« par rapport à `main`, seul `jeux/index.html` est modifié ») : cette branche modifie volontairement la Page 1 (chiffrement, code d'accès, Chut ! dans `chut/`). Ce n'est pas une régression de la Page 2 ; le contrôle redeviendra vrai une fois la branche fusionnée.
 
+## Corrections du 19/12/2026 (Petit Bac, Kirukkal !, Kallan !, Bible Family Games)
+
+- **Nouvelle suite `correctifs`** (COR-PBA-01, COR-KIR-01 à 04, COR-KAL-01 à 06, COR-BFG-01) : 12/12 sur la branche. Sur `main` (`c39d4c1`), 11 échouent : 9 reproduisent les défauts corrigés, COR-KIR-04 et COR-KAL-04 échouent par construction (fonctions nouvelles), COR-KAL-01 (un seul vote suffit) passait déjà. L'écran allumé est vérifié avec un faux `navigator.wakeLock` (Chromium sans écran n'en a pas).
+- **Trafic de Kallan !** (simulation, un relais local, une partie complète) :
+
+| Joueurs | `main` (c39d4c1) | Après |
+|---|---|---|
+| 20 | 8 369 messages, 37,6 Mo reçus / 38,1 Mo envoyés par le relais | 8 641 messages, 2,7 Mo reçus / 17,4 Mo envoyés |
+| 30 | 45 937 messages, 283,7 Mo reçus / 286,5 Mo envoyés | 30 019 messages, 10,1 Mo reçus / 79,3 Mo envoyés |
+
+Lecture : « reçus » = ce que la télé et les téléphones envoient au relais (surtout la télé) ; « envoyés » = ce que le relais distribue. Les parties n'ont pas la même durée (tirage des rôles et des votes), les chiffres donnent un ordre de grandeur. Le test de charge compte maintenant les deux sens (`sortie()` dans `tests/lib/h.js`).
+- **Campagne rapide sur la branche** (`node run.js rapide`) : 403 réussis, 4 échecs, tous relancés seuls et réussis. `KAL-SEC-01` : le test attendait l'ancien format (état complet par téléphone) ; adapté à l'état en deux parties (partie commune sans mot ni rôle, partie privée avec le seul mot du joueur), 4/4. `CHU-RES-06`, `07`, `08` : délais dépassés en fin de campagne ; Chut ! n'est pas modifié ; relancés seuls, 11/11 sur la branche comme sur `main`. `KIR-N01` : `run.js` ne disait pas au test des niveaux où trouver `mqtt` et `qrcode-generator` dans un nouveau conteneur (corrigé, variable `TDEPS`) ; relancé : 28/28. Bible « reprise de la salle » : relancé seul, 428/428.
+
 ## Ce qui n'a pas été testé
 
 | Sujet | Statut | Pourquoi |
@@ -229,8 +243,6 @@ Lecture : le nombre de messages ne change presque pas ; le volume augmente de 20
 | ID | Jeu | Scénario | Joueurs | Résultat attendu | Résultat obtenu | Statut | Durée | Anomalie | Preuve |
 |---|---|---|---|---|---|---|---|---|---|
 | KIR-CH-05 | KIRUKKAL | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 5 | 5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 5/5 connectés en 4.6 s ; partie terminée (5 dessins) ; scores max 640 ; 212 messages, 163 Ko sur le relais 1 | ✅ réussi | 26.4 s |  | [capture](tests/preuves/KIR-CH-05-salon.jpg) |
-| KAL-CH-20 | KALLAN ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 20 | 20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 20/20 connectés en 7.2 s ; partie terminée (gagnant : bad) ; scores max 10 ; 14438 messages, 65103 Ko sur le relais 1 | ✅ réussi | 266.9 s |  | [capture](tests/preuves/KAL-CH-20-salon.jpg) |
-| KAL-CH-30 | KALLAN ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 30 | 30 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 30/30 connectés en 11.1 s ; partie terminée (gagnant : bad) ; scores max 10 ; 48739 messages, 311134 Ko sur le relais 1 | ✅ réussi | 483.8 s |  | [capture](tests/preuves/KAL-CH-30-salon.jpg) |
 | BFG-CH-05 | BIBLE FAMILY | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 5 | 5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 5/5 connectés en 2.2 s ; partie terminée (10 questions) ; scores max 435 ; 774 messages, 1483 Ko sur le relais 1 | ✅ réussi | 25.3 s |  | [capture](tests/preuves/BFG-CH-05-salon.jpg) |
 | BFG-CH-10 | BIBLE FAMILY | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 10 | 10 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 10/10 connectés en 3.6 s ; partie terminée (10 questions) ; scores max 725 ; 2100 messages, 5660 Ko sur le relais 1 | ✅ réussi | 27.6 s |  | [capture](tests/preuves/BFG-CH-10-salon.jpg) |
 | KIR-CH-10 | KIRUKKAL | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 10 | 10 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 10/10 connectés en 6.9 s ; partie terminée (10 dessins) ; scores max 780 ; 756 messages, 833 Ko sur le relais 1 | ✅ réussi | 49.5 s |  | [capture](tests/preuves/KIR-CH-10-salon.jpg) |
@@ -244,6 +256,8 @@ Lecture : le nombre de messages ne change presque pas ; le volume augmente de 20
 | KAL-CH-02 | KALLAN ! | Partie complète | 2 | au moins 3 joueurs exigés par la règle | non applicable : KALLAN ! se joue à 3 joueurs minimum | ➖ non applicable | 0 s |  |  |
 | KAL-CH-05 | KALLAN ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 5 | 5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 5/5 connectés en 2.1 s ; partie terminée (gagnant : bad) ; scores max 10 ; 394 messages, 555 Ko sur le relais 1 | ✅ réussi | 39.1 s |  | [capture](tests/preuves/KAL-CH-05-salon.jpg) |
 | KAL-CH-10 | KALLAN ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 10 | 10 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 10/10 connectés en 3.3 s ; partie terminée (gagnant : bad) ; scores max 10 ; 1682 messages, 4234 Ko sur le relais 1 | ✅ réussi | 59.2 s |  | [capture](tests/preuves/KAL-CH-10-salon.jpg) |
+| KAL-CH-20 | KALLAN ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 20 | 20 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 20/20 connectés en 8.0 s ; partie terminée (gagnant : bad) ; scores max 10 ; 8641 messages, 2666 Ko reçus par le relais 1, 17357 Ko envoyés par le relais 1 | ✅ réussi | 223.3 s |  | [capture](tests/preuves/KAL-CH-20-salon.jpg) |
+| KAL-CH-30 | KALLAN ! | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 30 | 30 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 30/30 connectés en 12.1 s ; partie terminée (gagnant : good) ; scores max 2 ; 30019 messages, 10119 Ko reçus par le relais 1, 79282 Ko envoyés par le relais 1 | ✅ réussi | 504.9 s |  | [capture](tests/preuves/KAL-CH-30-salon.jpg) |
 | PBA-CH-02 | PETIT BAC | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 2 | 2 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 2/2 connectés en 0.6 s ; partie terminée (lettre P) ; scores max 75 ; 74 messages, 42 Ko sur le relais 1 | ✅ réussi | 12.8 s |  | [capture](tests/preuves/PBA-CH-02-salon.jpg) |
 | PBA-CH-05 | PETIT BAC | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 5 | 5 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 5/5 connectés en 1.2 s ; partie terminée (lettre N) ; scores max 80 ; 197 messages, 157 Ko sur le relais 1 | ✅ réussi | 13.4 s |  | [capture](tests/preuves/PBA-CH-05-salon.jpg) |
 | PBA-CH-10 | PETIT BAC | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 10 | 10 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 10/10 connectés en 2.1 s ; partie terminée (lettre L) ; scores max 80 ; 452 messages, 517 Ko sur le relais 1 | ✅ réussi | 14.5 s |  | [capture](tests/preuves/PBA-CH-10-salon.jpg) |
@@ -254,7 +268,7 @@ Lecture : le nombre de messages ne change presque pas ; le volume augmente de 20
 | BFG-CH-02 | BIBLE FAMILY | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 2 | 2 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 2/2 connectés en 0.9 s ; partie terminée (10 questions) ; scores max 435 ; 244 messages, 384 Ko sur le relais 1 | ✅ réussi | 23.6 s |  | [capture](tests/preuves/BFG-CH-02-salon.jpg) |
 | BFG-CH-30 | BIBLE FAMILY | Salon ouvert, arrivée progressive puis groupée, partie complète, scores, retour au salon | 30 | 30 joueurs connectés sans doublon, partie jouée jusqu'à la fin, scores cohérents, aucune erreur JavaScript | 30/30 connectés en 17.2 s ; partie terminée (10 questions) ; scores max 805 ; 13178 messages, 69464 Ko sur le relais 1 | ✅ réussi | 53.5 s |  | [capture](tests/preuves/BFG-CH-30-salon.jpg) |
 | CHU-CH-31 | CHUT ! | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « Partie YNVP Rejoindre la table La table est pleine (30 joueurs maximum) » ; 30 joueurs intacts | ✅ réussi | 5.8 s |  |  |
-| KAL-CH-31 | KALLAN ! | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « கள்ளன் 🔊 La partie est pleine (30 joueurs maximum) » ; 30 joueurs intacts | ✅ réussi | 7.7 s |  |  |
+| KAL-CH-31 | KALLAN ! | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « கள்ளன் 🔊 La partie est pleine (30 joueurs maximum) » ; 30 joueurs intacts | ✅ réussi | 7.3 s |  |  |
 | PBA-CH-31 | PETIT BAC | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « D S D H M P B B B J J N P E T I T B A C Partie RDBZ Choisis ton avatar 🦊 🐼 🐸  » ; 30 joueurs intacts | ✅ réussi | 5.2 s |  |  |
 | KIR-CH-31 | KIRUKKAL | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « கிறுக்கல் La partie est complète விளையாட்டு நிரம்பியது 30 joueurs maximum » ; 30 joueurs intacts | ✅ réussi | 12.6 s |  |  |
 | BFG-CH-31 | BIBLE FAMILY | 31e téléphone dans un salon de 30 | 31 | 30 joueurs gardés, le 31e reçoit un message clair « partie pleine » | 31e refusé : « 🏠 HOME 📖 BIBLE FAMILY GAMES 🔑 ZCNH La partie est pleine (30 joueurs maximum) » ; 30 joueurs intacts | ✅ réussi | 10.8 s |  |  |
@@ -358,10 +372,10 @@ Lecture : le nombre de messages ne change presque pas ; le volume augmente de 20
 | PBA-SEC-02 | PETIT BAC | Écran de la télé pendant la partie | 4 | aucun secret (cartes, mots, rôles, réponses) visible sur la télé | aucune réponse affichée pendant la manche | ✅ réussi | 0.1 s |  | [capture](tests/preuves/PBA-SEC-02-tv.jpg) |
 | PBA-SEC-03 | PETIT BAC | Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML | 4 | la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété | télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours) | ✅ réussi | 2.6 s |  |  |
 | PBA-SEC-04 | PETIT BAC | Même réponse envoyée plusieurs fois ; réponse envoyée après la fin | 4 | une réponse ne compte qu'une fois ; une réponse tardive est ignorée | STOP simultanés : une seule fin de manche ; réponse envoyée après le STOP ignorée ; scores ≤ 80 | ✅ réussi | 7.5 s |  |  |
-| KAL-SEC-01 | KALLAN ! | Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ? | 4 | chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun | chaque téléphone ne reçoit que son propre mot (4 états vérifiés sur les téléphones) ; 44 messages sur le relais, aucun mot ni rôle lisible | ✅ réussi | 1.3 s |  |  |
+| KAL-SEC-01 | KALLAN ! | Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ? | 4 | chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun | chaque téléphone ne reçoit que son propre mot (14 parties secrètes vérifiées) ; 4 parties communes reçues, sans mot ni rôle caché ; 49 messages sur le relais, aucun mot ni rôle lisible | ✅ réussi | 1.3 s |  |  |
 | KAL-SEC-02 | KALLAN ! | Écran de la télé pendant la partie | 4 | aucun secret (cartes, mots, rôles, réponses) visible sur la télé | ni mots ni rôles sur la télé | ✅ réussi | 0.1 s |  | [capture](tests/preuves/KAL-SEC-02-tv.jpg) |
-| KAL-SEC-03 | KALLAN ! | Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML | 4 | la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété | télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours) | ✅ réussi | 2.6 s |  |  |
-| KAL-SEC-04 | KALLAN ! | Même réponse envoyée plusieurs fois ; réponse envoyée après la fin | 4 | une réponse ne compte qu'une fois ; une réponse tardive est ignorée | au plus un vote par joueur (3 votes au dernier tour) ; rien ne bouge après la fin | ✅ réussi | 24.6 s |  |  |
+| KAL-SEC-03 | KALLAN ! | Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML | 4 | la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété | télé stable, scores et joueurs intacts, HTML non interprété ; intrus refusés (partie en cours) | ✅ réussi | 3.4 s |  |  |
+| KAL-SEC-04 | KALLAN ! | Même réponse envoyée plusieurs fois ; réponse envoyée après la fin | 4 | une réponse ne compte qu'une fois ; une réponse tardive est ignorée | au plus un vote par joueur (4 votes au dernier tour) ; rien ne bouge après la fin | ✅ réussi | 14.1 s |  |  |
 | BFG-SEC-01 | BIBLE FAMILY | Écoute du relais pendant une partie : les secrets sont-ils envoyés aux mauvais joueurs ? | 4 | chaque téléphone ne reçoit que ses propres secrets ; rien de secret sur un sujet commun | 12 états reçus par les téléphones pendant la question : ni bonne réponse, ni explication avant la révélation ; rien de lisible sur le relais (chiffré) | ✅ réussi | 4.2 s |  |  |
 | BFG-SEC-02 | BIBLE FAMILY | Écran de la télé pendant la partie | 4 | aucun secret (cartes, mots, rôles, réponses) visible sur la télé | bonne réponse non marquée avant la révélation | ✅ réussi | 0.1 s |  | [capture](tests/preuves/BFG-SEC-02-tv.jpg) |
 | BFG-SEC-03 | BIBLE FAMILY | Un appareil inconnu envoie du texte invalide, de faux scores, un prénom de 5 000 caractères et du HTML | 4 | la télé ne plante pas, aucun score ni joueur modifié, aucun HTML interprété | télé stable, scores et joueurs intacts, HTML non interprété ; 3 intrus mis en attente ou ajoutés selon la règle d'arrivée tardive du jeu | ✅ réussi | 2.6 s |  |  |
@@ -463,6 +477,23 @@ Lecture : le nombre de messages ne change presque pas ; le volume augmente de 20
 | TEL-15 | Page 2 | « Jouer sans téléphone » puis télé sans Internet | 3 | aucune connexion au relais ; bouton pour réactiver ; sans Internet : message clair, jeu utilisable | réglage « sans téléphone » : aucune connexion au relais (ni MQTT ni canal chargés) ; sans Internet : message et partie lancée | ✅ réussi | 3.3 s |  |  |
 | TEL-16 | Page 2 | Chaque jeu a sa musique ; bouton 🎵 ; Blind Test : musique coupée pendant les extraits | 2 | musique composée après le premier appui ; 🎵 la coupe et le choix est gardé ; Blind Test sans musique pendant la partie | logo-mystere ♪ ; blind-test ♪ ; coupée pendant le Blind Test ; grand-quiz ♪ ; 🎵 coupe et garde le choix ; devine-moi ♪ ; oeil-de-lynx ♪ | ✅ réussi | 9.8 s |  |  |
 | TEL-17 | Page 2 | Manette sur petit écran (320 px), iPhone et téléphone en paysage | 2 | rien ne déborde, boutons assez grands | small 320×568 OK ; iphone 390×664 OK ; landscape 915×412 OK | ✅ réussi | 1.9 s |  |  |
+
+### Correctifs du 19/12 : fermetures du salon, vote Kallan, trafic Kallan, dessins Kirukkal, Duel, écran allumé
+
+| ID | Jeu | Scénario | Joueurs | Résultat attendu | Résultat obtenu | Statut | Durée | Anomalie | Preuve |
+|---|---|---|---|---|---|---|---|---|---|
+| COR-PBA-01 | PETIT BAC | Partie d'une manche jusqu'au podium, puis « Retour à l'accueil » sur la télé | 2 | les 2 téléphones affichent « Le salon a été fermé par l'organisateur » ; la télé revient à l'accueil de Petit Bac sans proposer de reprendre la partie | 2/2 téléphones sur « Le salon a été fermé par l'organisateur » en 0.2 s ; télé revenue à l'accueil de Petit Bac, pas de « Reprendre » | ✅ réussi | 13.3 s |  |  |
+| COR-KIR-01 | KIRUKKAL | Partie complète jusqu'au classement final, puis la télé appuie deux fois sur 🚪 (en-tête) | 3 | les 3 téléphones affichent « Le salon a été fermé par l'organisateur » ; la télé revient à l'accueil de Kirukkal | 3/3 téléphones sur « Le salon a été fermé par l'organisateur » en 0.2 s ; télé revenue à l'accueil | ✅ réussi | 16.3 s |  |  |
+| COR-KIR-02 | KIRUKKAL | Le téléphone de l'animateur (modifié) envoie « quit », « reset », « again », « stop », puis « pause » | 3 | les 4 premières commandes sont ignorées (partie et scores intacts) ; « pause » fonctionne | « quit » ×2, « reset », « again », « stop » ignorés (partie toujours en dessin, manche 1) ; « pause » acceptée | ✅ réussi | 5.8 s |  |  |
+| COR-KIR-03 | KIRUKKAL | Duel à 6 joueurs en difficulté « Progression », partie complète | 6 | la télé affiche « Manche 1 / 3 », « 2 / 3 », « 3 / 3 » (jamais un numéro plus grand que le total) ; niveaux proposés croissants sans saut à 8 | affiché : Manche 1 / 3, Manche 2 / 3, Manche 3 / 3 ; niveaux proposés par manche : 1-1-2 \| 3-3-4 \| 6-6-7 | ✅ réussi | 18.3 s |  |  |
+| COR-KIR-04 | KIRUKKAL | Le dessinateur trace 3 traits ; un devineur perd 2 traits (réseau) ; puis la télé perd le dernier trait du dessinateur | 3 | en moins de 10 s, le devineur récupère l'image complète ; puis le téléphone du dessinateur se recale sur l'image de la télé (la même pour tous) | image du devineur complétée en 2.3 s (3.42) ; trait manquant à la télé : dessinateur et devineur recalés sur l'image de la télé en 6.1 s (2.28) | ✅ réussi | 12.6 s |  |  |
+| COR-KAL-01 | KALLAN ! | Un seul joueur vote (J01 vote contre J02), les 3 autres ne votent pas | 4 | J02 est éliminé (un seul vote suffit) ; aucun tirage au sort | J02 éliminé avec 1 vote sur 4 (phase « elim »), sans revote ni tirage au sort | ✅ réussi | 8.9 s |  |  |
+| COR-KAL-02 | KALLAN ! | Égalité 1-1 (J01 → J02, J02 → J01), revote entre J01 et J02, encore égalité (J03 → J01, J04 → J02) | 4 | revote entre les deux ex æquo, puis « Personne n'est éliminé » et nouveau tour d'indices ; les 4 joueurs restent en jeu | revote entre J01 et J02, puis « Encore égalité ! Personne n'est éliminé » sur la télé et les téléphones ; tour 2 d'indices, 4 joueurs en jeu | ✅ réussi | 17.2 s |  |  |
+| COR-KAL-03 | KALLAN ! | Personne ne vote, deux fois de suite | 4 | 1er vote vide : « Personne n'a voté ! On revote » entre tous ; 2e vote vide : personne n'est éliminé, nouveau tour d'indices | « Personne n'a voté ! On revote » entre les 4, puis personne n'est éliminé ; tour 2 d'indices, 4 joueurs en jeu | ✅ réussi | 17 s |  |  |
+| COR-KAL-04 | KALLAN ! | État en deux parties (commune diffusée une fois + secrète par téléphone) ; puis la diffusion commune est coupée côté télé | 4 | chaque téléphone affiche son propre mot ; la partie commune ne contient aucun mot ni rôle caché ; diffusion coupée : les téléphones redemandent l'état complet et suivent la partie | 4/4 téléphones affichent leur propre mot ; 1 diffusion(s) commune(s) sans mot ni rôle caché ; diffusion coupée : les 4 téléphones passent au tour d'indices en 2.6 s grâce à l'état complet redemandé | ✅ réussi | 4.8 s |  |  |
+| COR-KAL-05 | KALLAN ! | Salon sur une télé 1920 × 1080 : 8 puis 30 joueurs, annonces d'arrivée | 30 | rien à faire défiler, aucun avatar sous les boutons HOME / Terminer, annonces qui ne couvrent pas les réglages | 8 joueurs : 0 px à défiler, 0 avatar caché, 3 annonces hors des réglages ; 30 joueurs : 0 px à défiler, 0 avatar caché, 3 annonces hors des réglages | ✅ réussi | 7.9 s |  |  |
+| COR-KAL-06 | KALLAN ! | Un téléphone entre dans le salon puis la partie démarre | 3 | le téléphone demande à garder l'écran allumé (comme Chut ! et Petit Bac) | demandes « garder l'écran allumé » par téléphone : 1, 1, 1 | ✅ réussi | 1.5 s |  |  |
+| COR-BFG-01 | BIBLE FAMILY | Deux téléphones entrent dans la salle | 2 | chaque téléphone demande à garder l'écran allumé | demandes « garder l'écran allumé » par téléphone : 1, 1 | ✅ réussi | 1.6 s |  |  |
 
 ### Multi-écrans : télé, téléphones, tablette
 

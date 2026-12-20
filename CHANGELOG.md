@@ -2,7 +2,7 @@
 
 Les versions publiées sont celles fusionnées sur `main` (GitHub Pages). Une ligne « non fusionné » décrit une Pull Request en attente d'accord.
 
-## 19/12/2026 : corrections de l'audit et améliorations (Petit Bac, Kirukkal !, Kallan !, Bible Family Games) (PR #22, non fusionnée)
+## 19/12/2026 : corrections de l'audit et améliorations (Petit Bac, Kirukkal !, Kallan !, Bible Family Games) (PR #22, fusionnée le 20/12/2026)
 
 Corrections
 
@@ -18,7 +18,7 @@ Améliorations
 - **Écran gardé allumé** sur les téléphones de Kallan ! et de Bible Family Games (comme Chut ! et Petit Bac), quand le navigateur le permet.
 - **Kallan !, salon de la télé** : tout tient sur une télé 1920 × 1080 jusqu'à 30 joueurs, sans rien faire défiler ni passer sous les boutons HOME / Terminer (QR code à côté du code, avatars plus petits, dernières parties sous les thèmes). Les annonces d'arrivée s'affichent dans la bande du titre au lieu de couvrir le choix de la langue.
 
-Règle modifiée (**décision de Jackson le 19/12/2026**)
+Règle modifiée (**décision de Jackson le 19/12/2026 ; cas « personne n'est éliminé » validé avec la fusion le 20/12/2026**)
 
 - **Kallan !, vote** : plus de tirage au sort. Le joueur le plus voté est éliminé, même s'il n'a reçu qu'un seul vote (c'était déjà le cas). En cas d'égalité, on revote une fois entre les ex æquo ; si personne n'a voté, on revote une fois entre tous. Si l'égalité (ou l'absence de vote) persiste, **personne n'est éliminé** et un nouveau tour d'indices commence ; avant, le sort désignait un éliminé. Règle affichée dans « 📖 Règles ».
 

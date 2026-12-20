@@ -2,7 +2,7 @@
 
 Les versions publiées sont celles fusionnées sur `main` (GitHub Pages). Une ligne « non fusionné » décrit une Pull Request en attente d'accord.
 
-## 19/12/2026 : plus de mots dans les jeux (non fusionné)
+## 19/12/2026 : plus de mots dans les jeux (PR #21, fusionnée)
 
 Aucune règle de jeu ne change.
 
